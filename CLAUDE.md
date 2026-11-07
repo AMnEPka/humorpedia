@@ -27,13 +27,15 @@
 | [docs/ai/tasks/public-user-experience-plan.md](docs/ai/tasks/public-user-experience-plan.md) | План улучшения публичного поиска, каталога команд и мобильных карточек; статус реализации |
 | [docs/ai/tasks/mongodb-upgrade.md](docs/ai/tasks/mongodb-upgrade.md) | Поэтапное обновление единственного локального стенда MongoDB и проверка резервных копий |
 | [docs/ai/tasks/docker-branch-sync.md](docs/ai/tasks/docker-branch-sync.md) | Автоматическая синхронизация стенда с веткой, возврат на main после PR и проверка workflow |
+| [docs/ai/tasks/vps-test-deployment.md](docs/ai/tasks/vps-test-deployment.md) | Тестовый VPS: версия, перенос данных, проверки и ограничения |
+| [docs/deployment/vps-test-operations.md](docs/deployment/vps-test-operations.md) | Доступ к VPS по HTTPS/SSH, сертификат и обслуживание |
 
 ## Стек
 
 - **Backend**: Python 3.11, FastAPI 0.110, Motor (async MongoDB), Pydantic v2, PyJWT + bcrypt, slowapi, cachetools. Точка входа `backend/server.py`.
 - **Frontend**: React 19 + CRA через CRACO, React Router 7, Tailwind + shadcn/ui (Radix), TipTap/react-quill (редакторы), dnd-kit, axios. Алиас `@` → `frontend/src`. Пакетный менеджер — **yarn**.
-- **БД**: единственный действующий стенд — локальный Compose с MongoDB 8.0.32. База `humorpedia`: отдельная коллекция на каждый тип контента (`people`, `teams`, `kvn`, ...), документы с UUID-строкой в `_id`.
-- **Инфра**: `docker-compose.yml` (локальный стенд, mongo с auth, backend reload + frontend polling/HMR), `docker-compose-cloud.yml` (неиспользуемый шаблон будущего развёртывания: MongoDB 8.0.32, gunicorn ×4 воркера, nginx-статика фронта).
+- **БД**: локальный Compose с MongoDB 8.0.32 и отдельная тестовая VPS-копия (07.11.2026); автоматической синхронизации нет. База `humorpedia`: отдельная коллекция на каждый тип контента (`people`, `teams`, `kvn`, ...), документы с UUID-строкой в `_id`.
+- **Инфра**: `docker-compose.yml` — локальный стенд, без изменений при VPS-deploy. `docker-compose-cloud.yml` — общий неиспользуемый шаблон. Фактический тестовый VPS использует `scripts/vps-test/compose.yml`: gunicorn ×1, Mongo с auth/seccomp и закрытыми портами, host nginx HTTPS на `77.105.139.231`, автопродление IP-сертификата. Старый хостинг/DNS/почта не переключены.
 
 ## Запуск
 

@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew the Humorpedia short-lived IP certificate
+Wants=network-online.target
+After=network-online.target nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/humorpedia-certbot/bin/certbot renew --quiet --cert-name humorpedia-test-ip --no-random-sleep-on-renew
