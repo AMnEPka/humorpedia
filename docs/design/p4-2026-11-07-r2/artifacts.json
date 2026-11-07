@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-07",
+  "base_head": "de850e1",
+  "branch": "codex/production-release-p0-p3",
+  "display_order": [
+    "01-atlas-unified.png",
+    "02-atlas-two-levels.png",
+    "03-knowledge-journal.png",
+    "04-story-library.png"
+  ],
+  "method": "Four independent built-in Image Gen calls using inspected original public images and a real Medeo specimen.",
+  "limitations": "Static generated concept sheets, not application screenshots. Generated type, logo, facts, photo framing, contrast and layout can deviate. README records visible deviations. Browser behavior, accessibility and theme persistence unverified.",
+  "source_data": "public-source-excerpts.json",
+  "prompts": "prompts.md",
+  "assets": [
+    {
+      "file": "01-atlas-unified.png",
+      "bytes": 1791106,
+      "sha256": "7230e8a6ea7fae8aaf64a8376fde40b46ae3175a1be8aab19a04e5f6b5a5e168",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "02-atlas-two-levels.png",
+      "bytes": 1803606,
+      "sha256": "2823cc5c6f1d66e0d604d505073bc9e1c29624e1c5281d952d5e37c3b3a5782a",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "03-knowledge-journal.png",
+      "bytes": 1858190,
+      "sha256": "f8544c7569acbf9b5c167821b6a00c5fefce148205f870fd6a4ba0cb0d269641",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "04-story-library.png",
+      "bytes": 1831240,
+      "sha256": "06d4555b4615550406f3e25937ddca5f5e88f2d81e2d40f5f8ac65b48b7c216e",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "karim-kurmangaliev-original.jpg",
+      "bytes": 135434,
+      "sha256": "77c14c85b1a0d8530575d234b25e066780203ea64cd0858eb369bfd40abd7461",
+      "dimensions": [
+        888,
+        1190
+      ]
+    },
+    {
+      "file": "ekaterina-morgunova-original.png",
+      "bytes": 462866,
+      "sha256": "7235d825cae3c2dff81f42a6cdbe2d77c34b263fa16468600b971362724a93f3",
+      "dimensions": [
+        449,
+        431
+      ]
+    },
+    {
+      "file": "dmitry-permyakov-original.jpeg",
+      "bytes": 3102938,
+      "sha256": "1319640e9e543f2e130d2833b6ece90752496e59c3f65df7e7efa62ac8e5c781",
+      "dimensions": [
+        3888,
+        2592
+      ]
+    },
+    {
+      "file": "../p4-2026-11-07/03-kvn-atlas.png",
+      "bytes": 1790292,
+      "sha256": "0a54caac389069bc164d1d9566f7d8e4031e28cdac1c95840f0da6e8836f3c98",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "../p4-2026-11-07/original-logo.png",
+      "bytes": 123010,
+      "sha256": "9e0434f7a4fafc03abf70f9d4822325c22df3df9bc1a5eff339ad73b811d2d95",
+      "dimensions": [
+        5000,
+        1012
+      ]
+    },
+    {
+      "file": "../p4-2026-11-07/original-logo.svg",
+      "bytes": 5959,
+      "sha256": "8f696f7c09f63634ebce6f4b3678966938eca134da165a58a0d8c70088bd2bc4"
+    },
+    {
+      "file": "../p4-2026-11-07/medeo-sans-specimen.png",
+      "bytes": 110266,
+      "sha256": "bbebd9a6033f69823e6b5a9e0b7f5fb7a865d220338ceb22df269af680d88a04",
+      "dimensions": [
+        1600,
+        1060
+      ]
+    },
+    {
+      "file": "../p4-2026-11-07/region-13-original.jpg",
+      "bytes": 52747,
+      "sha256": "aea86c1b8e6bc3a953216b9b99708b42e501101eb3498c447ecc76fee47530e0",
+      "dimensions": [
+        604,
+        401
+      ]
+    }
+  ]
+}
