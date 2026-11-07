@@ -1,0 +1,134 @@
+import React, { act, useMemo } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { DesignPilotProvider, DesignPilotFrame, useDesignPilot, usePageToc } from './DesignPilot';
+import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY } from './pilotPreferences';
+import Header from '../components/Header';
+import publicApi from '../utils/api';
+
+jest.mock('../utils/api', () => ({ __esModule: true, default: { getSections: jest.fn(), searchAutocomplete: jest.fn() } }));
+
+let host;
+let root;
+let osChange;
+let darkDevice;
+
+function Page({ toc = true }) {
+  const pilot = useDesignPilot();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const items = useMemo(() => toc ? [{ id: 'biography', label: 'Биография', icon: 'person' }] : [], [toc]);
+  usePageToc(items);
+  return <>
+    <output data-testid="theme">{pilot.theme}</output>
+    <output data-testid="path">{location.pathname + location.search}</output>
+    <button onClick={() => pilot.setThemeChoice('light')}>Светлая</button>
+    <button onClick={() => navigate('/news')}>Новости</button>
+    <h2 id="biography">Биография</h2>
+  </>;
+}
+
+async function render(path, toc = true) {
+  await act(async () => root.render(<MemoryRouter initialEntries={[path]}>
+    <DesignPilotProvider><DesignPilotFrame><Page toc={toc} /></DesignPilotFrame></DesignPilotProvider>
+  </MemoryRouter>));
+}
+
+beforeEach(() => {
+  publicApi.getSections.mockResolvedValue({ data: { items: [] } });
+  publicApi.searchAutocomplete.mockResolvedValue({ data: [] });
+  localStorage.clear();
+  sessionStorage.clear();
+  darkDevice = true;
+  window.matchMedia = jest.fn(() => ({
+    get matches() { return darkDevice; },
+    addEventListener: (_, callback) => { osChange = callback; },
+    removeEventListener: jest.fn(),
+  }));
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  Element.prototype.scrollIntoView = jest.fn();
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+});
+
+test('pilot is opt-in, follows OS and remembers a manual theme without global dark class', async () => {
+  await render('/people/karim?design=p4');
+  expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('dark');
+  expect(sessionStorage.getItem(DESIGN_SESSION_KEY)).toBe('p4');
+  expect(document.documentElement.classList.contains('dark')).toBe(false);
+  darkDevice = false;
+  await act(async () => osChange({ matches: false }));
+  expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('light');
+  await act(async () => host.querySelector('button').click());
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+  darkDevice = true;
+  await act(async () => osChange({ matches: true }));
+  expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('light');
+});
+
+test('default and explicit opt-out do not enable the public skin', async () => {
+  await render('/');
+  expect(host.querySelector('.hp-p4')).toBeNull();
+  sessionStorage.setItem(DESIGN_SESSION_KEY, 'p4');
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render('/?design=off');
+  expect(host.querySelector('.hp-p4')).toBeNull();
+  expect(sessionStorage.getItem(DESIGN_SESSION_KEY)).toBeNull();
+});
+
+test('real TOC links focus their target and do not leak into a new route', async () => {
+  await render('/people/karim?design=p4');
+  const link = host.querySelector('.hp-p4-toc a');
+  expect(link?.getAttribute('href')).toBe('#biography');
+  await act(async () => link.click());
+  expect(document.activeElement.id).toBe('biography');
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
+  expect(host.querySelector('.hp-p4-toc')).toBeNull();
+});
+
+test('pages without headings reserve no empty rail', async () => {
+  await render('/?design=p4', false);
+  expect(host.querySelector('.hp-p4-toc')).toBeNull();
+  expect(host.querySelector('.hp-p4-body--with-toc')).toBeNull();
+});
+
+test('mobile TOC docks on reading and returns to its full entrance without losing its reserved space', async () => {
+  await render('/people/karim?design=p4');
+  const sentinel = host.querySelector('.hp-p4-toc-sentinel');
+  const nav = host.querySelector('.hp-p4-toc');
+  let scrollY = 0;
+  Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY });
+  sentinel.getBoundingClientRect = () => ({ top: 140 - scrollY });
+  nav.getBoundingClientRect = () => ({ height: 250 });
+  await act(async () => window.dispatchEvent(new Event('scroll')));
+  scrollY = 120;
+  await act(async () => window.dispatchEvent(new Event('scroll')));
+  expect(host.querySelector('.hp-p4-toc-wrap--docked')).not.toBeNull();
+  expect(host.querySelector('.hp-p4-toc-wrap').style.getPropertyValue('--hp-toc-height')).toBe('250px');
+  scrollY = 0;
+  await act(async () => window.dispatchEvent(new Event('scroll')));
+  expect(host.querySelector('.hp-p4-toc-wrap--docked')).toBeNull();
+});
+
+test('desktop search is already available, mobile open focuses it, and submit reaches existing search results', async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={['/?design=p4']}>
+    <DesignPilotProvider><DesignPilotFrame header={<Header designPilot />}><Page toc={false} /></DesignPilotFrame></DesignPilotProvider>
+  </MemoryRouter>));
+  const input = host.querySelector('input[aria-label="Поиск по энциклопедии"]');
+  expect(input).not.toBeNull();
+  await act(async () => host.querySelector('button[aria-label="Открыть поиск"]').click());
+  expect(document.activeElement).toBe(input);
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Карим');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => input.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  expect(host.querySelector('[data-testid="path"]').textContent).toBe('/search?q=%D0%9A%D0%B0%D1%80%D0%B8%D0%BC');
+});

@@ -24,6 +24,8 @@ import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { sharePage } from '../utils/share';
+import { usePageToc } from '../design-p4/DesignPilot';
+import { personTocItems } from '../design-p4/personTocItems';
 
 // Table of Contents component
 function TableOfContents({ modules, mode = 'auto', contentType = 'person' }) {
@@ -60,7 +62,7 @@ function TableOfContents({ modules, mode = 'auto', contentType = 'person' }) {
   if (items.length === 0) return null;
 
   return (
-    <Card className="mt-6">
+    <Card className="mt-6 hp-p4-legacy-toc">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg flex items-center gap-2">
           <List className="h-5 w-5" /> Оглавление
@@ -177,6 +179,8 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
 
   const timelineModuleIndex = contentModules.findIndex(module => module.type === 'timeline');
   const careerInsertIndex = timelineModuleIndex === -1 ? contentModules.length : timelineModuleIndex;
+  const designToc = useMemo(() => personTocItems(contentModules, { career, appearances, insertIndex: careerInsertIndex }), [contentModules, career, appearances, careerInsertIndex]);
+  usePageToc(designToc, { disabled: preview || loading || pilotWaiting || !!error });
 
   if (loading || pilotWaiting) return <PageLoading />;
 
@@ -204,11 +208,11 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
         </ol>
       </nav>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <div className="grid lg:grid-cols-3 gap-8 hp-p4-person-grid">
         {/* Sidebar - динамический рендер системных модулей */}
-        <div className="lg:col-span-1 space-y-6 min-w-0">
+        <div className="lg:col-span-1 space-y-6 min-w-0 hp-p4-person-side">
           {/* Заголовок под фото */}
-          <Card>
+          <Card className="hp-p4-person-profile">
             <CardContent className="p-6 flex flex-col">
               {/* Poster Photo Module */}
               {sidebarModules.find(m => m.type === 'poster_photo') && (
@@ -226,7 +230,7 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
                 {person.title}{person.foreign_agent && <ForeignAgentMarker />}
               </h1>
 
-              <div className="lg:hidden mb-4 rounded-lg bg-blue-50 p-4 order-2 lg:order-3" aria-label="Кратко о человеке">
+              <div className="lg:hidden mb-4 rounded-lg bg-blue-50 p-4 order-2 lg:order-3 hp-p4-person-intro" aria-label="Кратко о человеке">
                 <p className="text-sm text-gray-800">
                   {person.seo?.meta_description || person.bio?.occupation?.join(', ') || 'Биография и проекты — ниже на странице.'}
                 </p>
@@ -393,14 +397,14 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
             </CardContent>
           </Card>
 
-          {!preview && <RatingCard entityType="person" entityId={person._id || person.id} />}
+          {!preview && <RatingCard entityType="person" entityId={person._id || person.id} className="hp-p4-rating" />}
 
           {/* Table of Contents */}
           <TableOfContents modules={contentModules} contentType="person" />
         </div>
 
         {/* Main content - динамический рендер контентных модулей */}
-        <div className="lg:col-span-2 space-y-6 min-w-0">
+        <div className="lg:col-span-2 space-y-6 min-w-0 hp-p4-person-main">
           {!preview && contentModules.length === 0 && <RelatedNews entityType="person" entityId={person._id || person.id || person.slug} />}
 
           {/* Tags Cloud Module */}

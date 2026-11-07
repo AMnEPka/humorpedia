@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { publicApi } from '../utils/api';
+import { useDesignPilot } from '../design-p4/DesignPilot';
 
 const SECTIONS = [
   'Заголовок / название',
@@ -46,6 +47,7 @@ const emptyForm = {
 
 export default function CorrectionSuggestionButton() {
   const location = useLocation();
+  const { enabled: designPilot, theme } = useDesignPilot();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
@@ -133,7 +135,7 @@ export default function CorrectionSuggestionButton() {
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className={`max-h-[92vh] overflow-y-auto sm:max-w-xl${designPilot ? ' hp-p4-portal' : ''}`} data-theme={designPilot ? theme : undefined}>
           {ticketId ? (
             <div className="py-8 text-center" aria-live="polite">
               <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
@@ -168,7 +170,7 @@ export default function CorrectionSuggestionButton() {
                   <SelectTrigger id="correction-section">
                     <SelectValue placeholder="Выберите раздел" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className={designPilot ? 'hp-p4-portal' : undefined} data-theme={designPilot ? theme : undefined}>
                     {SECTIONS.map((section) => (
                       <SelectItem key={section} value={section}>{section}</SelectItem>
                     ))}

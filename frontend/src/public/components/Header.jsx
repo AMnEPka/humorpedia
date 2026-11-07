@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import publicApi from '../utils/api';
+import { PilotLogo, ThemeControl } from '../design-p4/DesignPilot';
 
 const staticNavigation = [
   { name: 'Новости', href: '/news' },
@@ -29,7 +30,7 @@ const contentTypeLabels = {
   quiz: 'Квиз',
 };
 
-export default function Header() {
+export default function Header({ designPilot = false }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -39,8 +40,13 @@ export default function Header() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [menuSections, setMenuSections] = useState([]);
   const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -149,23 +155,25 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b shadow-sm">
+    <header className={cn('sticky top-0 z-50 bg-white border-b shadow-sm', designPilot && 'hp-p4-header')}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className={cn('flex items-center justify-between h-16', designPilot && 'hp-p4-header-row')}>
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+          <Link to="/" aria-label="Humorpedia — на главную" className="flex items-center gap-2">
+            {designPilot ? <PilotLogo /> : <><div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-xl">H</span>
             </div>
-            <span className="text-xl font-bold text-gray-900 hidden sm:block">Humorpedia</span>
+            <span className="text-xl font-bold text-gray-900 hidden sm:block">Humorpedia</span></>}
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Разделы сайта" className={designPilot ? `hp-p4-global-nav${mobileMenuOpen ? ' hp-p4-global-nav--open' : ''}` : 'hidden lg:flex items-center gap-1'}>
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
+                onClick={() => { if (designPilot) setMobileMenuOpen(false); }}
+                aria-current={(location.pathname.startsWith(item.href) || (item.href === '/teams' && location.pathname === '/kvn/teams')) ? 'page' : undefined}
                 className={cn(
                   'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                   (location.pathname.startsWith(item.href) || (item.href === '/teams' && location.pathname === '/kvn/teams'))
@@ -179,24 +187,34 @@ export default function Header() {
           </nav>
 
           {/* Search & User Actions */}
-          <div className="flex items-center gap-2">
+          <div className={cn('flex items-center gap-2', designPilot && 'hp-p4-header-actions')}>
             {/* Search */}
-            <div className="relative" ref={searchRef}>
-              {searchOpen ? (
-                <div className="relative">
+            <div className={cn('relative', designPilot && 'hp-p4-header-search', designPilot && searchOpen && 'hp-p4-header-search--open')} ref={searchRef}>
+              {searchOpen || designPilot ? (
+                <div className={cn('relative', designPilot && 'hp-p4-search-panel')}>
+                  {designPilot && <Search className="hp-p4-search-symbol" size={18} aria-hidden="true" />}
                   <form onSubmit={handleSearch} className="flex items-center">
                     <Input
+                      ref={searchInputRef}
                       type="search"
-                      placeholder="Поиск..."
+                      aria-label="Поиск по энциклопедии"
+                      placeholder={designPilot ? 'Поиск по энциклопедии' : 'Поиск...'}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-48 sm:w-64 pr-8"
-                      autoFocus
+                      autoFocus={searchOpen}
+                      onKeyDown={event => {
+                        if (event.key === 'Escape') {
+                          setSearchOpen(false);
+                          setShowSuggestions(false);
+                          searchRef.current?.querySelector('.hp-p4-search-trigger')?.focus();
+                        }
+                      }}
                     />
                     {loadingSuggestions && (
                       <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
                     )}
-                    <Button
+                    {(!designPilot || searchOpen) && <Button
                       type="button"
                       variant="ghost"
                       size="icon"
@@ -209,7 +227,7 @@ export default function Header() {
                       className="ml-1 min-w-11 min-h-11"
                     >
                       <X className="h-5 w-5" />
-                    </Button>
+                    </Button>}
                   </form>
                   
                   {/* Autocomplete suggestions */}
@@ -260,10 +278,13 @@ export default function Header() {
                   <Search className="h-5 w-5" />
                 </Button>
               )}
+              {designPilot && !searchOpen && <Button type="button" variant="ghost" size="icon" aria-label="Открыть поиск" className="hp-p4-search-trigger min-w-11 min-h-11" onClick={() => setSearchOpen(true)}><Search size={21} /></Button>}
             </div>
+            {designPilot && <ThemeControl />}
+            {designPilot && <Button type="button" variant="ghost" size="icon" aria-label={mobileMenuOpen ? 'Скрыть разделы сайта' : 'Открыть разделы сайта'} aria-expanded={mobileMenuOpen} className="hp-p4-mobile-menu min-w-11 min-h-11" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>{mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}</Button>}
 
             {/* Mobile menu button */}
-            <Button
+            {!designPilot && <Button
               variant="ghost"
               size="icon"
               aria-label={mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
@@ -272,12 +293,12 @@ export default function Header() {
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </Button>
+            </Button>}
           </div>
         </div>
 
         {/* Mobile Navigation */}
-        {mobileMenuOpen && (
+        {mobileMenuOpen && !designPilot && (
           <div className="lg:hidden py-4 border-t">
             <nav className="flex flex-col gap-1">
               {navigation.map((item) => (

@@ -1,0 +1,41 @@
+{
+  "captured": "2026-11-08",
+  "source_head": "4a99ce266a41c5721c2cc3b3665c1cbcdb18d1b9 plus pilot changes",
+  "source": "http://127.0.0.1:3104",
+  "data_sha256": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8",
+  "height": 900,
+  "device_scale_factor": 1,
+  "browser": "Chrome via Playwright, authorized by user",
+  "files": [
+    {
+      "file": "home-1440-light.png",
+      "sha256": "aad105db85e44d35bcc1ddfb08db58a62c19db3c0e6a0db6f4f72983bcafb8d2",
+      "bytes": 105451
+    },
+    {
+      "file": "team-1440-light.png",
+      "sha256": "e231460d8eb58f00237f831e88911dcfeb7428cf8c9e8fc6c2a7acecbed9af0c",
+      "bytes": 136528
+    },
+    {
+      "file": "person-1440-light.png",
+      "sha256": "b59b58597f2cc40c3f053feb5c07665cf9690c7320c7071caa178528672839ea",
+      "bytes": 163738
+    },
+    {
+      "file": "season-1440-dark.png",
+      "sha256": "87646d30a07993430c9264d840096c5a9fbc7fef9ef8e53dc806bbf90f5fc870",
+      "bytes": 117299
+    },
+    {
+      "file": "team-390-dark.png",
+      "sha256": "431f62dc9231585b51e646f7c2549867ae9a3205daeb652787485c3f6ab96115",
+      "bytes": 74831
+    },
+    {
+      "file": "team-390-dark-scrolled.png",
+      "sha256": "e87a97cc05738caaf7405879d8b8590ceffc1caf9ebc78b5cd734b1dea3d4314",
+      "bytes": 61820
+    }
+  ]
+}

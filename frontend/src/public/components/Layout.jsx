@@ -3,11 +3,21 @@ import { Outlet } from 'react-router-dom';
 import Header from './Header';
 import { useHtmlPilotNavigation } from '../utils/htmlPilot';
 import Footer from './Footer';
+import { DesignPilotFrame, DesignPilotProvider, useDesignPilot } from '../design-p4/DesignPilot';
 
 const CorrectionSuggestionButton = React.lazy(() => import('./CorrectionSuggestionButton'));
 
-export default function Layout() {
+function PublicShell() {
   useHtmlPilotNavigation();
+  const { enabled } = useDesignPilot();
+  if (enabled) return (
+    <DesignPilotFrame
+      header={<Header designPilot />}
+      correction={<Suspense fallback={null}><CorrectionSuggestionButton /></Suspense>}
+    >
+      <Outlet />
+    </DesignPilotFrame>
+  );
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Header />
@@ -20,4 +30,8 @@ export default function Layout() {
       <Footer />
     </div>
   );
+}
+
+export default function Layout() {
+  return <DesignPilotProvider><PublicShell /></DesignPilotProvider>;
 }

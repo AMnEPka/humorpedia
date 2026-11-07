@@ -1,0 +1,102 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Monitor, Moon, Sun } from 'lucide-react';
+import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY, browserStorage, designChoice, readStorage, validTheme, writeStorage } from './pilotPreferences';
+import PageToc from './PageToc';
+import './DesignPilot.css';
+
+const noop = () => {};
+const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop });
+export const useDesignPilot = () => useContext(PilotContext);
+
+export function DesignPilotProvider({ children }) {
+  const location = useLocation();
+  const pageKey = location.pathname + location.search;
+  const enabled = designChoice(location.search, readStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY));
+  const [themeChoice, setChoice] = useState(() => validTheme(readStorage(browserStorage('localStorage'), THEME_STORAGE_KEY)));
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia?.('(prefers-color-scheme: dark)').matches || false);
+  const [toc, setToc] = useState({ items: [], pageKey: '' });
+
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('design');
+    if (requested === 'p4') writeStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY, 'p4');
+    if (requested === 'off' || requested === 'classic') writeStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY, null);
+  }, [location.search]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!media) return undefined;
+    const update = event => setSystemDark(event.matches);
+    if (media.addEventListener) media.addEventListener('change', update);
+    else media.addListener?.(update);
+    return () => {
+      if (media.removeEventListener) media.removeEventListener('change', update);
+      else media.removeListener?.(update);
+    };
+  }, []);
+
+  const value = useMemo(() => ({
+    enabled,
+    theme: themeChoice === 'system' ? (systemDark ? 'dark' : 'light') : themeChoice,
+    themeChoice,
+    setThemeChoice: choice => {
+      const next = validTheme(choice);
+      setChoice(next);
+      writeStorage(browserStorage('localStorage'), THEME_STORAGE_KEY, next);
+    },
+    pageKey,
+    toc: toc.pageKey === pageKey && !/^\/(?:$|news(?:\/|$)|quizzes(?:\/|$))/.test(location.pathname) ? toc.items : [],
+    registerToc: setToc,
+  }), [enabled, themeChoice, systemDark, pageKey, toc, location.pathname]);
+
+  return <PilotContext.Provider value={value}>{children}</PilotContext.Provider>;
+}
+
+export function usePageToc(items, { disabled = false } = {}) {
+  const { enabled, pageKey, registerToc } = useDesignPilot();
+  useEffect(() => {
+    if (!enabled || disabled) return undefined;
+    registerToc({ items, pageKey });
+    return () => registerToc(previous => previous.pageKey === pageKey ? { items: [], pageKey: '' } : previous);
+  }, [enabled, pageKey, registerToc, items, disabled]);
+}
+
+export function PilotLogo() {
+  const { theme } = useDesignPilot();
+  return <span className={`hp-p4-logo${theme === 'dark' ? ' hp-p4-logo--orange' : ''}`}>
+    <img src="/design-p4/logo.svg" alt="Humorpedia — энциклопедия юмора" width="236" height="48" />
+  </span>;
+}
+
+export function ThemeControl() {
+  const { themeChoice, setThemeChoice } = useDesignPilot();
+  const Icon = themeChoice === 'system' ? Monitor : themeChoice === 'dark' ? Moon : Sun;
+  return <label className="hp-p4-theme" title="Тема оформления">
+    <Icon size={19} aria-hidden="true" />
+    <select aria-label="Тема оформления" value={themeChoice} onChange={event => setThemeChoice(event.target.value)}>
+      <option value="system">Как на устройстве</option>
+      <option value="light">Светлая</option>
+      <option value="dark">Тёмная</option>
+    </select>
+  </label>;
+}
+
+export function DesignPilotFrame({ children, header, footer, correction }) {
+  const { enabled, theme, toc, pageKey } = useDesignPilot();
+  const wrapperRef = useRef(null);
+  if (!enabled) return <>{header}{children}{correction}{footer}</>;
+  return <div ref={wrapperRef} className="hp-p4" data-theme={theme}>
+    <a href="#hp-p4-main" className="hp-p4-skip">Перейти к содержанию</a>
+    {header}
+    <div className={`hp-p4-body${toc.length ? ' hp-p4-body--with-toc' : ''}`}>
+      {toc.length > 0 && <PageToc key={pageKey} items={toc} />}
+      <main id="hp-p4-main" className="hp-p4-content" tabIndex={-1}>{children}</main>
+    </div>
+    {correction}
+    {footer === undefined ? <footer className="hp-p4-footer">
+      <Link to="/" aria-label="На главную"><PilotLogo /></Link>
+      <p>Энциклопедия российского юмора и КВН</p>
+      <nav aria-label="Информация"><Link to="/articles/support">Поддержать проект</Link><Link to="/contacts">Контакты</Link><Link to="/policy">Конфиденциальность</Link></nav>
+    </footer> : footer}
+  </div>;
+}

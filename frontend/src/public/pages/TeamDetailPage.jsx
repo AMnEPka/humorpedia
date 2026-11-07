@@ -21,6 +21,7 @@ import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { sharePage } from '../utils/share';
+import { useDesignPilot, usePageToc } from '../design-p4/DesignPilot';
 import TeamProjects, {
   TEAM_PROJECTS_TITLE,
   hasManualTeamProjects,
@@ -51,7 +52,19 @@ function teamMembersFromPreviewRelations(relations = []) {
 // Старый модуль «Список игр команды» (HTML-таблица из season_data) — вместо него блок «Телевизионные лиги КВН»
 const isGamesTableModule = (m) => m.type === 'text_block' && (m.data?.title || '').trim().toLowerCase().startsWith('список игр команды');
 
-export function teamTocItems(modules = [], mode = 'auto', projectsVisible = false) {
+function TeamFacts({ entries }) {
+  return <Card className="hp-p4-team-facts">
+    <CardHeader><CardTitle className="flex items-center gap-2"><Trophy className="h-5 w-5" /> Информация</CardTitle></CardHeader>
+    <CardContent className="p-4 pt-0"><table className="w-full text-sm border-collapse border border-gray-200"><tbody>
+      {entries.map(([key, value], index) => <tr key={key} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+        <td className="py-2 pr-4 pl-2 text-gray-600 font-medium border-r border-gray-200">{key === 'city' ? 'Город' : key}</td>
+        <td className="py-2 pl-2" dangerouslySetInnerHTML={{ __html: value }} />
+      </tr>)}
+    </tbody></table></CardContent>
+  </Card>;
+}
+
+export function teamTocItems(modules = [], mode = 'auto', projectsVisible = false, includeTimelines = false, { replacedRosterIds, firstRosterId } = {}) {
   const effectiveMode = mode === 'auto' ? 'sections' : mode;
   if (effectiveMode === 'timeline') {
     const timelineModule = modules.find(m => m.type === 'timeline');
@@ -66,6 +79,11 @@ export function teamTocItems(modules = [], mode = 'auto', projectsVisible = fals
   const items = [];
   let projectsAdded = false;
   for (const module of modules) {
+    if (replacedRosterIds?.has(module.id) && module.id !== firstRosterId) continue;
+    if (includeTimelines && module.type === 'timeline') {
+      items.push({ id: `p4-team-timeline-${module.id}`, label: module.data?.title || 'Хронология', icon: 'timeline' });
+      continue;
+    }
     if (isTeamProjectsModule(module)) {
       if (projectsVisible && !projectsAdded) {
         items.push({
@@ -105,7 +123,7 @@ function TableOfContents({ modules, mode = 'auto', projectsVisible = false }) {
   if (items.length === 0) return null;
 
   return (
-    <Card>
+    <Card className="hp-p4-legacy-toc">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg flex items-center gap-2">
           <List className="h-5 w-5" /> Оглавление
@@ -130,6 +148,8 @@ function TableOfContents({ modules, mode = 'auto', projectsVisible = false }) {
 
 // Команда КВН (/kvn/teams/:slug) или команда шоу (/shows/{шоу}/teams/{slug} — showTeamPath из ShowDetailPage)
 export default function TeamDetailPage({ showTeamPath = null, preview = false, previewDocument = null, previewRelations = EMPTY_PREVIEW_RELATIONS }) {
+  const { enabled: pilotEnabled } = useDesignPilot();
+  const designPilot = pilotEnabled && !preview;
   const { slug } = useParams();
   const [team, setTeam] = useState(previewDocument);
   const [members, setMembers] = useState(null);
@@ -221,6 +241,11 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
     return new Set(blocks.map(b => b.module_id));
   }, [members]);
   const firstRosterId = contentModules.find(m => replacedRosterIds.has(m.id))?.id;
+  const designToc = useMemo(() => [
+    ...(team?.history ? [{ id: 'p4-team-history', label: 'История', icon: 'history' }] : []),
+    ...teamTocItems(contentModules, 'sections', projectsVisible, true, { replacedRosterIds, firstRosterId }),
+  ], [team?.history, contentModules, projectsVisible, replacedRosterIds, firstRosterId]);
+  usePageToc(designToc, { disabled: preview || loading || !!error });
 
   const cityValue = team?.city || team?.facts?.['Город'] || team?.facts?.city || '';
 
@@ -288,7 +313,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
       </nav>
 
       {/* Hero */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white mb-8">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white mb-8 hp-p4-team-summary">
         <div className="flex flex-col md:flex-row items-center gap-8">
           {/* Logo/Photo - рендерится если есть модуль poster_photo */}
           {sidebarModules.find(m => m.type === 'poster_photo') && (
@@ -317,6 +342,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
                 <span>{cityValue}</span>
               </div>
             )}
+            {designPilot && team.seo?.meta_description && <p className="hp-p4-team-intro">{team.seo.meta_description}</p>}
             {/* Tags - рендерятся если есть модуль tags_cloud */}
             {sidebarModules.find(m => m.type === 'tags_cloud') && team.tags?.length > 0 && (
               <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
@@ -329,38 +355,19 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
               </div>
             )}
           </div>
+          {designPilot && sidebarModules.some(module => module.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />}
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      {designPilot && <RatingCard entityType="team" entityId={team._id || team.id} className="hp-p4-rating" />}
+
+      <div className="grid lg:grid-cols-3 gap-8 hp-p4-team-grid">
         {/* Sidebar */}
-        <div className="lg:col-span-1 space-y-6 min-w-0">
-          {!preview && <RatingCard entityType="team" entityId={team._id || team.id} />}
+        <div className="lg:col-span-1 space-y-6 min-w-0 hp-p4-team-side">
+          {!preview && !designPilot && <RatingCard entityType="team" entityId={team._id || team.id} />}
 
           {/* Facts Table - рендерится если есть модуль facts_table */}
-          {sidebarModules.find(m => m.type === 'facts_table') && factEntries.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5" /> Информация
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <table className="w-full text-sm border-collapse border border-gray-200">
-                  <tbody>
-                    {factEntries.map(([key, value], i) => {
-                      const displayKey = key === 'city' ? 'Город' : key;
-                      return (
-                      <tr key={i} className={`border-b border-gray-200 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-                        <td className="py-2 pr-4 pl-2 text-gray-600 font-medium border-r border-gray-200">{displayKey}</td>
-                        <td className="py-2 pl-2" dangerouslySetInnerHTML={{ __html: value }} />
-                      </tr>
-                    )})}
-                  </tbody>
-                </table>
-              </CardContent>
-            </Card>
-          )}
+          {!designPilot && sidebarModules.find(m => m.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />}
 
           {/* Та же команда в других шоу (related_team_ids) */}
           {team.related_teams?.length > 0 && (
@@ -506,11 +513,11 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
         </div>
 
         {/* Main content */}
-        <div className="lg:col-span-2 space-y-6 min-w-0">
+        <div className="lg:col-span-2 space-y-6 min-w-0 hp-p4-team-main">
           {/* History/Bio */}
           {team.history && (
             <>
-              <Card>
+              <Card id="p4-team-history">
                 <CardHeader>
                   <CardTitle>История</CardTitle>
                 </CardHeader>
@@ -624,7 +631,7 @@ export function ModuleRenderer({ module }) {
     case 'timeline':
       const timelineEvents = module.data?.events || module.data?.items || [];
       return (
-        <Card>
+        <Card id={`p4-team-timeline-${module.id}`}>
           <CardHeader>
             <CardTitle>{module.data?.title || 'Хронология'}</CardTitle>
           </CardHeader>

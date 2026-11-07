@@ -1,21 +1,35 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowRight, Sparkles, Loader2, FileText, GraduationCap, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import publicApi from '../utils/api';
 import NewsCard from '../components/NewsCard';
 import ArticleCard from '../components/ArticleCard';
+import { useDesignPilot } from '../design-p4/DesignPilot';
 
 export default function HomePage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [news, setNews] = useState([]);
   const [articles, setArticles] = useState([]);
   const [randomArticle, setRandomArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
+  const [pilotRandom, setPilotRandom] = useState(null);
+  const [pilotQuiz, setPilotQuiz] = useState(null);
+  const [pilotArticles, setPilotArticles] = useState([]);
 
   usePublicPageReady({loading, error: metadataError});
+
+  useEffect(() => {
+    if (!designPilot) return undefined;
+    let active = true;
+    publicApi.getRandomContent('person').then(({ data }) => { if (active && data?.slug) setPilotRandom(data); }).catch(() => {});
+    publicApi.getRandomContent('quiz').then(({ data }) => { if (active && data?.slug) setPilotQuiz(data); }).catch(() => {});
+    publicApi.getArticles({ limit: 6, sort: '-published_at' }).then(({ data }) => { if (active) setPilotArticles(data.items || []); }).catch(() => {});
+    return () => { active = false; };
+  }, [designPilot]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -51,6 +65,34 @@ export default function HomePage() {
       </div>
     );
   }
+
+  if (designPilot) return <div>
+    <div className="hp-p4-home-title"><h1>Энциклопедия юмора</h1><p>Люди, команды, шоу и история КВН</p></div>
+    <div className="hp-p4-home-grid">
+      <section aria-labelledby="p4-home-news"><h2 id="p4-home-news">Новости и статьи</h2>
+        <ul className="hp-p4-news-list">{[
+          ...news.slice(0, 3).map(item => ({ ...item, type: 'news', label: 'Новость' })),
+          ...pilotArticles.slice(0, 3).map(item => ({ ...item, type: 'articles', label: 'Статья' })),
+        ].sort((left, right) => (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)).map(item => <li key={`${item.type}-${item.id || item.slug}`}>
+          <Link to={`/${item.type}/${item.slug}`}><FileText size={21} aria-hidden="true" /><strong><span className="hp-p4-feed-type">{item.label}</span>{item.title}</strong>
+            {item.published_at && <time dateTime={item.published_at}>{new Date(item.published_at).toLocaleDateString('ru-RU')}</time>}
+          </Link>
+        </li>)}</ul><Link to="/news">Все новости <ArrowRight size={15} className="inline" aria-hidden="true" /></Link>
+      </section>
+      <div>
+        {pilotQuiz && <section className="hp-p4-feature" aria-labelledby="p4-home-quiz"><GraduationCap size={27} aria-hidden="true" /><h2 id="p4-home-quiz">Случайный квиз</h2><h3>{pilotQuiz.title}</h3>
+          <p>{pilotQuiz.description || 'Проверить знания о юморе и КВН'}</p><Link to={`/quizzes/${pilotQuiz.slug}`} className="hp-p4-action">Начать квиз</Link>
+        </section>}
+        {pilotRandom && <section className="hp-p4-feature" aria-labelledby="p4-home-random"><Shuffle size={25} aria-hidden="true" /><h2 id="p4-home-random">Случайная страница</h2><h3><Link to={`/people/${pilotRandom.slug}`}>{pilotRandom.title}</Link></h3>
+          <p>{pilotRandom.seo?.meta_description || pilotRandom.bio?.occupation?.join(', ')}</p><Link to={`/people/${pilotRandom.slug}`} className="hp-p4-action">Открыть страницу</Link>
+        </section>}
+      </div>
+    </div>
+    <section className="hp-p4-home-section" aria-labelledby="p4-home-articles"><h2 id="p4-home-articles">Из энциклопедии</h2><div className="hp-p4-article-links">
+      {articles.slice(0, 4).map(article => <Link key={article.id || article.slug} to={`/articles/${article.slug}`}>{article.title}</Link>)}
+    </div></section>
+    {randomArticle && <section className="hp-p4-home-section"><h2>Случайная статья</h2><Link to={`/articles/${randomArticle.slug}`}>{randomArticle.title} <ArrowRight size={16} className="inline" aria-hidden="true" /></Link></section>}
+  </div>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
