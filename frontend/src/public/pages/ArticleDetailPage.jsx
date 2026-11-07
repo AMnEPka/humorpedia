@@ -16,13 +16,13 @@ import RatingCard from '../components/RatingCard';
 
 export default function ArticleDetailPage() {
   const { slug } = useParams();
-  const { pathname, key: navigationKey } = useLocation();
+  const { pathname, search, key: navigationKey } = useLocation();
   const pilot = isHtmlPilotEnabled();
-  const pilotPathname = pilot ? pathname : null;
+  const pilotPathname = pilot ? pathname + search : null;
   const pilotNavigationKey = pilot ? navigationKey : null;
   const [pilotResult, setPilotResult] = useState(null);
   useHtmlPilotReady(pilotResult);
-  const pilotWaiting = pilot && !isHtmlPilotResultCurrent(pilotResult, pathname, navigationKey);
+  const pilotWaiting = pilot && !isHtmlPilotResultCurrent(pilotResult, pilotPathname, navigationKey);
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

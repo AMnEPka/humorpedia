@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Loader2, Clock, MessageCircle, Share2 } from 'lucide-react';
@@ -18,6 +19,8 @@ export default function NewsDetailPage() {
   const [error, setError] = useState('');
 
   usePageTitle(news?.title || (loading ? 'Новость' : (error ? 'Новость не найдена' : 'Новость')));
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     const fetchNews = async () => {

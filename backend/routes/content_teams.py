@@ -269,6 +269,8 @@ def _is_games_table_module(m: dict) -> bool:
         return False
     data = m.get("data") or {}
     title = (data.get("title") or m.get("title") or "").strip().lower()
+    if title == "архивные результаты":
+        return False
     if title.startswith(GAMES_TABLE_TITLE.lower()):
         return True
     content = (data.get("content") or "").lower()

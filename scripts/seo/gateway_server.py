@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 sys.path.insert(0, "/app")  # Release source; harness mounts fixtures only.
 from pymongo import monitoring
-from server import app
+from server import app, media_dir as native_media_dir
 from utils.database import get_db, close_db
 from services.views_counter import views_counter
 from starlette.responses import JSONResponse, Response
@@ -59,6 +59,12 @@ async def owned(application):
                 await db[kind].insert_one({"_id":slug,"slug":slug,"title":f"Fixture {kind} {kib} KiB",
                     "status":"published","modules":[{"type":"text_block","data":{"content":f"<p>{text}</p>"}}]})
         await seed_react_records(db)
+        families=json.loads((ROOT/"backend/tests/fixtures/public_families.json").read_text(encoding="utf-8"))
+        for kind, records in families.items():
+            await db[kind].insert_many(deepcopy(records))
+        gallery=Path(native_media_dir)/"imported/assets/gallery/1"
+        gallery.mkdir(parents=True,exist_ok=True)
+        (gallery/"public-family.png").write_bytes(PNG)
         await db.people.update_one({"_id":"person-alpha"},{"$push":{"old_urls":{"$each":["/old&name","/old/alpha"]}}})
         await db.people.update_one({"slug":"private"},{"$set":{"old_urls":["/old/private"]}})
         await db.seasons.insert_one({"_id":"gateway-season","title":"CAS","slug":"gateway-season","updated_at":"v1","stages":[]})
@@ -102,7 +108,7 @@ async def control(request):
     elif action!="flush":
         return JSONResponse({"detail":"Unknown action"},status_code=400)
     await views_counter.flush()
-    views={kind:{doc["_id"]:doc.get("views",0) for doc in await db[kind].find({},{"views":1}).to_list(None)} for kind in ("people","articles")}
+    views={kind:{doc["_id"]:doc.get("views",0) for doc in await db[kind].find({},{"views":1}).to_list(None)} for kind in ("people","articles","news","teams","shows","quizzes","cities","kvn","sections")}
     return JSONResponse({"views":views,"run_id":run_id})
 
 for route in (

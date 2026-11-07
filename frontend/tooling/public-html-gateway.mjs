@@ -33,28 +33,22 @@ export function renderGatewayConfigs({releaseId, backendOrigin}) {
     location ~* ^/(api|media|images|uploads)(/|$) {
       ${proxy} proxy_pass ${backendOrigin};
     }
+    location ^~ /assets/gallery/ { ${headers('public, max-age=86400')} ${proxy} proxy_pass ${backendOrigin}; }
     location = /healthz { default_type application/json; return 200 '{"status":"ok"}'; }
     ${enabled ? `location ~ ^/(people|articles)/[^/]+/?$ {
       ${headers('no-store')} ${proxy} proxy_pass ${backendOrigin};
     }
     location = /robots.txt { ${headers('no-store')} ${proxy} proxy_pass ${backendOrigin}; }
     location = /sitemap.xml { ${headers('no-store')} ${proxy} proxy_pass ${backendOrigin}; }
-    location ~* ^/(admin|preview)(/|$) { ${headers('no-cache')} try_files $uri /index.html; }
+    location ~* ^/(admin|preview)(/|$) { ${headers('no-cache')} try_files $uri @admin_spa; }
+    location @admin_spa { ${headers('no-cache')} try_files /index.html =404; }
     location ^~ /assets/ { ${headers('public, max-age=31536000, immutable')} try_files $uri =404; }
     location ~* \\.(js|css|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|map|json|txt|xml)$ { ${headers('no-cache')} try_files $uri =404; }
-    location / { ${headers('no-cache')} try_files $uri $uri/ @legacy; }
-    location @legacy {
-      ${headers('no-store')}
-      proxy_set_header Host $http_host;
-      proxy_set_header X-Forwarded-For $remote_addr;
-      proxy_set_header X-Humorpedia-Release "${releaseId}";
-      proxy_set_header X-Humorpedia-Original-URI $request_uri;
-      proxy_intercept_errors on;
-      error_page 418 = @spa;
+    location / {
+      ${headers('no-store')} ${proxy}
       rewrite ^ /_internal/public-html/dispatch break;
       proxy_pass ${backendOrigin};
-    }
-    location @spa { ${headers('no-cache')} try_files /index.html =404; }`
+    }`
       : 'location / { try_files $uri $uri/ /index.html; }'}
 }\n`;
   }

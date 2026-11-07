@@ -134,7 +134,7 @@ async function main(){
    console.log('CHECK',mode,runId);
    created.add(r.containers.checker);
    await command(['run','--rm','--name',r.containers.checker,...label,'--network','container:'+r.containers.gateway,
-    '--ipc','host','--mount','type=bind,src='+root+',dst=/work',
+    '--ipc','host','--mount','type=bind,src='+root+',dst=/work,readonly',
     '--mount','type=bind,src='+tools+',dst=/tools/node_modules,readonly',
     '--mount','type=bind,src='+out+',dst=/artifacts','-w','/work',
     '-e','NODE_PATH=/tools/node_modules','-e','HTML_GATEWAY_RUN_ID='+runId,'-e','HTML_PILOT_RUN_ID='+runId,

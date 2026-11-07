@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { MapPin, Loader2, ArrowLeft, Users, UsersRound } from 'lucide-react';
@@ -30,6 +31,8 @@ export default function CityDetailPage() {
   const [error, setError] = useState(null);
 
   usePageTitle((city?.name || city?.title) || (loading ? 'Город' : (error ? 'Город не найден' : 'Город')));
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     const fetchCity = async () => {

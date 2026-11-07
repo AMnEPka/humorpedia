@@ -50,6 +50,8 @@ jobs:
       DATABASE_INTEGRATION: '1'
       PERFORMANCE_INTEGRATION: '1'
       HTML_PILOT_INTEGRATION: '1'
+      SOURCE_IMPORT_INTEGRATION: '1'
+      SHOW_EPISODE_INTEGRATION: '1'
     defaults:
       run:
         working-directory: backend
@@ -69,9 +71,10 @@ jobs:
       - run: >-
           pytest -q tests/test_page_package_import.py tests/test_page_package_concurrency.py
           tests/test_page_package_recovery.py tests/test_workflow_recovery_integration.py
-          tests/test_season_write_integration.py tests/test_readiness_integration.py
+          tests/test_season_write_integration.py tests/test_kvn_page_format_integration.py tests/test_readiness_integration.py
           tests/test_database_integration.py tests/test_performance_indexes.py
-          tests/test_html_pilot_integration.py -rs
+          tests/test_html_pilot_integration.py tests/test_editorial_imports.py
+          tests/test_zhaba_import.py tests/test_show_episodes_integration.py -rs
       - run: python -m unittest discover -s ../scripts/vps-test -p test_restore_files.py
       - name: Remove disposable MongoDB
         if: always()

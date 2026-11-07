@@ -330,6 +330,7 @@ async def create_indexes(db):
         await create_recommendation_indexes(_ensure_index, db)
         await create_membership_indexes(_ensure_index, db)
         await create_show_appearance_indexes(_ensure_index, db)
+        await _ensure_index(db.show_episodes, [('archive_key', 1), ('status', 1), ('episode_number', -1), ('_id', 1)])
         
         if _index_failures:
             logger.warning(f"MongoDB indexes: {len(_index_failures)} not created: {_index_failures}")
@@ -396,6 +397,7 @@ from routes.redirects import router as redirects_router
 from routes.competitions import router as competitions_router
 from routes.memberships import router as memberships_router
 from routes.show_appearances import router as show_appearances_router
+from routes.show_episodes import router as show_episodes_router
 from routes.recommendations import router as recommendations_router
 from routes.polls import router as polls_router
 from routes.ratings import router as ratings_router
@@ -430,6 +432,7 @@ api_router.include_router(redirects_router)
 api_router.include_router(competitions_router)
 api_router.include_router(memberships_router)
 api_router.include_router(show_appearances_router)
+api_router.include_router(show_episodes_router)
 api_router.include_router(recommendations_router)
 api_router.include_router(polls_router)
 api_router.include_router(ratings_router)
@@ -554,6 +557,10 @@ for media_dir in (Path("/app/media"), Path("/app/frontend/public/media")):
     if media_dir.exists():
         app.mount("/media", MediaStaticFiles(directory=str(media_dir)), name="media")
         break
+
+# The old public gallery namespace is narrower than Vite's /assets namespace.
+from routes.legacy_gallery import register_legacy_gallery
+register_legacy_gallery(app, media_dir)
 
 # Картинки сайта из docker volume images_volume: /images/kvn-team/maximum.jpg
 images_dir = Path("/app/images")

@@ -398,6 +398,7 @@ export default function KVNEditPage() {
     setError(''); setSuccess(''); setSaving(true);
     try {
       const dataToSend = {};
+      if (kvn.page_format === 'modules') dataToSend.page_format = kvn.page_format;
       
       if (kvn.title !== undefined) dataToSend.title = kvn.title;
       if (kvn.slug !== undefined) dataToSend.slug = kvn.slug;
@@ -799,7 +800,7 @@ export default function KVNEditPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>Данные сезона</CardTitle>
-                {!kvn.season_data && seasonLoadState !== 'missing' && seasonLoadState !== 'load_error' && (
+                {kvn.page_format !== 'modules' && !kvn.season_data && seasonLoadState !== 'missing' && seasonLoadState !== 'load_error' && (
                   <Button 
                     onClick={() => {
                       const newSeasonData = {
@@ -823,7 +824,9 @@ export default function KVNEditPage() {
               </div>
             </CardHeader>
             <CardContent>
-              {seasonLoadState === 'missing' ? (
+              {kvn.page_format === 'modules' ? (
+                <p className="text-sm text-muted-foreground">Страница использует модули.</p>
+              ) : seasonLoadState === 'missing' ? (
                 <p className="text-sm text-destructive">Канонический сезон для этой страницы не найден. Редактирование старых season_data заблокировано.</p>
               ) : seasonLoadState === 'load_error' ? (
                 <p className="text-sm text-destructive">Не удалось загрузить канонический сезон. Повторите загрузку страницы.</p>

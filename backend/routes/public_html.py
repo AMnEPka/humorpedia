@@ -1,11 +1,12 @@
 """Optional native HTML registration. The existing application owns every writer."""
 import logging
+from dataclasses import asdict, replace
 from urllib.parse import unquote
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from services.public_html import load_html_page
 from services.html_react_shell import render_react_shell
-from services.public_html_dispatch import metadata_options, resolve_legacy_html
+from services.public_html_dispatch import metadata_options, resolve_legacy_html, resolve_public_html
 from services.public_html_release import load_html_release, ReleaseError
 from routes.html_pilot import error_response
 from services.search_discovery import render_robots, render_sitemap, SitemapError
@@ -50,7 +51,9 @@ def register_public_html(app: FastAPI, settings) -> None:
                 legacy = await resolve_legacy_html(raw, settings=settings)
                 return response(legacy.page, redirect=True) if legacy.kind == "redirect" else error_response(
                     503 if legacy.kind == "unavailable" else 404)
-            return response(page, redirect=request.url.path != unquote(page.canonical_path))
+            raw_path = request.scope.get("raw_path", request.url.path.encode()).decode("ascii")
+            requested = raw_path + ("?" + request.url.query if request.url.query else "")
+            return response(replace(page, requested_path=requested), redirect=request.url.path != unquote(page.canonical_path))
         except Exception:
             logger.exception("Public HTML read failed")
             return error_response(503)
@@ -80,11 +83,11 @@ def register_public_html(app: FastAPI, settings) -> None:
     async def dispatch(request: Request):
         if not matching(request):
             return error_response(503)
-        result = await resolve_legacy_html(request.headers.get("X-Humorpedia-Original-URI", ""), settings=settings)
-        if result.kind == "redirect":
-            result_response = response(result.page, redirect=True)
+        result = await resolve_public_html(request.headers.get("X-Humorpedia-Original-URI", ""), settings=settings)
+        if result.kind in {"page", "redirect"}:
+            result_response = response(result.page, redirect=result.kind == "redirect")
         elif result.kind == "no_match":
-            result_response = Response(status_code=418, headers={"Cache-Control":"no-store"})
+            result_response = error_response(404)
         else:
             result_response = error_response(404 if result.kind == "known_unavailable" else 503)
         if request.method == "HEAD":
@@ -95,8 +98,9 @@ def register_public_html(app: FastAPI, settings) -> None:
     async def robots(request: Request):
         if not matching(request):
             return error_response(503)
-        return Response("" if request.method == "HEAD" else render_robots(settings),
-            media_type="text/plain; charset=utf-8", headers={"Cache-Control":"no-store"})
+        result = Response(render_robots(settings), media_type="text/plain; charset=utf-8", headers={"Cache-Control":"no-store"})
+        if request.method == "HEAD": result.body = b""
+        return result
 
     @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
     async def sitemap(request: Request):
@@ -105,10 +109,33 @@ def register_public_html(app: FastAPI, settings) -> None:
         try:
             # Closed crawl never touches Mongo.
             data = await render_sitemap(await get_db() if settings.indexing_enabled else None, settings=settings)
-            return Response(b"" if request.method == "HEAD" else data, media_type="application/xml; charset=utf-8",
-                headers={"Cache-Control":"no-store"})
+            result = Response(data, media_type="application/xml; charset=utf-8", headers={"Cache-Control":"no-store"})
+            if request.method == "HEAD": result.body = b""
+            return result
         except Exception:
             logger.exception("Sitemap unavailable")
             return error_response(503)
+
+    @router.get("/api/public-page-metadata", include_in_schema=False)
+    async def public_metadata(request: Request, path: str):
+        if not matching(request):
+            return JSONResponse({"status": "network_error"}, status_code=503, headers={"Cache-Control": "no-store"})
+        result = await resolve_public_html(path, settings=settings)
+        if result.kind in {"page", "redirect"}:
+            return JSONResponse({"status": "ready", "metadata": asdict(result.page.metadata), "canonical_path": result.page.canonical_path}, headers={"Cache-Control": "no-store"})
+        status = 503 if result.kind == "unavailable" else 404
+        return JSONResponse({"status": "network_error" if status == 503 else "not_found"}, status_code=status, headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex,follow"})
+
+    @router.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    async def public_route(path: str, request: Request):
+        if not matching(request):
+            result = error_response(503)
+        else:
+            raw = request.scope.get("raw_path", request.url.path.encode()).decode("ascii")
+            uri = raw + ("?" + request.url.query if request.url.query else "")
+            resolved = await resolve_public_html(uri, settings=settings)
+            result = response(resolved.page, redirect=resolved.kind == "redirect") if resolved.kind in {"page", "redirect"} else error_response(503 if resolved.kind == "unavailable" else 404)
+        if request.method == "HEAD": result.body = b""
+        return result
 
     app.include_router(router)

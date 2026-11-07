@@ -720,6 +720,11 @@ async def sync_from_kvn_page(
     db, page: dict, lookup: Optional[TeamLookup] = None, people: Optional[PersonLookup] = None
 ) -> Optional[dict]:
     """Initialize a missing canonical season from legacy data; never overwrite an existing one."""
+    from services.kvn_page_format import is_modules_page, validate_modules_page
+
+    if is_modules_page(page):
+        await validate_modules_page(db, page)
+        return None
     page_id = str(page["_id"])
     season_id = stable_id("kvn-page", page_id)
     existing = await db.seasons.find_one({"_id": season_id})
@@ -744,7 +749,7 @@ async def sync_kvn_pages(db, query: Optional[dict] = None, *, bootstrap: bool = 
     lookup = await load_team_lookup(db)
     people = await load_person_lookup(db)
     stats = {"pages": 0, "seasons": 0, "skipped": 0, "errors": []}
-    base_query = {"season_data": {"$exists": True}}
+    base_query = {"$or": [{"season_data": {"$exists": True}}, {"page_format": "modules"}]}
     if query:
         base_query = {"$and": [base_query, query]}
     async for page in db.kvn.find(base_query):
@@ -752,6 +757,10 @@ async def sync_kvn_pages(db, query: Optional[dict] = None, *, bootstrap: bool = 
         try:
             season_id = stable_id("kvn-page", str(page["_id"]))
             existing = await db.seasons.find_one({"_id": season_id})
+            if existing is None:
+                existing = await db.seasons.find_one({"page_collection": "kvn", "page_id": str(page["_id"])})
+                if existing is not None:
+                    season_id = existing["_id"]
             if existing is not None:
                 if (existing.get("_projection")
                         and existing["_projection"].get("state") != "ready"):

@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { Mail, MapPin, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 
 export default function ContactsPage() {
+  usePublicPageReady();
   const handleSubmit = (e) => {
     e.preventDefault();
     // Handle form submission

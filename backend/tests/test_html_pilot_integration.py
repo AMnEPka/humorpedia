@@ -1,6 +1,7 @@
 """Opt-in driver/app test; owns a fresh UUID DB and never uses production data."""
 import asyncio
 import importlib.util
+from html.parser import HTMLParser
 import os
 from pathlib import Path
 import uuid
@@ -9,6 +10,38 @@ import pytest
 from bson import BSON
 
 pytestmark = pytest.mark.skipif(os.environ.get("HTML_PILOT_INTEGRATION") != "1", reason="Needs owned Mongo with HTML_PILOT_INTEGRATION=1")
+
+class VisibleBodyParser(HTMLParser):
+    """Independent rendered-text assertion: attributes are not visible notices."""
+    boundaries = {"p", "br", "div", "article", "section", "nav", "li", "h1", "h2", "h3", "h4", "tr", "th", "td"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_body, self.blocked, self.parts = False, [], []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "body": self.in_body = True
+        if not self.in_body: return
+        if tag in {"script", "style", "iframe", "template"}: self.blocked.append(tag)
+        elif not self.blocked and tag in self.boundaries: self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "body": self.in_body = False
+        if self.blocked:
+            if tag in self.blocked:
+                self.blocked = self.blocked[:len(self.blocked) - 1 - self.blocked[::-1].index(tag)]
+        elif self.in_body and tag in self.boundaries: self.parts.append(" ")
+
+    def handle_data(self, data):
+        if self.in_body and not self.blocked: self.parts.append(data)
+
+
+def visible_body_text(value):
+    parser = VisibleBodyParser()
+    parser.feed(value)
+    parser.close()
+    return " ".join("".join(parser.parts).split())
+
 
 def test_real_mongo_gets_preserve_documents_and_restart(monkeypatch):
     async def check():
@@ -38,17 +71,17 @@ def test_real_mongo_gets_preserve_documents_and_restart(monkeypatch):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url="http://test", cookies={"admin_token":"staff"}) as client:
                 person=await client.get("/people/alpha")
                 assert person.status_code==200
-                assert "Основной текст Альфы" in person.text and "Бета*" in person.text
-                assert "признан в РФ иностранным агентом" in person.text
+                assert "Основной текст Альфы" in visible_body_text(person.text) and "Бета*" in visible_body_text(person.text)
+                assert "признан в РФ иностранным агентом" in visible_body_text(person.text)
                 assert "HIDDEN_SECRET" not in person.text and "SIDEBAR_SECRET" not in person.text
                 assert "index,follow" == person.headers["x-robots-tag"]
                 article=await client.get("/articles/story")
-                assert article.status_code==200 and "Бете*" in article.text and "SCRIPT_SECRET" not in article.text
+                assert article.status_code==200 and "Бете*" in visible_body_text(article.text) and "SCRIPT_SECRET" not in article.text
                 legacy=(await client.get("/articles/legacy")).text
-                assert "Legacy text" in legacy and "Бета*" in legacy
-                assert legacy.count("признан в РФ иностранным агентом") == 1
+                assert "Legacy text" in visible_body_text(legacy) and "Бета*" in visible_body_text(legacy)
+                assert visible_body_text(legacy).count("признан в РФ иностранным агентом") == 1
                 notice=(await client.get("/articles/legacy-notice")).text
-                assert "Бета*" in notice and notice.count("признан в РФ иностранным агентом") == 1
+                assert "Бета*" in visible_body_text(notice) and visible_body_text(notice).count("признан в РФ иностранным агентом") == 1
                 assert "FALLBACK_SECRET" not in (await client.get("/articles/hidden-only")).text
                 for slug in ("draft","missing"):
                     response=await client.get("/people/"+slug)

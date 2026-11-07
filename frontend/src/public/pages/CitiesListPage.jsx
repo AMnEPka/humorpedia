@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MapPin, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -13,6 +14,7 @@ export default function CitiesListPage() {
   const [total, setTotal] = useState(0);
   const [availableLetters, setAvailableLetters] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [metadataError, setMetadataError] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const page = parseInt(searchParams.get('page') || '1');
@@ -21,9 +23,12 @@ export default function CitiesListPage() {
   const [search, setSearch] = useState(query);
   const limit = 24;
 
+  usePublicPageReady({loading, error: metadataError});
+
   useEffect(() => {
     const fetchCities = async () => {
       setLoading(true);
+    setMetadataError(null);
       try {
         const params = {
           skip: (page - 1) * limit,
@@ -39,6 +44,7 @@ export default function CitiesListPage() {
           setAvailableLetters(response.data.available_letters);
         }
       } catch (error) {
+        setMetadataError(error);
         console.error('Error fetching cities:', error);
       } finally {
         setLoading(false);

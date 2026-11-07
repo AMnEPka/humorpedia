@@ -2,6 +2,7 @@
 import asyncio
 import copy
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
@@ -333,3 +334,56 @@ def test_update_retries_slug_projection_when_team_already_has_requested_slug(mon
     run(content_teams.update_team("team-1", TeamUpdate(slug="new-slug")))
 
     assert sync_calls == [("new-slug", "new-slug", "team-1")]
+
+
+_ARCHIVED_GAMES_HTML = '<table><thead><tr><th>Год</th><th>Лига</th><th>Стадия</th><th>Результат</th></tr></thead><tbody><tr><td>2018</td><td>Высшая лига</td><td>Финал</td><td>2</td></tr></tbody></table>'
+
+
+@pytest.mark.parametrize("title,top_title,content,expected", [
+    ("Архивные результаты", None, _ARCHIVED_GAMES_HTML, False),
+    ("  АРХИВНЫЕ РЕЗУЛЬТАТЫ ", None, _ARCHIVED_GAMES_HTML, False),
+    (None, "Архивные результаты", _ARCHIVED_GAMES_HTML, False),
+    ("Список игр команды за 2018 год", None, "<p>Old generated list</p>", True),
+    (None, None, _ARCHIVED_GAMES_HTML, True),
+    ("Архивные результаты другой таблицы", None, _ARCHIVED_GAMES_HTML, True),
+    ("История команды", None, "<p>Ordinary history</p>", False),
+])
+def test_explicit_archival_results_survive_games_table_heuristic(title, top_title, content, expected):
+    module = {"id":"results", "type":"text_block", "order":0, "visible":True, "data":{"content":content}}
+    if title is not None: module["data"]["title"] = title
+    if top_title is not None: module["title"] = top_title
+    before = copy.deepcopy(module)
+    assert content_teams._is_games_table_module(module) is expected
+    assert content_teams._remove_team_games_tables([module]) == ([] if expected else [before])
+    assert module == before
+
+
+def test_team_self_healing_preserves_archival_results_and_still_removes_generated_games(monkeypatch):
+    archive = {"id":"archive-results", "type":"text_block", "order":6, "visible":True,
+               "data":{"title":"Архивные результаты", "content":_ARCHIVED_GAMES_HTML}}
+    systems = ["poster_photo", "facts_table", "rating_widget", "tags_cloud", "social_links"]
+    modules = [{"id":kind,"type":kind,"order":index,"visible":True,"data":{}} for index,kind in enumerate(systems)]
+    modules += [{"id":"intro","type":"text_block","order":5,"visible":True,"data":{"content":"<p>Team intro</p>"}},
+                copy.deepcopy(archive), {"id":"generated-games","type":"text_block","order":7,"visible":True,"data":{"content":_ARCHIVED_GAMES_HTML}}]
+    logo={"url":"/media/team.jpg","alt":"","caption":"","thumbnail":"/media/team.jpg"}
+    stored={"_id":"team-archive","slug":"archive-team","name":"Team","title":"Team","status":"published","show_id":None,
+            "facts":{"Город":"City","Год основания":"2010","Капитан":"Captain"},
+            "facts_order":["Город","Год основания","Капитан"],"modules":modules,"logo":logo,"primary_tag":"Team","tags":["Team"]}
+    writes=[]
+    async def update_one(query, update):
+        assert query == {"_id":"team-archive"}
+        writes.append(copy.deepcopy(update))
+        stored.update(copy.deepcopy(update["$set"]))
+    db=SimpleNamespace(teams=SimpleNamespace(update_one=update_one))
+    sync=AsyncMock()
+    monkeypatch.setattr(content_teams.tag_service,"sync_tags",sync)
+    first=run(content_teams._run_team_self_healing(copy.deepcopy(stored),db))
+    kept=next(module for module in stored["modules"] if module["id"]=="archive-results")
+    assert kept == archive
+    assert all(module["id"]!="generated-games" for module in stored["modules"])
+    assert first["modules"] == stored["modules"]
+    assert stored["status"] == "published"
+    second=run(content_teams._run_team_self_healing(copy.deepcopy(stored),db))
+    assert second == {} and len(writes)==1
+    assert next(module for module in stored["modules"] if module["id"]=="archive-results") == archive
+    sync.assert_not_awaited()

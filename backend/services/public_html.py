@@ -9,9 +9,10 @@ from fastapi import HTTPException
 from models.module_contract import MODULE_CONTRACT
 from services.crud import get_by_id_or_slug
 from services.foreign_agent_notices import decorate_document, NOTICE_TEXT
-from services.html_text import parse_text, normalize_person_rich_text
+from services.html_text import parse_text, normalize_person_rich_text, safe_url
 from services.link_resolver import LinkResolver
 from services.page_metadata import PageMetadata, build_page_metadata
+from services.html_projection import SafeHTML, project_html
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
 _TEXT_TYPES = {"text_block", "quote", "timeline"}
@@ -22,6 +23,8 @@ class TextBlock:
     heading: str
     body_text: str
     anchor_id: str | None = None
+    table: tuple[tuple[str, ...], ...] = ()
+    body_html: SafeHTML | None = None
 
 @dataclass(frozen=True)
 class HtmlPage:
@@ -32,14 +35,47 @@ class HtmlPage:
     notices: tuple[str, ...]
     canonical_path: str
     unsupported_types: tuple[str, ...]
+    requested_path: str | None = None
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""
 
-async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_image_url):
-    document = deepcopy(await get_by_id_or_slug(kind, slug, "Page not found", increment_views=False, editor=False))
+
+def _clean_game_team_name(value):
+    """Match utils/team.js cleanTeamName only for GameTable labels."""
+    if not value:
+        return ""
+    cleaned = re.sub(r"<[^>]*>", "", str(value)).strip()
+    suffix = re.search(r"\s+\(([^)]*)\)\s*$", cleaned)
+    if suffix and not any(mark in suffix.group(1) for mark in ("«", "»", '"', "'")):
+        cleaned = cleaned[:suffix.start()].strip()
+    return cleaned
+
+
+async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_image_url, document=None, database=None):
+    document = deepcopy(document if document is not None else await get_by_id_or_slug(kind, slug, "Page not found", increment_views=False, editor=False))
     if document.get("status") not in {None, "", "published", "draft"}:
         raise HTTPException(status_code=404, detail="Page not found")
+    canonical_season = kind == "kvn" and document.get("page_format") != "modules" and isinstance(document.get("season_data"), dict)
+    if canonical_season:
+        # React SeasonDetailPage owns this public view. Generic modules remain
+        # stored as an editor archive and must not affect links, notices or OG.
+        document["modules"] = []
+    if kind == "teams":
+        document["modules"] = [module for module in (document.get("modules") or []) if not (
+            module.get("type") == "text_block" and
+            ((module.get("data") or {}).get("title") or "").strip().lower().startswith("список игр команды"))]
+    if kind == "kvn":
+        from services.kvn_page_format import validate_modules_page
+        if document.get("page_format") == "modules":
+            if database is None:
+                from utils.database import get_db
+                database = await get_db()
+            await validate_modules_page(database, document)
+        document.pop("_season_write_claim", None)
+    if canonical_season and database is not None:
+        from services.kvn_team_data import load_season_team_data
+        document["team_data"] = await load_season_team_data(database, document["season_data"])
     await LinkResolver.resolve_document(document)
     await decorate_document(document)
     metadata = build_page_metadata(kind, document, site_origin=site_origin, indexing_enabled=indexing_enabled, default_image_url=default_image_url)
@@ -49,6 +85,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     basis = visible[1:] if header_image else raw
     selected = visible[1:] if header_image else visible
     selected = [m for m in selected if m.get("type") not in _SIDEBAR]
+    if database is None and any(module.get("type") in {"poll", "episode_archive"} for module in selected):
+        from utils.database import get_db
+        database = await get_db()
     blocks, links = [], []
     person = kind == "people"
 
@@ -59,10 +98,37 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
         else:
             text = _text(content)
         if heading or text or anchor:
-            blocks.append(TextBlock(_text(heading), text, anchor))
+            blocks.append(TextBlock(_text(heading), text, anchor, body_html=project_html(content) if as_html else None))
 
     def normalize(value):
         return normalize_person_rich_text(value) if person else value
+
+    def table(heading, headers, rows):
+        cells = []
+        for row in [headers, *rows]:
+            if not isinstance(row, (list, tuple)):
+                continue
+            clean = []
+            for value in row:
+                if isinstance(value, dict):
+                    value = value.get("content") or value.get("text") or value.get("value") or ""
+                source = str(value) if isinstance(value, (str, int, float)) else ""
+                _, found = parse_text(source)
+                links.extend(found)
+                clean.append(project_html(source))
+            if clean:
+                cells.append(tuple(clean))
+        if cells:
+            blocks.append(TextBlock(_text(heading), "", table=tuple(cells)))
+
+    if kind == "quizzes":
+        rich("", document.get("description") or document.get("intro_text") or "")
+        questions = document.get("questions") or []
+        for module in selected:
+            if module.get("type") == "quiz_questions":
+                questions = (module.get("data") or {}).get("questions") or questions
+        blocks.append(TextBlock("", f"Количество вопросов: {len(questions) if isinstance(questions, list) else 0}"))
+        selected = [m for m in selected if m.get("type") in {"text_block", "image", "quote"}]
 
     for index, module in enumerate(selected):
         data = module.get("data") or {}
@@ -88,19 +154,185 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             if person and not events:
                 content = data.get("content_html") or normalize(data.get("content") or "")
                 rich("", content, as_html=bool(data.get("content_html") or _HAS_HTML.search(content)))
+        elif kind_name == "table":
+            if data.get("rows"):
+                table(data.get("title") or module.get("title"), data.get("headers") or [], data["rows"])
+            elif data.get("content"):
+                from services.modx_content import table_rows
+                headers, rows = table_rows(data["content"])
+                table(data.get("title") or module.get("title"), headers, rows)
+        elif kind_name == "card_collection":
+            for tab in data.get("tabs") or []:
+                rich(tab.get("title"), "")
+                for group in tab.get("groups") or []:
+                    rich(group.get("title"), "")
+                    for card in group.get("cards") or []:
+                        label = _text(card.get("name") or card.get("title"))
+                        rich("", label, as_html=False)
+                        target = safe_url(card.get("url"))
+                        if target and label:
+                            links.append((label, target))
+        elif kind_name == "poll" and database is not None:
+            from services.polls import poll_for_public
+            poll_id = data.get("poll_id") or data.get("id")
+            if poll_id:
+                try:
+                    poll = await poll_for_public(database, str(poll_id), None)
+                except HTTPException as exc:
+                    if exc.status_code == 404: continue
+                    raise
+                rich(poll.get("question"), "")
+                if poll.get("archive_mode"):
+                    rich("", "Опрос находится в архиве. Голосование завершено.", as_html=False)
+                if poll.get("results_visible"):
+                    rows = [[option.get("text") or "", option.get("votes", 0), str(option.get("percent", 0)) + "%"] for option in poll.get("options") or []]
+                    table("Исторические результаты" if poll.get("archive_mode") else "Результаты", ["Вариант", "Голоса", "Процент"], rows)
+                    rich("", "Всего голосов: " + str(poll.get("total_votes") or 0), as_html=False)
+                else:
+                    for option in poll.get("options") or []: rich("", option.get("text"), as_html=False)
+        elif kind_name == "episode_archive" and database is not None:
+            from services.show_episodes import public_questions
+            archive_key = data.get("archive_key")
+            if archive_key in {"kontakty", "gromkiy-vopros"}:
+                cursor = database.show_episodes.find({"archive_key": archive_key, "status": "published"}).sort("episode_number", 1).limit(1000)
+                async for episode in cursor:
+                    rich(episode.get("guest"), "")
+                    for question in public_questions(episode):
+                        rich("", question.get("text"), as_html=False)
+                        rich("", question.get("answer"), as_html=False)
         elif kind_name == "text" and person:
             content = data.get("content_html") or normalize(data.get("content") or "")
             rich("", content, f"text-{index}", bool(data.get("content_html") or _HAS_HTML.search(content)))
     if kind == "articles" and not basis and document.get("content"):
         rich("", document["content"])
+    if kind not in {"people", "articles", "quizzes"} and not canonical_season:
+        rich("", document.get("description") or document.get("intro_text") or "")
+        facts = document.get("facts") or {}
+        if isinstance(facts, dict):
+            table("Факты", ["Поле", "Значение"], list(facts.items()))
+    if canonical_season:
+        from urllib.parse import quote
+        season = document.get("season_data") or {}
+
+        def notes(heading, value):
+            if isinstance(value, list):
+                for note in value:
+                    notes(heading, note)
+            elif isinstance(value, dict):
+                rich(value.get("title") or heading, value.get("content") or value.get("text") or value.get("description") or value.get("html") or "")
+            elif isinstance(value, str):
+                rich(heading, value)
+
+        team_data = document.get("team_data") or {}
+
+        def team_slug(team):
+            return team if isinstance(team, str) else team.get("team_slug") or team.get("slug")
+
+        def team_city(team):
+            if isinstance(team, dict) and "city" in team:
+                return team.get("city") or ""
+            return (team_data.get(team_slug(team)) or {}).get("city") or ""
+
+        def team_label(team):
+            slug = team_slug(team)
+            current = team_data.get(slug) or {}
+            if isinstance(team, str):
+                name = current.get("name") or team
+            else:
+                name = _text(team.get("team_name") or team.get("name") or team.get("title") or current.get("name") or slug)
+            if isinstance(slug, str) and slug:
+                return '<a href="/kvn/teams/' + quote(slug, safe="") + '">' + escape(name) + '</a>'
+            return escape(name)
+
+        def game_team_label(team):
+            name = _clean_game_team_name(team.get("team_name"))
+            slug = team.get("team_slug")
+            if slug:
+                name = name or _clean_game_team_name((team_data.get(slug) or {}).get("name")) or str(slug)
+                return '<a href="/kvn/teams/' + quote(str(slug), safe="") + '">' + escape(name) + '</a>'
+            return escape(name)
+
+        teams = season.get("all_teams") or []
+        stages = season.get("stages") or []
+        hosts = season.get("hosts") or ([season["host"]] if season.get("host") else [])
+        editors = season.get("editors") or []
+        year = season.get("year")
+        if year: rich("Год", str(year), as_html=False)
+        facts = document.get("facts") or {}
+        if facts:
+            # The editor's infobox takes priority even if all its rows are empty.
+            summary = [[escape(key), value.strip()] for key, value in facts.items() if key and value.strip()]
+        else:
+            summary = []
+            if (season.get("season_number") or 0) > 0: summary.append(["Сезон", season["season_number"]])
+            if teams: summary.append(["Количество команд", len(teams)])
+            if stages: summary.append(["Количество игр", sum(len(stage.get("games") or []) for stage in stages)])
+            if hosts: summary.append(["Ведущий", ", ".join(str(host) for host in hosts)])
+            if editors: summary.append(["Редактор", ", ".join(str(editor) for editor in editors)])
+            winners = season.get("winners") or []
+            if winners: summary.append(["Чемпионы", ", ".join(team_label(winner) for winner in winners)])
+        if summary: table("Сводка сезона", ["Поле", "Значение"], summary)
+        if season.get("intro_html"): rich("О сезоне", season["intro_html"])
+        notes("Примечания к сезону", season.get("additional_notes"))
+        for winner in season.get("winners") or []:
+            if isinstance(winner, (str, dict)):
+                city = team_city(winner)
+                rich("Победители", team_label(winner) + (" — " + escape(_text(city)) if city else ""))
+        if teams:
+            table("Команды-участники", ["Команда", "Город"], [[team_label(team), team_city(team)] for team in teams])
+        for stage in season.get("stages") or []:
+            rich(stage.get("name") or stage.get("title"), "")
+            stage_notes = stage.get("notes")
+            if isinstance(stage_notes, str):
+                if stage_notes: rich("Примечания к этапу", stage_notes, as_html="<" in stage_notes)
+            else:
+                notes("Примечания к этапу", stage_notes)
+            comment = stage.get("comment")
+            if isinstance(comment, str) and comment.strip():
+                rich("Комментарий к этапу", comment, as_html=False)
+            additional_teams = stage.get("additional_teams") or []
+            for team in additional_teams:
+                if isinstance(team, dict): rich("Добор", team_label(team))
+                elif isinstance(team, str): rich("Добор", team, as_html=False)
+            if additional_teams and stage.get("additional_notes"):
+                rich("Дополнительно", stage["additional_notes"], as_html=False)
+            for game in stage.get("games") or []:
+                rich(game.get("name") or game.get("title") or "Игра", "")
+                rich("Дата", game.get("date"), as_html=False)
+                rich("Ведущий", game.get("host"), as_html=False)
+                jury = game.get("jury") or []
+                rich("Жюри", ", ".join(member if isinstance(member, str) else _text(member.get("name")) for member in jury if isinstance(member, (str, dict))), as_html=False)
+                notes("Примечания к игре", game.get("notes"))
+                contests = [item if isinstance(item, str) else item.get("name") or item.get("title") for item in game.get("contests") or [] if isinstance(item, (str, dict))]
+                teams = [team for team in game.get("teams") or [] if isinstance(team, dict)]
+                for team in teams:
+                    for contest in (team.get("scores") or {}):
+                        if contest not in contests: contests.append(contest)
+                contests = [contest for contest in contests if isinstance(contest, str)]
+                rows = []
+                for team in teams:
+                    scores = team.get("scores") or {}
+                    total = team.get("total") if team.get("total") is not None else team.get("score", "")
+                    status = ", ".join(label for field, label in [("is_winner", "Победитель"), ("passed", "Проходит дальше"), ("is_additional", "Добор")] if team.get(field))
+                    rows.append([team.get("place", ""), game_team_label(team), team.get("city", ""), *[scores.get(contest, "") for contest in contests], total, status])
+                    notes("Примечание команды", team.get("notes"))
+                table("Результаты", ["Место", "Команда", "Город", *contests, "Итог", "Результат"], rows)
+        for section in season.get("extra_sections") or []:
+            notes("Дополнительные материалы", section)
+    if kind == "teams" and database is not None and document.get("_id"):
+        from services.public_reads import invoke_public_read
+        from services.public_html_participations import render_team_participations
+        participations = await invoke_public_read(database, "team_participations", id_or_slug=str(document["_id"]), games=True)
+        fragment = render_team_participations(participations, document.get("name") or document.get("title"))
+        if fragment: rich("Телевизионные лиги КВН", fragment, "section-participations")
     excerpt = _text(document.get("excerpt"))
-    if excerpt:
+    if excerpt and not canonical_season:
         blocks.insert(0, TextBlock("", excerpt))
     notices = (NOTICE_TEXT,) if document.get("foreign_agent_notice") else ()
     heading = _text(document.get("title")) or _text(document.get("name")) or "Humorpedia"
     if person and document.get("foreign_agent"):
         heading += "*"
-    supported = _TEXT_TYPES | ({"text"} if person else set())
+    supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll"} | ({"text"} if person else set())
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
                     tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)))
@@ -125,8 +357,15 @@ def render_html_page(page):
         head.append(f"<section{anchor}>")
         if block.heading:
             head.append(f'<h2>{escape(block.heading)}</h2>')
-        if block.body_text:
+        if block.body_html:
+            head.append(str(block.body_html))
+        elif block.body_text:
             head.append(f'<p>{escape(block.body_text)}</p>')
+        if block.table:
+            head.append("<table><thead><tr>" + "".join(f"<th>{cell if isinstance(cell, SafeHTML) else escape(cell)}</th>" for cell in block.table[0]) + "</tr></thead><tbody>")
+            for row in block.table[1:]:
+                head.append("<tr>" + "".join(f"<td>{cell if isinstance(cell, SafeHTML) else escape(cell)}</td>" for cell in row) + "</tr>")
+            head.append("</tbody></table>")
         head.append("</section>")
     head.extend(f'<p role="note">{escape(note)}</p>' for note in page.notices)
     head.append('</article>')

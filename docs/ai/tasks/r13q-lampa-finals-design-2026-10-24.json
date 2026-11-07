@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task": "R13q",
   "date": "2026-10-24",
-  "status": "implemented_isolated_acceptance_passed_uncommitted",
+  "status": "published_ci_success",
   "approved": true,
   "branch": "codex/local-page-builder",
   "base_commit": "5a22906ee64bf7b03bc2c5215180508fdfb99560",
@@ -434,7 +434,7 @@
       "Known unique kvn.id/null startup index error from other projected rows remains; no main/index changes.",
       "All19authoredhref stored unchanged; unresolved Omskaya remains public plain label.",
       "27otherlegacyresources/8posters/search indexing/server KVN HTML301/main/24SMI/VPS outside scope.",
-      "No R13q commit/push yet; R13p exact SHA5a22906 CI40066682049 is successful."
+      "Isolated acceptance preceded publication; R13q is now published746bca8,GitHub40071732579success."
     ],
     "final_review": {
       "status": "PASS",
@@ -444,8 +444,14 @@
   },
   "publication": {
     "authorized_by_user": "2026-10-24",
-    "status": "ready_for_task_commit",
-    "destination_ref": "refs/heads/codex/local-page-builder",
-    "include_documentation": true
+    "commit": "746bca8ea9aeb5aeb4ee0c98657fbb6880a36415",
+    "remote_ref": "refs/heads/codex/local-page-builder",
+    "remote_sha_verified": true,
+    "github_run_id": 40071732579,
+    "github_status": "completed",
+    "github_conclusion": "success",
+    "github_url": "https://github.com/AMnEPka/humorpedia/actions/runs/40071732579",
+    "jobs_success": 5,
+    "browser_scenarios_success": 3
   }
 }

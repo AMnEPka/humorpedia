@@ -154,7 +154,10 @@ async def _new_votes_total(db, entity_type: str, entity_id: str) -> tuple[float,
 
 async def get_rating_snapshot(db, entity_type: str, entity_id: str, voter: str) -> dict[str, Any]:
     entity = await resolve_entity(db, entity_type, entity_id)
-    baseline = await ensure_baseline(db, entity_type, entity)
+    baseline = await db.rating_baselines.find_one({"_id": f"{entity_type}:{entity['_id']}"})
+    if baseline is None:
+        legacy_sum, legacy_count, _ = normalize_legacy_rating(entity)
+        baseline = {"sum": legacy_sum, "count": legacy_count}
     new_sum, new_count = await _new_votes_total(db, entity_type, entity_id)
     total_sum = float(baseline.get("sum") or 0) + new_sum
     total_count = int(baseline.get("count") or 0) + new_count

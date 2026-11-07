@@ -169,3 +169,10 @@ HomePage, SectionDetailPage и PublicLayout грузятся синхронно;
 ## Optional HTML handoff (R13e, default-off)
 
 isHtmlPilotEnabled принимает строгий window.__PUBLIC_HTML_ENABLED__===true; прежний strict pilot flag сохранён для isolated harness. Disabled сохраняет прежний fetch/title. People/articles initial fallback расположен вне root, React выполняет штатный content GET с opt-in metadata; request token защищает head при повторном Back/A–B–A. Это createRoot + второй read, без bootstrap/SSR. scripts/build.mjs после strict lint/Vite build записывает manifest всех public assets; обе images получают один artifact. [R13e acceptance](tasks/r13e-html-integration-acceptance-2026-10-22.md). Main/VPS ещё не переключены.
+
+
+## Общий public HTML handoff — П3, 06.11.2026
+
+`usePublicPageReady` подключён ко всем остальным публичным страницам; people/articles сохраняют прежний opt-in DTO handoff. Оба пути используют pathname+query и navigation generation. Ready выставляется после собственного primary read страницы и успешного анонимного metadata GET; network error сохраняет совпадающий server fallback/head, подтверждённый 404 снимает fallback и canonical с `noindex,follow`. При A→B→A/Back старая generation не может применить результат; head detail-страницы сохраняется до свежего результата. SectionDetail передаёт readiness SeasonDetail при каноническом season_data. Начальный fallback использует requested URI, поэтому tracking и переставленные query-параметры не снимают его до успеха; canonical нормализуется отдельно.
+
+Каталоги повторяют API: articles/news/shows/quizzes — 12, people/teams/cities — 24; filters/sort/root-only shows и totals используются из тех же read DTO. Narrow `/assets/gallery/` proxy включён в Vite и во все gateway modes, остальные assets обслуживает Vite/Nginx. Disabled HTML по-прежнему сохраняет прежний SPA/fetch/title путь. Скрипты `scripts/seo/check_gateway.cjs` и `check_react_pilot.cjs` проверяют native HTML/React, fallback/privacy/query/real404; checker source монтируется read-only, артефакты отдельно.

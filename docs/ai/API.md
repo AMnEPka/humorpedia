@@ -13,6 +13,22 @@
 - `GET .../{id_or_slug}` ищет по `_id` или `slug`; `PUT/DELETE .../{id}` — по `_id` (для КВН — по `id`, затем `_id`).
 - Ответы с `response_model=dict` — сырые документы Mongo (`_id` — строка UUID).
 
+## show_episodes.py — `/show-episodes`
+
+| Метод | Путь | Описание |
+|---|---|---|
+| GET | `/archives/{archive_key}` 🔓 | Только опубликованные выпуски; `archive_key=gromkiy-vopros/kontakty`, `search` по гостю/номеру/тексту вопроса, `skip`, `limit`≤100; ответ `{episodes,total,skip,limit,title,archive_key}` |
+| GET | `/episodes/{id}` 🔓 | Вопросы и ответы опубликованного выпуска, источник и таймкоды; для draft —404 |
+| GET | `/drafts` ✏️ | Закрытая очередь, включая warnings/evidence; фильтр `archive_key`, `skip`, `limit` |
+| POST | `/drafts/import` ✏️ | `{archive_key,episodes[]}`; привязка к официальному VK owner и video ID, draft по умолчанию; одинаковый источник не перетирает редакторский текст, изменённый повтор —409 |
+| PUT | `/drafts/{id}` ✏️ | Поля выпуска/вопросов и обязательная `revision`; изменённая ревизия или опубликованный выпуск —409 |
+| POST | `/drafts/{id}/reconstructions/{question_id}/confirm` ✏️ | `{revision}` — отдельное подтверждение текущей реконструкции вопроса «Громкого вопроса», с fingerprint, редактором и временем; устаревшая ревизия —409 |
+| POST | `/drafts/{id}/publish` ✏️ | `{revision}` — атомарная публикация всего выпуска; неподтверждённые реконструкции —422, повтор —409 |
+
+Подготовка видео работает отдельно от web API: [контекст и команды](tasks/legacy-special-archives.md). Редакторский UI — `/admin/show-episodes`.
+
+У вопроса `text` хранит исходную формулировку, отдельный `reconstruction={text,reason}` — предлагаемую реконструкцию. Если исходного текста нет, `text=null` допустим только с реконструкцией. Импорт не принимает подтверждения; закрытая выдача включает серверные `reconstruction_reviews`. Правка вопроса снимает его подтверждение. Публично реконструкция доступна после подтверждения и публикации выпуска, с `text_kind=reconstruction`, без внутренних свидетельств/данных редактора. Прежние пакеты сохраняют свои import hashes.
+
 ## server.py (служебные)
 | Метод | Путь | Описание |
 |---|---|---|
@@ -85,6 +101,23 @@
 При передаче ненулевого `season_data` в PUT обязательны `expected_updated_at` страницы и `expected_season_updated_at` канонического сезона. Отсутствие/несовпадение любой версии — 409.
 Отсутствующий/устаревший токен — `409`; явный `null` допустим для документа без версии или с `updated_at: null`.
 Полный контракт — [версия записи сезона](COMPETITIONS.md#версия-записи-сезона-21102026).
+
+### Явные модульные страницы КВН (R13r, 26.10.2026)
+
+`KVN`/POST/PUT принимают необязательный `page_format: "modules"`; неизвестное значение —422.
+Отсутствующий/null marker сохраняет прежний выбор представления. Для отмеченной страницы API не
+синтезирует `season_data`/prev-next по году и не создаёт канонический сезон автоматически; пустой
+`season_data` не сохраняется/не возвращается. React показывает обычные modules независимо от пути
+телевизионной лиги, с breadcrumbs, children и авторскими ссылками. Админка сохраняет marker при save/reload;
+переключателя формата и преобразования в сезон нет.
+
+Omitted marker в PUT сохраняет значение; явный null для существующего modules —409.
+Непустой `season_data` или canonical association несовместимы с modules: запись/дублирование и detail GET
+(`by-path`, `by-id`, `raw`, cache hit/miss) возвращают409. GET не восстанавливает проекцию и не меняет данные.
+Снять canonical association или marker через legacy/canonical editor для обхода проверки нельзя.
+Защита общая для canonical PUT, bootstrap, projection retry/rebuild/replay и `/competitions/sync`.
+Bulk sync сохраняет прежний ответ200 с per-page errors; явно отмеченные страницы проверяются также без `season_data`. Конфликт каноники записывается в существующий recovery journal.
+Полный контракт/проверки — [R13r](tasks/r13r-kvn-render-contract-design-2026-10-24.md).
 
 ### Шоу (`content_shows.py`, коллекция `shows`)
 POST `/shows` ✏️ (учитывает `parent_id`, считает `full_path`) · GET `/shows` (только корневые, `include_children=true` — все; `sort=popular` — по просмотрам) · GET `/shows/by-path/{path}` (+ `children`, `breadcrumbs`, ссылки проверяются) · GET `/shows/{_id|full_path}/children` · GET `/shows/{id_or_slug}?raw=` (ссылки проверяются, `raw=true` — для админки) · GET `/shows-hierarchy` · PUT `/shows/{id}` ✏️ · DELETE `/shows/{id}` ✏️
@@ -173,13 +206,14 @@ POST `` ✏️ · GET `` · GET `/popular` · GET `/{id_or_slug}` · PUT `/{id}`
 его прежнюю оценку и не увеличивает количество голосов. Ответ всегда `private, no-store`, содержит
 `{average, votes_label, my_score}` и не раскрывает точное число голосов. Публичные вехи: «менее 50 голосов»,
 «50+ голосов», «100+ голосов», «250+ голосов», «500+ голосов», «1000+ голосов».
+GET не создаёт `rating_baselines`: при отсутствии записи legacy-агрегат вычисляется в памяти; существующий baseline остаётся приоритетным. Инициализация baseline сохраняется перед записью голоса через PUT.
 
 ## polls.py — `/polls`
 | Метод | Путь | Описание |
 |---|---|---|
 | GET | `` / `/` ✏️ | список определений для редактора |
 | POST | `` / `/` ✏️ | создать определение опроса |
-| GET | `/{poll_id}` 🔓 | опубликованный опрос; с JWT возвращает свой выбор, результаты до голоса скрыты по политике опроса; `private, no-store` |
+| GET | `/{poll_id}` 🔓 | опубликованный опрос; обычный режим с JWT возвращает свой выбор, результаты до голоса скрыты по политике; `archive_mode=true` всегда возвращает исторические результаты и `can_vote=false`; `private, no-store` |
 | GET | `/{poll_id}/edit` ✏️ | полное определение для редактора |
 | PUT | `/{poll_id}` ✏️ | изменить; нельзя удалить вариант с историческими или новыми голосами |
 | DELETE | `/{poll_id}` ✏️ | перевести в `archived` |
@@ -278,3 +312,16 @@ PUT `/settings` и POST `/scan` — в JSON. Настройки, lease, резу
 ## show_appearances.py — `/show-appearances` (участие людей в шоу)
 GET `/people/{person_id}` 🔓 · GET `/teams/{id_or_slug}/projects` 🔓 · GET `/review` ✏️ · POST `/sync` ✏️ · PATCH `/review/{id}` ✏️ · POST `/review/{id}/create-person` ✏️.
 Публичные методы отдают участие для страницы человека и сгруппированные индивидуальные проекты участников команды КВН. В выдаче человека `show_url` ведёт на проект, а `link_url` — на проект для индивидуальной записи и на команду для командной; командный агрегат отбрасывает записи с `team_id`. В существующие карточки участников шоу проверенные ссылки добавляет `content_shows.py`. Проверка, ручная привязка и создание одного черновика доступны редактору. Подробно — [SHOW_APPEARANCES.md](SHOW_APPEARANCES.md).
+
+
+## Публичный HTML и метаданные — П3, 06.11.2026
+
+При `PUBLIC_HTML_ENABLED=true` native gateway и `routes/public_html.py` обслуживают все публичные семейства: люди, статьи/новости, команды КВН/шоу, иерархические шоу/КВН/разделы, квизы, города, каталоги, главную, contacts/policy/jury, поиск и теги. Canonical документов берётся из существующих `link_resolver.URL_BUILDERS` / `show_teams.team_url`; старые `old_urls` и шаблоны перенаправляются только после проверки конечной доступной страницы. Неизвестная/архивная цель возвращает 404; ошибка БД или несовместимый release — 503. GET/HEAD имеют одинаковые статус/заголовки, HEAD без тела. API, admin, preview и assets обслуживаются своими маршрутами.
+
+`GET /api/public-page-metadata?path=<pathname+query>` — анонимный read-only ответ `{status, metadata, canonical_path}`; применяется тот же release handshake. Данные редактора, Cookie/Authorization и raw-представление не используются. Каталоги/home/jury повторно используют действующие read DTO под task-scoped `scoped_read_database`: глобальный клиент не меняется, контекст сбрасывается при исключении/отмене и не передаётся новым задачам; HTTP rate-limit wrapper не расходует общую квоту искусственного клиента. Чтения HTML не увеличивают views и не запускают записи/проекции.
+
+HTML тела проходят parsed allowlist: сохраняются значимые таблицы/rowspan/colspan, заголовки и inline anchors без active tags/атрибутов. КВН сохраняет contest scores, города, даты, жюри, примечания/Stage.comment, победителей и extra_sections; `page_format=modules` проверяется существующим guard без синтеза season_data. Квизы показывают вступление и число вопросов без ответов/объяснений. Выпуски — только `published` через `public_questions`, без evidence/warnings/reviewer. Архивные poll-модули используют `poll_for_public(..., user=None)`: вопрос, исторические counts/percent/total; UI и API не позволяют новое голосование.
+
+Sitemap включает только опубликованные canonical документы и явно опубликованные служебные страницы, без документов со status=draft/archived, старых aliases и query URLs. Фильтры/поиск/теги — `noindex,follow`; пагинация имеет self-canonical с фактическим query. `SEARCH_INDEXING_ENABLED=false` сохраняет закрытый robots и пустой sitemap.
+
+`/assets/gallery/{path}` — узкий legacy alias только существующих изображений из фактического media-root `imported/assets/gallery/`. Missing, traversal, symlink escape и не-изображения получают 404; namespace остальных Vite assets не проксируется. Contacts/policy HTML хранит текущий публичный текст из указанных frontend sources в `backend/data/public_static_pages.json` с source SHA; обновлять его вместе с исходными текстами.

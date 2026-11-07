@@ -1,11 +1,17 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { getApiBase } from '../../utils/apiBase';
 import { useLocation } from 'react-router-dom';
 import { buildPageTitle } from '../../utils/pageTitle';
 
 let active = null;
 let generation = 0;
 export const isHtmlPilotEnabled = () => typeof window !== 'undefined' && (window.__PUBLIC_HTML_ENABLED__ === true || window.__HTML_PILOT__ === true);
-export const isHtmlPilotDetail = path => /^\/(people|articles)\/[^/]+\/?$/.test(path);
+export const isHtmlPilotDetail = path => {
+  const pathname = path.split('?', 1)[0].replace(/\/$/, '') || '/';
+  return /^\/(people|articles|news|quizzes|city)\/[^/]+$/.test(pathname)
+    || pathname.startsWith('/shows/')
+    || (pathname.startsWith('/kvn/') && pathname !== '/kvn/teams');
+};
 const fallback = () => document.getElementById('html-pilot-fallback');
 function showRoot() {
   const root = document.getElementById('root');
@@ -40,10 +46,11 @@ export function beginPage(pathname, navigationKey) {
   active = {path:pathname, key:navigationKey, generation:++generation};
   document.getElementById('html-pilot-status')?.remove();
   document.getElementById('root')?.removeAttribute('data-html-pilot-ready');
-  if ((fallback() && fallback().dataset.path !== pathname) || !isHtmlPilotDetail(pathname)) {
+  const matchingFallback = fallback()?.dataset.path === pathname;
+  if (!matchingFallback) {
     fallback()?.remove(); showRoot();
+    if (!isHtmlPilotDetail(pathname)) clearHead();
   }
-  if (!isHtmlPilotDetail(pathname)) clearHead();
   return active;
 }
 export function commitPage(token, {status, metadata = null}) {
@@ -72,14 +79,51 @@ export function commitPage(token, {status, metadata = null}) {
   return true;
 }
 export function useHtmlPilotNavigation() {
-  const {pathname, key} = useLocation();
-  useLayoutEffect(() => { beginPage(pathname, key); }, [pathname, key]);
+  const {pathname, search, key} = useLocation();
+  useLayoutEffect(() => { beginPage(pathname + search, key); }, [pathname, search, key]);
 }
 export function useHtmlPilotReady(result, {preview = false} = {}) {
-  const {pathname, key} = useLocation();
+  const {pathname, search, key} = useLocation();
   useLayoutEffect(() => {
     if (preview || !isHtmlPilotEnabled()) return;
-    const token = beginPage(pathname, key);
+    const token = beginPage(pathname + search, key);
     if (result?.token === token) commitPage(token, result);
-  }, [pathname, key, preview, result]);
+  }, [pathname, search, key, preview, result]);
+}
+
+
+/** Commit only after the actual page has finished its own public read. */
+export function usePublicPageReady({loading = false, error = null, enabled = true} = {}) {
+  const {pathname, search, key} = useLocation();
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    if (!enabled || loading || !isHtmlPilotEnabled() || /^\/(admin|preview|api)(\/|$)/.test(pathname)) return undefined;
+    const token = beginPage(pathname + search, key);
+    const controller = new AbortController();
+    let current = true;
+    // Let the page's own navigation effect enter its loading state before reading metadata.
+    const timer = setTimeout(async () => {
+      try {
+        const parameters = new URLSearchParams({path: pathname + search});
+        const response = await fetch(`${getApiBase()}/public-page-metadata?${parameters}`, {signal: controller.signal, credentials: 'omit'});
+        if (!current) return;
+        if (response.status === 404) {
+          setResult({token, status: 'not_found', metadata: null});
+          return;
+        }
+        if (!response.ok) throw new Error('Public metadata unavailable');
+        const data = await response.json();
+        if (!current) return;
+        if (error || !data.metadata || data.status !== 'ready') {
+          setResult({token, status: 'network_error', metadata: null});
+        } else {
+          setResult({token, status: 'ready', metadata: data.metadata});
+        }
+      } catch (requestError) {
+        if (current && requestError.name !== 'AbortError') setResult({token, status: 'network_error', metadata: null});
+      }
+    }, 0);
+    return () => { current = false; clearTimeout(timer); controller.abort(); };
+  }, [pathname, search, key, loading, error, enabled]);
+  useHtmlPilotReady(result);
 }

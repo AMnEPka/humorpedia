@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, HelpCircle, Play } from 'lucide-react';
@@ -13,13 +14,17 @@ export default function QuizzesListPage() {
   const [quizzes, setQuizzes] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [metadataError, setMetadataError] = useState(null);
   
   const page = parseInt(searchParams.get('page') || '1');
   const limit = 12;
 
+  usePublicPageReady({loading, error: metadataError});
+
   useEffect(() => {
     const fetchQuizzes = async () => {
       setLoading(true);
+    setMetadataError(null);
       try {
         const res = await publicApi.getQuizzes({ 
           skip: (page - 1) * limit,
@@ -29,6 +34,7 @@ export default function QuizzesListPage() {
         setQuizzes(res.data.items || []);
         setTotal(res.data.total || 0);
       } catch (err) {
+        setMetadataError(err);
         console.error('Error fetching quizzes:', err);
       } finally {
         setLoading(false);

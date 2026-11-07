@@ -35,10 +35,17 @@ def test_detail_statuses_and_zero_html_views(monkeypatch, tmp_path):
     monkeypatch.setattr(routes, "load_html_page", load)
     monkeypatch.setattr(dispatch, "load_html_page", load)
     db=MagicMock()
-    async def find(query, projection):
-        old=query["old_urls"]
-        return {"_id":"private"} if old=="/private-old" else {"_id":"id"} if old in {"/legacy", "/old&name"} else None
+    async def find(query, projection=None):
+        if query.get("slug") == "alpha":
+            return {"_id":"id", "slug":"alpha", "status":"published"}
+        old=query.get("old_urls")
+        return {"_id":"private", "slug":"private", "status":"private"} if old=="/private-old" else {"_id":"id", "slug":"alpha", "status":"published"} if old in {"/legacy", "/old&name"} else None
     db.__getitem__.return_value.find_one=AsyncMock(side_effect=find)
+    db.sections=db.__getitem__.return_value
+    from services import public_pages
+    async def project(kind, slug, *, document=None, database=None, **options):
+        return await load(kind, slug, **options)
+    monkeypatch.setattr(public_pages, "load_html_page", project)
     monkeypatch.setattr(dispatch, "get_db", AsyncMock(return_value=db))
     app=FastAPI()
     routes.register_public_html(app,cfg)
@@ -58,11 +65,10 @@ def test_detail_statuses_and_zero_html_views(monkeypatch, tmp_path):
             assert (await client.get("/people/alpha",headers={"X-Humorpedia-Release":"wrong"})).status_code==503
             assert (await client.get("/people/id")).headers["location"]=="https://humorpedia.ru/people/alpha"
             assert (await client.get("/_internal/public-html/state")).headers["X-Humorpedia-Release"]==release
-            for uri, code in [("/legacy?utm=x",301),("/old%26name?q=1",301),("/private-old",404),("/missing-old",418),
-                              ("/%61pi/people",418),("/%61dmin/x",418)]:
+            for uri, code in [("/legacy?utm=x",301),("/old%26name?q=1",301),("/private-old",404),("/missing-old",404),
+                              ("/%61pi/people",404),("/%61dmin/x",404)]:
                 r=await client.get("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":uri})
                 assert r.status_code==code,(uri,r.text)
-                if code==418: assert not r.content
                 h=await client.head("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":uri})
                 assert h.status_code==code and not h.content
             db.__getitem__.return_value.find_one.side_effect=RuntimeError("DB down")
@@ -101,3 +107,72 @@ def test_optional_html_readiness_is_conditional(monkeypatch, tmp_path):
         assert r.status_code==503 and r.json()["checks"]["public_html"]=="error"
         app.state.public_html_release=object()
         assert client.get("/api/ready").status_code==200
+
+
+def test_all_family_http_and_metadata_use_anonymous_visibility_and_head_headers(monkeypatch, tmp_path):
+    from routes import public_html as routes
+    from services import public_html_dispatch as dispatch, public_html
+    from tests.test_public_pages import Database, Collection
+    database = Database(news=Collection([{"_id": "one", "slug": "one", "title": "Public news", "status": "published", "old_urls": ["/novosti/one.html"], "modules": [{"type": "text_block", "data": {"content": "Visible news"}}]}]))
+    monkeypatch.setattr(dispatch, "get_db", AsyncMock(return_value=database))
+    monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=lambda doc: doc))
+    monkeypatch.setattr(public_html, "decorate_document", AsyncMock(side_effect=lambda doc: doc))
+    app=FastAPI(); routes.register_public_html(app, config(tmp_path))
+    release=app.state.public_html_release.release_id
+    async def check():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers={"X-Humorpedia-Release":release}, cookies={"admin_token":"irrelevant"}) as client:
+            direct=await client.get("/news/one")
+            assert direct.status_code==200 and "Visible news" in direct.text and "html-pilot-fallback" in direct.text
+            head=await client.head("/news/one")
+            assert head.status_code==200 and not head.content and head.headers["content-length"]==direct.headers["content-length"]
+            old=await client.get("/novosti/one.html")
+            assert old.status_code==301 and old.headers["location"]=="https://humorpedia.ru/news/one"
+            assert (await client.get("/unknown")).status_code==404
+            assert (await client.get("/news/unknown")).status_code==404
+            data=await client.get("/api/public-page-metadata", params={"path":"/news/one"})
+            assert data.status_code==200 and data.json()["metadata"]["canonical_url"]=="https://humorpedia.ru/news/one"
+            assert (await client.get("/api/public-page-metadata", params={"path":"/unknown"})).status_code==404
+            assert (await client.get("/api/public-page-metadata", params={"path":"/news/one"}, headers={"X-Humorpedia-Release":"wrong"})).status_code==503
+            assert (await client.get("/news/one",headers={"X-Humorpedia-Release":"wrong"})).status_code==503
+        dispatch.get_db.side_effect=RuntimeError("database unavailable")
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers={"X-Humorpedia-Release":release}) as client:
+            assert (await client.get("/unknown")).status_code==503
+    asyncio.run(check())
+
+
+def test_dispatch_shell_preserves_requested_identity_for_tracking_and_unsorted_queries(monkeypatch,tmp_path):
+    import html
+    from routes import public_html as routes
+    from services import public_html_dispatch as dispatch, public_html
+    from tests.test_public_pages import Database,Collection
+    docs=[{"_id":"one", "slug":"one", "title":"One", "status":"published", "modules":[]}]
+    database=Database(news=Collection(docs),articles=Collection(docs))
+    monkeypatch.setattr(dispatch,"get_db",AsyncMock(return_value=database))
+    monkeypatch.setattr(public_html.LinkResolver,"resolve_document",AsyncMock(side_effect=lambda doc:doc))
+    monkeypatch.setattr(public_html,"decorate_document",AsyncMock(side_effect=lambda doc:doc))
+    app=FastAPI();routes.register_public_html(app,config(tmp_path))
+    release=app.state.public_html_release.release_id
+    async def check():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url="http://test",headers={"X-Humorpedia-Release":release}) as client:
+            for uri,canonical in [("/news/one?utm_source=tracking","https://humorpedia.ru/news/one"),("/articles?z=2&page=1","https://humorpedia.ru/articles?page=1&z=2")]:
+                result=await client.get("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":uri})
+                assert result.status_code==200
+                assert 'data-path="'+html.escape(uri,quote=True)+'"' in result.text
+                assert 'rel="canonical" href="'+html.escape(canonical,quote=True)+'"' in result.text
+    asyncio.run(check())
+
+
+def test_enabled_dispatch_reserved_unknowns_are_404_without_database_reads(monkeypatch,tmp_path):
+    from routes import public_html as routes
+    from services import public_html_dispatch as dispatch
+    monkeypatch.setattr(dispatch,"get_db",AsyncMock(side_effect=AssertionError("Reserved namespaces do not read content")))
+    app=FastAPI();routes.register_public_html(app,config(tmp_path))
+    release=app.state.public_html_release.release_id
+    async def check():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url="http://test",headers={"X-Humorpedia-Release":release}) as client:
+            for path in ["/static/missing","/health","/config.js/missing"]:
+                result=await client.get("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":path})
+                assert result.status_code==404 and "noindex" in result.headers["x-robots-tag"]
+                head=await client.head("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":path})
+                assert head.status_code==404 and not head.content
+    asyncio.run(check())

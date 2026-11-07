@@ -56,7 +56,7 @@ def template_client(monkeypatch):
 
 def test_registry_matches_enum_and_declares_working_editors_and_owners():
     names = [entry["type"] for entry in MODULE_CONTRACT]
-    assert len(names) == len(set(names)) == 35
+    assert len(names) == len(set(names)) == 37
     assert set(names) == {member.value for member in ModuleType}
     assert SELECTABLE
     for entry in SELECTABLE:
@@ -87,6 +87,8 @@ MODULE_DATA = {
     "quote": {"text": "Цитата", "author": "Автор"},
     "image": {"url": "/photo.jpg", "caption": "Фото"},
     "poll": {"poll_id": "contract-poll"},
+    "card_collection": {"tabs": [{"id": "top", "title": "Лучшие", "groups": [{"id": "g1", "title": "Команда", "cards": [{"id": "c1", "image": "/photo.jpg", "url": "/teams/a", "title": "Игрок"}]}]}]},
+    "episode_archive": {"archive_key": "kontakty"},
 }
 
 

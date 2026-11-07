@@ -36,6 +36,7 @@ PROTECTED_READ_ROUTES = [
     "/api/media/browse",
     "/api/comments/pending",
     "/api/correction-suggestions",
+    "/api/show-episodes/drafts",
     "/api/cache/stats",
     "/api/auth/me",
     "/api/polls",

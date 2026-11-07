@@ -204,3 +204,18 @@ test('creates a season on a non-season page through the legacy adapter with an e
     season_data: expect.objectContaining({ year: expect.any(Number), stages: [] }),
   }));
 });
+
+test('preserves modules marker across save and reload without offering season conversion', async () => {
+  const modulesPage = { ...page, page_format: 'modules', season_data: undefined, modules: [] };
+  contentApi.getKvn.mockResolvedValue({ data: modulesPage });
+  contentApi.getSeasonByPage.mockRejectedValue({ response: { status: 404 } });
+  contentApi.updateKvn.mockImplementation(async (_id, payload) => ({ data: { ...modulesPage, ...payload, updated_at: secondPageVersion } }));
+  await renderPage();
+  expect(host.textContent).not.toContain('Создать шаблон сезона');
+  await click('Сохранить');
+  expect(contentApi.updateKvn).toHaveBeenLastCalledWith('page-1', expect.objectContaining({ page_format: 'modules', expected_updated_at: firstPageVersion }));
+  expect(contentApi.updateKvn.mock.calls[0][1]).not.toHaveProperty('season_data');
+  await click('Сохранить');
+  expect(contentApi.updateKvn.mock.calls[1][1].page_format).toBe('modules');
+  expect(contentApi.updateSeason).not.toHaveBeenCalled();
+});

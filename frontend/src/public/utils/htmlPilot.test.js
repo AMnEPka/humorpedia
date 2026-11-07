@@ -37,7 +37,7 @@ test('network failure preserves fallback and head, confirmed 404 removes it and 
   expect(document.querySelector('meta[name="robots"]').content).toBe('noindex,follow');
   expect(document.getElementById('root').hidden).toBe(false);
 });
-test('uncovered route and null metadata after SPA navigation clear stale head', () => {
+test('catalog navigation and null metadata clear stale head', () => {
   commitPage(beginPage('/people/a'), {status:'ready', metadata});
   beginPage('/articles');
   expect(document.querySelector('link[rel="canonical"]')).toBeNull();
@@ -79,4 +79,13 @@ test('neutral runtime boolean enables the same navigation guard', () => {
   expect(commitPage(old, {status:'ready', metadata})).toBe(false);
   expect(commitPage(current, {status:'ready', metadata})).toBe(true);
   delete window.__PUBLIC_HTML_ENABLED__;
+});
+
+
+test('query-only navigation invalidates the previous page token and metadata', () => {
+  const first = beginPage('/news?page=1', 'first');
+  const next = beginPage('/news?page=2', 'second');
+  expect(commitPage(first, {status:'ready', metadata})).toBe(false);
+  expect(commitPage(next, {status:'ready', metadata: {...metadata, canonical_url:'https://humorpedia.ru/news?page=2'}})).toBe(true);
+  expect(document.querySelector('link[rel="canonical"]').href).toBe('https://humorpedia.ru/news?page=2');
 });

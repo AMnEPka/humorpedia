@@ -42,3 +42,10 @@ test('render helpers use registry metadata and preserve unknown-module diagnosti
   expect(canPreviewModule('text_block')).toBe(true);
   expect(canPreviewModule('unregistered_future_module')).toBe(true);
 });
+
+
+test.each(['card_collection', 'episode_archive'])('%s remains generic and visible in module previews', type => {
+  expect(isGenericModule(type)).toBe(true);
+  expect(isSidebarModule(type)).toBe(false);
+  expect(canPreviewModule(type)).toBe(true);
+});

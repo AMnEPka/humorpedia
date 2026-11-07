@@ -56,18 +56,47 @@ async function main(){
   for(const p of ['/people/alpha','/people/draft','/people/missing','/articles/anchors']){const r=await code(p,200,{headers:{'X-Humorpedia-Release':'spoof'}});assert.match(r.headers.get('cache-control'),/no-store/);assert((await r.text()).includes('html-pilot-fallback'));}
   for(const p of ['/people/unknown','/people/archived','/people/private','/old/private'])await code(p,404);
   for(const p of ['/old/alpha.html','/old%26name?utm=x','/old/alpha?x=1','/people/alpha/']){const r=await code(p,301,{headers:{'X-Humorpedia-Original-URI':'/old/private'}});assert.equal(r.headers.get('location'),'https://humorpedia.ru/people/alpha');}
-  for(const p of ['/unknown','/people','/articles','/teams/x','/admin','/preview/x'])await code(p,200);
-  for(const [p,status] of [['/teams/x',200],['/people',200],['/unknown',200],['/old/alpha.html',301],['/people/alpha',200],['/people/archived',404]]){
+  for(const p of ['/','/people','/articles','/news','/shows','/quizzes','/city','/teams','/contacts','/policy','/kvn/vl-kvn/vl-jury','/admin','/preview/x'])await code(p,200);
+  for(const p of ['/unknown','/teams/x','/error-404.html','/all-users.html'])await code(p,404);
+  for(const [p,status] of [['/teams/x',404],['/people',200],['/unknown',404],['/old/alpha.html',301],['/people/alpha',200],['/people/archived',404]]){
    const r=await code(p,status,{method:'HEAD'});assert.equal(await r.text(),'');
   }
 
-  for(const p of ['/assets/missing.js','/media/missing.png','/%5finternal/public-html/state','/_INTERNAL/public-html/state','/%61pi/no-such'])await code(p,404);
+  const families=['/news/family-news','/kvn/teams/family-team','/shows/family-show','/shows/family-show/season','/shows/family-show/teams/family-team','/quizzes/family-quiz','/city/family-city','/kvn/family-league','/family-section','/articles/family-poll'];
+  for(const route of families){
+   const r=await code(route,200);const text=await r.text();assert(text.includes('html-pilot-fallback'),route);assert(!text.includes('SECRET_'),route);
+   const head=await code(route,200,{method:'HEAD'});assert.equal(await head.text(),'');assert.equal(head.headers.get('content-length'),r.headers.get('content-length'));
+  }
+  for(const route of ['/news/family-news','/kvn/family-league'])assert((await (await code(route,200)).text()).includes('<table>'),route);
+  const archive=await(await code('/articles/family-poll',200)).text();assert(archive.includes('75.0%')&&archive.includes('Всего голосов: 4'));
+  for(const [old,target] of [['/index.html','/'],['/contacts.html','/contacts'],['/policy.html','/policy'],['/novosti/','/news'],['/quiz/','/quizzes'],['/show/','/shows'],['/kvn/team/','/teams'],['/novosti/family-news.html','/news/family-news'],['/kvn/team/family-team.html','/kvn/teams/family-team'],['/oprosy/family.html','/articles/family-poll']]){
+   const r=await code(old,301);assert.equal(r.headers.get('location'),'https://humorpedia.ru'+target);
+  }
+  for(const route of ['/articles?page=2','/news/family-news?utm_source=tracking']){
+   const r=await code(route,200);const text=await r.text();assert(text.includes('data-path="'+route+'"'),route);
+  }
+  const gallery=await code('/assets/gallery/1/public-family.png',200);assert.match(gallery.headers.get('content-type'),/image\/png/);
+  await code('/assets/gallery/1/missing.png',404);
+
+  for(const p of ['/assets/missing.js','/media/missing.png','/static/missing','/health','/config.js/missing','/%5finternal/public-html/state','/_INTERNAL/public-html/state','/%61pi/no-such'])await code(p,404);
   const image=await code('/media/pilot-share.png',200);assert.match(image.headers.get('content-type'),/image\/png/);assert((await image.arrayBuffer()).byteLength>0);
+  assert.deepEqual((await control('flush')).views,before.views,'HTML reads must not increment views');
   const {chromium}=require('playwright');const imageBrowser=await chromium.launch({headless:true});
   try{
    const imagePage=await imageBrowser.newPage();await imagePage.goto(base.href+'/healthz');
+   await imagePage.route('**/*',route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort());
+   const pageErrors=[];imagePage.on('pageerror',error=>pageErrors.push(error.message));
+   for(const route of [...families,'/articles?page=2','/people?letter=А']){
+    await imagePage.goto(new URL(route,base).href);
+    await imagePage.waitForFunction(()=>!document.getElementById('html-pilot-fallback')&&document.getElementById('root')?.dataset.htmlPilotReady===window.location.pathname+window.location.search,{},{timeout:20000});
+    assert(await imagePage.locator('link[rel="canonical"]').getAttribute('href'),route);
+   }
+   assert.deepEqual(pageErrors,[]);
+   await imagePage.goto(base.href+'/healthz');
    assert(await imagePage.evaluate(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src='/media/pilot-share.png';})));
+   assert(await imagePage.evaluate(()=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0);img.onerror=()=>resolve(false);img.src='/assets/gallery/1/public-family.png';})));
   }finally{await imageBrowser.close();}
+  const afterBrowserViews=(await control('flush')).views;
   const robots=await code('/robots.txt',200);assert.match(robots.headers.get('content-type'),/text\/plain/);
   const sitemap=await code('/sitemap.xml',200);assert.match(sitemap.headers.get('content-type'),/application\/xml/);assert.match(sitemap.headers.get('cache-control'),/no-store/);
   const text=await sitemap.text();
@@ -78,7 +107,7 @@ async function main(){
    await control('rename');const next=await (await code('/sitemap.xml',200)).text();assert(next.includes('/people/alpha-renamed<'));assert(!next.includes('/people/alpha<'));await control('restore');
    await control('archive');assert(!(await (await request('/sitemap.xml')).text()).includes('/people/alpha<'));await control('restore');
   }
-  assert.deepEqual((await control('flush')).views,before.views);
+  assert.deepEqual((await control('flush')).views,afterBrowserViews,'Discovery reads must not increment views');
   await control('mismatch');
   for(const p of ['/people/alpha','/sitemap.xml','/unknown']){const r=await code(p,503);assert.match(r.headers.get('x-robots-tag'),/noindex/);}
   await code('/api/health',200);const notReady=await code('/api/ready',200);assert.equal((await notReady.json()).checks.public_html,'ok'); // backend release valid, pair mismatch is gateway readiness

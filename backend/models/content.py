@@ -1,6 +1,6 @@
 """Content models for all page types"""
-from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field, model_serializer
+from typing import Optional, List, Dict, Any, Literal
 from datetime import datetime
 from .base import BaseContent, ContentType, TeamType, MediaFile, SocialLinks, SEOData, ContentStatus, generate_uuid, utc_now
 from .modules import PageModule
@@ -455,6 +455,7 @@ class WikiUpdate(BaseModel):
 
 class KVN(BaseContent):
     """KVN page - hierarchical structure like Shows"""
+    page_format: Optional[Literal["modules"]] = None
     content_type: ContentType = ContentType.KVN
     
     # Basic info
@@ -486,8 +487,17 @@ class KVN(BaseContent):
     related_kvn_ids: List[str] = Field(default_factory=list)
 
 
+    @model_serializer(mode="wrap")
+    def serialize_page(self, handler):
+        doc = handler(self)
+        if self.page_format == "modules" and not self.season_data:
+            doc.pop("season_data", None)
+        return doc
+
+
 class KVNCreate(BaseModel):
     """Create KVN request"""
+    page_format: Optional[Literal["modules"]] = None
     title: str
     slug: str
     name: str
@@ -509,6 +519,7 @@ class KVNCreate(BaseModel):
 
 class KVNUpdate(BaseModel):
     """Update KVN request"""
+    page_format: Optional[Literal["modules"]] = None
     title: Optional[str] = None
     slug: Optional[str] = None
     name: Optional[str] = None

@@ -1,0 +1,6 @@
+# Optional private media environment, separate from backend requirements.
+yt-dlp==2026.10.21
+truststore==0.10.5
+faster-whisper==1.2.1
+# PyAV 19 removed metadata_errors used by faster-whisper 1.2.1.
+av==16.1.0

@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Loader2, ChevronRight, Users, Filter, X } from 'lucide-react';
@@ -30,6 +31,8 @@ export default function JuryStatsPage() {
   const [teamNames, setTeamNames] = useState({});
   // Jury cards data (photo and text for each jury member)
   const [juryCards, setJuryCards] = useState({});
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     let cancelled = false;

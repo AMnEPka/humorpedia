@@ -123,3 +123,19 @@ test('closing the dialog with Escape autosaves its current draft and preserves n
     images: [{ ...initial[0].data.images[0], caption: 'saved on close' }] } }, initial[1]]);
   expect(initial[0].data.images[0].caption).toBe('old');
 });
+
+
+test('episode archive edits preserve identity and imported metadata through the extracted editor', async () => {
+  const initial = [{ id: 'archive', type: 'episode_archive', order: 4, visible: true, imported: 'keep',
+    data: { archive_key: 'gromkiy-vopros', _legacy_source_hash: 'source-hash', extra: { keep: true } } }];
+  mount(initial); await editFirst();
+  const select = document.querySelector('#episode-archive-key');
+  expect(select).not.toBeNull();
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'kontakty');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await save();
+  expect(saved).toEqual([{ ...initial[0], data: { ...initial[0].data, archive_key: 'kontakty' } }]);
+  expect(initial[0].data.archive_key).toBe('gromkiy-vopros');
+});

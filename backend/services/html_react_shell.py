@@ -86,7 +86,7 @@ def render_react_shell(page, template_html):
     rendered = render_html_page(page)
     metadata = rendered.split("<head>", 1)[1].split("</head>", 1)[0].replace('<meta charset="utf-8">', "", 1)
     body = rendered.split("<body>", 1)[1].rsplit("</body>", 1)[0]
-    fallback = '<div id="html-pilot-fallback" data-path="' + escape(page.canonical_path, quote=True) + '">' + body + "</div>"
+    fallback = '<div id="html-pilot-fallback" data-path="' + escape(page.requested_path or page.canonical_path, quote=True) + '">' + body + "</div>"
     root_attrs = [(key, value) for key, value in attrs if key not in {"hidden", "aria-hidden"}] + [("hidden", None), ("aria-hidden", "true")]
     html_start, html_end, html_attrs = parser.html
     edits = parser.edits + [

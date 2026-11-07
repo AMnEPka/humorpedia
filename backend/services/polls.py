@@ -9,6 +9,11 @@ from pymongo.errors import DuplicateKeyError
 
 def serialize_poll(poll: dict, live_counts: dict[str, int], *, selected_option_id: str | None = None,
                    reveal_results: bool = False) -> dict:
+    archive_mode = bool(poll.get("archive_mode"))
+    if archive_mode:
+        live_counts = {}
+        selected_option_id = None
+        reveal_results = True
     options = []
     total = 0
     for option in poll.get("options") or []:
@@ -24,6 +29,8 @@ def serialize_poll(poll: dict, live_counts: dict[str, int], *, selected_option_i
         "id": str(poll.get("_id")),
         "question": poll.get("question") or "",
         "status": poll.get("status") or "draft",
+        "archive_mode": archive_mode,
+        "can_vote": not archive_mode and selected_option_id is None,
         "options": options,
         "selected_option_id": selected_option_id,
         "results_visible": reveal_results,
@@ -43,6 +50,8 @@ async def poll_for_public(db, poll_id: str, user: dict | None = None) -> dict:
     poll = await db.polls.find_one({"_id": poll_id})
     if not poll or poll.get("status") != "published":
         raise HTTPException(status_code=404, detail="Опрос не найден")
+    if poll.get("archive_mode"):
+        return serialize_poll(poll, {}, reveal_results=True)
     selected = None
     if user:
         vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": str(user["_id"])})
@@ -56,6 +65,8 @@ async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
     poll = await db.polls.find_one({"_id": poll_id})
     if not poll or poll.get("status") != "published":
         raise HTTPException(status_code=404, detail="Опрос не найден")
+    if poll.get("archive_mode"):
+        raise HTTPException(status_code=409, detail="Опрос находится в архиве. Голосование завершено.")
     if option_id not in {str(option.get("id")) for option in poll.get("options") or []}:
         raise HTTPException(status_code=422, detail="Вариант ответа не найден")
     now = datetime.now(timezone.utc).isoformat()

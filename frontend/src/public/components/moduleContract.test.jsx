@@ -22,6 +22,7 @@ const fixtures = {
   poll: { poll_id: 'poll-1' },
   person_card: { name: 'Человек' }, related_links: { links: [{ title: 'Материал', url: '/articles/a' }] },
   html: { content: '<b>Материал</b>' }, divider: {},
+  card_collection: { tabs: [{ id: 'top', title: 'Лучшие', groups: [{ id: 'g1', title: 'Команда', cards: [{ id: 'c1', image: '/photo.jpg', title: 'Игрок' }] }] }] },
 };
 const render = (type, data = {}, visible = true) => renderToStaticMarkup(<MemoryRouter>
   <ModuleRenderer module={{ id: 'test', type, data, visible }} />

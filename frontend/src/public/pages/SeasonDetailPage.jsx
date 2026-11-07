@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, Trophy, Calendar, Users, Award } from 'lucide-react';
@@ -64,6 +65,8 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
     if (parts.length >= 3 && parts[0] === 'kvn') return parts[2];
     return '';
   }, [location.pathname]);
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     // Если данные уже переданы через props - используем их

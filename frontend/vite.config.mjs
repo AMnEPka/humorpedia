@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
         interval: 1000,
         ignored: ['**/public/media/**', '**/build/**', '**/dist/**', '**/.cache/**', '**/.git/**', '**/coverage/**'],
       },
-      proxy: Object.fromEntries(['/api', '/media', '/images', '/uploads'].map(prefix =>
+      proxy: Object.fromEntries(['/assets/gallery/', '/api', '/media', '/images', '/uploads'].map(prefix =>
         [prefix, { target: backend, changeOrigin: true, secure: false }])),
     },
     build: { outDir: env.BUILD_PATH || 'build', emptyOutDir: true },

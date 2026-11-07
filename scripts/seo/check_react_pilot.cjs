@@ -22,7 +22,7 @@ async function context(options={}) {
   ctx.on('page',page=>{page.setDefaultTimeout(15000);page.on('pageerror',error=>errors.push(error.message));});
   return ctx;
 }
-async function ready(page) {await page.waitForFunction(()=>!document.getElementById('html-pilot-fallback') && document.getElementById('root') && !document.getElementById('root').hidden && document.getElementById('root').dataset.htmlPilotReady===window.location.pathname);}
+async function ready(page) {await page.waitForFunction(()=>!document.getElementById('html-pilot-fallback') && document.getElementById('root') && !document.getElementById('root').hidden && document.getElementById('root').dataset.htmlPilotReady===window.location.pathname+window.location.search);}
 async function head(page) {return page.evaluate(()=>({title:document.title,canonical:document.querySelector('link[rel="canonical"]')?.href,description:document.querySelector('meta[name="description"]')?.content,robots:document.querySelector('meta[name="robots"]')?.content,og:document.querySelector('meta[property="og:title"]')?.content}));}
 // Drive the real BrowserRouter through the browser history API; rich-text <a>
 // links intentionally perform full document loads and cannot test a SPA race.
@@ -87,7 +87,7 @@ async function main(){
       await page.goto('/articles/hidden-only');await ready(page);assert(!/HIDDEN_SECRET|FALLBACK_SECRET/.test(await page.locator('#root').innerText()));
       await page.goto('/articles/anchors#second');await ready(page);await page.locator('summary').filter({hasText:'Подробнее'}).click();assert((await page.locator('#root').innerText()).includes('Подробный текст'));assert(await page.locator('#second').evaluate(el=>Math.abs(el.getBoundingClientRect().top)<200));
       await page.reload();await ready(page);assert.equal(await page.title(),'Мета статьи | humorpedia.ru');
-      await page.locator('nav').getByRole('link',{name:'Статьи',exact:true}).first().click();await page.waitForURL('**/articles');await page.waitForFunction(()=>!document.querySelector('link[rel="canonical"]'));assert.equal(await page.locator('meta[property="og:title"]').count(),0);
+      await page.locator('nav').getByRole('link',{name:'Статьи',exact:true}).first().click();await page.waitForURL('**/articles');if(await page.evaluate(()=>window.__PUBLIC_HTML_ENABLED__===true)){await ready(page);assert.equal((await head(page)).canonical,'https://humorpedia.ru/articles');}else{await page.waitForFunction(()=>!document.querySelector('link[rel="canonical"]'));assert.equal(await page.locator('meta[property="og:title"]').count(),0);}
       await ctx.close();
     });
     for(const mode of ['slow-api','slow-chunk','js-failure','network'])await test(mode+' preserves initial content/head',async()=>{

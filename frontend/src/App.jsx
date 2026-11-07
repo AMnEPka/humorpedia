@@ -56,6 +56,7 @@ const MembershipLinksPage = React.lazy(() => import('./admin/pages/MembershipLin
 const AdminShowsListPage = React.lazy(() => import('./admin/pages/ShowsListPage'));
 const ShowEditPage = React.lazy(() => import('./admin/pages/ShowEditPage'));
 const ShowAppearancesPage = React.lazy(() => import('./admin/pages/ShowAppearancesPage'));
+const ShowEpisodeDraftsPage = React.lazy(() => import('./admin/pages/ShowEpisodeDraftsPage'));
 const KVNListPage = React.lazy(() => import('./admin/pages/KVNListPage'));
 const KVNEditPage = React.lazy(() => import('./admin/pages/KVNEditPage'));
 const AdminArticlesListPage = React.lazy(() => import('./admin/pages/ArticlesListPage'));
@@ -220,6 +221,7 @@ function AppRoutes() {
         
         {/* Admin - Shows */}
         <Route path="/admin/show-appearances" element={<WithTitle title="Админка: Участники шоу"><ProtectedRoute><ShowAppearancesPage /></ProtectedRoute></WithTitle>} />
+        <Route path="/admin/show-episodes" element={<WithTitle title="Админка: Выпуски и вопросы"><ProtectedRoute editorOnly><ShowEpisodeDraftsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/shows" element={<WithTitle title="Админка: Шоу"><ProtectedRoute><AdminShowsListPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/shows/:id" element={<WithTitle title="Админка: Редактирование шоу"><ProtectedRoute><ShowEditPage /></ProtectedRoute></WithTitle>} />
         

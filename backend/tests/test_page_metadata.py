@@ -57,3 +57,39 @@ def test_image_precedence_and_alt():
 def test_relative_and_invalid_port_images():
     assert build({"title": "А", "slug": "a", "photo": "media/photo.png"}).image_url == "https://humorpedia.ru/media/photo.png"
     assert build({"title": "А", "slug": "a", "photo": "https://cdn.example:bad/x"}).image_url == "https://humorpedia.ru/media/pilot-share.png"
+
+
+@pytest.mark.parametrize("kind,document,path", [
+    ("news", {"slug": "one"}, "/news/one"),
+    ("teams", {"slug": "one", "show_id": None}, "/kvn/teams/one"),
+    ("teams", {"slug": "one", "show_id": "show", "full_path": "show/teams/one"}, "/shows/show/teams/one"),
+    ("shows", {"slug": "season", "full_path": "show/season"}, "/shows/show/season"),
+    ("kvn", {"slug": "year", "full_path": "kvn/league/year"}, "/kvn/league/year"),
+    ("quizzes", {"slug": "one"}, "/quizzes/one"),
+    ("cities", {"slug": "one"}, "/city/one"),
+])
+def test_public_families_reuse_existing_link_builder_canonical(kind, document, path):
+    from services.page_metadata import canonical_document_url
+    assert canonical_document_url(kind, document, site_origin="https://humorpedia.ru") == "https://humorpedia.ru" + path
+
+
+@pytest.mark.parametrize("path", ["../bad", "shows/../bad", "//evil", "bad?raw=1", "bad#hash", "bad\\path"])
+def test_hierarchical_canonical_rejects_active_or_traversal_paths(path):
+    from services.page_metadata import canonical_document_url
+    with pytest.raises(ValueError):
+        canonical_document_url("shows", {"slug": "one", "full_path": path}, site_origin="https://humorpedia.ru")
+
+
+@pytest.mark.parametrize("legacy", [
+    "/media/imported/images/pattern-1.jpeg", "/media/imported/images/pattern-2.jpg", "/media/imported/images/pattern-3.PNG",
+    "media/imported/images/pattern-4.JPEG", "https://humorpedia.ru/media/imported/images/pattern-1.jpeg",
+])
+def test_legacy_pattern_image_names_match_frontend_normalization(legacy):
+    index = legacy.rsplit("pattern-", 1)[1][0]
+    document = {"title":"Page", "slug":"page", "photo":{"url":legacy}}
+    assert build(document).image_url == f"https://humorpedia.ru/media/imported/images/pattern/{index}.jpg"
+
+
+@pytest.mark.parametrize("image", ["/media/imported/images/pattern/1.jpg", "/media/imported/images/pattern-12.jpeg", "/media/imported/images/pattern-1.jpeg?v=1"])
+def test_other_pattern_forms_are_not_rewritten(image):
+    assert build({"title":"Page", "slug":"page", "photo":image}).image_url == "https://humorpedia.ru" + image

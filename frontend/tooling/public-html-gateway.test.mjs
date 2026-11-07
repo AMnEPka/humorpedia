@@ -17,8 +17,8 @@ test('enabled proxy and sentinel are scoped', () => {
     assert.match(config,/proxy_intercept_errors off/);
     assert.match(config,/X-Humorpedia-Release "[a-f0-9]{64}"/);
     assert.match(config,/X-Humorpedia-Original-URI \$request_uri/);
-    assert.match(config,/location @legacy[\s\S]*?error_page 418 = @spa/);
-    assert.equal((config.match(/proxy_intercept_errors on/g)||[]).length,1);
+    assert.match(config,/location \/ \{[\s\S]*?rewrite \^ \/_internal\/public-html\/dispatch break/);
+    assert.doesNotMatch(config,/error_page 418|location @spa|proxy_intercept_errors on/);
     assert.doesNotMatch(config,/error_page 404/);
     assert.match(config,/location.*_internal.*return 404/);
   }
@@ -36,4 +36,22 @@ test('release context excludes secrets snapshots and media', async () => {
   const docker=await readFile(new URL('../../Dockerfile.public-html',import.meta.url),'utf8');
   assert.match(docker,/COPY --from=public_html_release/);
   assert.doesNotMatch(docker,/yarn build|npm install|mongo.*tools/);
+});
+
+
+test('gallery proxy is narrower than Vite assets in every mode', () => {
+  for(const config of Object.values(renderGatewayConfigs(options))){
+    assert.match(config,/location \^~ \/assets\/gallery\/ \{[\s\S]*?proxy_pass http:\/\/backend:8001/);
+    assert.doesNotMatch(config,/location \^~ \/assets\/ \{[^}]*proxy_pass/);
+  }
+});
+
+
+test('enabled admin and preview use a bounded named SPA fallback', () => {
+  for(const mode of ['enabled_noindex','enabled_index']) {
+    const config=renderGatewayConfigs(options)[mode];
+    assert.match(config,/location ~\* \^\/\(admin\|preview\)\(\/\|\$\) \{[^}]*try_files \$uri @admin_spa/);
+    assert.match(config,/location @admin_spa \{[^}]*try_files \/index\.html =404/);
+    assert.doesNotMatch(config,/location = \/index\.html/);
+  }
 });

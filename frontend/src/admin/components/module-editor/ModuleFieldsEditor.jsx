@@ -1,4 +1,6 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Label } from '@/components/ui/label';
+import StaticCardCollectionEditor from '../StaticCardCollectionEditor';
 
 import ModuleDataFields from '../ModuleDataFields';
 import PollModuleEditor from './PollModuleEditor';
@@ -14,6 +16,20 @@ import TableModuleEditor from './TableModuleEditor';
 
 export default function ModuleFieldsEditor({ type, data, updateData }) {
   switch (type) {
+    case 'card_collection':
+      return <StaticCardCollectionEditor data={data} onChange={updateData} />;
+    case 'episode_archive':
+      return <div className="space-y-3">
+        <Label htmlFor="episode-archive-key">Шоу</Label>
+        <select id="episode-archive-key" className="w-full rounded border p-2" value={data.archive_key || 'gromkiy-vopros'}
+          onChange={event => updateData({ ...data, archive_key: event.target.value })}>
+          <option value="gromkiy-vopros">Громкий вопрос</option>
+          <option value="kontakty">Контакты</option>
+        </select>
+        <a className="text-blue-600 underline" href="/admin/show-episodes">Открыть черновики выпусков</a>
+        <p className="text-sm text-muted-foreground">Опубликованные выпуски добавляются в архив автоматически.</p>
+      </div>;
+
     case 'participants': return <ParticipantsModuleEditor data={data} updateData={updateData} />;
     case 'poll':
       return <PollModuleEditor data={data} updateData={updateData} />;

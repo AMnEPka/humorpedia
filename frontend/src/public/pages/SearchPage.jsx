@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Loader2, Search as SearchIcon } from 'lucide-react';
@@ -51,6 +52,8 @@ export default function SearchPage() {
   const [error, setError] = useState(false);
 
   usePageTitle(query ? `Поиск: ${query}` : 'Поиск');
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     if (query && query.length >= 2) {

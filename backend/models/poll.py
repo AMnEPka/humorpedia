@@ -69,6 +69,8 @@ class Poll(BaseModel):
     options: list[PollOption]
     status: Literal["draft", "published", "archived"] = "draft"
     show_results_before_vote: bool = False
+    # Imported archives are read-only; this flag is not exposed in create/update payloads.
+    archive_mode: bool = False
     old_id: Optional[int] = None
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)

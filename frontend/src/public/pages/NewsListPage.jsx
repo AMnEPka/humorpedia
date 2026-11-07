@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -10,13 +11,17 @@ export default function NewsListPage() {
   const [news, setNews] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [metadataError, setMetadataError] = useState(null);
   
   const page = parseInt(searchParams.get('page') || '1');
   const limit = 12;
 
+  usePublicPageReady({loading, error: metadataError});
+
   useEffect(() => {
     const fetchNews = async () => {
       setLoading(true);
+    setMetadataError(null);
       try {
         const res = await publicApi.getNews({ 
           skip: (page - 1) * limit,
@@ -26,6 +31,7 @@ export default function NewsListPage() {
         setNews(res.data.items || []);
         setTotal(res.data.total || 0);
       } catch (err) {
+        setMetadataError(err);
         console.error('Error fetching news:', err);
       } finally {
         setLoading(false);

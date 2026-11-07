@@ -1,0 +1,806 @@
+{
+  "news": [
+    {
+      "_id": "family-news",
+      "id": "family-news",
+      "slug": "family-news",
+      "title": "Новость семейства",
+      "name": "Новость семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Текст новости семейства.</p><h3 id=\"family-results\">Результаты семейства</h3><table><thead><tr><th>Команда</th><th>Баллы</th></tr></thead><tbody><tr><td><a href=\"/kvn/teams/family-team\">Команда семейства</a></td><td>9</td></tr></tbody></table>"
+          }
+        }
+      ],
+      "old_urls": [
+        "/novosti/family-news.html"
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "_id": "family-team",
+      "id": "family-team",
+      "slug": "family-team",
+      "title": "Команда семейства",
+      "name": "Команда семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>История команды семейства.</p>"
+          }
+        }
+      ],
+      "team_type": "kvn",
+      "show_id": null,
+      "full_path": null,
+      "old_urls": [
+        "/kvn/team/family-team.html"
+      ],
+      "logo": {
+        "url": "/media/pilot-share.png"
+      }
+    },
+    {
+      "_id": "family-showteam",
+      "id": "family-showteam",
+      "slug": "family-team",
+      "title": "Команда шоу семейства",
+      "name": "Команда шоу семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>История команды шоу.</p>"
+          }
+        }
+      ],
+      "team_type": "family-show",
+      "show_id": "family-show",
+      "full_path": "family-show/teams/family-team",
+      "old_urls": [
+        "/show/family-show/team.html"
+      ]
+    }
+  ],
+  "shows": [
+    {
+      "_id": "family-show",
+      "id": "family-show",
+      "slug": "family-show",
+      "title": "Шоу семейства",
+      "name": "Шоу семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Основное описание шоу семейства.</p>"
+          }
+        },
+        {
+          "id": "questions",
+          "type": "episode_archive",
+          "order": 1,
+          "visible": true,
+          "data": {
+            "archive_key": "kontakty"
+          }
+        }
+      ],
+      "parent_id": null,
+      "full_path": "family-show"
+    },
+    {
+      "_id": "family-show-child",
+      "id": "family-show-child",
+      "slug": "season",
+      "title": "Сезон шоу семейства",
+      "name": "Сезон шоу семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Описание дочернего шоу.</p>"
+          }
+        }
+      ],
+      "parent_id": "family-show",
+      "full_path": "family-show/season"
+    }
+  ],
+  "quizzes": [
+    {
+      "_id": "family-quiz",
+      "id": "family-quiz",
+      "slug": "family-quiz",
+      "title": "Квиз семейства",
+      "name": "Квиз семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "questions",
+          "type": "quiz_questions",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "questions": [
+              {
+                "id": "q1",
+                "question": "SECRET_QUIZ_QUESTION",
+                "answer": "SECRET_QUIZ_ANSWER",
+                "explanation": "SECRET_QUIZ_EXPLANATION",
+                "type": "choice",
+                "options": [
+                  {
+                    "text": "One",
+                    "value": "one"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Публичное вступление квиза семейства."
+    }
+  ],
+  "cities": [
+    {
+      "_id": "family-city",
+      "id": "family-city",
+      "slug": "family-city",
+      "title": "Город семейства",
+      "name": "Город семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Культурная жизнь города.</p>"
+          }
+        }
+      ],
+      "country": "Россия",
+      "region": "",
+      "aliases": [],
+      "description": "Описание города семейства."
+    }
+  ],
+  "kvn": [
+    {
+      "_id": "family-kvn",
+      "id": "family-kvn",
+      "slug": "family-league",
+      "title": "Модульная лига семейства",
+      "name": "Модульная лига семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<h3 id=\"family-results\">Результаты семейства</h3><table><thead><tr><th>Команда</th><th>Баллы</th></tr></thead><tbody><tr><td><a href=\"/kvn/teams/family-team\">Команда семейства</a></td><td>9</td></tr></tbody></table>"
+          }
+        }
+      ],
+      "full_path": "kvn/family-league",
+      "parent_id": null,
+      "page_format": "modules",
+      "show_children_list": false,
+      "old_urls": [
+        "/kvn/league/family-league.html"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "_id": "family-section",
+      "id": "family-section",
+      "slug": "family-section",
+      "title": "Раздел семейства",
+      "name": "Раздел семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Основной текст раздела семейства.</p>"
+          }
+        }
+      ],
+      "full_path": "/family-section",
+      "parent_id": null,
+      "show_children_list": false,
+      "description": "Описание раздела."
+    }
+  ],
+  "polls": [
+    {
+      "_id": "family-poll",
+      "question": "Исторический вопрос семейства",
+      "status": "published",
+      "archive_mode": true,
+      "show_results_before_vote": true,
+      "options": [
+        {
+          "id": "one",
+          "text": "Первый вариант",
+          "historical_votes": 3
+        },
+        {
+          "id": "two",
+          "text": "Второй вариант",
+          "historical_votes": 1
+        }
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "_id": "family-poll-page",
+      "id": "family-poll-page",
+      "slug": "family-poll",
+      "title": "Архивный опрос семейства",
+      "name": "Архивный опрос семейства",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "poll",
+          "type": "poll",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "poll_id": "family-poll"
+          }
+        }
+      ],
+      "old_urls": [
+        "/oprosy/family.html"
+      ]
+    },
+    {
+      "_id": "family-catalog-1",
+      "id": "family-catalog-1",
+      "slug": "family-catalog-1",
+      "title": "Статья каталога 1",
+      "name": "Статья каталога 1",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-2",
+      "id": "family-catalog-2",
+      "slug": "family-catalog-2",
+      "title": "Статья каталога 2",
+      "name": "Статья каталога 2",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-3",
+      "id": "family-catalog-3",
+      "slug": "family-catalog-3",
+      "title": "Статья каталога 3",
+      "name": "Статья каталога 3",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-4",
+      "id": "family-catalog-4",
+      "slug": "family-catalog-4",
+      "title": "Статья каталога 4",
+      "name": "Статья каталога 4",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-5",
+      "id": "family-catalog-5",
+      "slug": "family-catalog-5",
+      "title": "Статья каталога 5",
+      "name": "Статья каталога 5",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-6",
+      "id": "family-catalog-6",
+      "slug": "family-catalog-6",
+      "title": "Статья каталога 6",
+      "name": "Статья каталога 6",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-7",
+      "id": "family-catalog-7",
+      "slug": "family-catalog-7",
+      "title": "Статья каталога 7",
+      "name": "Статья каталога 7",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-8",
+      "id": "family-catalog-8",
+      "slug": "family-catalog-8",
+      "title": "Статья каталога 8",
+      "name": "Статья каталога 8",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-9",
+      "id": "family-catalog-9",
+      "slug": "family-catalog-9",
+      "title": "Статья каталога 9",
+      "name": "Статья каталога 9",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-10",
+      "id": "family-catalog-10",
+      "slug": "family-catalog-10",
+      "title": "Статья каталога 10",
+      "name": "Статья каталога 10",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-11",
+      "id": "family-catalog-11",
+      "slug": "family-catalog-11",
+      "title": "Статья каталога 11",
+      "name": "Статья каталога 11",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-12",
+      "id": "family-catalog-12",
+      "slug": "family-catalog-12",
+      "title": "Статья каталога 12",
+      "name": "Статья каталога 12",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-13",
+      "id": "family-catalog-13",
+      "slug": "family-catalog-13",
+      "title": "Статья каталога 13",
+      "name": "Статья каталога 13",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    },
+    {
+      "_id": "family-catalog-14",
+      "id": "family-catalog-14",
+      "slug": "family-catalog-14",
+      "title": "Статья каталога 14",
+      "name": "Статья каталога 14",
+      "status": "published",
+      "created_at": "2026-01-01T12:00:00+00:00",
+      "published_at": "2026-01-01T12:00:00+00:00",
+      "updated_at": "2026-01-01T12:00:00+00:00",
+      "views": 0,
+      "rating": 0,
+      "votes_count": 0,
+      "tags": [],
+      "facts": {},
+      "facts_order": [],
+      "modules": [
+        {
+          "id": "main",
+          "type": "text_block",
+          "order": 0,
+          "visible": true,
+          "data": {
+            "content": "<p>Материал для проверки второй страницы каталога.</p>"
+          }
+        }
+      ]
+    }
+  ],
+  "show_episodes": [
+    {
+      "_id": "family-episode",
+      "archive_key": "kontakty",
+      "status": "published",
+      "episode_number": 1,
+      "guest": "Гость архива семейства",
+      "revision": 1,
+      "questions": [
+        {
+          "id": "q1",
+          "round": "main",
+          "order": 1,
+          "text": "Опубликованный вопрос архива.",
+          "answer": "Опубликованный ответ архива.",
+          "evidence": "SECRET_EDITOR_EVIDENCE"
+        }
+      ],
+      "warnings": [
+        "SECRET_EDITOR_WARNING"
+      ]
+    },
+    {
+      "_id": "family-episode-draft",
+      "archive_key": "kontakty",
+      "status": "draft",
+      "episode_number": 2,
+      "guest": "SECRET_DRAFT_GUEST",
+      "questions": []
+    }
+  ]
+}

@@ -15,6 +15,7 @@ const menuItems = [
   { path: '/admin/people', icon: Users, label: 'Люди' },
   { path: '/admin/teams', icon: UsersRound, label: 'Команды' },
   { path: '/admin/shows', icon: Tv, label: 'Шоу' },
+  { path: '/admin/show-episodes', icon: HelpCircle, label: 'Выпуски и вопросы', editorOnly: true },
   { path: '/admin/kvn', icon: Tv, label: 'КВН' },
   { path: '/admin/cities', icon: MapPin, label: 'География' },
   { path: '/admin/articles', icon: FileText, label: 'Статьи' },

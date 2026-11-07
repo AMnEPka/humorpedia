@@ -19,6 +19,8 @@ const pollAuthConfig = () => {
 
 // Public API - no auth required
 export const publicApi = {
+  getEpisodeArchive: (archiveKey, params) => api.get(`/show-episodes/archives/${encodeURIComponent(archiveKey)}`, { params }),
+  getShowEpisode: (id) => api.get(`/show-episodes/episodes/${encodeURIComponent(id)}`),
   lookupRedirect: (path) => api.get('/redirects/lookup', { params: { path } }),
   createCorrectionSuggestion: (data) => api.post('/correction-suggestions', data),
   getPersonShows: (id) => api.get(`/show-appearances/people/${id}`),

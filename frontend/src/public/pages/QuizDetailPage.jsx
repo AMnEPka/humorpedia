@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { publicApi } from '../utils/api';
@@ -46,6 +47,8 @@ export default function QuizDetailPage() {
   const [score, setScore] = useState(0);
   const [quizStarted, setQuizStarted] = useState(false);
   const [finalAnswers, setFinalAnswers] = useState({}); // Store final answers for results display
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     publicApi.getQuiz(slug)

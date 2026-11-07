@@ -580,6 +580,10 @@ async def duplicate_content(content_type: str, id: str):
 
         if content_type == 'kvn' and original.get('_season_write_claim'):
             raise HTTPException(409, 'Сначала восстановите проекции исходного сезона')
+        if content_type == 'kvn':
+            from services.kvn_page_format import validate_modules_page
+
+            await validate_modules_page(db, original)
 
         # Deep copy
         copy_data = copy_module.deepcopy(dict(original))

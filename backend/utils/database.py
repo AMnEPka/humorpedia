@@ -1,10 +1,24 @@
 """Database utilities"""
 from pymongo import AsyncMongoClient
+import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
 import os
 from urllib.parse import quote_plus
 
 _client = None
 _db = None
+_read_database = ContextVar("humorpedia_read_database", default=None)
+
+
+@contextmanager
+def scoped_read_database(database):
+    """Bind existing public readers to this task only; never replace the client."""
+    token = _read_database.set((asyncio.current_task(), database))
+    try:
+        yield
+    finally:
+        _read_database.reset(token)
 
 
 def _build_mongo_url_from_parts() -> str:
@@ -26,7 +40,10 @@ def _build_mongo_url_from_parts() -> str:
 async def get_db():
     """Get database instance with optimized connection pool"""
     global _client, _db
-    
+    binding = _read_database.get()
+    if binding is not None and binding[0] is asyncio.current_task():
+        return binding[1]
+
     if _db is None:
         mongo_url = os.environ.get("MONGO_URL") or _build_mongo_url_from_parts()
         db_name = os.environ.get("DB_NAME", "humorpedia")

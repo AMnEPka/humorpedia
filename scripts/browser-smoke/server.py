@@ -48,6 +48,17 @@ async def isolated_lifespan(application):
         await db.browser_smoke_runs.insert_one({"_id": run_id})
         owned = True
         async with original_lifespan(application):
+            # A legacy unmarked module page: the absent field differs from POST's
+            # historic empty season_data default, whose behavior stays unchanged.
+            await db.kvn.insert_one({
+                "_id": "r13r-unmarked-control", "id": "r13r-unmarked-control",
+                "title": "R13r unmarked control", "name": "R13r unmarked control",
+                "slug": "r13r-unmarked-control", "full_path": "kvn/r13r-unmarked-control",
+                "status": "published", "modules": [{
+                    "id": "r13r-legacy-body", "type": "text_block", "visible": True, "order": 0,
+                    "data": {"content": "<h2>R13r unmarked control body</h2><table><tbody><tr><td>R13r cell</td></tr></tbody></table>"},
+                }],
+            })
             yield
     finally:
         # После остановки фоновых writers: они не должны воссоздать удалённую БД.

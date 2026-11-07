@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "task": "R13r",
+  "date": "2026-10-24",
+  "status": "implemented_and_verified_uncommitted",
+  "approved": true,
+  "branch": "codex/local-page-builder",
+  "base_commit": "746bca8ea9aeb5aeb4ee0c98657fbb6880a36415",
+  "scope": "Opt-in KVN module presentation contract and synthetic isolated acceptance only. No import or mutation of the27remaining resources/snapshot.",
+  "context_source_copy": ".cache/r13q/copy/patched.jsonl",
+  "context_source_sha256": "89dbf5066ef9f8f73a9384a5d647a83be33a6a1426c5112b4238ea9cdd23d6ca",
+  "context_source_rows": 25631,
+  "inventory_summary": {
+    "pages": 27,
+    "forms": {
+      "text": 73,
+      "table": 23,
+      "ad_250": 32,
+      "tags": 13,
+      "popular_articles": 5,
+      "info": 8,
+      "ad_block_120": 2,
+      "post_footer": 1
+    },
+    "parents_missing": [
+      2536
+    ],
+    "html_chars": 241371,
+    "html_tables": 28,
+    "tag_entries": 375,
+    "inline_snippet_occurrences": 29,
+    "pages_with_inline_snippets": [
+      1541,
+      1604,
+      1605,
+      1606,
+      1607,
+      1608,
+      1609,
+      1610,
+      1611,
+      1612,
+      1613,
+      1614
+    ],
+    "hidden_sections": 1,
+    "copy_static_sections": 0,
+    "public_content_plus_info_table_chars": 247495,
+    "public_HTML_tables_including_info": 36,
+    "info_table_chars": 6124,
+    "checked_active_HTML_findings": 0
+  },
+  "remaining_old_ids": [
+    1541,
+    1593,
+    1595,
+    1596,
+    1597,
+    1598,
+    1599,
+    1600,
+    1601,
+    1602,
+    1604,
+    1605,
+    1606,
+    1607,
+    1608,
+    1609,
+    1610,
+    1611,
+    1612,
+    1613,
+    1614,
+    2396,
+    2537,
+    3072,
+    3630,
+    3647,
+    3681
+  ],
+  "reproduced_problem": {
+    "task": "R13r_readonly_probe",
+    "mode": "Actual get_kvn_by_path/find_adjacent_seasons functions with existing in-memory test adapter and synthetic sentinel modules; no HTTP server/Mongo/app lifespan",
+    "cases": [
+      {
+        "synthetic_id": "probe-1593",
+        "path": "kvn/league/2021",
+        "stored_season_data_absent": true,
+        "response_season_data": {
+          "prev_season": "",
+          "next_season": "ligi-ms-kvn-2022-goda"
+        },
+        "response_modules_count": 1,
+        "response_modules_preserved": true,
+        "frontend_SeasonDetailPage_branch_selected_by_truthy_value": "static inference from SectionDetailPage373-377; React runtime not run"
+      },
+      {
+        "synthetic_id": "probe-1595",
+        "path": "kvn/league/ligi-ms-kvn-2022-goda",
+        "stored_season_data_absent": true,
+        "response_season_data": {
+          "prev_season": "2021",
+          "next_season": ""
+        },
+        "response_modules_count": 1,
+        "response_modules_preserved": true,
+        "frontend_SeasonDetailPage_branch_selected_by_truthy_value": "static inference from SectionDetailPage373-377; React runtime not run"
+      }
+    ],
+    "stored_fixture_documents_unchanged": true,
+    "snapshot_or_product_changes": false
+  },
+  "recommended_contract": {
+    "option": "A",
+    "field": "page_format",
+    "type": "optional Literal[modules], missing/null retains legacy behavior",
+    "modules_semantics": "Public page uses generic modules renderer regardless of year/TVleague URL; skip automatic season_data/navigation synthesis and season bootstrap; keep breadcrumbs/children/authored links",
+    "read_rule": "Only explicitly marked pages take new branch; ordinary/canonical pages with absent/null marker retain current paths",
+    "write_rule": "Preserve marker via KVN model/create/update/admin; respect existing version/CAS/claim protocol and cache invalidation; marked page cannot become canonical season and canonical page cannot be marked modules",
+    "conflict": "409 on marker/canonical association or nonempty structured season data conflict; unknown field values validation422; no silent data loss/format conversion",
+    "empty_season_data": "For marked pages, do not persist/return empty model default season_data; leave absent, rather than truthy empty JS object",
+    "admin_scope": "Preserve marker through existing save/reload; no new format selector or editing flow in this stage",
+    "canonical_workflow": "Guard direct canonical PUT, common writer and projection retry/rebuild/replay under existing page/season claims and CAS before domain writes; concurrent format/season writes conflict rather than create mixed state. A previously committed canonical outcome is preserved, not rolled back.",
+    "HTML_policy": "Existing ModuleRenderer policy unchanged; no global sanitizer or HTML rewrite. Synthetic benign fixtures only. Future source imports require explicit approved content mapping and active-HTML preflight; nonzero findings stop instead of silent stripping.",
+    "partial_update_rule": "Omitted marker preserves current value; explicit null may not remove an existing modules marker in this stage (409); conversion workflow is separate",
+    "invalid_stored_combination": "Explicit HTTP409 for marked page with canonical association or nonempty season_data, including missing/stale page projection and cache-hit/cache-miss. Do not reconstruct projection on GET or hide/overwrite canonical data. Manual write/retry conflicts409; background replay records conflict via existing journal without overwriting modules-page.",
+    "background_conflict_journal": "Idempotent kind=page_format_conflict events in existing season_projection_recoveries keyed by observed page/season version pair; sync includes explicitly marked pages even without season_data. No canonical/page/participation domain mutation on conflict.",
+    "nonprojecting_bootstrap": "All KVN-associated writes claim the page, including write_page=False. Durable intent stores write_page=false and advances page updated_at only, closing stale marker CAS after claim release. Existing intents without flag retain full projection."
+  },
+  "alternatives": [
+    {
+      "option": "B",
+      "description": "Change the automatic rendering criterion for all unmarked pages; requires separate classification and expanded compatibility acceptance."
+    },
+    {
+      "option": "C",
+      "description": "Defer dated pages; separately design canonical mapping for confirmed competition seasons. Do not infer one competition from the year of a multi-league overview."
+    }
+  ],
+  "candidate_acceptance": {
+    "mode": "Isolated synthetic fixtures, no real resource import",
+    "positive": [
+      "Two dated module pages stay in modules after GET/create/update/cache/admin roundtrip",
+      "TVleague-shaped module page does not fall into season/list renderer",
+      "Explicitly marked new page does not bootstrap canonical season",
+      "Unknown marker value rejected422",
+      "Marker/canonical/nonempty-season conflict rejected409 without mutation",
+      "Concurrent page-format/canonical writes cannot both produce mixed state",
+      "Direct canonical PUT against marked page conflicts without new page/canonical domain mutation",
+      "Projection retry/rebuild/replay cannot overwrite modules marker or lose previously committed canonical data",
+      "Marked page with canonical association and missing/stale page projection returns409 on cache hit and miss",
+      "Admin whitelist save/reload preserves marker; accepted R13q snapshot remains unchanged",
+      "POST /competitions/sync also respects shared projection guard; API entry-point or explicit shared-service coverage required"
+    ],
+    "backward_compatibility": [
+      "Unmarked ordinary module page unchanged",
+      "Unmarked canonical season unchanged",
+      "Unmarked legacy automatic navigation behavior unchanged",
+      "Optimistic versions/recovery journal/caches unchanged"
+    ],
+    "integration": "API/React real clicks+headings/tables on owned UUID fixture and native cleanup; canonical control + main baseline. Existing backend/frontend/Mongo tests and browser smoke as relevant."
+  },
+  "non_goals": [
+    "No insertion or field mutation in accepted R13q copy/primary DB",
+    "No migration of27resources/29inline ads/8info tables/hidden section/newparent2536",
+    "No guessing Omskaya or other unresolved target",
+    "No KVN server HTML301/search indexing/deploy/topology changes",
+    "No 24SMI code/data or main checkout changes"
+  ],
+  "evidence": {
+    ".cache/r13r/remaining-content-readiness.json": "1533e5db7e67335000df4fe835d8270bb2bba43bc8aea0fa43470b627e21b89e",
+    ".cache/r13r/render-contract-review.json": "7ca54f914e600e7581e22d94ff95959255cfb9258db3991f71c5baae5ef3f273",
+    ".cache/r13r/dated-modules-probe.json": "bad713f9d5e3889e1f771df155dd7713b9a3295e84b60bbce56be6fddbb1e1a1",
+    ".cache/r13r/html-safety-readiness.json": "97b2a3d7b6f12f721c6eba64ab1ae81b5f2eb0ebc89829c3793eb41bc4522fb8",
+    ".cache/r13r/proposal-review.json": "7e83695e5369f6c5dfa41345092a670bf6314a17681a4f16e907561412f29059",
+    ".cache/r13r/main-after-design.json": "a9f69775ef82948b6ec0040150b86fceb5866781a8866d375067a6ba5a7486b9",
+    ".cache/r13r/proposal-review-final.json": "6e073b088f47c7d206e172512fddd31299612714121bdec9776a801b3d494bd5",
+    ".cache/r13r/acceptance.json": "d856beb2d259de9b580167d8677a1a2fc97e6153a16b62bbf6cec83930b2c723",
+    ".cache/r13r/backend-full.log": "64ec2c9266ef988b33bafc65b737c122d03963108076a88e0ced9073ccccfc4f",
+    ".cache/r13r/backend-full.json": "2c7e04ae831dcd95ba572a79c5c39fda853014b8c4738b029debe117ba4bd192",
+    ".cache/r13r/mongo-integration.log": "02e8d291cb9e1eee83b891a67c1c07eb6a043691671b94ef63e380b7b769c204",
+    ".cache/r13r/mongo-integration.json": "6bd90581163e45a17b100bbd5107f185e32bd508d2d88d3118db09ba5d3624f3",
+    ".cache/r13r/frontend-full.log": "81ea9647fdf7d847c5d9fd22d46adfb2c9620e99de8c8b938427290c5e0f0d39",
+    ".cache/r13r/frontend-build.log": "8f9b5ab21791c83c502b03bc7334ec96db3a1fe0ecd5ee593c500479c1b8c496",
+    ".cache/r13r/frontend-tooling-linux-final.log": "89919f5be1409358c859c0cf1dab5b0491b6b8d78af158b0fbb17c64a6bea65b",
+    ".cache/r13r/implementation-review.json": "cbb0e34f3a0f8d9111b1dc9402ea9e8cf7fffaa34964564ef5ee2453037dc288",
+    ".cache/r13r/concurrency-preflight.json": "cef6e80c5fd1a717e4e04a3d6941dcf408805138374171df631a8f08f1a87a07",
+    ".cache/r13r/boundary-final-2026-10-26.json": "1cfb980a3e8ddf3d4fce301542ea8a847812cddb55f020a34936fd7c8cbd42d2",
+    ".cache/r13r/final-read-tests.log": "a174f76b08a94099467754ea351788ba6442667e62f19e9e287ebc498bb78a36",
+    ".cache/r13r/duplicate-red.log": "54534d50476f409944c0a3c3e1756efec7af6334e44fb235d61f1e277d8e42b4",
+    ".cache/r13r/journal-red.log": "431fb75402021aedaf3be00f49728a8d8a560a51d861fdbd252f232261d8223e",
+    ".cache/r13r/native/946610553e354422be9ae5362b1e1e03/result.json": "66be50b023eaf302d2a4e149f91c195114bb19bf8a6016d50b9cd1fa54b0a03c",
+    ".cache/r13r/native/946610553e354422be9ae5362b1e1e03/kvn-modules.json": "10c64c892b59de3dc0dca17bbecb3591065ed0a365ec84cafa6cf29ce87e970e"
+  },
+  "implementation_started": true,
+  "snapshot_changes": false,
+  "apply_to_main": false,
+  "deploy_to_vps": false,
+  "design_review": "Independent implementation review:1important finding fixed with RED/GREEN and full backend. No second independent review.",
+  "approved_at": "2026-10-26",
+  "completed_at": "2026-10-26",
+  "acceptance": {
+    "task": "R13r",
+    "date": "2026-10-26",
+    "status": "implemented_and_verified_uncommitted",
+    "branch": "codex/local-page-builder",
+    "base_commit": "746bca8ea9aeb5aeb4ee0c98657fbb6880a36415",
+    "backend": {
+      "passed": 1229,
+      "skipped": 16,
+      "skip_reasons": [
+        "15 source-import opt-in tests",
+        "1 HTML React opt-in test"
+      ]
+    },
+    "api_targeted": 20,
+    "read_visibility_final": 377,
+    "frontend": {
+      "passed": 371,
+      "suites": 59,
+      "targeted": 22,
+      "build_lint": "passed",
+      "tooling_linux": 11
+    },
+    "node_tools": 8,
+    "native": {
+      "run_id": "946610553e354422be9ae5362b1e1e03",
+      "result": {
+        "run_id": "946610553e354422be9ae5362b1e1e03",
+        "status": "passed",
+        "created": {
+          "mongo": "hp-r13r-native-946610553e354422be9ae5362b1e1e03-mongo",
+          "backend": "hp-r13r-native-946610553e354422be9ae5362b1e1e03-backend",
+          "checker": "hp-r13r-native-946610553e354422be9ae5362b1e1e03-checker"
+        },
+        "host_ports": false,
+        "network": "owned Mongo namespace, network none",
+        "graceful_shutdown": true,
+        "owned_database_removed": true,
+        "cleanup": "passed"
+      }
+    },
+    "review": {
+      "important_findings": 1,
+      "fixed": "durable sync/retry format-conflict journal including missing projection",
+      "verification": "RED/GREEN + full backend",
+      "additional_fault_fixed": "public_season idempotent projection status"
+    },
+    "boundary": {
+      "checked_at": "2026-10-26T10:35:21.316456+00:00",
+      "branch": "codex/legacy-special-archives",
+      "head": "ca46155a9640d4723c07b9fd1762a6e639563414",
+      "status_sha256": "f6757ba4ddf0c1773947913a3e1b71c1c8ba0760e8022d65e2219fbed6b741ec",
+      "containers": [
+        {
+          "name": "/humorpedia-backend",
+          "id": "e9ad5fb73a963d8bf4e87f1f1c34635456c2caaa4d894200744e7cc699161b24",
+          "started_at": "2026-10-25T12:06:45.935523247Z",
+          "restarts": 0,
+          "state": "running"
+        },
+        {
+          "name": "/humorpedia-frontend",
+          "id": "de0cec3360285c695b6a39a9c0c46bceb7aeaf67f3f0253cf3e5c859c1bce4c5",
+          "started_at": "2026-10-25T12:06:46.213954353Z",
+          "restarts": 0,
+          "state": "running"
+        },
+        {
+          "name": "/humorpedia-mongodb",
+          "id": "5b5e249e6919026735e500f4973d6087b2e7a1044321fe82e12df0b209e9cb92",
+          "started_at": "2026-10-25T12:06:38.717942071Z",
+          "restarts": 0,
+          "state": "running"
+        }
+      ],
+      "same_containers_as_task_start": true,
+      "branch_same_as_task_start": true,
+      "head_same_as_task_start": true,
+      "http_frontend": 200,
+      "http_backend": 200,
+      "accepted_copy_sha256": "89dbf5066ef9f8f73a9384a5d647a83be33a6a1426c5112b4238ea9cdd23d6ca"
+    },
+    "migration_of_27_pages": false,
+    "deploy": false,
+    "commit_push": false
+  }
+}

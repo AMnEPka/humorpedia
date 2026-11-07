@@ -704,5 +704,42 @@
       "placement": "content",
       "preview": true
     }
+  },
+  {
+    "type": "card_collection",
+    "name": "Подборка карточек",
+    "kind": "content",
+    "editor": "ModuleEditor",
+    "for_types": [
+      "kvn",
+      "show"
+    ],
+    "owners": [
+      "ModuleRenderer"
+    ],
+    "schema": "PageModule",
+    "rendering": {
+      "owner": "generic",
+      "placement": "content",
+      "preview": true
+    }
+  },
+  {
+    "type": "episode_archive",
+    "name": "Вопросы по выпускам",
+    "kind": "dynamic",
+    "editor": "ModuleEditor",
+    "for_types": [
+      "show"
+    ],
+    "owners": [
+      "ModuleRenderer"
+    ],
+    "schema": "PageModule",
+    "rendering": {
+      "owner": "generic",
+      "placement": "content",
+      "preview": true
+    }
   }
 ]

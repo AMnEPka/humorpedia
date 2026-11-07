@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useMemo, useState, useEffect } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -65,6 +66,8 @@ export default function SectionDetailPage() {
     return null;
   })();
 
+  usePublicPageReady({loading, error, enabled: !section?.season_data || section?.page_format === 'modules'});
+
   useEffect(() => {
     const fetchSection = async () => {
       setLoading(true);
@@ -96,7 +99,7 @@ export default function SectionDetailPage() {
         // (SeasonDetailPage будет показан ниже)
 
         // Если есть season_data - не загружаем children (они не нужны для нового формата)
-        if (!data.season_data) {
+        if (data.page_format === 'modules' || !data.season_data) {
           // Fetch children if show_children_list is true
           if (data.show_children_list) {
             const childrenRes = await publicApi.getSectionChildren(data._id);
@@ -135,13 +138,13 @@ export default function SectionDetailPage() {
   }, [location.pathname, navigate]);
 
   // Страницы лиг с сезонами (все телевизионные лиги)
-  const isLeaguePage = section && (
+  const isLeaguePage = section && section.page_format !== 'modules' && (
     LEAGUE_SLUGS.includes(leagueSlugFromPath) ||
     LEAGUE_SLUGS.includes(section.slug) ||
     LEAGUE_SLUGS.some(ls => section.full_path === `kvn/${ls}`)
   );
 
-  const isKvnRootPage = section && (section.full_path === 'kvn' || section.slug === 'kvn');
+  const isKvnRootPage = section && section.page_format !== 'modules' && (section.full_path === 'kvn' || section.slug === 'kvn');
 
   const filteredChildren = useMemo(() => {
     if (!isKvnRootPage) return children;
@@ -371,7 +374,7 @@ export default function SectionDetailPage() {
   }
 
   // Если есть season_data - показываем новый формат
-  if (section.season_data) {
+  if (section.page_format !== 'modules' && section.season_data) {
     // Передаём данные через location.state, чтобы SeasonDetailPage не делал повторный запрос
     return <SeasonDetailPage seasonData={section} />;
   }

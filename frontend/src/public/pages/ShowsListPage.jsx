@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, Tv } from 'lucide-react';
@@ -25,6 +26,8 @@ export default function ShowsListPage() {
   const sort = searchParams.get('sort') || '';
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 12;
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     let cancelled = false;

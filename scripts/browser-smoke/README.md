@@ -65,3 +65,14 @@ seccomp-профилем; контейнер и anonymous volumes удаляют
 `node scripts/browser-smoke/run.cjs`. Сервер по умолчанию слушает `127.0.0.1:18001`.
 В конце отправить серверу SIGTERM и дождаться завершения для очистки БД. Screenshot и ZIP сохраняются
 в `SMOKE_ARTIFACT_DIR` либо в новом temp-каталоге; CI также сохраняет журнал сервера.
+
+## R13r: модульные страницы КВН
+
+`run.cjs` дополнительно вызывает `kvn-modules.cjs`: три явно отмеченных обзора
+(два соседних года и TV-league-shaped путь), два API-чтения каждого через кэш,
+отсутствие canonical bootstrap, обычная legacy module page без marker, React headings/table
+на390/1120, три реальных перехода (карточка/авторская ссылка/breadcrumb), admin save/reload.
+Unmarked control создаётся только внутри owned UUID smoke server: исходно отсутствующий season_data
+отличается от исторического пустого default POST, поведение которого не меняется. Существующий
+`seasons.cjs` отдельно проверяет unmarked canonical season. Transport/DOM не подменяются.
+Результаты `kvn-modules.json`/`kvn-modules.png` попадают в общий smoke artifact и CI.

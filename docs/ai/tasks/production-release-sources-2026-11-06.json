@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "local release preparation P0-P3",
+  "production_freshness": "deferred by explicit user instruction; mandatory pre-release comparison",
+  "code": {
+    "base_head": "746bca8ea9aeb5aeb4ee0c98657fbb6880a36415",
+    "branch": "codex/production-release-p0-p3",
+    "packages": [
+      "accepted R1-R13q advanced worktree including Vite/PyMongo/HTML pilot/page builder/editorial imports",
+      "R13r module-based KVN contract from advanced dirty tree",
+      "legacy special archives from primary dirty tree"
+    ],
+    "integration_artifact_sha256": "461ea3c224915fccaa9def1da8e72bf687eb77df8c25e3b7884db131e7761154",
+    "private_provenance": ".cache/release/integration-provenance.json"
+  },
+  "data_sources": {
+    "current_mongo": {
+      "schema_version": 1,
+      "started_utc": "2026-11-06T16:52:17.170368+00:00",
+      "finished_utc": "2026-11-06T16:52:22.110754+00:00",
+      "source": "local current MongoDB humorpedia",
+      "capture_consistency": "sequential online read; not a transactional cutover backup",
+      "projection": {
+        "name": "current-mongo.jsonl",
+        "sha256": "355d1a1456d403309690546623e163382534c454ce98083ce6d3a60e301c40f8",
+        "bytes": 58142908,
+        "collections": {
+          "articles": 66,
+          "cache_meta": 1,
+          "cities": 56,
+          "editorial_imports": 82,
+          "editorial_proposals": 16,
+          "kvn": 152,
+          "media": 2,
+          "memberships": 4838,
+          "news": 1018,
+          "page_builder_drafts": 1,
+          "participations": 9276,
+          "people": 1041,
+          "quizzes": 11,
+          "rating_baselines": 2653,
+          "rating_votes": 9,
+          "seasons": 122,
+          "show_appearances": 7468,
+          "show_episodes": 268,
+          "shows": 257,
+          "site_settings": 5,
+          "source_import_seen": 384,
+          "tags": 5950,
+          "teams": 1310,
+          "templates": 1,
+          "tournaments": 5,
+          "users": 1
+        }
+      },
+      "backup": {
+        "name": "current-mongo.archive.gz",
+        "sha256": "eb95c938e4058e485448de7d1ae4699545da210538cf483ff2fc3f4c471768fa",
+        "bytes": 9230982
+      },
+      "remote_php_freshness": "deferred explicitly by user on 2026-11-06"
+    },
+    "php": {
+      "source_alias": "LEGACY_ROOT/upgrade/.local/beget-production-switch-20261027/backup",
+      "captured_utc": "2026-10-27T15:05:00Z",
+      "database": {
+        "name": "database.sql.gz",
+        "bytes": 19125579,
+        "sha256": "d99aa1a5423c789749dd636ccf04cdebf831f9e91179de5f361f342259fa9e8b"
+      },
+      "files": {
+        "name": "stage-files.tar.gz",
+        "bytes": 1816857334,
+        "hash_status": "verified local archive 2026-11-06",
+        "sha256": "d158f690f243523663e176a5910600ec3a848e3fae3898a06569784d50530ed1"
+      },
+      "limitations": [
+        "pre-acceptance-overlay snapshot",
+        "not current production",
+        "local PHP runtime is not authoritative"
+      ]
+    },
+    "approved_projection": {
+      "source_alias": "ADVANCED_ROOT/.cache/r13q/copy/patched.jsonl",
+      "sha256": "89dbf5066ef9f8f73a9384a5d647a83be33a6a1426c5112b4238ea9cdd23d6ca",
+      "rows": 25631,
+      "usage": "approved deltas only; never replace full current database with projection",
+      "exclude_fixture_entities": true
+    },
+    "recovered_original_media": {
+      "r13f": 9,
+      "r13g": 6,
+      "r13h": 150,
+      "total": 165,
+      "source_manifests": "docs/ai/tasks/r13*-media-recovery-manifest-2026-10-22.json",
+      "hashes_verified": true
+    }
+  },
+  "inventory": {
+    "source_gzip_sha256": "d99aa1a5423c789749dd636ccf04cdebf831f9e91179de5f361f342259fa9e8b",
+    "normalized_sql_sha256": "7d15756f25b217ec70a5ac7a167c3735ee91f04ee7f84cf4039226720cd38d6e",
+    "normalization": "INSERT column headers added from CREATE TABLE; original values untouched; table ordering unchanged",
+    "insert_headers_added": 185,
+    "public_resources": 3325,
+    "mapped_by_old_id": 3164,
+    "needs_route_or_content_review": 161,
+    "unmatched_by_template": {
+      "Главная": 1,
+      "0": 1,
+      "Ошибка": 3,
+      "Вывод содержимого": 2,
+      "Карта сайта": 1,
+      "Robots": 1,
+      "Контакты": 1,
+      "Все Новости": 1,
+      "Все Статьи": 1,
+      "Алфавитный указатель": 4,
+      "Все квизы": 1,
+      "Вики": 44,
+      "Результаты поиска": 1,
+      "Выборка по тэгу": 1,
+      "Данные пользователя": 1,
+      "Все пользователи": 1,
+      "Превью профиля": 1,
+      "Опрос": 50,
+      "Команда КВН": 45
+    },
+    "inventory_sha256": "2edef7a826c2b204bea64ec130d8f4cdee30b4f528ab666bd4b3909cf2f96960",
+    "new_content_collections": {
+      "articles": 66,
+      "cities": 56,
+      "kvn": 152,
+      "news": 1018,
+      "people": 1041,
+      "quizzes": 11,
+      "shows": 257,
+      "teams": 1310
+    }
+  },
+  "release_scope": {
+    "included": [
+      "public encyclopedic content",
+      "news/articles",
+      "people/teams/shows/geography/KVN",
+      "quizzes and special archives",
+      "editorial admin/import/page builder",
+      "anonymous ratings and correction suggestions",
+      "read-only historical poll archives"
+    ],
+    "excluded": [
+      "public registration",
+      "public login",
+      "personal account",
+      "comments"
+    ],
+    "design": "P4; full public site; admin usability/fixes only"
+  },
+  "data_precedence": [
+    "preserve current local Mongo full documents and editorial/private collections",
+    "apply approved R13 corrections with field guards",
+    "import absent content from local PHP with exact old IDs/URIs",
+    "never invent unavailable original media",
+    "compare fresh PHP before production switch"
+  ],
+  "open_decisions": [
+    {
+      "item": "contact delivery/support/hosting",
+      "stage": "P6/P7",
+      "status": "deferred outside current authorization"
+    }
+  ],
+  "prepared_copy": {
+    "path": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+    "sha256": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8",
+    "rows": 35148,
+    "r13_changed_rows": 927,
+    "new_legacy_materials": 67,
+    "legacy_identity_links": 12,
+    "strict_rollback_verified": true,
+    "repeat_changes": 0,
+    "archive_polls": 50,
+    "archive_article_pages": 50,
+    "poll_placements": 48,
+    "historical_votes": 590,
+    "omitted_posters": 8,
+    "pipeline": [
+      "data-r13-resolved (927 guarded changes)",
+      "legacy-run/copy-v3 (67 imports + 12 identity links + 11 approved module opt-ins)",
+      "data-media (71 gallery references)",
+      "legacy-run/archives-v2 (poll archives + accepted cover omissions)",
+      "legacy-run/aliases (556 guarded old_urls additions)",
+      "legacy-run/team-links (150 reviewed truth references in 16 seasons/pages; 239 derived updates and 13 obsolete derived summaries removed)",
+      "legacy-run/team-archives (23 approved data.title changes; content/statuses/order unchanged)",
+      "legacy-run/metadata (75 reviewed SEO-only document changes: 16 titles, 61 descriptions; all body/status/identity fields retained)"
+    ],
+    "legacy_alias_documents": 556,
+    "team_link_repair": {
+      "references": 150,
+      "seasons": 16,
+      "derived_updated": 239,
+      "derived_deleted": 13,
+      "roles_changed": 0,
+      "source_statuses_changed": 0,
+      "policy": ".cache/release/team-link-repair-policy.json",
+      "policy_sha256": "650acbf4c861d7292ba6d1a463c501ec63d6e49e31573f9ad546661363ce0d2c",
+      "summary": ".cache/release/legacy-run/team-links/summary.json",
+      "independent_review": "PASS: 450 truth ID scalars only, 1147 canonical derived rows, 150 roundtrips, 1614 unchanged role rows, exact raw rollback"
+    },
+    "status": "Accepted locally: guarded copy, exact rollback, independent review and full native verification passed",
+    "previous_archive_policy": ".cache/release/legacy-run/team-archives/archive-policy.json",
+    "archive_policy": ".cache/release/legacy-run/metadata/archive-policy.json",
+    "rollback_receipt": ".cache/release/rollback-eight-phases-final.json",
+    "archive_policy_sha256": "a08dbc56a895f7dae4f4f92b946f3ba7f31a38b09d99bf83fd7ea4669570d026",
+    "metadata_repair": {
+      "documents": 75,
+      "title_fields": 16,
+      "description_fields": 61,
+      "poll_descriptions": 50,
+      "policy": ".cache/release/metadata-resolution-policy.json",
+      "policy_sha256": "ff1083472e40772849163044a5f97057d03b027f426976e5a899cde2fc3acc04",
+      "proposal": ".cache/release/metadata-editorial-proposal.json",
+      "proposal_sha256": "4bdf1f72e642d8ca71145f49c1cfee4c1a87456ac668e25744a60a88bc937f33",
+      "summary": ".cache/release/legacy-run/metadata/summary.json",
+      "scope": "Approved P3 unique metadata; context and facts from captured source only; no body/status/identity merge",
+      "projected_indexable_paths": 3359,
+      "projected_duplicate_titles": 0,
+      "projected_duplicate_descriptions": 0,
+      "http_verification": {
+        "receipt": ".cache/release/public-acceptance/d1d043d170ab4ec4b762533612845fb4/public-result.json",
+        "status": "passed",
+        "paths": 3359,
+        "duplicate_titles": 0,
+        "duplicate_descriptions": 0,
+        "empty_fields": 0
+      }
+    },
+    "composite_rollback": "All eight phases exact raw-EJSON equality and original ordering restored to 34993 rows; 178 inserts and 23 deletions total"
+  },
+  "url_registry": {
+    "path": ".cache/release/legacy-run/url-registry-final-v9.json",
+    "legacy_urls": 3325,
+    "classified": 3325,
+    "pending_poll_mode": 0,
+    "canonical_public_pages": 4027,
+    "canonical_collisions": 0,
+    "expected_metadata": "source_id; independent source SEO title/H1; jury_statistics and structured_season contracts; per-module source text with inline adjacency; team_participations replaces derived legacy games modules",
+    "sha256": "45d4427925aaf72d0603c001ece510ff5bc763e446dfe01642282db99ba99890",
+    "status": "All 3325 legacy and 4027 canonical HTTP paths passed on exact final copy"
+  },
+  "prepared_media": {
+    "path": ".cache/release/media",
+    "files": 3451,
+    "bytes": 1106666572,
+    "verified_recoveries": 165,
+    "additional_missing_originals_from_php_backup": 60,
+    "unresolved_original_season_posters": 8,
+    "additional_gallery_originals_from_php_backup": 71,
+    "omitted_original_season_posters": 8,
+    "local_reference_audit": ".cache/release/media-reference-audit-final.json",
+    "unresolved_active_originals": 0,
+    "known_non_file_reference": "/media/imported/images/pattern-1.jpeg: frontend normalizes/ignores legacy placeholder and uses verified pattern/1..4.jpg",
+    "manifest": {
+      "path": ".cache/release/media-manifest-final.json",
+      "sha256": "80973a58add37e077fb145227a46fd420e03a938a373e9a8d057620889b36c02"
+    }
+  },
+  "accepted_decisions": [
+    {
+      "item": "polls",
+      "decision": "read-only questions/options/historical results; no new voting",
+      "user_approved": true
+    },
+    {
+      "item": "8 unavailable Higher League season posters",
+      "decision": "omit covers; preserve full text/results",
+      "seasons": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2016,
+        2017,
+        2018
+      ],
+      "user_approved": true
+    },
+    {
+      "item": "23 legacy team game tables",
+      "decision": "Preserve complete tables as Archive Results; change only data.title; keep all season statuses",
+      "user_approved": true,
+      "date": "2026-11-07"
+    }
+  ],
+  "source_limitations": [
+    "PHP snapshot is not fresh production; repeat comparison before cutover",
+    "Two source poll placements (2142,2153) have no source definitions; already empty in PHP",
+    "Poll2281: 18 aggregate option votes but no per-user rows; preserve aggregate counts",
+    "terms35 has only heading: retained draft/noindex; substantive text needed P6",
+    "support3749 payment details must be confirmed before production P6",
+    "IZHAU source contains contradictory foundation year; existing fields preserved"
+  ],
+  "acceptance": {
+    "status": "passed: P0-P3 local scope complete",
+    "frontend": {
+      "tests": 414,
+      "suites": 65,
+      "lint": "passed",
+      "build": "passed",
+      "release_id": "b1d7d9e8f76a7e15e4ef16b2e814730a831997093e71e00a47d276b914b80268",
+      "receipt": ".cache/release/frontend-acceptance/final/summary.json"
+    },
+    "backend": {
+      "tests": 1510,
+      "skipped": 0,
+      "warnings": 1,
+      "cleanup": "passed",
+      "receipt": ".cache/release/acceptance-archive-preservation-final/bd9aa7cdde63411a82bd6f83b5aa6f09/summary.json"
+    },
+    "offline_scripts": {
+      "tests": 36,
+      "status": "passed"
+    },
+    "reproducibility": "Commit contains product and generic release scripts. Full native replay also requires ignored local source/data/media/build and acceptance harness artifacts; they are not supplied by Git clone.",
+    "delivery_status": "Task-local commit authorized and prepared; exact SHA recorded after commit in .cache/release/local-commit.json. No push/PR/merge/deployment.",
+    "native": {
+      "receipt": ".cache/release/public-acceptance/d1d043d170ab4ec4b762533612845fb4/summary.json",
+      "status": "passed",
+      "legacy_urls": 3325,
+      "canonical_pages": 4027,
+      "browser_cases": 76,
+      "failures": 0,
+      "team_archives": {
+        "http_pages": 23,
+        "http_tables": 23,
+        "source_game_rows": 205,
+        "browser_pages": 46,
+        "browser_tables": 46
+      },
+      "team_participations": {
+        "pages": 1347,
+        "seasons": 2331,
+        "games": 5094,
+        "game_cells": 25470
+      },
+      "og_images": {
+        "canonical_pages": 4027,
+        "local_unique": 1878,
+        "external_unique_not_fetched": 0,
+        "http_passed": 1878,
+        "decoded": 1878
+      },
+      "metadata": {
+        "status": "passed",
+        "paths": 3359,
+        "duplicate_titles": 0,
+        "duplicate_descriptions": 0,
+        "empty_fields": 0
+      },
+      "restored_gallery_images": 71,
+      "domain_changed_documents": 0,
+      "checked_domain_documents": 35141,
+      "preserved_archive_statuses": 27,
+      "indexed_sitemap_urls": 3359,
+      "excluded_nonindexable_canonical": 682,
+      "cleanup": "passed"
+    },
+    "product_freeze": {
+      "path": ".cache/release/p3-freeze.json",
+      "sha256": "a329085054f73af5369966d2f66f557d3f21db8ce3b14cc0c157b2fb7767cd00",
+      "files": 65,
+      "source_drift_after_backend_tests": 0
+    },
+    "harness_self_checks": 105,
+    "post_acceptance_formatting": {
+      "receipt": ".cache/release/eof-normalization.json",
+      "files": 4,
+      "change": "Only surplus blank lines at EOF removed; identical Python AST and identical bytes before trailing line breaks"
+    }
+  },
+  "updated_on": "2026-11-07",
+  "accepted_team_archives": {
+    "status": "Applied and independently verified in HTTP and React at 390/1120px",
+    "modules": 23,
+    "draft_season_teams": 20,
+    "draft_source_games": 55,
+    "conflicting_teams": 3,
+    "conflicting_game_rows": 5,
+    "source_statuses_unchanged": true,
+    "audit": ".cache/release/team-games-coverage-after-repair.json",
+    "audit_sha256": "335b5aabf7758e2c844669b6110772b6b6d95b7f79ee465a3dbd3582ab1105f5",
+    "summary": ".cache/release/legacy-run/team-archives/summary.json",
+    "source_game_rows_total": 205
+  },
+  "completed_stages": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ]
+}

@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Loader2 } from 'lucide-react';
@@ -12,6 +13,9 @@ export default function HomePage() {
   const [articles, setArticles] = useState([]);
   const [randomArticle, setRandomArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [metadataError, setMetadataError] = useState(null);
+
+  usePublicPageReady({loading, error: metadataError});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,6 +35,7 @@ export default function HomePage() {
           // Random article is optional
         }
       } catch (err) {
+        setMetadataError(err);
         console.error('Error fetching data:', err);
       } finally {
         setLoading(false);

@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { Fragment, useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Users, MapPin, Trophy, Share2, Calendar, List } from 'lucide-react';
@@ -138,6 +139,8 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
   const [shareMessage, setShareMessage] = useState('');
 
   usePageTitle(teamPageTitle(team) || (loading ? 'Команда' : (error ? 'Команда не найдена' : 'Команда')));
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     if (preview) {

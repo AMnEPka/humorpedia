@@ -86,3 +86,11 @@ test('table row/column operations keep extensions and the last row/column', () =
   expect(appendTableColumn(hidden)).toEqual({ ...hidden, rows: [['a', 'b', '']] });
   expect(removeTableColumn(hidden, 1)).toEqual({ ...hidden, rows: [['a']], headers: ['A', 'B'] });
 });
+
+
+test('new episode archive modules keep the default archive in persisted data', () => {
+  expect(createModule('episode_archive', 3, 'episode-archive')).toEqual({
+    id: 'episode-archive', type: 'episode_archive', order: 3, visible: true,
+    data: { archive_key: 'gromkiy-vopros' },
+  });
+});

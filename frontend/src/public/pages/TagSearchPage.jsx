@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Loader2, Tag as TagIcon } from 'lucide-react';
@@ -40,21 +41,26 @@ export default function TagSearchPage() {
   const { tag } = useParams();
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [metadataError, setMetadataError] = useState(null);
 
   usePageTitle(tag ? `Тег: ${tag}` : 'Тег');
 
   const loadTagResults = useCallback(async () => {
     setLoading(true);
+    setMetadataError(null);
     try {
       const res = await publicApi.searchByTag(tag);
       setResults(res.data);
     } catch (err) {
+      setMetadataError(err);
       console.error('Tag search error:', err);
       setResults(null);
     } finally {
       setLoading(false);
     }
   }, [tag]);
+
+  usePublicPageReady({loading, error: metadataError});
 
   useEffect(() => {
     if (tag) {

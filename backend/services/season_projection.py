@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import HTTPException
+from services.kvn_page_format import KVNFormatConflict, require_canonical_page
 
 from services.competitions import (
     _LEGACY_COMPUTED_KEYS,
@@ -25,12 +26,34 @@ from services.competitions import (
 )
 
 
+async def record_page_format_conflict(db, season: dict, page: dict) -> None:
+    """Idempotent observed-version event in the existing recovery audit journal.
+
+    This records a conflict, not a repair or a change to the canonical outcome.
+    Repeating sync for the same pair of versions does not grow the journal.
+    """
+    journal = getattr(db, "season_projection_recoveries", None)
+    if journal is None:
+        return  # Lightweight unit-test adapters have no recovery collection.
+    page = await db.kvn.find_one({"_id": page["_id"]}) or page
+    identity = repr((season["_id"], season.get("updated_at"),
+                     str(page["_id"]), page.get("updated_at")))
+    event_id = uuid.uuid5(uuid.NAMESPACE_URL, "kvn-page-format-conflict:" + identity).hex
+    await journal.update_one({"_id": event_id}, {"$setOnInsert": {
+        "kind": "page_format_conflict", "season_id": season["_id"],
+        "season_updated_at": season.get("updated_at"), "page_id": str(page["_id"]),
+        "page_updated_at": page.get("updated_at"), "page_format": page.get("page_format"),
+        "intent_page_format": ((season.get("_projection") or {}).get("page_patch") or {}).get("page_format"),
+        "at": datetime.now(timezone.utc).isoformat(),
+    }}, upsert=True)
+
+
 def public_season(season: dict) -> dict:
     """Return a season without workflow ownership or persisted projection data."""
     result = copy.deepcopy(season)
     result.pop("_write_claim", None)
     projection = result.pop("_projection", None)
-    result["projection_status"] = projection.get("state") if projection else "ready"
+    result["projection_status"] = projection.get("state") if projection else result.get("projection_status", "ready")
     return result
 
 
@@ -98,9 +121,10 @@ async def _claim_page(db, page: dict, season: dict, expected_page_updated_at: An
     if (expected_page_updated_at is not _NO_EXPECTED_VERSION
             and not version_matches(page, expected_page_updated_at)):
         raise HTTPException(status_code=409, detail="Страница уже изменена. Обновите её и повторите сохранение.")
+    require_canonical_page(page)
     version = next_version(page.get("updated_at"))
     result = await db.kvn.update_one(
-        {"_id": page["_id"], **version_filter(page), "$and": [_free_claim("_season_write_claim")]},
+        {"_id": page["_id"], **version_filter(page), "page_format": {"$ne": "modules"}, "$and": [_free_claim("_season_write_claim")]},
         {"$set": {"_season_write_claim": {
             "season_id": season["_id"], "token": operation_token,
         }}},
@@ -131,7 +155,6 @@ async def _project(db, season: dict, worker_token: str, people=None) -> dict:
     op_token = projection.get("operation_token")
     if not op_token:
         raise HTTPException(status_code=409, detail="Нет сохранённого задания проекции сезона.")
-    await _rebuild_participations(db, season, projection.get("participation_rows") or [])
 
     page_id = projection.get("page_id")
     if page_id:
@@ -140,13 +163,17 @@ async def _project(db, season: dict, worker_token: str, people=None) -> dict:
         page = await db.kvn.find_one(page_query)
         if page is None:
             raise HTTPException(status_code=409, detail="Захват страницы сезона потерян; требуется восстановление.")
-        page_data = {"season_data": _page_projection(season, projection),
-                     "updated_at": projection["page_updated_at"]}
+        require_canonical_page(page, projection.get("page_patch"))
+        page_data = {"updated_at": projection["page_updated_at"]}
+        if projection.get("write_page", True):
+            page_data["season_data"] = _page_projection(season, projection)
         page_data.update(copy.deepcopy(projection.get("page_patch") or {}))
         page_data["updated_at"] = projection["page_updated_at"]
-        result = await db.kvn.update_one(page_query, {"$set": page_data})
+        result = await db.kvn.update_one({**page_query, "page_format": {"$ne": "modules"}}, {"$set": page_data})
         if result.matched_count != 1:
             raise HTTPException(status_code=409, detail="Захват страницы сезона потерян; требуется восстановление.")
+
+    await _rebuild_participations(db, season, projection.get("participation_rows") or [])
 
     ready = copy.deepcopy(season)
     ready_projection = copy.deepcopy(projection)
@@ -186,13 +213,14 @@ async def save_season_with_projection(
     proposed = copy.deepcopy(season)
     proposed.pop("_write_claim", None)
     proposed.pop("_projection", None)
+    require_canonical_page({}, page_patch)
     claimed, worker_token, new_document = await _claim_season(db, proposed, expected_updated_at, now)
     page = None
     op_token = uuid.uuid4().hex
     page_version = None
     commit_attempted = False
     try:
-        if write_page and proposed.get("page_collection") == "kvn" and proposed.get("page_id"):
+        if proposed.get("page_collection") == "kvn" and proposed.get("page_id"):
             page = await db.kvn.find_one(page_filter(str(proposed["page_id"])))
             if page is None:
                 raise HTTPException(status_code=409, detail="Страница сезона не найдена.")
@@ -223,7 +251,8 @@ async def save_season_with_projection(
             "page_db_id": page["_id"] if page else None,
             "page_base_updated_at": page.get("updated_at") if page else None,
             "page_updated_at": page_version,
-            "page_patch": copy.deepcopy(page_patch or {}) if page else {},
+            "page_patch": copy.deepcopy(page_patch or {}) if page and write_page else {},
+            "write_page": write_page,
             "computed_page_fields": {
                 key: copy.deepcopy((page.get("season_data") or {})[key])
                 for key in _LEGACY_COMPUTED_KEYS
@@ -238,7 +267,7 @@ async def save_season_with_projection(
         if result.matched_count != 1:
             commit_attempted = False  # A returned CAS miss proves no commit occurred.
             raise HTTPException(status_code=409, detail="Сезон изменён во время сохранения. Повторите.")
-    except Exception:
+    except Exception as exc:
         if not commit_attempted:
             if page is not None:
                 await db.kvn.update_one(
@@ -250,11 +279,13 @@ async def save_season_with_projection(
                 await db.seasons.delete_one({"_id": proposed["_id"], "_write_claim.token": worker_token})
             else:
                 await _release_season_claim(db, proposed["_id"], worker_token)
+        if isinstance(exc, KVNFormatConflict) and page is not None:
+            await record_page_format_conflict(db, claimed, page)
         raise
 
     try:
         return await _project(db, target, worker_token, people)
-    except Exception:
+    except Exception as exc:
         failed = copy.deepcopy(target)
         failed["_projection"]["state"] = "error"
         marked = await db.seasons.replace_one(
@@ -264,6 +295,8 @@ async def save_season_with_projection(
         if marked.matched_count != 1:
             raise HTTPException(status_code=409, detail="Не удалось сохранить ошибку проекции; claim оставлен для восстановления.")
         await _release_season_claim(db, proposed["_id"], worker_token)
+        if isinstance(exc, KVNFormatConflict) and page is not None:
+            await record_page_format_conflict(db, target, page)
         return public_season(failed)
 
 
@@ -273,6 +306,14 @@ async def retry_season_projection(db, season_id: str, expected_updated_at: Any, 
     if (season is None or not version_matches(season, expected_updated_at)
             or not season.get("_projection")):
         raise HTTPException(status_code=409, detail="Версия или задание проекции сезона изменены.")
+    if season.get("page_collection") == "kvn" and season.get("page_id"):
+        linked = await db.kvn.find_one(page_filter(str(season["page_id"])))
+        if linked is not None:
+            try:
+                require_canonical_page(linked, season["_projection"].get("page_patch"))
+            except KVNFormatConflict:
+                await record_page_format_conflict(db, season, linked)
+                raise
     if season["_projection"].get("state") == "ready" and not season.get("_write_claim"):
         return public_season(season)
     token = uuid.uuid4().hex
@@ -293,6 +334,7 @@ async def retry_season_projection(db, season_id: str, expected_updated_at: Any, 
             page = await db.kvn.find_one({"_id": projection["page_db_id"]})
             if page is None:
                 raise HTTPException(status_code=409, detail="Страница сезона не найдена.")
+            require_canonical_page(page, projection.get("page_patch"))
             page_claim_value = page.get("_season_write_claim") or {}
             if page_claim_value.get("season_id") != season_id or page_claim_value.get("token") != projection["operation_token"]:
                 if page_claim_value:
@@ -319,14 +361,14 @@ async def retry_season_projection(db, season_id: str, expected_updated_at: Any, 
                 if update_result.matched_count != 1:
                     raise HTTPException(status_code=409, detail="Захват сезона потерян; требуется восстановление.")
                 page_result = await db.kvn.update_one(
-                    {"_id": page["_id"], **version_filter(page), "$and": [_free_claim("_season_write_claim")]},
+                    {"_id": page["_id"], **version_filter(page), "page_format": {"$ne": "modules"}, "$and": [_free_claim("_season_write_claim")]},
                     {"$set": {"_season_write_claim": {"season_id": season_id,
                                                          "token": projection["operation_token"]}}},
                 )
                 if page_result.matched_count != 1:
                     raise HTTPException(status_code=409, detail="Страница уже изменена или обрабатывается.")
         return await _project(db, season, token, people)
-    except Exception:
+    except Exception as exc:
         failed = copy.deepcopy(season)
         failed["_projection"]["state"] = "error"
         marked = await db.seasons.replace_one(
@@ -335,6 +377,9 @@ async def retry_season_projection(db, season_id: str, expected_updated_at: Any, 
         if marked.matched_count != 1:
             raise HTTPException(status_code=409, detail="Не удалось сохранить ошибку проекции; claim оставлен для восстановления.")
         await _release_season_claim(db, season_id, token)
+        if isinstance(exc, KVNFormatConflict):
+            await record_page_format_conflict(db, season, page)
+            raise
         return public_season(failed)
 
 
@@ -374,15 +419,7 @@ async def rebuild_season_projection(db, season: dict, *, people=None) -> dict:
                 raise HTTPException(status_code=409, detail="Захват сезона потерян до записи страницы.")
             current["_write_claim"] = {"token": token, "new_document": False,
                                        "page_db_id": page["_id"], "operation_token": op_token}
-            op_page_claim = {"_id": page["_id"], **version_filter(page),
-                             "$and": [_free_claim("_season_write_claim")]}
-            page_version = next_version(page.get("updated_at"))
-            page_result = await db.kvn.update_one(
-                op_page_claim,
-                {"$set": {"_season_write_claim": {"season_id": current["_id"], "token": op_token}}},
-            )
-            if page_result.matched_count != 1:
-                raise HTTPException(status_code=409, detail="Страница уже изменена или обрабатывается.")
+            page_version = await _claim_page(db, page, current, _NO_EXPECTED_VERSION, op_token)
         projection = {
             "operation_token": op_token,
             "target_version": current.get("updated_at"),
@@ -410,7 +447,7 @@ async def rebuild_season_projection(db, season: dict, *, people=None) -> dict:
         if committed.matched_count != 1:
             committed_snapshot = False
             raise HTTPException(status_code=409, detail="Сезон изменён во время восстановления.")
-    except Exception:
+    except Exception as exc:
         if not committed_snapshot:
             if page:
                 await db.kvn.update_one(
@@ -419,10 +456,12 @@ async def rebuild_season_projection(db, season: dict, *, people=None) -> dict:
                     {"$unset": {"_season_write_claim": ""}},
                 )
             await _release_season_claim(db, current["_id"], token)
+        if isinstance(exc, KVNFormatConflict) and page is not None:
+            await record_page_format_conflict(db, current, page)
         raise
     try:
         return await _project(db, current, token, people)
-    except Exception:
+    except Exception as exc:
         failed = copy.deepcopy(current)
         failed["_projection"]["state"] = "error"
         marked = await db.seasons.replace_one(
@@ -432,6 +471,8 @@ async def rebuild_season_projection(db, season: dict, *, people=None) -> dict:
         if marked.matched_count != 1:
             raise HTTPException(status_code=409, detail="Не удалось сохранить ошибку проекции; claim оставлен для восстановления.")
         await _release_season_claim(db, current["_id"], token)
+        if isinstance(exc, KVNFormatConflict) and page is not None:
+            await record_page_format_conflict(db, current, page)
         return public_season(failed)
 
 

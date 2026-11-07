@@ -44,6 +44,8 @@ ModuleEditor координирует список и DnD; module-editor/ModuleE
 | `tv_appearances` | content | `ModuleEditor` | ModuleRenderer | team |
 | `games_list` | content | `ModuleEditor` | ModuleRenderer | team |
 | `episodes_list` | content | `ModuleEditor` | ModuleRenderer | show |
+| `card_collection` | content | `ModuleEditor` / `StaticCardCollectionEditor` | ModuleRenderer / CardCollection | kvn, show |
+| `episode_archive` | dynamic | `ModuleEditor` | ModuleRenderer / EpisodeQuestionArchive | show |
 | `participants` | special | `ModuleEditor` | ShowDetailPage | show |
 | `best_articles` | dynamic | `ModuleEditor` | ModuleRenderer | page, section, city |
 | `interesting` | dynamic | `ModuleEditor` | ModuleRenderer | page, section, city |
@@ -76,6 +78,8 @@ moduleContract.js читает metadata; isSystemModule использует т�
 Person/Team/Show используют общий TextModuleCard с прежними якорями, HTML, CSS и нормализацией на стороне страницы. Хронологии, участники, составы, проекты команд, игры, collapsible show text/table остаются доменными. PageLoading используется у пяти detail-страниц с прежней высотой и цветом. TOC вызывает scrollToModule с ownerDocument кнопки, поэтому работает также внутри iframe конструктора.
 
 ## Форматы и совместимость
+
+- `card_collection`: `tabs[{id,title,groups[{title,cards[{name,url,image,image_alt}]}]}]`, статические карточки без конструктора команды. `episode_archive`: `archive_key` (`gromkiy-vopros`/`kontakty`); вопросы загружаются из отдельной `show_episodes`, публично только `published`. Редакторская очередь `/admin/show-episodes` доступна editor/admin. Детали и проверка переноса: [legacy-special-archives.md](tasks/legacy-special-archives.md).
 
 - `gallery`: `images[{url, caption, alt}]`; `video`: `url,title,caption`. Имена `image_gallery/video_embed`
   преобразуются только миграцией (`migration/parsers/base.py`), форма, API и public используют canonical имена.
@@ -125,3 +129,5 @@ Person/Team/Show используют общий TextModuleCard с прежни�
   SSR общего/page-specific рендера, сохранность квизов и якорей, скрытые чемпионы,
   plain-text комментарий стадии и read-only архивные модули сезона.
 - `cd frontend && yarn build` — production-сборка.
+
+Интеграция выпуска 06.11.2026: `card_collection` и `episode_archive` используют `rendering.owner=generic`, `placement=content`, `preview=true`. Формы подключены через `module-editor/ModuleFieldsEditor.jsx`, начальный `archive_key` задаётся `module-editor/operations.js`. Исходный реестр сохраняет metadata всех прежних модулей; frontend-копия синхронизируется штатным скриптом.

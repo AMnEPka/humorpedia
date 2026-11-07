@@ -16,6 +16,8 @@ class ModuleType(str, Enum):
     GALLERY = "gallery"               # Image gallery
     VIDEO = "video"                   # Video embed
     QUOTE = "quote"                   # Quote block
+    CARD_COLLECTION = "card_collection"  # Static themed groups of linked cards
+    EPISODE_ARCHIVE = "episode_archive"  # Published show questions by episode
     
     # System modules (sidebar/meta)
     POSTER_PHOTO = "poster_photo"     # Poster/profile photo

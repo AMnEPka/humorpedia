@@ -102,3 +102,29 @@ def test_draft_poll_does_not_accept_vote():
     with pytest.raises(HTTPException) as error:
         asyncio.run(record_vote(db, "p1", "u1", "a"))
     assert error.value.status_code == 404
+
+
+def test_archive_poll_reveals_only_historical_results_without_identity_reads():
+    from services.polls import poll_for_public
+    db = _Db({**POLL, 'archive_mode': True})
+    result = asyncio.run(poll_for_public(db, 'p1', {'_id': 'u1'}))
+    assert result['archive_mode'] is True
+    assert result['can_vote'] is False
+    assert result['results_visible'] is True
+    assert result['selected_option_id'] is None
+    assert result['total_votes'] == 4
+    assert result['options'][0]['percent'] == 75.0
+
+
+def test_archive_poll_rejects_authenticated_votes_before_any_write():
+    db = _Db({**POLL, 'archive_mode': True})
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(record_vote(db, 'p1', 'u1', 'a'))
+    assert error.value.status_code == 409
+    assert db.poll_votes.docs == {}
+
+
+def test_archive_flag_survives_poll_model_without_becoming_an_editable_switch():
+    from models.poll import Poll, PollUpdate
+    assert Poll(**POLL, archive_mode=True).model_dump()['archive_mode'] is True
+    assert 'archive_mode' not in PollUpdate(archive_mode=False).model_dump(exclude_unset=True)

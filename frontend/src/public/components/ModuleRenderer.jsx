@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { publicApi } from '../utils/api';
 import ContentTable from './ContentTable';
+import CardCollection from './CardCollection';
+import EpisodeQuestionArchive from './EpisodeQuestionArchive';
 import { isGenericModule } from '@/moduleContract';
 import { ModuleFrame, StructuredListModule, ContentWidget, VideoModule } from './AdditionalModules';
 import { selectVisibleModules } from './moduleSelection';
@@ -21,6 +23,10 @@ export default function ModuleRenderer({ module, personId }) {
   if (!isGenericModule(type)) return null;
 
   switch (type) {
+    case 'card_collection':
+      return <ModuleFrame module={module}><CardCollection data={data} /></ModuleFrame>;
+    case 'episode_archive':
+      return <div className="my-6"><EpisodeQuestionArchive archiveKey={data?.archive_key} title={module.title || data?.title} /></div>;
     case 'hero_card':
       return <ModuleFrame module={module}>
         {(data?.image || data?.photo) && <img src={data.image || data.photo} alt={data?.photo_alt || data?.caption || ''} className="max-w-full rounded-lg" />}
@@ -241,6 +247,10 @@ function PollModule({ module }) {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setPoll(null);
+    setSelected('');
+    setError('');
     if (!pollId) {
       setLoading(false);
       return undefined;
@@ -259,7 +269,7 @@ function PollModule({ module }) {
   }, [pollId]);
 
   const submit = async () => {
-    if (!selected || submitting) return;
+    if (!selected || submitting || poll?.archive_mode || poll?.can_vote === false) return;
     setSubmitting(true);
     setError('');
     try {
@@ -284,12 +294,13 @@ function PollModule({ module }) {
         {poll && (
           <fieldset>
             <legend className="text-xl font-bold text-gray-900">{poll.question}</legend>
+            {poll.archive_mode && <p className="mt-2 text-sm text-gray-600">Архив опроса. Голосование завершено.</p>}
             <div className="mt-4 space-y-3">
               {poll.options.map((option) => {
                 const checked = selected === option.id;
                 return (
                   <label key={option.id} className={`block rounded-lg border p-3 ${checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}>
-                    {!poll.selected_option_id && (
+                    {!poll.archive_mode && poll.can_vote !== false && !poll.selected_option_id && (
                       <input
                         type="radio"
                         name={`poll-${poll.id}`}
@@ -312,7 +323,7 @@ function PollModule({ module }) {
                 );
               })}
             </div>
-            {!poll.selected_option_id && (
+            {!poll.archive_mode && poll.can_vote !== false && !poll.selected_option_id && (
               <Button type="button" className="mt-4" disabled={!selected || submitting} onClick={submit}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Проголосовать
               </Button>

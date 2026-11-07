@@ -1,7 +1,7 @@
 import { arrayMove } from '@dnd-kit/sortable';
 
 export function createModule(type, order, id = crypto.randomUUID()) {
-  return { id, type, order, visible: true, data: {} };
+  return { id, type, order, visible: true, data: type === 'episode_archive' ? { archive_key: 'gromkiy-vopros' } : {} };
 }
 
 export function createModuleDraft(module) {

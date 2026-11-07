@@ -190,8 +190,7 @@ def load_modx_site(path: str, *, keep_content_for: Optional[Callable[[dict], boo
     site = ModxSite()
     keep = keep_content_for or (lambda _r: True)
     tables = (
-        "modx_site_content", "modx_site_tmplvars", "modx_site_tmplvar_contentvalues",
-        "modx_tagger_tags", "modx_tagger_tag_resources",
+        "modx_site_content", "modx_site_tmplvars", "modx_tagger_tags", "modx_tagger_tag_resources",
     )
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for table, row in iter_table_rows(f, tables):
@@ -204,14 +203,17 @@ def load_modx_site(path: str, *, keep_content_for: Optional[Callable[[dict], boo
                     site.by_uri[str(row["uri"]).strip("/")] = row["id"]
             elif table == "modx_site_tmplvars":
                 site.tv_names[row["id"]] = row["name"]
-            elif table == "modx_site_tmplvar_contentvalues":
-                resource = site.resources.get(row["contentid"])
-                if resource is None or not keep(resource):
-                    continue
-                name = site.tv_names.get(row["tmplvarid"], str(row["tmplvarid"]))
-                site.tv_values.setdefault(row["contentid"], {})[name] = row["value"]
             elif table == "modx_tagger_tags":
                 site.tags[row["id"]] = row["tag"]
             elif table == "modx_tagger_tag_resources":
                 site.tag_resources.setdefault(row["resource"], []).append(row["tag"])
+    # Normalized dumps may place values before TV definitions or resources.
+    # Resolve them only after both indexes are complete, without buffering rows.
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        for _, row in iter_table_rows(f, ("modx_site_tmplvar_contentvalues",)):
+            resource = site.resources.get(row["contentid"])
+            if resource is None or not keep(resource):
+                continue
+            name = site.tv_names.get(row["tmplvarid"], str(row["tmplvarid"]))
+            site.tv_values.setdefault(row["contentid"], {})[name] = row["value"]
     return site

@@ -1,6 +1,6 @@
 # R13q — финалы «Лампы»: схема восстановления на копии
 
-**Дата:** 24.10.2026. **Статус:** весь согласованный пакет реализован и принят на новой изолированной копии; offline/API/SPA/React PASS. R13q не закоммичен.
+**Дата:** 24.10.2026. **Статус:** весь согласованный пакет реализован и принят на новой изолированной копии; offline/API/SPA/React PASS. R13q опубликован746bca8, GitHub40071732579success.
 
 Worktree `r5-zip-operations/humorpedia`, ветка `codex/local-page-builder`, HEAD `5a22906ee64bf7b03bc2c5215180508fdfb99560`. R13p опубликован этим SHA; [GitHub CI40066682049](https://github.com/AMnEPka/humorpedia/actions/runs/40066682049) completed/success: все5jobs и3browser-сценария. Точные ID, предусловия и ожидаемые изменения — в [JSON](r13q-lampa-finals-design-2026-10-24.json).
 
@@ -92,7 +92,7 @@ Identity note: у исходного SQL resource1603 есть отдельно�
 
 ## Приёмка R13q —24.10.2026
 
-HEAD до незакоммиченных изменений `5a22906ee64bf7b03bc2c5215180508fdfb99560`, ветка `codex/local-page-builder`. R13p опубликован/CI success; R13q остаётся локальным незакоммиченным результатом.
+HEAD до незакоммиченных изменений `5a22906ee64bf7b03bc2c5215180508fdfb99560`, ветка `codex/local-page-builder`. R13p опубликован/CI success; Приёмка проводилась до commit; R13q опубликован24.10.2026 отдельным746bca8.
 
 - Guarded converter:8tests RED26failures→GREEN8pass. Сверены source/SQL/payload/frozen-policy/parent fingerprints,approval/status/identity,неизвестные/hidden/changed sections,ID/old_id/path/old_URL collisions,reapply/existingoutput/typedBSON rows. Frozen apply-policy SHA `b5c262988af189095f9fd6624bcea0f20fb50fb26861136c358731a8ac6ed3f7`.
 - Copy `.cache/r13q/copy/patched.jsonl`, SHA `89dbf5066ef9f8f73a9384a5d647a83be33a6a1426c5112b4238ea9cdd23d6ca`; второй exclusive output идентичен.25,630→25,631rows,ровно1insert+1parent childlist field,25,629existingrawrows byte-identical,0delete. Source/payload/SQL неизменны.
@@ -117,8 +117,10 @@ node .cache/r13q/check-main-acceptance.cjs
 
 Actual offline runtime выполнялся в backend image с `--network none`, `/work` read-only,own `/out`; `independent-copy-audit.py --root /work --runtime --output /out/offline-runtime-audit.json`. Hashes входов/скриптов/приёмки/native evidence перечислены в task JSON; полный dump/HTML/copy/сырые журналы остаются в ignored staging.
 
-Финальный независимый scope/acceptance review R13q: **PASS,0blocking findings**, `.cache/r13q/final-scope-review.json`. Прямо сверены source/output/repeat SHA,raw delta/parentfield,source-exact HTML и offline/native evidence; границы projection/fixture/SPA сохранены. Все5задач согласованного плана завершены. R13q не коммитился/не публиковался.
+Финальный независимый scope/acceptance review R13q: **PASS,0blocking findings**, `.cache/r13q/final-scope-review.json`. Прямо сверены source/output/repeat SHA,raw delta/parentfield,source-exact HTML и offline/native evidence; границы projection/fixture/SPA сохранены. Все5задач согласованного плана завершены. На момент приёмки R13q не коммитился; публикация зафиксирована ниже.
 
 ## Публикация24.10.2026
 
 Пользователь поручил отдельный commit/push R13q с документацией и проверку GitHub CI. Source/output SHA и22evidence hashes перепроверены перед публикацией; новая приёмка не подменяется прежним CI. Назначение `origin`, точный ref `refs/heads/codex/local-page-builder`. Main/24СМИ/VPS не затрагиваются.
+
+R13q опубликован `746bca8ea9aeb5aeb4ee0c98657fbb6880a36415`, `docs(migration): record accepted Lampa finals recovery (R13q)`:6файлов,593insertions/8deletions. Exact push `HEAD:refs/heads/codex/local-page-builder`,remote SHA проверен. [GitHub40071732579](https://github.com/AMnEPka/humorpedia/actions/runs/40071732579) completed/success на этом SHA:5jobs/3browser-сценария success.

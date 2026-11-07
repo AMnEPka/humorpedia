@@ -125,3 +125,293 @@ def test_article_explicit_anchor_and_notice(monkeypatch):
 def test_person_rich_text_normalization():
     from services.html_text import normalize_person_rich_text
     assert normalize_person_rich_text(r'\<p\>A\nB\r\nC \"цитата\"<\/p\>')=='<p>A\nB\nC "цитата"</p>'
+
+
+def test_public_table_projection_keeps_cells_and_links_as_escaped_semantics(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        page = await load(monkeypatch, {"slug": "table", "title": "Table", "status": "published", "modules": [
+            module("table", headers=["Name", "Score"], rows=[["<a href='/kvn/teams/one'>One</a>", "<b>9</b>"]])
+        ]}, "news")
+        rendered = render_html_page(page)
+        assert "<table>" in rendered and "<th>Name</th>" in rendered
+        assert '<td><a href="/kvn/teams/one">One</a></td>' in rendered and "<td><b>9</b></td>" in rendered
+        assert '<a href="/kvn/teams/one">One</a>' in rendered
+    asyncio.run(check())
+
+
+def test_quiz_fallback_exposes_intro_and_count_without_premature_answers(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        page = await load(monkeypatch, {"slug": "quiz", "title": "Quiz", "status": "published",
+            "description": "<p>Public intro</p>", "questions": [{"text": "Question", "answer": "SECRET answer", "explanation": "SECRET explanation"}],
+            "modules": [module("quiz_questions", questions=[{"text": "Module question", "answer": "SECRET module"}]), module("text_block", content="Public extra intro")]
+        }, "quizzes")
+        rendered = render_html_page(page)
+        assert "Public intro" in rendered and "Public extra intro" in rendered
+        assert "Количество вопросов: 1" in rendered
+        assert "SECRET" not in rendered and "Module question" not in rendered
+    asyncio.run(check())
+
+
+def test_authored_rich_tables_and_inline_anchors_survive_without_active_html(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        content = '<h3 id="results">Results</h3><table><thead><tr><th rowspan="2">Team</th><th colspan="2">Score</th></tr></thead><tbody><tr><td><a href="/kvn/teams/one">One</a></td><td>5</td><td>6</td></tr></tbody></table><script>SECRET</script><img src=x onerror=alert(1)>'
+        page = await load(monkeypatch, {"slug":"rich", "title":"Rich", "status":"published", "modules":[module("text_block", content=content)]}, "articles")
+        rendered = render_html_page(page)
+        assert '<h3 id="results">Results</h3>' in rendered
+        assert '<table><thead>' in rendered and '<tbody>' in rendered
+        assert 'rowspan="2"' in rendered and 'colspan="2"' in rendered
+        assert '<td><a href="/kvn/teams/one">One</a></td>' in rendered
+        assert 'SECRET' not in rendered and 'onerror' not in rendered
+    asyncio.run(check())
+
+
+def test_canonical_season_projection_keeps_contests_notes_dates_winners_and_extras(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        season = {"intro_html":"<p>Season intro</p>", "additional_notes":"Season notes", "winners":[{"name":"Champion", "slug":"champion"}],
+            "extra_sections":[{"title":"Extra", "content":"<p>Extra text</p>"}, {"title":"Actual", "html":"<p>Actual extra HTML</p>"}], "stages":[{"name":"Stage", "notes":"Stage note", "comment":"Actual stage comment", "additional_notes":"Stage extra", "additional_teams":["Additional team"], "games":[{
+            "name":"Game", "date":"2011-02-13", "notes":"Game note", "contests":["Greeting", "Triathlon"], "jury":["Judge"],
+            "teams":[{"team_name":"One", "team_slug":"one", "city":"City", "scores":{"Greeting":5,"Triathlon":0.9}, "total":5.9,"place":1,"passed":True}]}]}]}
+        page = await load(monkeypatch, {"slug":"vl-2011", "full_path":"kvn/vl-kvn/vl-2011", "title":"Season", "season_data":season}, "kvn")
+        rendered = render_html_page(page)
+        for value in ['Greeting','Triathlon','5.9','0.9','2011-02-13','Game note','Stage note','Stage extra','Season notes','Champion','Extra text','Actual extra HTML','Actual stage comment','Judge','City']:
+            assert value in rendered, value
+        assert '<a href="/kvn/teams/one">One</a>' in rendered
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("season_data", [{}, {"intro_html": "<p>Canonical intro</p>"}])
+def test_canonical_season_excludes_archived_modules_before_public_enrichment(monkeypatch, season_data):
+    async def check():
+        from types import SimpleNamespace
+        from services import foreign_agent_notices, public_html
+        document = {"slug": "vl-2002", "full_path": "kvn/vl-kvn/vl-2002", "title": "Season", "status": "published",
+            "season_data": season_data, "modules": [
+                module("image", url="/media/ARCHIVE_ONLY_SECRET.jpg"),
+                module("text_block", content='<p>ARCHIVE_ONLY_SECRET_TEXT</p><a href="/people/archived" data-foreign-agent-notice="ARCHIVE_ONLY_NOTICE" data-foreign-agent-marker="!">Archived person</a>'),
+                module("table", headers=["ARCHIVE_ONLY_HEADER"], rows=[["ARCHIVE_ONLY_TABLE"]])
+            ]}
+        before = copy.deepcopy(document)
+        enriched = []
+        async def resolve(projected):
+            enriched.append(copy.deepcopy(projected))
+            return projected
+        monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=resolve))
+        cursor = SimpleNamespace(to_list=AsyncMock(return_value=[]))
+        database = SimpleNamespace(people=SimpleNamespace(find=lambda *args: cursor))
+        monkeypatch.setattr(foreign_agent_notices, "get_db", AsyncMock(return_value=database))
+        decorate = AsyncMock(wraps=foreign_agent_notices.decorate_document)
+        monkeypatch.setattr(public_html, "decorate_document", decorate)
+        page = await public_html.load_html_page("kvn", document["slug"], document=document, **OPTIONS)
+        rendered = public_html.render_html_page(page)
+        assert "ARCHIVE_ONLY" not in rendered
+        assert page.notices == ()
+        assert page.metadata.image_url == "https://humorpedia.ru/media/pilot-share.png"
+        assert enriched[0].get("modules") == []
+        assert decorate.await_count == 1
+        if season_data:
+            assert "Canonical intro" in rendered
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("hosts,host,expected,excluded", [
+    (["First host", "Second host"], "Unused host", "First host, Second host", "Unused host"),
+    ([], "Legacy host", "Legacy host", "Unused host"),
+])
+def test_canonical_season_summary_and_roster_use_structured_data(monkeypatch, hosts, host, expected, excluded):
+    async def check():
+        from services.public_html import render_html_page
+        season = {"season_number": 41, "year": 2002, "hosts": hosts, "host": host, "editors": ["First editor", "Second editor"],
+            "all_teams": [{"name": "Roster name", "slug": "roster-one", "city": "Roster city"},
+                {"team_name": "Alternate name", "team_slug": "roster-two", "city": "Second city"},
+                {"title": "Title name", "city": "Third city"}, "legacy-team"],
+            "stages": [{"name": "Stage", "games": [{"name": "Game"}]}]}
+        document = {"slug": "vl-2002", "full_path": "kvn/vl-kvn/vl-2002", "title": "Season", "season_data": season}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        rendered = render_html_page(page)
+        for value in ["Сводка сезона", "Сезон", "41", "Год", "2002", "Количество команд", "Количество игр", expected,
+                      "First editor, Second editor", "Roster name", "Roster city", "Alternate name", "Second city", "Title name", "Third city"]:
+            assert value in rendered, value
+        assert excluded not in rendered
+        roster = next(block for block in page.blocks if block.heading == "Команды-участники")
+        assert len(roster.table) == 5
+        assert tuple(map(str, roster.table[0])) == ("Команда", "Город")
+        assert '<a href="/kvn/teams/roster-one">Roster name</a>' in rendered
+        assert '<a href="/kvn/teams/roster-two">Alternate name</a>' in rendered
+        assert '<a href="/kvn/teams/legacy-team">legacy-team</a>' in rendered
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("facts", [
+    {"Сезон": "10", "Редакторы": '<a href="/people/editor">Editorial editor</a><br>Second editor', "": "EMPTY_KEY_SECRET", "Empty": "  ", "Safe": '<b>Safe fact</b><script>ACTIVE_SECRET</script>'},
+    {"Empty": "  "},
+])
+def test_canonical_season_editorial_facts_take_priority_over_derived_infobox(monkeypatch, facts):
+    async def check():
+        from services.public_html import render_html_page
+        document = {"slug":"pl-2012", "full_path":"kvn/premier-liga/pl-2012", "title":"Season", "facts":facts,
+            "season_data":{"season_number":999, "year":2012, "hosts":["DERIVED_HOST_SECRET"], "editors":["DERIVED_EDITOR_SECRET"], "intro_html":"<p>Canonical intro</p>"}}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        rendered = render_html_page(page)
+        assert "DERIVED_HOST_SECRET" not in rendered and "DERIVED_EDITOR_SECRET" not in rendered
+        assert "999" not in rendered
+        assert "2012" in rendered and "Canonical intro" in rendered
+        if "Сезон" in facts:
+            summary = next(block for block in page.blocks if block.heading == "Сводка сезона")
+            assert ('Сезон', '10') in summary.table
+            assert '<a href="/people/editor">Editorial editor</a><br>Second editor' in rendered
+            assert '<b>Safe fact</b>' in rendered
+        assert "EMPTY_KEY_SECRET" not in rendered and "ACTIVE_SECRET" not in rendered
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("intro", ["", "<p>Canonical intro</p>"])
+def test_canonical_season_intro_has_no_description_fallback(monkeypatch, intro):
+    async def check():
+        from services.public_html import render_html_page
+        document = {"slug":"vl-2002", "full_path":"kvn/vl-kvn/vl-2002", "title":"Season",
+            "description":"TOP_DESCRIPTION_SECRET", "intro_text":"TOP_INTRO_SECRET", "excerpt":"Excerpt metadata",
+            "season_data":{"intro_html":intro, "description":"SEASON_DESCRIPTION_SECRET", "season_number":None}}
+        page = await load(monkeypatch, document, "kvn")
+        rendered = render_html_page(page)
+        assert "SEASON_DESCRIPTION_SECRET" not in rendered
+        assert "TOP_DESCRIPTION_SECRET" not in rendered and "TOP_INTRO_SECRET" not in rendered
+        assert not any(block.body_text == "Excerpt metadata" for block in page.blocks)
+        if intro: assert "Canonical intro" in rendered
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("additional_teams", [[], ["Additional team"]])
+def test_stage_comment_and_additional_notes_are_literal_text_with_react_guard(monkeypatch, additional_teams):
+    async def check():
+        from html import escape
+        from services.public_html import render_html_page
+        comment = 'Literal comment <a href="kvn/kvn-dobor.'
+        additional = '</p> </div> <p>[[$yandexAds_adder? literal additional'
+        document = {"slug":"pl-2004", "full_path":"kvn/premier-liga/pl-2004", "title":"Season", "season_data":{"stages":[{
+            "name":"Stage", "comment":comment, "additional_teams":additional_teams, "additional_notes":additional,
+            "notes":'<p>Rich stage note <a href="/kvn/teams/one">One</a></p>'}]}}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        rendered = render_html_page(page)
+        assert escape(comment) in rendered
+        assert '<a href="/kvn/teams/one">One</a>' in rendered
+        assert (escape(additional) in rendered) == bool(additional_teams)
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("raw,slug,current,expected", [
+    ("Dream Team (Донецк<br />Екатеринбург)", "dream", "", "Dream Team"),
+    ("<div>Команда</div> (Город)", "html", "", "Команда"),
+    ('НГУ («В джазе только девушки»)', "quoted", "", 'НГУ («В джазе только девушки»)'),
+    ('Name ("quoted")', "double", "", 'Name ("quoted")'),
+    ("Name ('quoted')", "single", "", "Name ('quoted')"),
+    ("Name (Nested (City))", "nested", "", "Name (Nested (City))"),
+    ("A &amp; B (City)", "entity", "", "A &amp; B"),
+    ("<b></b>", "fallback", "<b>Current name</b> (City)", "Current name"),
+    ("", "fallback", "<div>Current name</div> (City)", "Current name"),
+    ("", "only-slug", "", "only-slug"),
+    ("<b>No link</b> (City)", None, "", "No link"),
+    ("", None, "", ""),
+])
+def test_game_team_labels_match_react_without_changing_roster_winners_or_scores(monkeypatch, raw, slug, current, expected):
+    async def check():
+        from html import escape
+        document = {"slug":"vl-1993", "full_path":"kvn/vl-kvn/vl-1993", "title":"Season",
+            "team_data":{slug:{"name":current}} if slug else {}, "season_data":{
+                "all_teams":[{"name":"Roster (City)", "slug":"roster", "city":"Roster city"}],
+                "winners":[{"name":"Winner (City)", "slug":"winner", "city":"Winner city"}],
+                "stages":[{"name":"Stage", "games":[{"name":"Game", "contests":["Greeting", "Triathlon"], "teams":[{
+                    "team_name":raw, "team_slug":slug, "city":"Game city", "place":1,
+                    "scores":{"Greeting":5.25,"Triathlon":6.5}, "total":11.75,"passed":True}]}]}]}}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        results = next(block for block in page.blocks if block.heading == "Результаты")
+        row = tuple(map(str, results.table[1]))
+        label = '<a href="/kvn/teams/' + slug + '">' + escape(expected) + '</a>' if slug else escape(expected)
+        assert row[1] == label
+        assert row[:1] + row[2:] == ("1", "Game city", "5.25", "6.5", "11.75", "Проходит дальше")
+        roster = next(block for block in page.blocks if block.heading == "Команды-участники")
+        assert str(roster.table[1][0]) == '<a href="/kvn/teams/roster">Roster (City)</a>'
+        winner = next(block for block in page.blocks if block.heading == "Победители")
+        assert '<a href="/kvn/teams/winner">Winner (City)</a>' in str(winner.body_html)
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("score,expected_score", [(2.125,"2,13"), (2.625,"2,63"), (8.5,"8,5"), (10,"10"), (0,"0"), (None,""), ("manual","manual"), (0.9999,"1,")])
+def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypatch, score, expected_score):
+    async def check():
+        from html import escape
+        from types import SimpleNamespace
+        from routes import competitions
+        from services import public_html
+        from utils.database import get_db
+        database = SimpleNamespace()
+        document = {"_id":"actual-team-id", "id":"different-business-id", "slug":"one", "title":"Current team", "status":"published", "modules":[
+            module("text_block", title=" Список игр команды за 2022 год ", content="<table><tr><td>LEGACY_GAMES_SECRET</td></tr></table>"),
+            module("text_block", title="History", content="<p>Ordinary biography</p>")]}
+        dto = {"seasons":[
+            {"_id":"summary-late", "season_id":"late", "tournament_id":"league-late", "season_year":2022, "season_title":"Late season", "season_path":"kvn/late/2022",
+             "name":"Historical team", "is_champion":True, "wins":2, "tournament":{"title":"Late league", "page_path":"kvn/late", "order":20}, "games":[
+                {"stage_name":"Финал", "game_name":"Игра", "date":"2022-02-13T18:00:00", "place":1, "participants_count":4,"total":score,"passed":True,"is_additional":True}]},
+            {"_id":"summary-early", "season_id":"early", "tournament_id":"league-early", "season_year":2021, "season_title":"Early season", "season_path":"/kvn/early/2021",
+             "best_stage_code":"1/2", "tournament":{"title":"Early league", "page_path":"/kvn/early", "order":10}, "games":[]}]}
+        before = copy.deepcopy((document, dto))
+        async def reader(id_or_slug, games=False):
+            assert id_or_slug == "actual-team-id" and games is True
+            assert await get_db() is database
+            return dto
+        # Preserve a real signature: invoke_public_read inspects the API function.
+        monkeypatch.setattr(competitions, "team_participations", reader)
+        monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=lambda doc: doc))
+        monkeypatch.setattr(public_html, "decorate_document", AsyncMock(side_effect=lambda doc: doc))
+        page = await public_html.load_html_page("teams", "one", document=document, database=database, **OPTIONS)
+        block = next(block for block in page.blocks if block.anchor_id == "section-participations")
+        fragment = str(block.body_html)
+        assert block.heading == "Телевизионные лиги КВН"
+        assert fragment.index('<h3><a href="/kvn/early">Early league</a></h3>') < fragment.index('<h3><a href="/kvn/late">Late league</a></h3>')
+        for target in ["/kvn/early", "/kvn/late", "/kvn/early/2021", "/kvn/late/2022"]:
+            assert 'href="' + target + '"' in fragment
+        assert 'id="participation-season-late"' in fragment and 'id="participation-season-early"' in fragment
+        assert "2022" in fragment and "Чемпион" in fragment and "Полуфинал" in fragment
+        assert "как «Historical team»" in fragment and "игр: 1, побед: 2" in fragment
+        assert '<tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr>' in fragment
+        assert '<tr><td>Финал</td><td>Игра прошла дальше добор</td><td>13.02.2022</td><td>1 из 4</td><td>' + escape(expected_score) + '</td></tr>' in fragment
+        assert fragment.count("<table>") == 1
+        rendered = public_html.render_html_page(page)
+        assert "Ordinary biography" in rendered
+        assert (document, dto) == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("kind,title,visible", [
+    ("text_block", " Список игр команды за 2022 год ", False),
+    ("text_block", "СПИСОК ИГР КОМАНДЫ", False),
+    ("text_block", "История: Список игр команды", True),
+    ("table", "Список игр команды", True),
+    ("text_block", "Обычная история", True),
+])
+def test_team_games_module_exclusion_matches_exact_react_predicate(monkeypatch, kind, title, visible):
+    async def check():
+        from types import SimpleNamespace
+        from routes import competitions
+        from services import public_html
+        async def reader(id_or_slug, games=False): return {"seasons":[]}
+        monkeypatch.setattr(competitions,"team_participations",reader)
+        monkeypatch.setattr(public_html.LinkResolver,"resolve_document",AsyncMock(side_effect=lambda doc:doc))
+        monkeypatch.setattr(public_html,"decorate_document",AsyncMock(side_effect=lambda doc:doc))
+        document={"_id":"one","slug":"one","title":"Team","modules":[module(kind,title=title,content="GAMES_MODULE_MARKER",headers=["Header"],rows=[["GAMES_MODULE_MARKER"]])]}
+        page=await public_html.load_html_page("teams","one",document=document,database=SimpleNamespace(),**OPTIONS)
+        assert ("GAMES_MODULE_MARKER" in public_html.render_html_page(page)) is visible
+        assert not any(block.anchor_id=="section-participations" for block in page.blocks)
+    asyncio.run(check())

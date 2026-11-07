@@ -1,3 +1,4 @@
+import { usePublicPageReady } from '../utils/htmlPilot';
 import { Fragment, useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { publicApi } from '../utils/api';
@@ -232,6 +233,8 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
   const [showAllTags, setShowAllTags] = useState(false);
 
   usePageTitle(show?.title || (loading ? 'Шоу' : (error ? 'Шоу не найдено' : 'Шоу')));
+
+  usePublicPageReady({loading, error: error});
 
   useEffect(() => {
     setShowAllTags(false);

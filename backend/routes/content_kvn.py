@@ -21,8 +21,10 @@ from services.crud import (
 from services.season_editor import apply_editor_update
 from services.tags import tag_service
 from services.show_teams import KVN_ONLY
+from services.kvn_team_data import city_from_facts as _get_city_from_facts, load_season_team_data
 from services.link_resolver import LinkResolver
 from services.cache import cache_service
+from services.kvn_page_format import is_modules_page, validate_modules_page
 from services.views_counter import views_counter
 from services.competitions import (
     sync_from_kvn_page, delete_season_for_page, version_matches, version_filter, next_version,
@@ -410,40 +412,6 @@ async def get_kvn_jury_stats(
     return result
 
 
-def _get_city_from_facts(facts: dict) -> str:
-    """Extract city from team facts, handling various formats"""
-    if not isinstance(facts, dict):
-        return ""
-    
-    # Ищем город по разным вариантам ключей
-    city_value = (
-        facts.get("Город") or 
-        facts.get("город") or 
-        facts.get("Города") or 
-        facts.get("города") or 
-        ""
-    )
-    
-    if not city_value:
-        return ""
-    
-    # Если это строка, обрабатываем HTML и разделители
-    if isinstance(city_value, str):
-        # Удаляем HTML-теги (особенно <br>)
-        cleaned = re.sub(r'<br\s*/?>', '\n', city_value, flags=re.IGNORECASE)
-        cleaned = re.sub(r'<[^>]+>', '', cleaned).strip()
-        
-        # Разделяем по новой строке, запятой или слэшу
-        cities = [
-            c.strip() 
-            for c in re.split(r'[\n,;/]', cleaned) 
-            if c.strip()
-        ]
-        
-        # Возвращаем все города через запятую
-        return ', '.join(cities) if cities else ""
-    
-    return str(city_value).strip()
 
 
 # ---------------------------------------------------------------------------
@@ -478,7 +446,11 @@ async def create_kvn(data: KVNCreate):
         parent_path = parent.get("full_path", parent.get("slug"))
         full_path = f"{parent_path}/{data.slug}"
     
+    if data.page_format == "modules" and data.season_data:
+        raise HTTPException(409, "Формат modules конфликтует с данными сезона.")
+
     kvn = KVN(
+        page_format=data.page_format,
         title=data.title,
         slug=data.slug,
         name=data.name,
@@ -502,7 +474,7 @@ async def create_kvn(data: KVNCreate):
     result = await create_content("kvn", kvn, data.tags)
     
     # Автоматически добавляем league_slug в season_data, если создается дочерняя страница с родителем "Высшая лига КВН"
-    if parent:
+    if parent and data.page_format != "modules":
         league_slug = get_league_slug_from_parent(parent)
         if league_slug:
             # Проверяем, есть ли уже season_data в документе
@@ -607,10 +579,19 @@ async def get_kvn_by_path(path: str, request: Request = None):
     cached = cache_service.get_kvn(path_clean) if not editor else None
     if cached is not None:
         doc_id, response = cached
-        current = await db.kvn.find_one({"_id": doc_id}, {"status": 1})
+        current = await db.kvn.find_one({"_id": doc_id}, {"status": 1, "page_format": 1, "updated_at": 1})
         require_visible(current, editor, "KVN page not found")
-        views_counter.increment("kvn", doc_id)
-        return response
+        if is_modules_page(current):
+            # Canonical season payloads can be large; only marked pages need
+            # their stored season_data checked on a cache hit.
+            current = await db.kvn.find_one({"_id": doc_id}, {
+                "status": 1, "page_format": 1, "season_data": 1, "updated_at": 1,
+            })
+            require_visible(current, editor, "KVN page not found")
+        await validate_modules_page(db, current)
+        if current.get("updated_at") == response.get("updated_at") and current.get("page_format") == response.get("page_format"):
+            views_counter.increment("kvn", doc_id)
+            return response
 
     # Try both with and without leading slash
     kvn = await db.kvn.find_one({"full_path": path_clean})
@@ -619,6 +600,9 @@ async def get_kvn_by_path(path: str, request: Request = None):
     if not kvn:
         kvn = await db.kvn.find_one({"slug": path_clean})
     require_visible(kvn, editor, "KVN page not found")
+    await validate_modules_page(db, kvn)
+    if is_modules_page(kvn):
+        kvn.pop("season_data", None)
     
     # Increment views (батч — без записи в DB)
     views_counter.increment("kvn", kvn["_id"])
@@ -663,7 +647,7 @@ async def get_kvn_by_path(path: str, request: Request = None):
     # Автоматически определяем соседние сезоны
     # Пытаемся найти соседние сезоны, даже если season_data отсутствует
     # (можем извлечь год и лигу из slug или full_path)
-    prev_season_slug, next_season_slug = await find_adjacent_seasons(db, kvn, editor=editor)
+    prev_season_slug, next_season_slug = ("", "") if is_modules_page(kvn) else await find_adjacent_seasons(db, kvn, editor=editor)
     
     # Обновляем season_data с найденными соседними сезонами
     if kvn.get("season_data"):
@@ -699,67 +683,9 @@ async def get_kvn_by_path(path: str, request: Request = None):
                 if kvn["season_data"].get(key) in archived_slugs:
                     kvn["season_data"][key] = ""
     
-    # Загружаем данные команд из сезона
-    team_data = {}
-    if kvn.get("season_data"):
-        season_data = kvn["season_data"]
-        team_slugs = set()
-        
-        # Собираем slug из winners
-        for winner in season_data.get("winners", []):
-            if isinstance(winner, str):
-                if winner:
-                    team_slugs.add(winner)
-            elif isinstance(winner, dict):
-                slug = winner.get("slug")
-                if slug:
-                    team_slugs.add(slug)
-        
-        # Собираем slug из all_teams
-        for team in season_data.get("all_teams", []):
-            if isinstance(team, str):
-                if team:
-                    team_slugs.add(team)
-            elif isinstance(team, dict):
-                slug = team.get("slug")
-                if slug:
-                    team_slugs.add(slug)
-        
-        # Собираем slug из stages -> games -> teams
-        for stage in season_data.get("stages", []):
-            for game in stage.get("games", []):
-                for team in game.get("teams", []):
-                    if isinstance(team, dict):
-                        slug = team.get("team_slug")
-                        if slug:
-                            team_slugs.add(slug)
-        
-        # Загружаем данные команд одним запросом
-        if team_slugs:
-            teams_cursor = db.teams.find(
-                visible_query({"slug": {"$in": list(team_slugs)}, **KVN_ONLY}, editor),
-                {
-                    "slug": 1,
-                    "name": 1,
-                    "title": 1,
-                    "facts": 1,
-                    "updated_at": 1
-                }
-            )
-            teams_list = await teams_cursor.to_list(length=len(team_slugs))
-            
-            # Формируем словарь по slug
-            for team in teams_list:
-                slug = team.get("slug")
-                if slug:
-                    team_name = team.get("name") or team.get("title") or ""
-                    city = _get_city_from_facts(team.get("facts", {}))
-                    team_data[slug] = {
-                        "name": team_name,
-                        "city": city,
-                        "updated_at": team.get("updated_at")
-                    }
-    
+    # Shared read-only DTO; HTML reuses it without the route view counter.
+    team_data = await load_season_team_data(db, kvn.get("season_data") or {}, editor=editor)
+
     # Добавляем данные команд в ответ
     kvn["team_data"] = team_data
     kvn["team_data_version"] = datetime.now(timezone.utc).isoformat()
@@ -807,6 +733,9 @@ async def get_kvn(id_or_slug: str, raw: bool = Query(False, description="без 
     """Get KVN page by ID or slug"""
     editor = await editor_can_view_archived(request, get_current_user)
     kvn = await get_by_id_or_slug("kvn", id_or_slug, "KVN page not found", editor=editor)
+    await validate_modules_page(await get_db(), kvn)
+    if is_modules_page(kvn):
+        kvn.pop("season_data", None)
     if not raw:
         await LinkResolver.resolve_document(kvn, ("modules", "facts", "season_data", "jury_cards"))
     kvn.pop("_season_write_claim", None)
@@ -896,7 +825,13 @@ async def update_kvn(id: str, data: KVNUpdate):
     if kvn.get('_season_write_claim'):
         raise HTTPException(409, 'Проекции сезона ещё обновляются. Повторите их восстановление.')
     season = await db.seasons.find_one({'page_collection': 'kvn', 'page_id': str(kvn['_id'])})
-    versioned_season_write = data.season_data is not None
+    if is_modules_page(kvn) and 'page_format' in data.model_fields_set and data.page_format is None:
+        raise HTTPException(409, 'Смена формата modules требует отдельного преобразования.')
+    marked = is_modules_page(kvn) or data.page_format == 'modules'
+    if marked:
+        if season is not None or kvn.get('season_data') or data.season_data:
+            raise HTTPException(409, 'Формат modules конфликтует с каноническим сезоном.')
+    versioned_season_write = data.season_data is not None and not marked
     if versioned_season_write:
         if not {'expected_updated_at', 'expected_season_updated_at'} <= data.model_fields_set:
             raise HTTPException(409, 'Нужны версии страницы и канонического сезона. Обновите страницу.')
@@ -911,6 +846,8 @@ async def update_kvn(id: str, data: KVNUpdate):
     kvn_id = kvn["_id"]
     
     update_data = {}
+    if data.page_format is not None:
+        update_data["page_format"] = data.page_format
     
     if data.title is not None:
         update_data["title"] = data.title
@@ -1006,7 +943,7 @@ async def update_kvn(id: str, data: KVNUpdate):
         update_data['updated_at'] = next_version(kvn.get('updated_at'))
         result = await db.kvn.update_one(
             {'_id': kvn_id, '_season_write_claim': {'$exists': False}, **version_filter(kvn)},
-            {'$set': update_data})
+            {'$set': update_data, **({'$unset': {'season_data': ''}} if marked else {})})
         if not result.matched_count:
             raise HTTPException(409, 'Страница изменилась во время сохранения. Обновите страницу.')
     if data.tags is not None:

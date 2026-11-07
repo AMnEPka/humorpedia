@@ -1,0 +1,1089 @@
+{
+  "version": 1,
+  "archive_key": "kontakty",
+  "checked_on": "2026-10-26",
+  "policy": "Сохранить номера сайта1–93; далее только обычные выпуски с одним гостем по ранней найденной официальной публикации. Спецформаты не нумеруются. Порядок плейлиста и номера в названиях не определяют номер сайта.",
+  "scope": "Каталог продолжения после №93 из двух проверенных плейлистов; не гарантирует отсутствие выпусков вне этих источников. Сопоставление платформ по заголовку и гостю, с проверкой длительности; не предназначено для переноса таймкодов между монтажами.",
+  "playlists": [
+    "https://vkvideo.ru/playlist/-213802301_1",
+    "https://www.youtube.com/playlist?list=PLZ1FUdedsrSJubWkFFh5vKHzawzQk1mYI"
+  ],
+  "anchor": {
+    "episode_number": 93,
+    "guest": "Олеся Иванченко",
+    "air_date": "2023-07-26",
+    "sources": [
+      {
+        "platform": "vk",
+        "id": "-213802301_456239469",
+        "url": "https://vkvideo.ru/video-213802301_456239469",
+        "published_on": "2023-07-26",
+        "duration_seconds": 3126
+      },
+      {
+        "platform": "youtube",
+        "id": "yXXvrGK2SaE",
+        "url": "https://www.youtube.com/watch?v=yXXvrGK2SaE",
+        "published_on": "2023-10-08",
+        "duration_seconds": 3123
+      }
+    ]
+  },
+  "episodes": [
+    {
+      "episode_number": 94,
+      "kind": "regular",
+      "title": "Контакты в телефоне Вани Дмитриенко",
+      "air_date": "2023-08-09",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239489",
+          "url": "https://vkvideo.ru/video-213802301_456239489",
+          "published_on": "2023-08-09",
+          "duration_seconds": 2774
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 95,
+      "kind": "regular",
+      "title": "Контакты в телефоне Вали Карнавал",
+      "air_date": "2023-08-23",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239507",
+          "url": "https://vkvideo.ru/video-213802301_456239507",
+          "published_on": "2023-08-23",
+          "duration_seconds": 2826
+        },
+        {
+          "platform": "youtube",
+          "id": "hq9SMLPjTjM",
+          "url": "https://www.youtube.com/watch?v=hq9SMLPjTjM",
+          "published_on": "2023-11-05",
+          "duration_seconds": 2648
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 96,
+      "kind": "regular",
+      "title": "Контакты в телефоне Алексея Стаховича",
+      "air_date": "2023-09-06",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239538",
+          "url": "https://vkvideo.ru/video-213802301_456239538",
+          "published_on": "2023-09-06",
+          "duration_seconds": 2840
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 97,
+      "kind": "regular",
+      "title": "Контакты в телефоне SQWOZ BAB",
+      "air_date": "2023-09-20",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239556",
+          "url": "https://vkvideo.ru/video-213802301_456239556",
+          "published_on": "2023-09-20",
+          "duration_seconds": 3775
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 98,
+      "kind": "regular",
+      "title": "Контакты в телефоне Дениса Кукояки",
+      "air_date": "2023-10-04",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239580",
+          "url": "https://vkvideo.ru/video-213802301_456239580",
+          "published_on": "2023-10-04",
+          "duration_seconds": 3333
+        },
+        {
+          "platform": "youtube",
+          "id": "C_-rzfmEgL0",
+          "url": "https://www.youtube.com/watch?v=C_-rzfmEgL0",
+          "published_on": "2024-01-28",
+          "duration_seconds": 3275
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 99,
+      "kind": "regular",
+      "title": "Контакты в телефоне Лизы Гончаровой",
+      "air_date": "2023-10-18",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239597",
+          "url": "https://vkvideo.ru/video-213802301_456239597",
+          "published_on": "2023-10-18",
+          "duration_seconds": 4239
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "Контакты | 100 выпуск",
+      "air_date": "2023-11-01",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239615",
+          "url": "https://vkvideo.ru/video-213802301_456239615",
+          "published_on": "2023-11-01",
+          "duration_seconds": 5511
+        },
+        {
+          "platform": "youtube",
+          "id": "Na7z6rTEzQo",
+          "url": "https://www.youtube.com/watch?v=Na7z6rTEzQo",
+          "published_on": "2023-12-04",
+          "duration_seconds": 5521
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 100,
+      "kind": "regular",
+      "title": "Контакты в телефоне Алексея Сапрыкина",
+      "air_date": "2023-11-15",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239644",
+          "url": "https://vkvideo.ru/video-213802301_456239644",
+          "published_on": "2023-11-15",
+          "duration_seconds": 90
+        }
+      ],
+      "warnings": [
+        "Метаданные показывают только короткую запись; доступность полного выпуска не подтверждена."
+      ]
+    },
+    {
+      "episode_number": 101,
+      "kind": "regular",
+      "title": "Контакты в телефоне ЯНГЕРА",
+      "air_date": "2023-11-29",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239671",
+          "url": "https://vkvideo.ru/video-213802301_456239671",
+          "published_on": "2023-11-29",
+          "duration_seconds": 4675
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 102,
+      "kind": "regular",
+      "title": "Контакты в телефоне Мари Краймбрери",
+      "air_date": "2023-12-13",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239692",
+          "url": "https://vkvideo.ru/video-213802301_456239692",
+          "published_on": "2023-12-13",
+          "duration_seconds": 3259
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 103,
+      "kind": "regular",
+      "title": "Контакты в телефоне Стаса Шеминова",
+      "air_date": "2023-12-27",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239716",
+          "url": "https://vkvideo.ru/video-213802301_456239716",
+          "published_on": "2023-12-27",
+          "duration_seconds": 5119
+        },
+        {
+          "platform": "youtube",
+          "id": "0gSAInKj_jg",
+          "url": "https://www.youtube.com/watch?v=0gSAInKj_jg",
+          "published_on": "2024-03-10",
+          "duration_seconds": 5066
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 104,
+      "kind": "regular",
+      "title": "Контакты в телефоне Наташи Борисовой",
+      "air_date": "2024-01-17",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239739",
+          "url": "https://vkvideo.ru/video-213802301_456239739",
+          "published_on": "2024-01-17",
+          "duration_seconds": 2832
+        },
+        {
+          "platform": "youtube",
+          "id": "MP7U86FZVc0",
+          "url": "https://www.youtube.com/watch?v=MP7U86FZVc0",
+          "published_on": "2024-04-28",
+          "duration_seconds": 2858
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 105,
+      "kind": "regular",
+      "title": "Контакты в телефоне Романа Косицына",
+      "air_date": "2024-01-31",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239752",
+          "url": "https://vkvideo.ru/video-213802301_456239752",
+          "published_on": "2024-01-31",
+          "duration_seconds": 4057
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 106,
+      "kind": "regular",
+      "title": "Контакты в телефоне Прохора Шаляпина",
+      "air_date": "2024-02-14",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239775",
+          "url": "https://vkvideo.ru/video-213802301_456239775",
+          "published_on": "2024-02-14",
+          "duration_seconds": 4094
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 107,
+      "kind": "regular",
+      "title": "Контакты в телефоне Ильи Швецова",
+      "air_date": "2024-02-28",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239794",
+          "url": "https://vkvideo.ru/video-213802301_456239794",
+          "published_on": "2024-02-28",
+          "duration_seconds": 3743
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 108,
+      "kind": "regular",
+      "title": "Контакты в телефоне Бьянки",
+      "air_date": "2024-03-13",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239817",
+          "url": "https://vkvideo.ru/video-213802301_456239817",
+          "published_on": "2024-03-13",
+          "duration_seconds": 3623
+        },
+        {
+          "platform": "youtube",
+          "id": "AIENbLtffL4",
+          "url": "https://www.youtube.com/watch?v=AIENbLtffL4",
+          "published_on": "2024-06-09",
+          "duration_seconds": 3635
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 109,
+      "kind": "regular",
+      "title": "Контакты в телефоне SEVILLE (Artik&Asti)",
+      "air_date": "2024-04-03",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239855",
+          "url": "https://vkvideo.ru/video-213802301_456239855",
+          "published_on": "2024-04-03",
+          "duration_seconds": 3691
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 110,
+      "kind": "regular",
+      "title": "Контакты в телефоне Егора Шипа",
+      "air_date": "2024-04-17",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239873",
+          "url": "https://vkvideo.ru/video-213802301_456239873",
+          "published_on": "2024-04-17",
+          "duration_seconds": 3249
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 111,
+      "kind": "regular",
+      "title": "Контакты в телефоне Саши Малого",
+      "air_date": "2024-05-01",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239894",
+          "url": "https://vkvideo.ru/video-213802301_456239894",
+          "published_on": "2024-05-01",
+          "duration_seconds": 3101
+        },
+        {
+          "platform": "youtube",
+          "id": "MMM86LNYl6g",
+          "url": "https://www.youtube.com/watch?v=MMM86LNYl6g",
+          "published_on": "2024-07-21",
+          "duration_seconds": 3125
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 112,
+      "kind": "regular",
+      "title": "Контакты в телефоне Оли Малащенко",
+      "air_date": "2024-05-15",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239915",
+          "url": "https://vkvideo.ru/video-213802301_456239915",
+          "published_on": "2024-05-15",
+          "duration_seconds": 4093
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 113,
+      "kind": "regular",
+      "title": "Контакты в телефоне Алексея Чумакова",
+      "air_date": "2024-05-29",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239940",
+          "url": "https://vkvideo.ru/video-213802301_456239940",
+          "published_on": "2024-05-29",
+          "duration_seconds": 3689
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 114,
+      "kind": "regular",
+      "title": "Контакты в телефоне Полины Гагариной",
+      "air_date": "2024-06-12",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239961",
+          "url": "https://vkvideo.ru/video-213802301_456239961",
+          "published_on": "2024-06-12",
+          "duration_seconds": 3218
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 115,
+      "kind": "regular",
+      "title": "Контакты в телефоне Нади Джабраиловой",
+      "air_date": "2024-06-26",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456239985",
+          "url": "https://vkvideo.ru/video-213802301_456239985",
+          "published_on": "2024-06-26",
+          "duration_seconds": 3170
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 116,
+      "kind": "regular",
+      "title": "Контакты в телефоне Даника",
+      "air_date": "2024-07-10",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240014",
+          "url": "https://vkvideo.ru/video-213802301_456240014",
+          "published_on": "2024-07-10",
+          "duration_seconds": 3306
+        },
+        {
+          "platform": "youtube",
+          "id": "vGc51lVeegQ",
+          "url": "https://www.youtube.com/watch?v=vGc51lVeegQ",
+          "published_on": "2024-08-31",
+          "duration_seconds": 3301
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 117,
+      "kind": "regular",
+      "title": "Контакты в телефоне Люси Чеботиной",
+      "air_date": "2024-07-24",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240045",
+          "url": "https://vkvideo.ru/video-213802301_456240045",
+          "published_on": "2024-07-24",
+          "duration_seconds": 2670
+        },
+        {
+          "platform": "youtube",
+          "id": "ROAtondCboE",
+          "url": "https://www.youtube.com/watch?v=ROAtondCboE",
+          "published_on": "2024-10-13",
+          "duration_seconds": 2677
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 118,
+      "kind": "regular",
+      "title": "Контакты в телефоне Сергея Гороха",
+      "air_date": "2024-09-04",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240076",
+          "url": "https://vkvideo.ru/video-213802301_456240076",
+          "published_on": "2024-09-04",
+          "duration_seconds": 3593
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 119,
+      "kind": "regular",
+      "title": "Контакты в телефоне Юлии Ахмедовой",
+      "air_date": "2024-09-18",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240092",
+          "url": "https://vkvideo.ru/video-213802301_456240092",
+          "published_on": "2024-09-18",
+          "duration_seconds": 3499
+        },
+        {
+          "platform": "youtube",
+          "id": "gLMlHDXNhE4",
+          "url": "https://www.youtube.com/watch?v=gLMlHDXNhE4",
+          "published_on": "2024-11-24",
+          "duration_seconds": 3536
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 120,
+      "kind": "regular",
+      "title": "Контакты в телефоне Карины Мейханаджян",
+      "air_date": "2024-10-02",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240116",
+          "url": "https://vkvideo.ru/video-213802301_456240116",
+          "published_on": "2024-10-02",
+          "duration_seconds": 3460
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 121,
+      "kind": "regular",
+      "title": "Контакты в телефоне Юлианны Карауловой",
+      "air_date": "2024-10-16",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240133",
+          "url": "https://vkvideo.ru/video-213802301_456240133",
+          "published_on": "2024-10-16",
+          "duration_seconds": 3166
+        },
+        {
+          "platform": "youtube",
+          "id": "57RU-oVzeI0",
+          "url": "https://www.youtube.com/watch?v=57RU-oVzeI0",
+          "published_on": "2025-02-16",
+          "duration_seconds": 3143
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 122,
+      "kind": "regular",
+      "title": "Контакты в телефоне Максима Зайца",
+      "air_date": "2024-11-22",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240195",
+          "url": "https://vkvideo.ru/video-213802301_456240195",
+          "published_on": "2024-11-22",
+          "duration_seconds": 3953
+        },
+        {
+          "platform": "youtube",
+          "id": "ydn44iQYxwI",
+          "url": "https://www.youtube.com/watch?v=ydn44iQYxwI",
+          "published_on": "2025-06-22",
+          "duration_seconds": 3954
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 123,
+      "kind": "regular",
+      "title": "Контакты в телефоне Ульяны Пылаевой",
+      "air_date": "2024-12-06",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240222",
+          "url": "https://vkvideo.ru/video-213802301_456240222",
+          "published_on": "2024-12-06",
+          "duration_seconds": 3366
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 124,
+      "kind": "regular",
+      "title": "Контакты в телефоне Big Russian Boss",
+      "air_date": "2025-01-22",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240313",
+          "url": "https://vkvideo.ru/video-213802301_456240313",
+          "published_on": "2025-01-22",
+          "duration_seconds": 2952
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 125,
+      "kind": "regular",
+      "title": "Контакты в телефоне Кирилла Мазура",
+      "air_date": "2025-02-05",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240352",
+          "url": "https://vkvideo.ru/video-213802301_456240352",
+          "published_on": "2025-02-05",
+          "duration_seconds": 3413
+        },
+        {
+          "platform": "youtube",
+          "id": "tP5qEr3EMjE",
+          "url": "https://www.youtube.com/watch?v=tP5qEr3EMjE",
+          "published_on": "2025-09-14",
+          "duration_seconds": 3414
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 126,
+      "kind": "regular",
+      "title": "Контакты в телефоне Марии Марковой",
+      "air_date": "2025-03-05",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240426",
+          "url": "https://vkvideo.ru/video-213802301_456240426",
+          "published_on": "2025-03-05",
+          "duration_seconds": 3300
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 127,
+      "kind": "regular",
+      "title": "Контакты в телефоне Лизы Варвары Арановой",
+      "air_date": "2025-04-02",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240497",
+          "url": "https://vkvideo.ru/video-213802301_456240497",
+          "published_on": "2025-04-02",
+          "duration_seconds": 2539
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 128,
+      "kind": "regular",
+      "title": "Контакты в телефоне Василия Бейнаровича",
+      "air_date": "2025-04-30",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240564",
+          "url": "https://vkvideo.ru/video-213802301_456240564",
+          "published_on": "2025-04-30",
+          "duration_seconds": 97
+        }
+      ],
+      "warnings": [
+        "Метаданные показывают только короткую запись; доступность полного выпуска не подтверждена."
+      ]
+    },
+    {
+      "episode_number": 129,
+      "kind": "regular",
+      "title": "Контакты в телефоне Лизы Ющук",
+      "air_date": "2025-05-28",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240617",
+          "url": "https://vkvideo.ru/video-213802301_456240617",
+          "published_on": "2025-05-28",
+          "duration_seconds": 3975
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 130,
+      "kind": "regular",
+      "title": "Контакты в телефоне Алексея Шальнова",
+      "air_date": "2025-06-25",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240695",
+          "url": "https://vkvideo.ru/video-213802301_456240695",
+          "published_on": "2025-06-25",
+          "duration_seconds": 3672
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 131,
+      "kind": "regular",
+      "title": "Контакты в телефоне Динары Курбановой",
+      "air_date": "2025-07-23",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240752",
+          "url": "https://vkvideo.ru/video-213802301_456240752",
+          "published_on": "2025-07-23",
+          "duration_seconds": 3742
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 132,
+      "kind": "regular",
+      "title": "Контакты в телефоне певицы MONA",
+      "air_date": "2025-09-17",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240830",
+          "url": "https://vkvideo.ru/video-213802301_456240830",
+          "published_on": "2025-09-17",
+          "duration_seconds": 3967
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 133,
+      "kind": "regular",
+      "title": "Контакты в телефоне Тани «Моя Мишель»",
+      "air_date": "2025-10-15",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240876",
+          "url": "https://vkvideo.ru/video-213802301_456240876",
+          "published_on": "2025-10-15",
+          "duration_seconds": 4263
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 134,
+      "kind": "regular",
+      "title": "Контакты в телефоне Карины Мурашкиной",
+      "air_date": "2025-11-03",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240919",
+          "url": "https://vkvideo.ru/video-213802301_456240919",
+          "published_on": "2025-11-03",
+          "duration_seconds": 3474
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 135,
+      "kind": "regular",
+      "title": "Контакты в телефоне Филиппа Воронина",
+      "air_date": "2025-11-17",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240954",
+          "url": "https://vkvideo.ru/video-213802301_456240954",
+          "published_on": "2025-11-17",
+          "duration_seconds": 3400
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "Контакты. Реванш | Женя Медведева",
+      "air_date": "2025-12-01",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456240999",
+          "url": "https://vkvideo.ru/video-213802301_456240999",
+          "published_on": "2025-12-01",
+          "duration_seconds": 2699
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "Контакты. Реванш | Андрей Бебуришвили",
+      "air_date": "2025-12-10",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241026",
+          "url": "https://vkvideo.ru/video-213802301_456241026",
+          "published_on": "2025-12-10",
+          "duration_seconds": 3061
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "Контакты в телефоне зрителей",
+      "air_date": "2025-12-24",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241058",
+          "url": "https://vkvideo.ru/video-213802301_456241058",
+          "published_on": "2025-12-24",
+          "duration_seconds": 3518
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "Контакты на улице | Новогодний выпуск",
+      "air_date": "2025-12-29",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241064",
+          "url": "https://vkvideo.ru/video-213802301_456241064",
+          "published_on": "2025-12-29",
+          "duration_seconds": 3911
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 136,
+      "kind": "regular",
+      "title": "Контакты в телефоне Юли Паршуты",
+      "air_date": "2026-02-18",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241123",
+          "url": "https://vkvideo.ru/video-213802301_456241123",
+          "published_on": "2026-02-18",
+          "duration_seconds": 3530
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 137,
+      "kind": "regular",
+      "title": "Контакты в телефоне Валерии Астаповой",
+      "air_date": "2026-03-18",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241171",
+          "url": "https://vkvideo.ru/video-213802301_456241171",
+          "published_on": "2026-03-18",
+          "duration_seconds": 3553
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 138,
+      "kind": "regular",
+      "title": "Контакты в телефоне Екатерины Моргуновой",
+      "air_date": "2026-04-15",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241200",
+          "url": "https://vkvideo.ru/video-213802301_456241200",
+          "published_on": "2026-04-15",
+          "duration_seconds": 3405
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 139,
+      "kind": "regular",
+      "title": "Контакты в телефоне Оксаны Самойловой",
+      "air_date": "2026-05-13",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241225",
+          "url": "https://vkvideo.ru/video-213802301_456241225",
+          "published_on": "2026-05-13",
+          "duration_seconds": 2862
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 140,
+      "kind": "regular",
+      "title": "Контакты в телефоне Кати Вяликовой",
+      "air_date": "2026-06-10",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241244",
+          "url": "https://vkvideo.ru/video-213802301_456241244",
+          "published_on": "2026-06-10",
+          "duration_seconds": 3174
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 141,
+      "kind": "regular",
+      "title": "Контакты в телефоне Карины Нигай",
+      "air_date": "2026-08-05",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241297",
+          "url": "https://vkvideo.ru/video-213802301_456241297",
+          "published_on": "2026-08-05",
+          "duration_seconds": 2836
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 142,
+      "kind": "regular",
+      "title": "Контакты в телефоне Артёма Гауса",
+      "air_date": "2026-09-02",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241344",
+          "url": "https://vkvideo.ru/video-213802301_456241344",
+          "published_on": "2026-09-02",
+          "duration_seconds": 3766
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": 143,
+      "kind": "regular",
+      "title": "Контакты в телефоне Егора Шкреда",
+      "air_date": "2026-09-30",
+      "sources": [
+        {
+          "platform": "vk",
+          "id": "-213802301_456241388",
+          "url": "https://vkvideo.ru/video-213802301_456241388",
+          "published_on": "2026-09-30",
+          "duration_seconds": 3392
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "КОНТАКТЫ. ИГРА | Максим Заяц, Сергей Горох, Сергей Шевелев, Артём Гаус | Новогодний выпуск",
+      "air_date": "2025-03-30",
+      "sources": [
+        {
+          "platform": "youtube",
+          "id": "Hc-YgOUwJNw",
+          "url": "https://www.youtube.com/watch?v=Hc-YgOUwJNw",
+          "published_on": "2025-03-30",
+          "duration_seconds": 6682
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "КОНТАКТЫ. ИГРА | Тодоренко - Малащенко | ПРЕМЬЕРА",
+      "air_date": "2025-05-11",
+      "sources": [
+        {
+          "platform": "youtube",
+          "id": "9Fmy4a3g8Y4",
+          "url": "https://www.youtube.com/watch?v=9Fmy4a3g8Y4",
+          "published_on": "2025-05-11",
+          "duration_seconds": 4835
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "КОНТАКТЫ. ИГРА | Бебуришвили - Музыченко",
+      "air_date": "2025-08-03",
+      "sources": [
+        {
+          "platform": "youtube",
+          "id": "qOrMgkLJKdk",
+          "url": "https://www.youtube.com/watch?v=qOrMgkLJKdk",
+          "published_on": "2025-08-03",
+          "duration_seconds": 4048
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "КОНТАКТЫ. ИГРА | Иванченко - Журавлёв",
+      "air_date": "2025-10-26",
+      "sources": [
+        {
+          "platform": "youtube",
+          "id": "t7tnTAzby68",
+          "url": "https://www.youtube.com/watch?v=t7tnTAzby68",
+          "published_on": "2025-10-26",
+          "duration_seconds": 5376
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "episode_number": null,
+      "kind": "special",
+      "title": "КОНТАКТЫ. ИГРА | Складчикова - Куруч",
+      "air_date": "2025-12-19",
+      "sources": [
+        {
+          "platform": "youtube",
+          "id": "nkJ48JgB724",
+          "url": "https://www.youtube.com/watch?v=nkJ48JgB724",
+          "published_on": "2025-12-19",
+          "duration_seconds": 3914
+        }
+      ],
+      "warnings": []
+    }
+  ]
+}

@@ -6,12 +6,12 @@ import publicApi from '../utils/api';
 
 jest.mock('../utils/api', () => ({
   __esModule: true,
-  default: { getSectionByPath: jest.fn(), getKvnByPath: jest.fn(), lookupRedirect: jest.fn() },
+  default: { getSectionByPath: jest.fn(), getKvnByPath: jest.fn(), lookupRedirect: jest.fn(), getKvnChildren: jest.fn() },
 }));
-jest.mock('../components/ModuleRenderer', () => ({ __esModule: true, default: () => null, ModuleList: () => null }));
+jest.mock('../components/ModuleRenderer', () => ({ __esModule: true, default: () => null, ModuleList: ({ modules }) => <div data-testid="modules">{modules.map(m => m.data?.content).join(' ')}</div> }));
 jest.mock('../components/RelatedArticles', () => () => null);
 jest.mock('../components/LeagueSeasonsNav', () => ({ LeagueSeasonsNav: () => null }));
-jest.mock('./SeasonDetailPage', () => () => null);
+jest.mock('./SeasonDetailPage', () => () => <p>Canonical season renderer</p>);
 jest.mock('@/utils/pageTitle', () => ({ usePageTitle: jest.fn() }));
 
 let host;
@@ -94,4 +94,22 @@ test.each(['kvn/league', '/kvn/league'])('opens a breadcrumb from the site root 
   expect(link).toBeTruthy();
   await act(async () => link.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 })));
   expect(host.querySelector('[data-testid="current-path"]').textContent).toBe('/kvn/league');
+});
+
+test.each(['/kvn/league/2021', '/kvn/vl-kvn/2021'])('renders marked modules and children at %s', async (path) => {
+  publicApi.getKvnByPath.mockResolvedValue({ data: {
+    id: 'overview', page_format: 'modules', title: 'Overview', slug: '2021', full_path: path.slice(1),
+    modules: [{ id: 'body', type: 'text_block', data: { content: 'Overview sentinel' } }],
+    children: [{ id: 'child', title: 'Child sentinel', full_path: 'kvn/child' }],
+  } });
+  await render(path);
+  expect(host.textContent).toContain('Overview sentinel');
+  expect(host.textContent).toContain('Child sentinel');
+  expect(host.textContent).not.toContain('Canonical season renderer');
+});
+
+test('unmarked season keeps its renderer', async () => {
+  publicApi.getKvnByPath.mockResolvedValue({ data: { title: 'Season', season_data: { year: 2021 } } });
+  await render('/kvn/vl-kvn/2021');
+  expect(host.textContent).toContain('Canonical season renderer');
 });
