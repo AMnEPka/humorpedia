@@ -1,0 +1,76 @@
+{
+  "date": "2026-11-07",
+  "base_head": "5572ac422e54c8390441e9017674a19e53f95f17",
+  "display_order": [
+    "01-open-encyclopedia.png",
+    "02-living-journal-medeo.png",
+    "03-kvn-atlas.png"
+  ],
+  "method": "Built-in Image Gen; typography specimen rendered from actual local Medeo Sans TTF",
+  "assets": [
+    {
+      "file": "01-open-encyclopedia.png",
+      "bytes": 1668760,
+      "sha256": "beea5b089f932620a6578762126f192de60ee4988ac5e247a30b7aa2c5cabe7c",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "02-living-journal-medeo.png",
+      "bytes": 1782192,
+      "sha256": "f4821522cc3e0efda0a004afc5cb443fabc013cd1b7f62740b6429df656d6846",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "03-kvn-atlas.png",
+      "bytes": 1790292,
+      "sha256": "0a54caac389069bc164d1d9566f7d8e4031e28cdac1c95840f0da6e8836f3c98",
+      "dimensions": [
+        1448,
+        1086
+      ]
+    },
+    {
+      "file": "medeo-sans-specimen.png",
+      "bytes": 110266,
+      "sha256": "bbebd9a6033f69823e6b5a9e0b7f5fb7a865d220338ceb22df269af680d88a04",
+      "dimensions": [
+        1600,
+        1060
+      ]
+    },
+    {
+      "file": "original-logo.png",
+      "bytes": 123010,
+      "sha256": "9e0434f7a4fafc03abf70f9d4822325c22df3df9bc1a5eff339ad73b811d2d95",
+      "dimensions": [
+        5000,
+        1012
+      ]
+    },
+    {
+      "file": "original-logo.svg",
+      "bytes": 5959,
+      "sha256": "8f696f7c09f63634ebce6f4b3678966938eca134da165a58a0d8c70088bd2bc4"
+    },
+    {
+      "file": "region-13-original.jpg",
+      "bytes": 52747,
+      "sha256": "aea86c1b8e6bc3a953216b9b99708b42e501101eb3498c447ecc76fee47530e0",
+      "dimensions": [
+        604,
+        401
+      ]
+    },
+    {
+      "file": "Medeo-OFL.txt",
+      "bytes": 4602,
+      "sha256": "a0d5e4558f6aa4d6a6c5df3008b26311922decb23a3e8399f662a3f35474fac4"
+    }
+  ]
+}

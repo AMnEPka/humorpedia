@@ -1,0 +1,3 @@
+# Preserve source bytes referenced by artifacts.json, including third-party license whitespace.
+original-logo.svg -text
+Medeo-OFL.txt -text whitespace=-blank-at-eol
