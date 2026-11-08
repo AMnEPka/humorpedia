@@ -6,7 +6,7 @@ import PageToc from './PageToc';
 import './DesignPilot.css';
 
 const noop = () => {};
-const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop });
+const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, railTarget: null, setRailTarget: noop });
 export const useDesignPilot = () => useContext(PilotContext);
 
 export function DesignPilotProvider({ children }) {
@@ -16,6 +16,7 @@ export function DesignPilotProvider({ children }) {
   const [themeChoice, setChoice] = useState(() => validTheme(readStorage(browserStorage('localStorage'), THEME_STORAGE_KEY)));
   const [systemDark, setSystemDark] = useState(() => window.matchMedia?.('(prefers-color-scheme: dark)').matches || false);
   const [toc, setToc] = useState({ items: [], pageKey: '' });
+  const [railTarget, setRailTarget] = useState(null);
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('design');
@@ -47,7 +48,9 @@ export function DesignPilotProvider({ children }) {
     pageKey,
     toc: toc.pageKey === pageKey && !/^\/(?:$|news(?:\/|$)|quizzes(?:\/|$))/.test(location.pathname) ? toc.items : [],
     registerToc: setToc,
-  }), [enabled, themeChoice, systemDark, pageKey, toc, location.pathname]);
+    railTarget,
+    setRailTarget,
+  }), [enabled, themeChoice, systemDark, pageKey, toc, location.pathname, railTarget]);
 
   return <PilotContext.Provider value={value}>{children}</PilotContext.Provider>;
 }
@@ -82,14 +85,14 @@ export function ThemeControl() {
 }
 
 export function DesignPilotFrame({ children, header, footer, correction }) {
-  const { enabled, theme, toc, pageKey } = useDesignPilot();
+  const { enabled, theme, toc, pageKey, setRailTarget } = useDesignPilot();
   const wrapperRef = useRef(null);
   if (!enabled) return <>{header}{children}{correction}{footer}</>;
   return <div ref={wrapperRef} className="hp-p4" data-theme={theme}>
     <a href="#hp-p4-main" className="hp-p4-skip">Перейти к содержанию</a>
     {header}
     <div className={`hp-p4-body${toc.length ? ' hp-p4-body--with-toc' : ''}`}>
-      {toc.length > 0 && <PageToc key={pageKey} items={toc} />}
+      {toc.length > 0 && <PageToc key={pageKey} items={toc} supplementTargetRef={setRailTarget} />}
       <main id="hp-p4-main" className="hp-p4-content" tabIndex={-1}>{children}</main>
     </div>
     {correction}

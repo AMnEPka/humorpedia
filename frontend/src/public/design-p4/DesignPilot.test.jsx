@@ -5,6 +5,8 @@ import { DesignPilotProvider, DesignPilotFrame, useDesignPilot, usePageToc } fro
 import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY } from './pilotPreferences';
 import Header from '../components/Header';
 import publicApi from '../utils/api';
+import { tocIcon } from './PageToc';
+import { HeartHandshake } from 'lucide-react';
 
 jest.mock('../utils/api', () => ({ __esModule: true, default: { getSections: jest.fn(), searchAutocomplete: jest.fn() } }));
 
@@ -84,6 +86,8 @@ test('default and explicit opt-out do not enable the public skin', async () => {
 
 test('real TOC links focus their target and do not leak into a new route', async () => {
   await render('/people/karim?design=p4');
+  expect(host.querySelector('.hp-p4-toc-title').textContent).toContain('Оглавление');
+  expect(host.querySelector('.hp-p4-toc-title').textContent).not.toContain('На этой странице');
   const link = host.querySelector('.hp-p4-toc a');
   expect(link?.getAttribute('href')).toBe('#biography');
   await act(async () => link.click());
@@ -91,6 +95,10 @@ test('real TOC links focus their target and do not leak into a new route', async
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
   expect(host.querySelector('.hp-p4-toc')).toBeNull();
+});
+
+test.each(['Личная жизнь', 'Семья', 'Семейная жизнь'])('%s uses the existing relationships icon', label => {
+  expect(tocIcon({ label, icon: 'history' })).toBe(HeartHandshake);
 });
 
 test('pages without headings reserve no empty rail', async () => {

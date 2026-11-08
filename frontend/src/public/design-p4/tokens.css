@@ -35,6 +35,7 @@
   --hp-warning-border: #cba967;
   --hp-champion-surface: #fff0d9;
   --hp-champion-text: #5b3700;
+  --hp-fact-stripe: #fff5e9;
   --background: 36 100% 98%;
   --foreground: 206 54% 20%;
   --card: 0 0% 100%;
@@ -74,6 +75,7 @@
   --hp-warning-border: #8f7540;
   --hp-champion-surface: #3b3023;
   --hp-champion-text: #ffe0aa;
+  --hp-fact-stripe: #132f43;
   --background: 211 66% 10%;
   --foreground: 207 44% 95%;
   --card: 208 60% 16%;
