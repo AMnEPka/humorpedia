@@ -1,0 +1,126 @@
+{
+  "status": "awaiting-user-selection",
+  "artifacts": [
+    {
+      "file": "01-both.png",
+      "bytes": 317094,
+      "sha256": "2a0e68be25df9e3ac78003971d2738e9b09b22add364f4e0f06b7fb0ccab6b32",
+      "dimensions": [
+        1440,
+        1365
+      ]
+    },
+    {
+      "file": "01-mobile-dark.png",
+      "bytes": 175794,
+      "sha256": "db0469e9a531261c2a831924c60eeaa717159f5b1d3474519142a637e624e94d",
+      "dimensions": [
+        390,
+        1830
+      ]
+    },
+    {
+      "file": "01-mobile-light.png",
+      "bytes": 175317,
+      "sha256": "b0105e6ec5ca50b3bbd841fdad21c15d915579edfc3e3e8af438748d46e2ed96",
+      "dimensions": [
+        390,
+        1830
+      ]
+    },
+    {
+      "file": "02-both.png",
+      "bytes": 324362,
+      "sha256": "d1d43baa471b8a985b57e12f3e8e127baed7fbf442beca4de3dd37d9ae75741f",
+      "dimensions": [
+        1440,
+        1492
+      ]
+    },
+    {
+      "file": "02-mobile-dark.png",
+      "bytes": 181544,
+      "sha256": "e5dff09e0c80dd5c175e8b0c7a95c5a54cbe1fc47268ece009df1abcee3374a2",
+      "dimensions": [
+        390,
+        1956
+      ]
+    },
+    {
+      "file": "02-mobile-light.png",
+      "bytes": 181960,
+      "sha256": "7986cf69b9605e9d058c623f064f33e1a809b971e65d213dc4d0a4c356ab6cf5",
+      "dimensions": [
+        390,
+        1956
+      ]
+    },
+    {
+      "file": "03-both.png",
+      "bytes": 286151,
+      "sha256": "f52c28e7869a508eb31a5b8466229ccd63f164331f448bbee1b45217ac7da122",
+      "dimensions": [
+        1440,
+        1250
+      ]
+    },
+    {
+      "file": "03-mobile-dark.png",
+      "bytes": 150377,
+      "sha256": "c91d8245c772f54b75633d4526bc7acbd35391ffca8b74d731e226bd2f86173e",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "03-mobile-light.png",
+      "bytes": 151031,
+      "sha256": "311d2c8b98463b3de4eb96b32f6fd59fab0010cd0ead2bf6ab655959a6e6c3cb",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "index.html",
+      "bytes": 4539,
+      "sha256": "2ad74c7cd9ff819ef672271eccf4229e474c53b68e2f912ca790c7f767ecec5a"
+    },
+    {
+      "file": "MedeoSansVariable-Italic.woff2",
+      "bytes": 149908,
+      "sha256": "3d3e90ba59e87590775e4a970b96137764edc15c1141e11746255d942c622dbe"
+    },
+    {
+      "file": "MedeoSansVariable.woff2",
+      "bytes": 138296,
+      "sha256": "0d6abce1287e77fabf1ef9f9b0182823981ac494f902d750d8d62887e3c70cb6"
+    },
+    {
+      "file": "OFL.txt",
+      "bytes": 4601,
+      "sha256": "0eaf3e5f6eec5eda9c3ffd3b1917a42a684f25f5d161e1578d24ccfdc4803113"
+    },
+    {
+      "file": "README.md",
+      "bytes": 7049,
+      "sha256": "8acdc64154a44f35834d6c816fb56bd4b1b2ef5584a502e8a6f36354750f42c4"
+    },
+    {
+      "file": "specimen.css",
+      "bytes": 7367,
+      "sha256": "c351cc265f62b148de7df4990d5c1b2aad7dc5cee1550baf4240d9ee3cf8d84b"
+    },
+    {
+      "file": "specimen.js",
+      "bytes": 2719,
+      "sha256": "ada630ba636d25dd9561b8c90de6ac774489226dfa05d0e01c186fec6f29b383"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 4298,
+      "sha256": "c8dcee4103c499f295502612eae23dbc918fbf033504be9b50ab4e48bbf1ac75"
+    }
+  ]
+}
