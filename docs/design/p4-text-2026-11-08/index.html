@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Humorpedia — три оформления текста</title>
+  <title>Humorpedia — оформление текста</title>
   <link rel="stylesheet" href="specimen.css">
   <script src="specimen.js" defer></script>
 </head>
 <body>
   <header class="lab">
-    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ ТЕКСТ</span></p><p>Один текст · Medeo · три оформления</p></div>
+    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ ТЕКСТ</span></p><p>Один текст · Medeo · сочетание 2 + 3</p></div>
     <div class="lab-controls">
       <div class="variants" role="group" aria-label="Вариант оформления">
-        <button type="button" data-variant="1" aria-pressed="true">1. Спокойный</button>
+        <button type="button" data-variant="1" aria-pressed="false">1. Спокойный</button>
         <button type="button" data-variant="2" aria-pressed="false">2. Выразительный</button>
         <button type="button" data-variant="3" aria-pressed="false">3. Собранный</button>
+        <button type="button" data-variant="4" aria-pressed="true">4. Сочетание</button>
       </div>
       <div class="theme-controls"><label><input id="compare" type="checkbox" checked> Обе темы рядом</label><button type="button" id="theme-toggle">Показать тёмную</button></div>
     </div>
     <p id="description" aria-live="polite"></p>
   </header>
-  <main class="samples" data-variant="1" data-view="both" aria-label="Образцы оформления текста">
+  <main class="samples" data-variant="4" data-view="both" aria-label="Образцы оформления текста">
     <section class="sample" data-theme="light" aria-label="Светлая тема"><div class="theme-label">Светлая тема <span>Белый фон</span></div><article class="prose"></article></section>
     <section class="sample" data-theme="dark" aria-label="Тёмная тема"><div class="theme-label">Тёмная тема <span>Тёмно-синий фон</span></div><article class="prose"></article></section>
   </main>

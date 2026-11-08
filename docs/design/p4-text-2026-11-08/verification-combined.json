@@ -1,0 +1,99 @@
+[
+  {
+    "name": "combined-matches-type-3",
+    "status": "passed",
+    "evidence": {
+      "body": "17px / 25.5px",
+      "h1": 30,
+      "h2": 22,
+      "h3": 18,
+      "quote": 16
+    }
+  },
+  {
+    "name": "combined-matches-accents-2",
+    "status": "passed",
+    "evidence": {
+      "heading": "rgb(255, 139, 0)",
+      "link": "rgb(255, 139, 0)",
+      "thickness": "2px",
+      "quote": "rgb(255, 139, 0)"
+    }
+  },
+  {
+    "name": "combined-1440-both-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "both",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-390-single-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "light",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-390-single-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "dark",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-320-single-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "light",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-320-single-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "dark",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-768-both-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "variant": "4",
+      "view": "both",
+      "font": true
+    }
+  },
+  {
+    "name": "combined-controls",
+    "status": "passed",
+    "evidence": {
+      "variants": 4,
+      "theme": true,
+      "link": true,
+      "focus": true,
+      "default": 4
+    }
+  },
+  {
+    "name": "combined-runtime-errors",
+    "status": "passed",
+    "evidence": []
+  }
+]

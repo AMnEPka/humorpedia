@@ -1,5 +1,10 @@
 {
-  "status": "awaiting-user-selection",
+  "status": "combined-preview-awaiting-review",
+  "selected_parts": {
+    "accents": 2,
+    "typography": 3
+  },
+  "preview_variant": 4,
   "artifacts": [
     {
       "file": "01-both.png",
@@ -83,9 +88,36 @@
       ]
     },
     {
+      "file": "04-both.png",
+      "bytes": 287417,
+      "sha256": "0c06fdc70a0b7c02d901f24d0bbf5671df924811dcd5b3b927cc0ec54c7ab378",
+      "dimensions": [
+        1440,
+        1250
+      ]
+    },
+    {
+      "file": "04-mobile-dark.png",
+      "bytes": 152471,
+      "sha256": "8ba605acf384e946f2b9e02f06e46188992b080123f06c03925f537a41e148d9",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "04-mobile-light.png",
+      "bytes": 153103,
+      "sha256": "b41d1f06763e9fdbbc6d6a1fe53bec82b39c52b32f37cd9f69f4ae8d99dee3cc",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
       "file": "index.html",
-      "bytes": 4539,
-      "sha256": "2ad74c7cd9ff819ef672271eccf4229e474c53b68e2f912ca790c7f767ecec5a"
+      "bytes": 4628,
+      "sha256": "75d61b2032d67fc6eafe0bea1d46d57217853de1b789ec1d82802b4d0a5fa1bf"
     },
     {
       "file": "MedeoSansVariable-Italic.woff2",
@@ -104,18 +136,23 @@
     },
     {
       "file": "README.md",
-      "bytes": 7049,
-      "sha256": "8acdc64154a44f35834d6c816fb56bd4b1b2ef5584a502e8a6f36354750f42c4"
+      "bytes": 8963,
+      "sha256": "a191cd9eb06a70276ca399825a388313f49da14b3908f25e420d3285515e4d39"
     },
     {
       "file": "specimen.css",
-      "bytes": 7367,
-      "sha256": "c351cc265f62b148de7df4990d5c1b2aad7dc5cee1550baf4240d9ee3cf8d84b"
+      "bytes": 7844,
+      "sha256": "9fb711891d496931588bea545464059a0ebd86697a485a7b455ca3c175716db4"
     },
     {
       "file": "specimen.js",
-      "bytes": 2719,
-      "sha256": "ada630ba636d25dd9561b8c90de6ac774489226dfa05d0e01c186fec6f29b383"
+      "bytes": 2920,
+      "sha256": "82a503f737085e9086b40a65d617ad6db02b6e5084c0fb481de4892cd4c1ffed"
+    },
+    {
+      "file": "verification-combined.json",
+      "bytes": 1822,
+      "sha256": "68907d531777dbe2ece212ddd51eac482171c925bdd3075e0e8474d6fb6bc83b"
     },
     {
       "file": "verification.json",

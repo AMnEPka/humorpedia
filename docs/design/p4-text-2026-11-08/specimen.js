@@ -6,9 +6,10 @@
     1: 'Ровный ритм, умеренные заголовки, минимум украшений. Текст: 18 px, межстрочный интервал: 1,6.',
     2: 'Выразительные заголовки, больше воздуха, оранжевые акценты. Текст: 18 px, межстрочный интервал: 1,7.',
     3: 'Компактные интервалы, сдержанные заголовки и тонкие разделители. Текст: 17 px, межстрочный интервал: 1,5.',
+    4: 'Оранжевые акценты из варианта 2, размеры и интервалы из варианта 3. Текст: 17 px, межстрочный интервал: 1,5.',
   };
   const params = new URLSearchParams(location.search);
-  let variant = ['1', '2', '3'].includes(params.get('variant')) ? params.get('variant') : '1';
+  let variant = ['1', '2', '3', '4'].includes(params.get('variant')) ? params.get('variant') : '4';
   let theme = ['light', 'dark'].includes(params.get('theme')) ? params.get('theme') : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   compare.checked = params.has('view') ? params.get('view') === 'both' : innerWidth > 1000;
   document.querySelectorAll('.sample').forEach(sample => {
