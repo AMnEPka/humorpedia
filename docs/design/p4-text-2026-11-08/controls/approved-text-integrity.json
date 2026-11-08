@@ -1,0 +1,13 @@
+{
+  "approved_text_commit": "7b212ce",
+  "source_files_unchanged": [
+    "index.html",
+    "specimen.css",
+    "specimen.js",
+    "MedeoSansVariable.woff2",
+    "MedeoSansVariable-Italic.woff2"
+  ],
+  "changed_parent_files": [
+    "README.md"
+  ]
+}

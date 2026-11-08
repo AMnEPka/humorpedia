@@ -1,5 +1,5 @@
 {
-  "status": "combined-preview-awaiting-review",
+  "status": "approved",
   "selected_parts": {
     "accents": 2,
     "typography": 3
@@ -136,8 +136,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 8963,
-      "sha256": "a191cd9eb06a70276ca399825a388313f49da14b3908f25e420d3285515e4d39"
+      "bytes": 8993,
+      "sha256": "cf63a2fd13215845cc9f14e245ddf4dcda4b2b48b6a03822f2c9647d829df21e"
     },
     {
       "file": "specimen.css",
@@ -159,5 +159,6 @@
       "bytes": 4298,
       "sha256": "c8dcee4103c499f295502612eae23dbc918fbf033504be9b50ab4e48bbf1ac75"
     }
-  ]
+  ],
+  "approved_variant": 4
 }

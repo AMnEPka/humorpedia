@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Humorpedia — кнопки и теги</title>
+  <link rel="stylesheet" href="../specimen.css"><link rel="stylesheet" href="controls.css">
+  <script src="icons.js" defer></script><script src="controls.js" defer></script>
+</head>
+<body>
+  <header class="lab">
+    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ КНОПКИ И ТЕГИ</span></p><a class="back-link" href="../?variant=4&view=both">Утверждённое оформление текста</a></div>
+    <div class="lab-controls">
+      <div class="variants" role="group" aria-label="Вариант кнопок и тегов">
+        <button type="button" data-direction="1" aria-pressed="true">1. Контур</button>
+        <button type="button" data-direction="2" aria-pressed="false">2. Заливка</button>
+        <button type="button" data-direction="3" aria-pressed="false">3. Линия</button>
+      </div>
+      <div class="theme-controls"><label><input id="compare" type="checkbox" checked> Обе темы рядом</label><button type="button" id="theme-toggle">Показать тёмную</button></div>
+    </div>
+    <p id="description" aria-live="polite"></p>
+  </header>
+  <main class="samples controls-workspace" data-variant="4" data-direction="1" data-view="both" aria-label="Образцы кнопок и тегов">
+    <section class="sample" data-theme="light" aria-label="Светлая тема"><div class="theme-label">Светлая тема <span>Белый фон</span></div><div class="prose"></div></section>
+    <section class="sample" data-theme="dark" aria-label="Тёмная тема"><div class="theme-label">Тёмная тема <span>Тёмно-синий фон</span></div><div class="prose"></div></section>
+  </main>
+  <footer class="lab-footer">Сравниваем оформление элементов. Действия демонстрационные и остаются на этом стенде.</footer>
+  <template id="controls-content">
+    <p class="eyebrow">Элементы публичного сайта</p>
+    <h1>Кнопки и теги</h1>
+    <p>Оранжевый и тёмно-синий, небольшие скругления и согласованный Medeo.</p>
+    <h2>Действия</h2>
+    <div class="action-row"><button type="button" class="control primary" data-action="start">Начать квиз <span data-icon="ArrowRight"></span></button><button type="button" class="control secondary" data-action="share"><span data-icon="Share2"></span> Поделиться</button></div>
+    <div class="action-row"><button type="button" class="control tertiary" data-action="random">Случайная страница <span data-icon="ArrowRight"></span></button><button type="button" class="control secondary icon-only" data-action="share" aria-label="Поделиться" title="Поделиться"><span data-icon="Share2"></span></button></div>
+    <p class="feedback" role="status" aria-live="polite">Нажмите любую кнопку, чтобы попробовать.</p>
+    <h3>Состояния основной кнопки</h3>
+    <div class="state-grid">
+      <div class="state-example"><span class="state-label">Обычная</span><button type="button" class="control primary" data-action="continue">Продолжить</button></div>
+      <div class="state-example"><span class="state-label">Наведение</span><button type="button" class="control primary" data-state="hover" data-action="continue">Продолжить</button></div>
+      <div class="state-example"><span class="state-label">Фокус с клавиатуры</span><button type="button" class="control primary" data-state="focus" data-action="continue">Продолжить</button></div>
+      <div class="state-example"><span class="state-label">Нажатие</span><button type="button" class="control primary" data-state="pressed" data-action="continue">Продолжить</button></div>
+      <div class="state-example"><span class="state-label">Недоступна</span><button type="button" class="control primary" disabled>Продолжить</button></div>
+      <div class="state-example"><span class="state-label">Загрузка</span><button type="button" class="control primary" disabled aria-busy="true"><span data-icon="LoaderCircle" class="loading-icon"></span> Загрузка</button></div>
+    </div>
+    <h2>Теги страницы</h2>
+    <p class="section-caption">Небольшие ссылки на связанные темы.</p>
+    <div class="tag-row" aria-label="Теги страницы">
+      <a class="tag" href="#tag-preview"><span class="tag-shape">Comedy Club</span></a>
+      <a class="tag" href="#tag-preview"><span class="tag-shape">КВН</span></a>
+      <a class="tag" href="#tag-preview"><span class="tag-shape">Санкт-Петербург</span></a>
+      <a class="tag" href="#tag-preview"><span class="tag-shape">Пой без правил</span></a>
+      <a class="tag" href="#tag-preview"><span class="tag-shape">Высшая лига КВН</span></a>
+    </div>
+    <p class="tag-feedback" id="tag-preview" role="status" aria-live="polite">Выберите тег, чтобы проверить отклик.</p>
+    <h3>Тег в роли фильтра</h3>
+    <div class="tag-row filters" role="group" aria-label="Пример выбора тегов">
+      <button type="button" class="tag" aria-pressed="true"><span class="tag-shape"><span data-icon="Check" class="selection-mark"></span> КВН</span></button>
+      <button type="button" class="tag" aria-pressed="false"><span class="tag-shape"><span data-icon="Check" class="selection-mark"></span> Шоу</span></button>
+      <button type="button" class="tag" aria-pressed="false"><span class="tag-shape"><span data-icon="Check" class="selection-mark"></span> Статьи</span></button>
+    </div>
+    <p class="filter-feedback" role="status" aria-live="polite">Выбрано: КВН.</p>
+    <h3>Состояния тега</h3>
+    <div class="tag-states">
+      <div><span class="state-label">Наведение</span><a class="tag" href="#tag-preview" data-state="hover"><span class="tag-shape">Comedy Club</span></a></div>
+      <div><span class="state-label">Фокус</span><a class="tag" href="#tag-preview" data-state="focus"><span class="tag-shape">Санкт-Петербург</span></a></div>
+    </div>
+  </template>
+</body>
+</html>
