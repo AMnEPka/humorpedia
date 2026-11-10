@@ -3,7 +3,7 @@
   const compare = document.getElementById('compare');
   const themeToggle = document.getElementById('theme-toggle');
   const params = new URLSearchParams(location.search);
-  let variant = ['1','2','3'].includes(params.get('variant')) ? params.get('variant') : '1';
+  let variant = ['1','2','3'].includes(params.get('variant')) ? params.get('variant') : '2';
   let theme = ['light','dark'].includes(params.get('theme')) ? params.get('theme') : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   compare.checked = params.has('view') ? params.get('view') === 'both' : innerWidth > 1000;
   const descriptions = {1:'Тонкие горизонтальные линии, спокойные строки, оранжевый акцент в шапке.',2:'Чередование фона строк, мягкая шапка и выделение строки победителя.',3:'Чёткая сетка ячеек и тёмно-синяя шапка для плотных таблиц.'};

@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "76490f4",
-  "status": "awaiting-selection",
+  "status": "approved",
   "approved_dependencies": {
     "text": 4,
     "controls": 1
@@ -90,13 +90,13 @@
     },
     {
       "file": "README.md",
-      "bytes": 7367,
-      "sha256": "cc488eaf2495c1901d21c70cc3144a4577a8e17f4b3bb87e9353170ea14c0738"
+      "bytes": 8128,
+      "sha256": "8e632b293c2ef6f5d2fee1d0360d3997de4591ee1dee86d99e0d598f938877a1"
     },
     {
       "file": "index.html",
       "bytes": 6798,
-      "sha256": "f3d396d3a66ba542ea71ae3a232176a9689807c1c40f9f4bd415e3fbd03c5f46"
+      "sha256": "49afe1cbe02917b50607e6513f43554557a3c6644e00451023012fd5686174ef"
     },
     {
       "file": "tables.css",
@@ -106,12 +106,17 @@
     {
       "file": "tables.js",
       "bytes": 4108,
-      "sha256": "c6603817c27a3fe605a64a104b37b925ec6fc3aeb74e65e7ed43893c12c16ace"
+      "sha256": "fb3bf6a60b0491d34dacd5b2a534f484474548614e79153a8e9b7c9a2aed786a"
     },
     {
       "file": "verification.json",
       "bytes": 15758,
       "sha256": "48b29931003a699c4be2f2a1a86a765fc03edd97a945af45aa59a3b5e6969d7e"
+    },
+    {
+      "file": "verification-selection.json",
+      "bytes": 1368,
+      "sha256": "6d74a9604b2b00c444a405917cb0d29e6ca96782f31f75b1d38ee6eaef2faed9"
     }
   ],
   "dependencies": [
@@ -165,5 +170,8 @@
       "bytes": 4381,
       "sha256": "99dda901e0d245ede307fb09e95f1b26bde806f7d18b1a7bac537d8635d24e20"
     }
-  ]
+  ],
+  "approved_variant": 2,
+  "approved_on": "2026-11-10",
+  "selection_base_commit": "a55bdcb"
 }
