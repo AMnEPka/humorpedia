@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "348e17f",
+  "status": "awaiting-quiz-direction-choice",
+  "generator": "built-in ImageGen",
+  "generation_count": 3,
+  "displayed_order": [
+    "01-stripes.png",
+    "02-outline.png",
+    "03-open.png"
+  ],
+  "matrix_per_direction": "4 states x 2 themes x desktop/mobile = 16",
+  "behavior": "choose then Next; correct/wrong review only after completion",
+  "browser_verified": false,
+  "source_validation": "question position1/id16; 15questions; correctb; demo12/15=80%; band9-12",
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "artifacts": [
+    {
+      "file": "01-stripes.png",
+      "bytes": 1901379,
+      "sha256": "b5949428c3000f35fc180c89b952d2db0dbfb1874d7a8c6bce432921f4d84400",
+      "dimensions": [
+        1205,
+        1306
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-outline.png",
+      "bytes": 1898216,
+      "sha256": "d0a83a5e81848870b258a9cd82dc7d35c2f7ad34002a3d0f5bbd443a64d1c46b",
+      "dimensions": [
+        1205,
+        1306
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-open.png",
+      "bytes": 1908195,
+      "sha256": "38c69bffe8c3227323bc6ebb6c80864a39444272699dfe7344e34a9cf8df4c00",
+      "dimensions": [
+        1205,
+        1305
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 8739,
+      "sha256": "d54c8096935c6b35f42f1a6a19180651ecc8f6073dd43e54610b0405efa72dbf"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 24650,
+      "sha256": "171e5e390749f409882950676d620e0050d3b2b55fd09081f8d41b90372db6a2"
+    },
+    {
+      "file": "source.json",
+      "bytes": 1717,
+      "sha256": "57884e7a1c0b70b1d2fbca7431a3b599825ace3a1a0396422b66f5848cdcfdd4"
+    }
+  ]
+}

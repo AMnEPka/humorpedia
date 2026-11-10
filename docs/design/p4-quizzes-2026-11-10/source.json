@@ -1,0 +1,59 @@
+{
+  "source": "local public release-copy snapshot; not a live production audit",
+  "source_path": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "quiz_id": "d1acad16-8c04-4035-878d-3a43758300a8",
+  "title": "Humorquiz #2",
+  "slug": "humorquiz-2",
+  "status": "published",
+  "question_count": 15,
+  "question_position": 1,
+  "question": {
+    "error_explanation": "Нет. Колян танцевал пасодобль.",
+    "explanation": null,
+    "id": 16,
+    "image": null,
+    "options": [
+      {
+        "correct": false,
+        "id": "a",
+        "text": "Квикстеп"
+      },
+      {
+        "correct": true,
+        "id": "b",
+        "text": "Пасодобль"
+      },
+      {
+        "correct": false,
+        "id": "c",
+        "text": "Самба"
+      },
+      {
+        "correct": false,
+        "id": "d",
+        "text": "Фокстрот"
+      }
+    ],
+    "question": "Каким танцем Колян (Николай Наумов) прославился в сериале «Реальные пацаны»?",
+    "success_explanation": "Да, это был легендарный пасодобль.",
+    "type": "single"
+  },
+  "selected_result_band": {
+    "description": "",
+    "image": null,
+    "max_score": 12,
+    "min_score": 9,
+    "title": "Неплохой результат!"
+  },
+  "demonstration": {
+    "score": 12,
+    "total": 15,
+    "percent": 80,
+    "incorrect_count": 3,
+    "choice_option_id": "c",
+    "correct_review_option_id": "b",
+    "wrong_review_option_id": "c",
+    "note": "Illustrative states; no real attempt submitted"
+  },
+  "fallback_description": "Вы ответили правильно на 12 из 15 вопросов"
+}

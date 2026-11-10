@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "49cdd82",
-  "status": "awaiting-direction-choice",
+  "status": "approved-direction-1",
   "generator": "built-in ImageGen",
   "generation_count": 4,
   "actual_display_sequence": [
@@ -52,8 +52,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 9215,
-      "sha256": "59dc13bddd740c9f0f92057e92624c1f8d924bebcffebac7bda2cee849847714"
+      "bytes": 9484,
+      "sha256": "c3e10a5cdfa47f8894c3867f502fa75a57106aa4bd887b727d070045a15ba590"
     },
     {
       "file": "prompts.md",
@@ -65,5 +65,8 @@
       "bytes": 1103,
       "sha256": "d3981ca3563c74f3214b5013c5f4de7eeec69a9132e196f491f7009b130389e8"
     }
-  ]
+  ],
+  "approved_direction": 1,
+  "approval": "Берём вариант 1 — полосы",
+  "approval_date": "2026-11-10"
 }
