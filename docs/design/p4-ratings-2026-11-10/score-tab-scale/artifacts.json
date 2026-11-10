@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "d396ced",
-  "status": "form-selected-emotions-awaiting-review",
+  "status": "artwork-approved-production-assets-pending",
   "generator": "built-in ImageGen",
   "selected_shape": "../tail-associations/01-score-tab.png",
   "numeric_labels": "inside score tabs only; accessible numeric names preserved for implementation",
@@ -38,13 +38,15 @@
     },
     {
       "file": "README.md",
-      "bytes": 3464,
-      "sha256": "261de0fdb328f78455213db23aeb164a79d448088c5a25be111754f328a4445b"
+      "bytes": 3820,
+      "sha256": "f90ae151d5027801a1cddcb5d63f4591adb9f55a2582a4ecfc57de148f870b52"
     },
     {
       "file": "prompts.md",
       "bytes": 5859,
       "sha256": "b0493e649e83fb539875cfd47003ece1df3ad27dd53cd1dc57e12ebb7f25c34f"
     }
-  ]
+  ],
+  "approved_on": "2026-11-10",
+  "approval_base_commit": "fedb123"
 }
