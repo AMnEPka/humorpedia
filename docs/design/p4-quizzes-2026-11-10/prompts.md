@@ -103,3 +103,23 @@ SelectedthirdСамба duringplayhasORANGE filledradio andsmallorangelineleft; 
 FINALRESULT relieson LARGE TYPOGRAPHIC «12 / 15» onthepagesurface, narroworangeunderline, small80%nearby, onecompactline«12 верных · 3 ошибки». NOprogressring, NOpercentagebar. Sourceheading«Неплохой результат!» andsourcebody. Below, «Разбор ответов» asopeneditorialsection separatedbythinrule, firstquestionfulltext, «Ваш ответ: Самба»redcross, «Правильный ответ: Пасодобль»greencheck, exactwrongexplanationbelowwithcalmspacing. No tintedreviewcard. SharesmalloutlinebuttonandNextquizorangebutton, Retrytextlink. Strongreadabletypography, not a giantemptyposter.
 KeepALL16states, SAMEactualquestionand4options. Mobilepartsclear narrower, comfortablefullwidthanswerrows. Thisdirectionmustvisuallydifferfrompreviousonesviatheabsenceofenclosuresandthetext-focusedresult. Sheettitle«Открытый разбор», nooptionnumber.
 ```
+
+
+## Утверждённое сочетание — вариант 1 + круг из варианта 2
+
+10.11.2026. Целевое редактирование 01-stripes.png; 02-outline.png приложен только как референс кругового результата. Итог: 04-approved-combined.png. Это четвёртая генерация, не четвёртое направление.
+
+```text
+Edit image 1 to create ONE final approved combined Humorpedia quiz UI specimen, using image 2 ONLY for the circular score visualization. This is a targeted refinement, NOT a fourth design direction. Maintain image 1's 4-column by 4-row matrix, all 16 panels, exact content, legible Russian typography, white/light and deep navy/dark themes, orange accents, slight rounding, striped answers/review style. Sheet heading: "HUMORPEDIA — Квизы · утверждённое сочетание".
+
+Keep first THREE columns of image1 visually unchanged: choice, correct final review, wrong final review. Preserve contiguous striped answer rows, success/error strips and icons/text, no separated outlined tiles. Four rows: desktop light, desktop dark, mobile light, mobile dark. Headers "Выбор ответа", "Разбор: верно", "Разбор: ошибка", "Итог квиза".
+
+Change ONLY the score area in the fourth column's four final panels: replace image1's linear progress bar and large horizontal "12 из 15" with image2's elegant circular progress indicator, orange arc covering exactly 80% of its circumference, remaining 20% pale blue-gray/light or muted navy/dark. Inside the ring put "12" bold, "из 15", "80%". Keep circular indicator compact and fully round. Alongside put "Неплохой результат!", "Вы ответили правильно на 12 из 15 вопросов", "12 верных · 3 ошибки". Below KEEP image1's stripe-style filled review excerpt without importing image2's outline accordion. Keep final actions "Поделиться", orange "Следующий квиз", small "Пройти ещё раз". Allow modest height increase for readability while preserving 16 states. Do not duplicate linear bar. Ring is the only stylistic element borrowed from image2.
+
+Exact source quiz data: "Humorquiz #2", "Вопрос 1 из 15". Question: "Каким танцем Колян (Николай Наумов) прославился в сериале «Реальные пацаны»?" Four answer rows ordered "Квикстеп", "Пасодобль", "Самба", "Фокстрот".
+Choice: Самба selected in orange, NO correct/wrong cues yet, button "Далее".
+Correct review: label "Разбор после завершения"; Пасодобль green/check "Ваш ответ · верно"; explanation "Да, это был легендарный пасодобль."
+Wrong review: same final-review label; Самба red/cross "Ваш ответ · неверно"; Пасодобль green/check "Правильный ответ"; explanation "Нет. Колян танцевал пасодобль."
+Final review excerpt: "Вопрос 1", exact question, "Ваш ответ: Самба", "Правильный ответ: Пасодобль", "Нет. Колян танцевал пасодобль."
+Feedback is only after completing quiz; correct/wrong columns are alternative examples, not sequential steps. Footer "Утверждено: полосы варианта 1 + круг результата варианта 2". No new illustrations, photos, mascots, menus, patterns, confetti or feature additions.
+```

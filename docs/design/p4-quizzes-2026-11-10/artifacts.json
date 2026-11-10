@@ -1,9 +1,9 @@
 {
   "date": "2026-11-10",
   "base_commit": "348e17f",
-  "status": "awaiting-quiz-direction-choice",
+  "status": "approved-stripes-with-circular-score",
   "generator": "built-in ImageGen",
-  "generation_count": 3,
+  "generation_count": 4,
   "displayed_order": [
     "01-stripes.png",
     "02-outline.png",
@@ -47,18 +47,35 @@
     },
     {
       "file": "README.md",
-      "bytes": 8739,
-      "sha256": "d54c8096935c6b35f42f1a6a19180651ecc8f6073dd43e54610b0405efa72dbf"
+      "bytes": 10091,
+      "sha256": "9a6df10a462fcc1a912a16635d2880a8bf19ecba441f6399db3cf736abdbc9f8"
     },
     {
       "file": "prompts.md",
-      "bytes": 24650,
-      "sha256": "171e5e390749f409882950676d620e0050d3b2b55fd09081f8d41b90372db6a2"
+      "bytes": 28286,
+      "sha256": "1c4d66b018c75ccbe9eb221d36b9df00ab81ce2d06f798fe221b6b5b29b6c878"
     },
     {
       "file": "source.json",
       "bytes": 1717,
       "sha256": "57884e7a1c0b70b1d2fbca7431a3b599825ace3a1a0396422b66f5848cdcfdd4"
+    },
+    {
+      "file": "04-approved-combined.png",
+      "bytes": 2056524,
+      "sha256": "cf6d770ee0d58ec4970d33f2d624eb8be8f04015c275ef31759c1cbd30840007",
+      "dimensions": [
+        1169,
+        1345
+      ],
+      "format": "PNG"
     }
-  ]
+  ],
+  "approval_base_commit": "3676064",
+  "approved_composite": {
+    "file": "04-approved-combined.png",
+    "answers_and_review": 1,
+    "score_indicator": 2,
+    "other_variant_2_elements_adopted": false
+  }
 }
