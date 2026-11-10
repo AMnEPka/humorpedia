@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "b854349",
-  "status": "awaiting-direction-choice",
+  "status": "natural-option-1-working-basis; detail-page-composition-pending",
   "generator": "built-in ImageGen",
   "displayed_order": [
     "01-natural.png",
@@ -47,8 +47,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 8141,
-      "sha256": "81dad701073ca450a91d80abe1a42be36a1c63dd8d8a0489915dad2a50c4fc63"
+      "bytes": 8377,
+      "sha256": "883a2ca58cc9d5edcec7bb2321b94477c51801ec8c4e6298bced57e8e8e682e5"
     },
     {
       "file": "source-atlas.png",
@@ -152,8 +152,8 @@
     },
     {
       "file": "sources.json",
-      "bytes": 3969,
-      "sha256": "ef8d37807c53daf01af8aa23a7b7bcd5287f528deb6b8c55c9f64f665e2fbf66"
+      "bytes": 3852,
+      "sha256": "4dbcb97498998e137a1622aac05ee3e424ff00ed87ef8af0f422afb28d6b1d79"
     }
   ],
   "references": [
@@ -172,5 +172,6 @@
     "browser": "Chrome via previously authorized Playwright",
     "decoded_originals": 9,
     "product_ui_tested": false
-  }
+  },
+  "hash_basis": "git blob bytes; text line endings normalized by Git"
 }
