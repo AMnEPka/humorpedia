@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "1249a43",
-  "status": "awaiting-search-direction-choice",
+  "status": "approved-direction-1",
   "generator": "built-in ImageGen",
   "generation_count": 3,
   "displayed_order": [
@@ -66,8 +66,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 9558,
-      "sha256": "bad8ceb19237567b6abbea041b7d5e1f2f0c59c70ec5002f83dccb22975fdaaa"
+      "bytes": 12531,
+      "sha256": "c1937783d4c9ea45567b851b6402191bc6c0f5d66ff7a53caefdc098240ba674"
     },
     {
       "file": "prompts.md",
@@ -79,5 +79,8 @@
       "bytes": 1192,
       "sha256": "9c63967631f289cae55530d5f5bfce1bae24703cd3d36f9e578ca870e4c5519f"
     }
-  ]
+  ],
+  "approved_direction": 1,
+  "approval_base_commit": "153e849",
+  "pending_clarification": "Explicit show/KVN context in team suggestions; determine semantic ordering of namesakes; verify missing IGRA team record against current data. Original image not revised."
 }
