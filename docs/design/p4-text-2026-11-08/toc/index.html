@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Humorpedia — оглавление и пиктограммы</title>
+  <link rel="stylesheet" href="../specimen.css"><link rel="stylesheet" href="../controls/controls.css"><link rel="stylesheet" href="toc.css">
+  <script src="icons.js" defer></script><script src="toc.js" defer></script>
+</head>
+<body>
+  <header class="lab">
+    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ ОГЛАВЛЕНИЕ</span></p><nav class="approved-links" aria-label="Утверждённые элементы"><a class="back-link" href="../?variant=4&view=both">Текст</a><a class="back-link" href="../controls/?variant=1&view=both">Кнопки и теги</a><a class="back-link" href="../tables/?variant=2&view=both">Таблицы</a></nav></div>
+    <div class="lab-controls">
+      <div class="variants" role="group" aria-label="Оформление оглавления"><button type="button" data-toc-style="1" aria-pressed="true">1. Линия</button><button type="button" data-toc-style="2" aria-pressed="false">2. Плашка</button><button type="button" data-toc-style="3" aria-pressed="false">3. Маршрут</button></div>
+      <div class="theme-controls"><label><input id="compare" type="checkbox" checked> Обе темы рядом</label><button type="button" id="theme-toggle">Показать тёмную</button></div>
+    </div>
+    <p id="description" aria-live="polite"></p>
+  </header>
+  <main class="samples controls-workspace toc-workspace" data-variant="4" data-direction="1" data-toc-style="1" data-view="both" aria-label="Образцы оглавления">
+    <section class="sample" data-theme="light" aria-label="Светлая тема"><div class="theme-label">Светлая тема <span>Белый фон</span></div><div class="prose"></div></section>
+    <section class="sample" data-theme="dark" aria-label="Тёмная тема"><div class="theme-label">Тёмная тема <span>Тёмно-синий фон</span></div><div class="prose"></div></section>
+  </main>
+  <footer class="lab-footer">Выбираем оформление элементов. Их место и переход между режимами на странице согласуем на этапе компоновки.</footer>
+  <template id="toc-content">
+    <p class="eyebrow">Навигация внутри страницы человека</p>
+    <h1>Оглавление и значки</h1>
+    <p>Одинаковые разделы и размеры во всех вариантах. Нажмите на пункт, чтобы сравнить активное состояние.</p>
+    <h2>Вертикальный список</h2>
+    <nav class="toc-panel" aria-label="Вертикальное оглавление — образец">
+      <p class="toc-title"><span data-icon="ListTree"></span>Оглавление</p>
+      <ul class="toc-list"></ul>
+    </nav>
+    <h2>Горизонтальная строка</h2>
+    <p class="component-note">Для чтения на телефоне: без видимой полосы прокрутки, выбранный пункт сам остаётся в поле зрения.</p>
+    <nav class="toc-horizontal" aria-label="Горизонтальное оглавление — образец"><ul class="toc-list"></ul></nav>
+    <p class="component-note selection-feedback" role="status" aria-live="polite">Выбран раздел «Личная жизнь».</p>
+    <h2>Пиктограммы разделов</h2>
+    <p class="component-note">Один набор для людей, команд и сезонов. Во всех трёх вариантах меняется обрамление значка.</p>
+    <ul class="icon-library"></ul>
+    <h2>«Личная жизнь» — какой образ?</h2>
+    <p class="component-note">Можно выбрать отдельно от оформления оглавления. Выбор сразу меняет значок в обоих образцах.</p>
+    <div class="family-options" role="group" aria-label="Пиктограмма личной жизни">
+      <button type="button" class="control secondary" data-family="users" aria-pressed="true"><span data-icon="UsersRound"></span><span>Близкие</span></button>
+      <button type="button" class="control secondary" data-family="home" aria-pressed="false"><span data-icon="House"></span><span>Дом и семья</span></button>
+      <button type="button" class="control secondary" data-family="heart" aria-pressed="false"><span data-icon="HeartHandshake"></span><span>Отношения</span></button>
+    </div>
+    <div class="demo-targets" aria-hidden="true"><span id="biography"></span><span id="family"></span><span id="shows"></span><span id="timeline"></span></div>
+    <p class="note">Это образцы оглавления, а не целая страница. Ссылки показывают выбор раздела; переход к тексту и поведение при прокрутке страницы проверим при компоновке.</p>
+  </template>
+</body>
+</html>
