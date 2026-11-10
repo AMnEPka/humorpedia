@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "d3a6492",
-  "status": "direction-selected-refining-tail",
+  "status": "form-selected-emotions-awaiting-review",
   "generator": "built-in ImageGen",
   "displayed_order": [
     1,
@@ -46,10 +46,12 @@
     },
     {
       "file": "README.md",
-      "bytes": 6000,
-      "sha256": "4834ccbf3866d88e4991722c79edd2006c1f64438ddf015b3d9ab9c46166e2fd"
+      "bytes": 6422,
+      "sha256": "64b62d8a59748f27cff9a27f945ceb61e207124602ae9eca4a11e7a1d2e96aa5"
     }
   ],
   "selected_direction": 1,
-  "refinement_base_commit": "33f379c"
+  "refinement_base_commit": "33f379c",
+  "selected_shape": "tail-associations/01-score-tab.png",
+  "current_scale": "score-tab-scale/README.md"
 }
