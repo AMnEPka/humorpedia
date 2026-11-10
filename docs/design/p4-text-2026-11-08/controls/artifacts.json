@@ -1,5 +1,5 @@
 {
-  "status": "awaiting-selection",
+  "status": "approved",
   "artifacts": [
     {
       "file": "01-both.png",
@@ -109,13 +109,15 @@
     },
     {
       "file": "README.md",
-      "bytes": 7889,
-      "sha256": "d3fa0854e56f834ace61d940888e23777e7ecfde9e45b2aab32a9f7e14521362"
+      "bytes": 8081,
+      "sha256": "243bd8c7197c7eb899e58987ad0f6b294ada52cb88dd605b6f20565594e9be1b"
     },
     {
       "file": "verification.json",
       "bytes": 13914,
       "sha256": "041d31682a8fc7e883cdd49ca1eb0314549a17b061c79b37b59bd4beb9c353d6"
     }
-  ]
+  ],
+  "approved_variant": 1,
+  "approved_on": "2026-11-10"
 }

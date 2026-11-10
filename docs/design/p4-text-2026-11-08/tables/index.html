@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Humorpedia — оформление таблиц</title>
+  <link rel="stylesheet" href="../specimen.css"><link rel="stylesheet" href="../controls/controls.css"><link rel="stylesheet" href="tables.css">
+  <script src="../controls/icons.js" defer></script><script src="tables.js" defer></script>
+</head>
+<body>
+  <header class="lab">
+    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ ТАБЛИЦЫ</span></p><nav class="approved-links" aria-label="Утверждённые элементы"><a class="back-link" href="../?variant=4&view=both">Текст</a><a class="back-link" href="../controls/?variant=1&view=both">Кнопки и теги</a></nav></div>
+    <div class="lab-controls">
+      <div class="variants" role="group" aria-label="Вариант оформления таблиц"><button type="button" data-table-style="1" aria-pressed="true">1. Линии</button><button type="button" data-table-style="2" aria-pressed="false">2. Полосы</button><button type="button" data-table-style="3" aria-pressed="false">3. Сетка</button></div>
+      <div class="theme-controls"><label><input id="compare" type="checkbox" checked> Обе темы рядом</label><button type="button" id="theme-toggle">Показать тёмную</button></div>
+    </div>
+    <p id="description" aria-live="polite"></p>
+  </header>
+  <main class="samples controls-workspace tables-workspace" data-variant="4" data-direction="1" data-table-style="1" data-view="both" aria-label="Образцы таблиц">
+    <section class="sample" data-theme="light" aria-label="Светлая тема"><div class="theme-label">Светлая тема <span>Белый фон</span></div><div class="prose"></div></section>
+    <section class="sample" data-theme="dark" aria-label="Тёмная тема"><div class="theme-label">Тёмная тема <span>Тёмно-синий фон</span></div><div class="prose"></div></section>
+  </main>
+  <footer class="lab-footer">Сравниваем только оформление таблиц. Данные, размеры текста и набор столбцов одинаковы во всех вариантах.</footer>
+  <template id="tables-content">
+    <p class="eyebrow">Таблицы энциклопедии</p>
+    <h1>Результаты и сведения</h1>
+    <p>Короткие названия, длинные строки, числа и заметный победитель — на реальных архивных данных.</p>
+    <h2>Таблица результатов</h2>
+    <div class="table-scroll" role="region" aria-label="Результаты финала Высшей лиги 2011 года" tabindex="0">
+      <table class="result-table">
+        <caption>Финал Высшей лиги · 16 декабря 2011</caption>
+        <colgroup><col class="place-col"><col class="team-col"><col class="score-col"><col class="warmup-col"><col class="homework-col"><col class="total-col"></colgroup>
+        <thead><tr><th scope="col" class="place">Место</th><th scope="col">Команда</th><th scope="col" class="numeric">Приветствие</th><th scope="col" class="numeric">Комби-<br>разминка</th><th scope="col" class="numeric"><abbr title="Музыкальное домашнее задание">МДЗ</abbr></th><th scope="col" class="numeric total">Итого</th></tr></thead>
+        <tbody>
+          <tr class="winner"><td class="place">1</td><th scope="row"><a href="#team-note">СОК</a><span class="city">Самара</span><span class="tag-shape winner-label">Победитель</span></th><td class="numeric">4,70</td><td class="numeric">5,20</td><td class="numeric">6,80</td><td class="numeric total">16,70</td></tr>
+          <tr><td class="place">2</td><th scope="row"><a href="#team-note">Станция Спортивная</a><span class="city">Москва</span></th><td class="numeric">4,70</td><td class="numeric">4,80</td><td class="numeric">7,00</td><td class="numeric total">16,50</td></tr>
+          <tr><td class="place">3</td><th scope="row"><a href="#team-note">ГородЪ ПятигорскЪ</a><span class="city">Пятигорск</span></th><td class="numeric">4,70</td><td class="numeric">4,50</td><td class="numeric">6,00</td><td class="numeric total">15,20</td></tr>
+          <tr><td class="place">4</td><th scope="row"><a href="#team-note">Парапапарам</a><span class="city">Москва</span></th><td class="numeric">4,70</td><td class="numeric">3,80</td><td class="numeric">5,80</td><td class="numeric total">14,30</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="scroll-help" hidden><span>Таблицу можно листать</span><div class="scroll-buttons"><button type="button" class="control secondary icon-only scroll-left" aria-label="Прокрутить таблицу влево"><span data-icon="ArrowRight"></span></button><button type="button" class="control secondary icon-only scroll-right" aria-label="Прокрутить таблицу вправо"><span data-icon="ArrowRight"></span></button></div></div>
+    <p class="table-note">МДЗ — музыкальное домашнее задание. Все баллы и места сохранены из архивной таблицы.</p>
+    <h2>Таблица сведений</h2>
+    <table class="facts-table">
+      <caption>Высшая лига КВН · сезон 2011</caption>
+      <thead><tr><th scope="col">Параметр</th><th scope="col">Значение</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Количество команд</th><td>21</td></tr>
+        <tr><th scope="row">Количество игр</th><td>10</td></tr>
+        <tr><th scope="row">Дата финала</th><td>16 декабря 2011 года</td></tr>
+        <tr><th scope="row">Победитель</th><td><a href="#team-note">СОК</a>, Самара</td></tr>
+        <tr><th scope="row">Жюри финала</th><td>Дмитрий Нагиев, Леонид Ярмольник, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман</td></tr>
+        <tr><th scope="row">Ведущий финала</th><td class="missing">Не указан в источнике</td></tr>
+      </tbody>
+    </table>
+    <p class="table-note" id="team-note" role="status" aria-live="polite">Названия команд — ссылки. На этом стенде они остаются внутри образца.</p>
+  </template>
+</body>
+</html>

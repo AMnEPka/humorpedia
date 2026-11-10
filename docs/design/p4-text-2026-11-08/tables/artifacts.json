@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "76490f4",
+  "status": "awaiting-selection",
+  "approved_dependencies": {
+    "text": 4,
+    "controls": 1
+  },
+  "artifacts": [
+    {
+      "file": "01-both.png",
+      "bytes": 231346,
+      "sha256": "7e17c4aa9f4f7087220eb6eec2e5ac47685e845d0d2a33db5eb2c2889814d771",
+      "dimensions": [
+        1440,
+        1531
+      ]
+    },
+    {
+      "file": "01-mobile-dark.png",
+      "bytes": 118456,
+      "sha256": "456afa758289ad93b392effbbca9491f01b7974321de0dda1dbdcb04a21f9ba8",
+      "dimensions": [
+        390,
+        1780
+      ]
+    },
+    {
+      "file": "01-mobile-light.png",
+      "bytes": 117237,
+      "sha256": "62f6226857934639bcc3ed67ee5896a5ef0892143e20b8c4fc0abbb14201c38c",
+      "dimensions": [
+        390,
+        1780
+      ]
+    },
+    {
+      "file": "02-both.png",
+      "bytes": 232758,
+      "sha256": "0d24dad8314c4d56caa2c9b40cb06b70e28da268c84ff69c6c815b714082fa5a",
+      "dimensions": [
+        1440,
+        1531
+      ]
+    },
+    {
+      "file": "02-mobile-dark.png",
+      "bytes": 119680,
+      "sha256": "ef7c8b2de72741ac5ce75a512ae8146821571b410a7ef5bc17f8bd9db343db66",
+      "dimensions": [
+        390,
+        1780
+      ]
+    },
+    {
+      "file": "02-mobile-light.png",
+      "bytes": 118185,
+      "sha256": "c0e68ae051b155f49598f1a3059bb85f639832b5df6e900f23093fce43dc8986",
+      "dimensions": [
+        390,
+        1780
+      ]
+    },
+    {
+      "file": "03-both.png",
+      "bytes": 233418,
+      "sha256": "16e662cb2da9a5bc8681f03f2aee15914d2daf6d575765b025844bcc9d9d9b98",
+      "dimensions": [
+        1440,
+        1531
+      ]
+    },
+    {
+      "file": "03-mobile-dark.png",
+      "bytes": 118906,
+      "sha256": "5c131351635a20735674b6e919fd8a028baf2302bc552f561f8da187d2310ef6",
+      "dimensions": [
+        390,
+        1803
+      ]
+    },
+    {
+      "file": "03-mobile-light.png",
+      "bytes": 117900,
+      "sha256": "f5e0251f2278fb40bf6b1590145d5b41d449da6af1d9de920efcaefb725808da",
+      "dimensions": [
+        390,
+        1803
+      ]
+    },
+    {
+      "file": "README.md",
+      "bytes": 7367,
+      "sha256": "cc488eaf2495c1901d21c70cc3144a4577a8e17f4b3bb87e9353170ea14c0738"
+    },
+    {
+      "file": "index.html",
+      "bytes": 6798,
+      "sha256": "f3d396d3a66ba542ea71ae3a232176a9689807c1c40f9f4bd415e3fbd03c5f46"
+    },
+    {
+      "file": "tables.css",
+      "bytes": 4229,
+      "sha256": "bc91cf4e91c59a10d02ee7db198d42a250459ccbe5cd86744c99486745c1be7d"
+    },
+    {
+      "file": "tables.js",
+      "bytes": 4108,
+      "sha256": "c6603817c27a3fe605a64a104b37b925ec6fc3aeb74e65e7ed43893c12c16ace"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 15758,
+      "sha256": "48b29931003a699c4be2f2a1a86a765fc03edd97a945af45aa59a3b5e6969d7e"
+    }
+  ],
+  "dependencies": [
+    {
+      "file": "../specimen.css",
+      "bytes": 7844,
+      "sha256": "9fb711891d496931588bea545464059a0ebd86697a485a7b455ca3c175716db4"
+    },
+    {
+      "file": "../specimen.js",
+      "bytes": 2920,
+      "sha256": "82a503f737085e9086b40a65d617ad6db02b6e5084c0fb481de4892cd4c1ffed"
+    },
+    {
+      "file": "../index.html",
+      "bytes": 4628,
+      "sha256": "75d61b2032d67fc6eafe0bea1d46d57217853de1b789ec1d82802b4d0a5fa1bf"
+    },
+    {
+      "file": "../MedeoSansVariable.woff2",
+      "bytes": 138296,
+      "sha256": "0d6abce1287e77fabf1ef9f9b0182823981ac494f902d750d8d62887e3c70cb6"
+    },
+    {
+      "file": "../MedeoSansVariable-Italic.woff2",
+      "bytes": 149908,
+      "sha256": "3d3e90ba59e87590775e4a970b96137764edc15c1141e11746255d942c622dbe"
+    },
+    {
+      "file": "../controls/controls.css",
+      "bytes": 6960,
+      "sha256": "67cd22ff52cf13baf0522c562ac4839b199a1562469bb9457530894b7c6c6ef2"
+    },
+    {
+      "file": "../controls/controls.js",
+      "bytes": 3884,
+      "sha256": "a3fae17d9234468fb24b5720cdaece4c882a474c3ec37440f6929de05b1c8e1b"
+    },
+    {
+      "file": "../controls/index.html",
+      "bytes": 6662,
+      "sha256": "b5ff9643ecca65b30f891694cd5ebdb052ed89f4bccb4282ce93ed8aa46d18ae"
+    },
+    {
+      "file": "../controls/icons.js",
+      "bytes": 1722,
+      "sha256": "d06a48deed5cf4c3638438a5465b0505a081d0b8dc6515a61c281c45833dbc99"
+    },
+    {
+      "file": "../../p4-2026-11-07/public-page-excerpts.json",
+      "bytes": 4381,
+      "sha256": "99dda901e0d245ede307fb09e95f1b26bde806f7d18b1a7bac537d8635d24e20"
+    }
+  ]
+}

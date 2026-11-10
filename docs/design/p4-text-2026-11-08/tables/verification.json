@@ -1,0 +1,729 @@
+[
+  {
+    "name": "desktop-1",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "heading": "30px",
+      "table": "15px",
+      "nums": "tabular-nums",
+      "semantics": true,
+      "scrollers": [
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        },
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        }
+      ],
+      "rows": [
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ],
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ]
+      ],
+      "facts": [
+        "21",
+        "10",
+        "16 декабря 2011 года",
+        "СОК, Самара",
+        "Дмитрий Нагиев, Леонид Ярмольник, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман",
+        "Не указан в источнике"
+      ],
+      "duplicates": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-team-note",
+        "dark-team-note",
+        "tables-content"
+      ]
+    }
+  },
+  {
+    "name": "contrast-1",
+    "status": "passed",
+    "evidence": {
+      "elements": 116,
+      "min": 5.338668418918475
+    }
+  },
+  {
+    "name": "hover-focus-1",
+    "status": "passed",
+    "evidence": {
+      "hover": true,
+      "keyboardLink": true,
+      "hoverMin": 4.5371372140951465
+    }
+  },
+  {
+    "name": "mobile-1-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 276,
+        "max": 276
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-1-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 276,
+        "max": 276
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-1-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 346,
+        "max": 346
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-1-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 346,
+        "max": 346
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "desktop-2",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "heading": "30px",
+      "table": "15px",
+      "nums": "tabular-nums",
+      "semantics": true,
+      "scrollers": [
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        },
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        }
+      ],
+      "rows": [
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ],
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ]
+      ],
+      "facts": [
+        "21",
+        "10",
+        "16 декабря 2011 года",
+        "СОК, Самара",
+        "Дмитрий Нагиев, Леонид Ярмольник, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман",
+        "Не указан в источнике"
+      ],
+      "duplicates": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-team-note",
+        "dark-team-note",
+        "tables-content"
+      ]
+    }
+  },
+  {
+    "name": "contrast-2",
+    "status": "passed",
+    "evidence": {
+      "elements": 116,
+      "min": 4.7638539646236415
+    }
+  },
+  {
+    "name": "hover-focus-2",
+    "status": "passed",
+    "evidence": {
+      "hover": true,
+      "keyboardLink": true,
+      "hoverMin": 4.5371372140951465
+    }
+  },
+  {
+    "name": "mobile-2-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 276,
+        "max": 276
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-2-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 276,
+        "max": 276
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-2-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 346,
+        "max": 346
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-2-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 626,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 346,
+        "max": 346
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "desktop-3",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "heading": "30px",
+      "table": "15px",
+      "nums": "tabular-nums",
+      "semantics": true,
+      "scrollers": [
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        },
+        {
+          "width": 640,
+          "scroll": 640,
+          "tabIndex": -1,
+          "helpHidden": true
+        }
+      ],
+      "rows": [
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ],
+        [
+          {
+            "name": "СОК",
+            "city": "Самара",
+            "place": "1",
+            "scores": [
+              "4,70",
+              "5,20",
+              "6,80",
+              "16,70"
+            ],
+            "winner": true
+          },
+          {
+            "name": "Станция Спортивная",
+            "city": "Москва",
+            "place": "2",
+            "scores": [
+              "4,70",
+              "4,80",
+              "7,00",
+              "16,50"
+            ],
+            "winner": false
+          },
+          {
+            "name": "ГородЪ ПятигорскЪ",
+            "city": "Пятигорск",
+            "place": "3",
+            "scores": [
+              "4,70",
+              "4,50",
+              "6,00",
+              "15,20"
+            ],
+            "winner": false
+          },
+          {
+            "name": "Парапапарам",
+            "city": "Москва",
+            "place": "4",
+            "scores": [
+              "4,70",
+              "3,80",
+              "5,80",
+              "14,30"
+            ],
+            "winner": false
+          }
+        ]
+      ],
+      "facts": [
+        "21",
+        "10",
+        "16 декабря 2011 года",
+        "СОК, Самара",
+        "Дмитрий Нагиев, Леонид Ярмольник, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман",
+        "Не указан в источнике"
+      ],
+      "duplicates": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-team-note",
+        "dark-team-note",
+        "tables-content"
+      ]
+    }
+  },
+  {
+    "name": "contrast-3",
+    "status": "passed",
+    "evidence": {
+      "elements": 116,
+      "min": 5.338668418918475
+    }
+  },
+  {
+    "name": "hover-focus-3",
+    "status": "passed",
+    "evidence": {
+      "hover": true,
+      "keyboardLink": true,
+      "hoverMin": 4.5371372140951465
+    }
+  },
+  {
+    "name": "mobile-3-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 627,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 277,
+        "max": 277
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-3-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 350,
+      "scroll": 627,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 277,
+        "max": 277
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-3-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 627,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 347,
+        "max": 347
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "mobile-3-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "width": 280,
+      "scroll": 627,
+      "tabIndex": 0,
+      "helpHidden": false,
+      "rows": 4,
+      "columns": 6,
+      "end": {
+        "left": 347,
+        "max": 347
+      },
+      "keyboard": true
+    }
+  },
+  {
+    "name": "lab-controls-and-font",
+    "status": "passed",
+    "evidence": {
+      "fonts": [
+        {
+          "familyName": "Medeo Sans",
+          "postScriptName": "MedeoSans-16pt",
+          "isCustomFont": true,
+          "glyphCount": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "no-runtime-errors-or-external-requests",
+    "status": "passed",
+    "evidence": {
+      "errors": [],
+      "external": []
+    }
+  }
+]
