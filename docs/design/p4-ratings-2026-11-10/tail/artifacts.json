@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "33f379c",
-  "status": "awaiting-tail-choice",
+  "status": "shortness-selected-shape-rejected",
   "selected_parent_direction": 1,
   "generator": "built-in ImageGen",
   "artifacts": [
@@ -39,8 +39,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 5182,
-      "sha256": "29ef2395d50f62acac2b504fb149a2db471b4b69ca4b23a398515f14ee85a9a9"
+      "bytes": 5438,
+      "sha256": "31e5e9deb80525b6ab2f919094edcb24ee2766bcaaa19a701faeafeea15afc52"
     }
   ],
   "references": [
@@ -67,5 +67,7 @@
       "bytes": 5959,
       "sha256": "8f696f7c09f63634ebce6f4b3678966938eca134da165a58a0d8c70088bd2bc4"
     }
-  ]
+  ],
+  "preferred_compactness_from": 3,
+  "rejected_shape": 3
 }

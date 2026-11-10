@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "70c9cf1",
+  "status": "awaiting-shape-choice",
+  "generator": "built-in ImageGen",
+  "artifacts": [
+    {
+      "file": "01-score-tab.png",
+      "bytes": 1269610,
+      "sha256": "23788c31aab4d9ac0c65cbcf9c093c8a39b4d22df902d68fc47c10688765d8e4",
+      "dimensions": [
+        1586,
+        992
+      ]
+    },
+    {
+      "file": "02-score-paddle.png",
+      "bytes": 1261002,
+      "sha256": "e249eb8902e3be9e00ce540781fb63299341f7a0ceba92c5d473cd42961137ee",
+      "dimensions": [
+        1585,
+        992
+      ]
+    },
+    {
+      "file": "03-energy-notch.png",
+      "bytes": 1268360,
+      "sha256": "db61253fa16926376036c6d9606057d565b373bbe7beed3cceb23145c854630e",
+      "dimensions": [
+        1586,
+        992
+      ]
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 6786,
+      "sha256": "2304e075221d138a864c77804a25c5ff3bd32ae9e9c04b836e436d7c397951b8"
+    },
+    {
+      "file": "README.md",
+      "bytes": 4300,
+      "sha256": "149198c5f987894161dd22f9849c4eb89ceceead2ee5eab063e6ffbb96ef2652"
+    }
+  ],
+  "references": [
+    {
+      "file": "../tail/03-rim-tail.png",
+      "bytes": 1259822,
+      "sha256": "0587f3d7fb62044a30dee8ec7580b1ae8eb6ce918d8184c6f3c0772246c31d53",
+      "dimensions": [
+        1576,
+        998
+      ]
+    },
+    {
+      "file": "../01-sign-language.png",
+      "bytes": 1449413,
+      "sha256": "f5c012f23d1309dc2ccdeed8eadd752f2fb8e3cf8364e0754a2cd01bd575cc93",
+      "dimensions": [
+        1821,
+        864
+      ]
+    },
+    {
+      "file": "../../p4-2026-11-07/original-logo.png",
+      "bytes": 123010,
+      "sha256": "9e0434f7a4fafc03abf70f9d4822325c22df3df9bc1a5eff339ad73b811d2d95",
+      "dimensions": [
+        5000,
+        1012
+      ]
+    }
+  ]
+}
