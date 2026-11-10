@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "1249a43",
+  "status": "awaiting-search-direction-choice",
+  "generator": "built-in ImageGen",
+  "generation_count": 3,
+  "displayed_order": [
+    "01-stripes.png",
+    "02-outline.png",
+    "03-open.png"
+  ],
+  "matrix_per_direction": "5 states x 2 themes x desktop/mobile = 20",
+  "total_states": 60,
+  "requested_sheet_dimensions": [
+    2400,
+    1900
+  ],
+  "browser_verified": false,
+  "live_search_executed": false,
+  "source_validation": "Three published snapshot records selected by id; actual titles/types and team city verified; no claim of live order/count or zero matches.",
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "generation_sources": [
+    {
+      "file": "01-stripes.png",
+      "source_file": "exec-a7013d6e-ca2c-4d6e-a263-bcf1a440171b.png"
+    },
+    {
+      "file": "02-outline.png",
+      "source_file": "exec-753615f4-3a47-4675-a79b-34d860158d8b.png"
+    },
+    {
+      "file": "03-open.png",
+      "source_file": "exec-1df919d4-8ed6-4e41-a8aa-d9a7cc4a1272.png"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "01-stripes.png",
+      "bytes": 1634108,
+      "sha256": "99f2bbcdc417a0bf61989653b8dde0d7cee655629ab70ce8a083576b6dc2c561",
+      "dimensions": [
+        1410,
+        1115
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-outline.png",
+      "bytes": 1624596,
+      "sha256": "301efcba989ef9f7bd0e1ead80786430dff6eb4d75e2ccedade9e2c878bc2ede",
+      "dimensions": [
+        1410,
+        1115
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-open.png",
+      "bytes": 1718395,
+      "sha256": "777408d23f8b7eb22e8dc8908ba5fd9fc833263ef662ec112465c71ce21956e6",
+      "dimensions": [
+        1410,
+        1116
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 9558,
+      "sha256": "bad8ceb19237567b6abbea041b7d5e1f2f0c59c70ec5002f83dccb22975fdaaa"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 28118,
+      "sha256": "3bd62a65f0700629a624a8350be8fbce022d44df1b29d1274fe4f29f7f62131d"
+    },
+    {
+      "file": "source.json",
+      "bytes": 1192,
+      "sha256": "9c63967631f289cae55530d5f5bfce1bae24703cd3d36f9e578ca870e4c5519f"
+    }
+  ]
+}
