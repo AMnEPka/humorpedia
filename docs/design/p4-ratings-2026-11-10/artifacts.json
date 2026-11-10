@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "d3a6492",
-  "status": "awaiting-direction",
+  "status": "direction-selected-refining-tail",
   "generator": "built-in ImageGen",
   "displayed_order": [
     1,
@@ -46,8 +46,10 @@
     },
     {
       "file": "README.md",
-      "bytes": 4838,
-      "sha256": "4c4f73e0d3fd5767dbd06e0590339efff12b4a01510f20d2d20b377a327dfeef"
+      "bytes": 5257,
+      "sha256": "89c25fde259dbcae823b5b486c96dd7795c160029b5e7e3ef9d856244845089f"
     }
-  ]
+  ],
+  "selected_direction": 1,
+  "refinement_base_commit": "33f379c"
 }

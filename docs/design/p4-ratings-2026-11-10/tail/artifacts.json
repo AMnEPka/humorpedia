@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "33f379c",
+  "status": "awaiting-tail-choice",
+  "selected_parent_direction": 1,
+  "generator": "built-in ImageGen",
+  "artifacts": [
+    {
+      "file": "01-face-centered.png",
+      "bytes": 1265239,
+      "sha256": "26a4a63f7a896ff40153056334b04f700b5b6dd5e81e61f562dd1d7d590407bb",
+      "dimensions": [
+        1576,
+        998
+      ]
+    },
+    {
+      "file": "02-short-stem.png",
+      "bytes": 1262236,
+      "sha256": "0dbec263c5fac7f32a0e9f22c455f7209b83a526742caaa27dd7fad5f485ba94",
+      "dimensions": [
+        1576,
+        998
+      ]
+    },
+    {
+      "file": "03-rim-tail.png",
+      "bytes": 1259822,
+      "sha256": "0587f3d7fb62044a30dee8ec7580b1ae8eb6ce918d8184c6f3c0772246c31d53",
+      "dimensions": [
+        1576,
+        998
+      ]
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 7051,
+      "sha256": "afd2a0cf211387fc081b4f4e4985e27d37aa5c59ac66d57f70bfd74110fd3090"
+    },
+    {
+      "file": "README.md",
+      "bytes": 5182,
+      "sha256": "29ef2395d50f62acac2b504fb149a2db471b4b69ca4b23a398515f14ee85a9a9"
+    }
+  ],
+  "references": [
+    {
+      "file": "../01-sign-language.png",
+      "bytes": 1449413,
+      "sha256": "f5c012f23d1309dc2ccdeed8eadd752f2fb8e3cf8364e0754a2cd01bd575cc93",
+      "dimensions": [
+        1821,
+        864
+      ]
+    },
+    {
+      "file": "../../p4-2026-11-07/original-logo.png",
+      "bytes": 123010,
+      "sha256": "9e0434f7a4fafc03abf70f9d4822325c22df3df9bc1a5eff339ad73b811d2d95",
+      "dimensions": [
+        5000,
+        1012
+      ]
+    },
+    {
+      "file": "../../p4-2026-11-07/original-logo.svg",
+      "bytes": 5959,
+      "sha256": "8f696f7c09f63634ebce6f4b3678966938eca134da165a58a0d8c70088bd2bc4"
+    }
+  ]
+}
