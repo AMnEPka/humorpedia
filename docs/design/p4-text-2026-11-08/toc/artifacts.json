@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "8b320bb",
-  "status": "awaiting-selection",
+  "status": "approved",
   "preview_variant": 1,
   "preview_family": "users",
   "approved_dependencies": {
@@ -93,8 +93,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 7401,
-      "sha256": "8cbb3435f2b6c47e751647208fdefb9d28011ae03995f9166a13b4baf3f826c7"
+      "bytes": 8651,
+      "sha256": "baddf12c00c266dcfc6b4971801c9e61e603f6e73d7479b322a8efa3938c2d7a"
     },
     {
       "file": "icons.js",
@@ -143,5 +143,9 @@
       "bytes": 6960,
       "sha256": "67cd22ff52cf13baf0522c562ac4839b199a1562469bb9457530894b7c6c6ef2"
     }
-  ]
+  ],
+  "approved_variant": 1,
+  "approved_on": "2026-11-10",
+  "selection_base_commit": "de78547",
+  "family_selection_status": "open"
 }
