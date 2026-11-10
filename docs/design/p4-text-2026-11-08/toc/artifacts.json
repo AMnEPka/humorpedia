@@ -93,8 +93,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 8651,
-      "sha256": "baddf12c00c266dcfc6b4971801c9e61e603f6e73d7479b322a8efa3938c2d7a"
+      "bytes": 8906,
+      "sha256": "a1da0bd8f656131711f9a3ef87d9e78d64a4bca22a6c7ad82a869977f5445432"
     },
     {
       "file": "icons.js",
@@ -147,5 +147,8 @@
   "approved_variant": 1,
   "approved_on": "2026-11-10",
   "selection_base_commit": "de78547",
-  "family_selection_status": "open"
+  "family_selection_status": "approved",
+  "approved_family": "users",
+  "approved_family_icon": "UsersRound",
+  "family_selection_base_commit": "4267a0c"
 }
