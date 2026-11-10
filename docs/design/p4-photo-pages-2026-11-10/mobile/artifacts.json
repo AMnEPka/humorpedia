@@ -1,7 +1,7 @@
 {
   "date": "2026-11-10",
   "base_commit": "33e70c7",
-  "status": "awaiting-mobile-layout-feedback",
+  "status": "superseded-by-mobile-toc-bottom",
   "generator": "built-in ImageGen",
   "displayed_order": [
     "01-person.png",
@@ -45,8 +45,8 @@
     },
     {
       "file": "README.md",
-      "bytes": 8273,
-      "sha256": "db12c2722473f377b153e24dce5d0a1554ff14c73b6409e2bc3bf911ef8bcd6c"
+      "bytes": 8660,
+      "sha256": "ff0e892fde9c88318d67cb3fac8c7cb4048df3b25ba2a2a676031ac9f115e5ec"
     },
     {
       "file": "prompts.md",
