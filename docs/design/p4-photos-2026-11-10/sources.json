@@ -1,0 +1,117 @@
+{
+  "source": "local release-copy.jsonl, published public records; media copies unmodified",
+  "near_square_range_proposal": [
+    0.9,
+    1.1
+  ],
+  "items": [
+    {
+      "kind": "people",
+      "title": "Курмангалиев Карим",
+      "slug": "karim-kurmangaliev",
+      "status": "published",
+      "url": "/media/imported/images/people/standup/kurmangaliev-karim.jpg",
+      "width": 888,
+      "height": 1190,
+      "orientation": "portrait",
+      "file": "sources/person-portrait.jpg",
+      "sha256": "77c14c85b1a0d8530575d234b25e066780203ea64cd0858eb369bfd40abd7461"
+    },
+    {
+      "kind": "people",
+      "title": "Пермяков Дмитрий",
+      "slug": "dmitry-permyakov",
+      "status": "published",
+      "url": "/media/imported/images/people/kvn/dmitry-permyakov.jpeg",
+      "width": 3888,
+      "height": 2592,
+      "orientation": "landscape",
+      "file": "sources/person-landscape.jpeg",
+      "sha256": "1319640e9e543f2e130d2833b6ece90752496e59c3f65df7e7efa62ac8e5c781"
+    },
+    {
+      "kind": "people",
+      "title": "Моргунова Екатерина",
+      "slug": "ekaterina-morgunova",
+      "status": "published",
+      "url": "/media/imported/images/people/kvn/ekaterina-morgunova.png",
+      "width": 449,
+      "height": 431,
+      "orientation": "square",
+      "file": "sources/person-square.png",
+      "sha256": "7235d825cae3c2dff81f42a6cdbe2d77c34b263fa16468600b971362724a93f3"
+    },
+    {
+      "kind": "teams",
+      "title": "Дерзкие",
+      "slug": "improv-teams/teams/derzkie",
+      "status": "published",
+      "url": "/media/imported/images/improv-team/derzkie.jpeg",
+      "width": 473,
+      "height": 619,
+      "orientation": "portrait",
+      "file": "sources/team-portrait.jpeg",
+      "sha256": "f1bc593b5d70b1db0e88e13589326abeefa39703a0961d60580e58f53b4205e2"
+    },
+    {
+      "kind": "teams",
+      "title": "Камызяки",
+      "slug": "kamyzyaki",
+      "status": "published",
+      "url": "/media/imported/images/kvn-team/kamyzyaki.jpeg",
+      "width": 1280,
+      "height": 853,
+      "orientation": "landscape",
+      "file": "sources/team-landscape.jpeg",
+      "sha256": "9526f5d7887f876621df8125fdad7b5ee5eaec44f1840ed77f71d882602f7d07"
+    },
+    {
+      "kind": "teams",
+      "title": "Нежные",
+      "slug": "improv-teams/teams/negnie",
+      "status": "published",
+      "url": "/media/imported/images/improv-team/negnie.jpg",
+      "width": 2000,
+      "height": 2000,
+      "orientation": "square",
+      "file": "sources/team-square.jpg",
+      "sha256": "7cbdec15eccc40b07d510c375e4288c46a9e7f408b1d3534c825e0491db94673"
+    },
+    {
+      "kind": "shows",
+      "title": "Чувство юмора",
+      "slug": "chuvstvo-yumora",
+      "status": "published",
+      "url": "/media/imported/images/shows/chuvstvo-yumora.webp",
+      "width": 528,
+      "height": 786,
+      "orientation": "portrait",
+      "file": "sources/show-portrait.webp",
+      "sha256": "0b81a76ff1be22d7378b7d379fefa9c7a73fec43ba29b3c9a83cb652b44315db"
+    },
+    {
+      "kind": "shows",
+      "title": "Открытый микрофон",
+      "slug": "openmicrophone",
+      "status": "published",
+      "url": "/media/imported/images/shows/om.webp",
+      "width": 700,
+      "height": 400,
+      "orientation": "landscape",
+      "file": "sources/show-landscape.webp",
+      "sha256": "0dcf139ce266c55aa3459b7c9e24206d7ec1766987edc477059e9302e7a8c670"
+    },
+    {
+      "kind": "shows",
+      "title": "Теория",
+      "slug": "teoriya",
+      "status": "published",
+      "url": "/media/imported/images/shows/teoria.jpg",
+      "width": 1080,
+      "height": 1080,
+      "orientation": "square",
+      "file": "sources/show-square.jpg",
+      "sha256": "ef4ac683167e4846ed95dcffd3bac0812e683ad3687367182cf8a5e2084d3bca"
+    }
+  ]
+}
