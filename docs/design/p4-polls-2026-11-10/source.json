@@ -1,0 +1,39 @@
+{
+  "source": "local release-copy snapshot; not a live production audit",
+  "source_path": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "id": "legacy-poll-2190",
+  "question": "Кто выиграет Высшую лигу КВН 2024 года?",
+  "archive_mode": true,
+  "status": "published",
+  "options": [
+    {
+      "id": "legacy-2190-1",
+      "text": "Атомная сборная",
+      "historical_votes": 1,
+      "percent": 4.3
+    },
+    {
+      "id": "legacy-2190-2",
+      "text": "Ровеньки",
+      "historical_votes": 1,
+      "percent": 4.3
+    },
+    {
+      "id": "legacy-2190-3",
+      "text": "Флэш-Рояль",
+      "historical_votes": 12,
+      "percent": 52.2
+    },
+    {
+      "id": "legacy-2190-4",
+      "text": "Другая команда",
+      "historical_votes": 9,
+      "percent": 39.1
+    }
+  ],
+  "total_votes": 23,
+  "rounded_percent_sum": 99.9,
+  "article_path": "/articles/poll-kto-vyigraet-vysshuyu-2024",
+  "simulated_selected_option_id": "legacy-2190-2",
+  "open_and_voted_states": "visual simulation only; no votes submitted"
+}
