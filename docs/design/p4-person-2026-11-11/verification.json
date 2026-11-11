@@ -1,0 +1,273 @@
+{
+  "browser": "Chromium (Chrome)",
+  "base": "http://127.0.0.1:3113/p4-person-2026-11-11/",
+  "runs": 2,
+  "cases": [
+    {
+      "person": "karim-kurmangaliev",
+      "width": 320,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 320,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 320,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 320,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 320,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 320,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 320,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 320,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 390,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 390,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 390,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 390,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 390,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 390,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 390,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 390,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 768,
+      "theme": "light",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 768,
+      "theme": "light",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 768,
+      "theme": "light",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 768,
+      "theme": "light",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 768,
+      "theme": "dark",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 768,
+      "theme": "dark",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 768,
+      "theme": "dark",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 768,
+      "theme": "dark",
+      "ratingRows": 1,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 1440,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 1440,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 1440,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 1440,
+      "theme": "light",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "karim-kurmangaliev",
+      "width": 1440,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "dmitry-permyakov",
+      "width": 1440,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "ekaterina-morgunova",
+      "width": 1440,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    },
+    {
+      "person": "andrey-averin",
+      "width": 1440,
+      "theme": "dark",
+      "ratingRows": 2,
+      "ok": true
+    }
+  ],
+  "controls": [
+    {
+      "person": "andrey-averin",
+      "tagsBefore": 3,
+      "tagsAfter": 5,
+      "rating": 7,
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg",
+          "type": "image"
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3113/p4-ratings-2026-11-10/score-tab-scale/02-dark.png",
+          "type": "image"
+        },
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:3113/p4-home-2026-11-11/search-mark.svg",
+          "type": "other"
+        }
+      ]
+    },
+    {
+      "browserHistory": [
+        "#personal-life",
+        "#timeline",
+        "#personal-life",
+        ""
+      ]
+    },
+    {
+      "homePersonHome": [
+        390,
+        1440
+      ]
+    }
+  ],
+  "tagLinksFromPublishedPages": 19,
+  "errors": [],
+  "failures": []
+}
