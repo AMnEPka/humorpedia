@@ -1,0 +1,80 @@
+{
+  "source": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "articles": [
+    {
+      "title": "Открытый блог: Про новый формат «Однажды в России»",
+      "slug": "otkrytyy-blog-pro-novyy-format-odnazhdy-v-rossii",
+      "published_at": "2026-04-22T11:46:50+00:00",
+      "excerpt": "17 апреля нас ждёт новый формат шоу «Однажды в России», мысли про съёмочный процесс и обновления шоу",
+      "source_cover": "/media/imported/images/article/ovr/ovr4.jpg",
+      "cover": "covers/article-1.jpg",
+      "dimensions": [
+        1043,
+        621
+      ]
+    },
+    {
+      "title": "Открытый блог: «Абрамов или казахи?»",
+      "slug": "otkrytyy-blog-abramov-ili-kazahi",
+      "published_at": "2026-01-07T12:06:00+00:00",
+      "excerpt": "Новый материал в рамках «Открытого блога». Разбираемся, кто всё-таки заслужил победу во втором сезоне шоу «Звёзды»: Иван Абрамов и «Команда мечты» или Анатолий Цой и «Астана»?",
+      "source_cover": "/media/imported/images/article/abramov/zvezdy002.jpg",
+      "cover": "covers/article-2.jpg",
+      "dimensions": [
+        916,
+        942
+      ]
+    },
+    {
+      "title": "Пелагея определила чемпиона, предотвратив скандал",
+      "slug": "pelageya-opredelila-chempiona-predotvrativ-skandal",
+      "published_at": "2026-01-04T07:49:00+00:00",
+      "excerpt": "В финале Высшей лиги КВН 2025 года победу одержала команда «Негоден», по суммарным оценкам набрав на один балл больше команды «Это они», при этом ключевыми оказались оценки Пелагеи.",
+      "source_cover": "/media/imported/images/article/pelageya.jpg",
+      "cover": "covers/article-3.jpg",
+      "dimensions": [
+        1080,
+        1080
+      ]
+    },
+    {
+      "title": "За кулисами юмора: кто будет выносить стулья?",
+      "slug": "za-kulisami-yumora-2",
+      "published_at": "2025-12-17T14:08:00+00:00",
+      "excerpt": "Проект «За кулисами юмора» — это серия интервью, рассказывающих о важных людях в любых выступлениях, кто занимает свою роль вне глаз зрителей.",
+      "source_cover": "/media/imported/images/article/kulisa2-1.png",
+      "cover": "covers/article-4.png",
+      "dimensions": [
+        337,
+        449
+      ]
+    }
+  ],
+  "news": [
+    {
+      "title": "Состав Высшей лиги КВН 2026 года",
+      "slug": "sostav-vysshey-2026",
+      "published_at": "2026-01-27T12:50:00+00:00"
+    },
+    {
+      "title": "Иван Абрамов – победитель второго сезона шоу «Звёзды»!",
+      "slug": "ivan-abramov-pobeditel-vtorogo-sezona-shou-zvezdy",
+      "published_at": "2025-12-31T20:00:00+00:00"
+    },
+    {
+      "title": "«Негоден» – чемпионы Высшей лиги КВН 2025!",
+      "slug": "negoden-chempiony-vysshey-ligi-kvn-2025",
+      "published_at": "2025-12-30T21:30:00+00:00"
+    },
+    {
+      "title": "Результаты Кубка «Лампа Синергия»",
+      "slug": "rezultaty-kubka-lampa-sinergiya",
+      "published_at": "2025-12-01T20:30:00+00:00"
+    },
+    {
+      "title": "Ушёл из жизни Павел Козмопулос",
+      "slug": "ushel-iz-zhizni-pavel-kozmopulos",
+      "published_at": "2025-10-24T10:24:00+00:00"
+    }
+  ]
+}
