@@ -102,9 +102,8 @@
 .person-rating-status:not(:empty) { margin-top: 6px; }
 
 .person-toc { margin-top: 18px; }
-.person-toc a { min-height: 40px; }
-.person-toc-event a { padding-inline-start: 26px; font-size: 14px; }
-.person-toc-event a::before {
+.person-toc a { min-height: 40px; font-size: 14px; }
+.person-toc a::before {
   content: "";
   flex: 0 0 5px;
   height: 5px;
@@ -229,7 +228,6 @@
     max-width: min(280px, calc(100vw - 44px));
     white-space: normal;
   }
-  .person-toc-event a { padding-inline-start: 10px; }
   .person-actions { margin-top: 14px; }
   .person-scores { grid-template-columns: repeat(5, minmax(44px, 56px)); gap: 2px 4px; }
   .person-score .score-art { width: 38px; height: 38px; }

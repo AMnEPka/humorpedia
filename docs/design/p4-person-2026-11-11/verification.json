@@ -8,224 +8,224 @@
       "width": 320,
       "height": 568,
       "theme": "light",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 320,
       "height": 568,
       "theme": "light",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 320,
       "height": 568,
       "theme": "light",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 320,
       "height": 568,
       "theme": "light",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 320,
       "height": 568,
       "theme": "dark",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 320,
       "height": 568,
       "theme": "dark",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 320,
       "height": 568,
       "theme": "dark",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 320,
       "height": 568,
       "theme": "dark",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 390,
       "height": 844,
       "theme": "light",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 390,
       "height": 844,
       "theme": "light",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 390,
       "height": 844,
       "theme": "light",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 390,
       "height": 844,
       "theme": "light",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 390,
       "height": 844,
       "theme": "dark",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 768,
       "height": 1000,
       "theme": "light",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 768,
       "height": 1000,
       "theme": "light",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 768,
       "height": 1000,
       "theme": "light",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 768,
       "height": 1000,
       "theme": "light",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 768,
       "height": 1000,
       "theme": "dark",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 768,
       "height": 1000,
       "theme": "dark",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 768,
       "height": 1000,
       "theme": "dark",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 768,
       "height": 1000,
       "theme": "dark",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 1440,
       "height": 1000,
       "theme": "light",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 1440,
       "height": 1000,
       "theme": "light",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 1440,
       "height": 1000,
       "theme": "light",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 1440,
       "height": 1000,
       "theme": "light",
-      "anchors": 11
+      "anchors": 6
     },
     {
       "person": "andrey-averin",
       "width": 1440,
       "height": 1000,
       "theme": "dark",
-      "anchors": 7
+      "anchors": 3
     },
     {
       "person": "karim-kurmangaliev",
       "width": 1440,
       "height": 1000,
       "theme": "dark",
-      "anchors": 8
+      "anchors": 5
     },
     {
       "person": "dmitry-permyakov",
       "width": 1440,
       "height": 1000,
       "theme": "dark",
-      "anchors": 6
+      "anchors": 3
     },
     {
       "person": "ekaterina-morgunova",
       "width": 1440,
       "height": 1000,
       "theme": "dark",
-      "anchors": 11
+      "anchors": 6
     }
   ],
   "interactions": [
@@ -498,11 +498,20 @@
   "failures": [],
   "sha256": {
     "index.html": "67c25a4504e11c4d90b0793a6e4adb6c54624b86cb49823369def2c473f51171",
-    "person.js": "799d8ed6ec35bde19630e644ad775aed386652f5a4ab17a6b1ee5fbea208a3c3",
-    "person.css": "6ff0469869cae840c4ff255cfeeab436e8eca1eb8920940dcfaf91e715b6c6d7",
+    "person.js": "8ed230eaf08cc9b7c70a135045086c8d1e059c90a8ecb858a4fc9319cc7db119",
+    "person.css": "214e51d45da655605254232e3ac6f64cf3f055d843e3fd3a8cbe45b0874cb522",
     "person-data.js": "59c043ff9674b2f050156f8bc96f637a8c4194b56779b9c4579dff6df692d35c",
     "rating.css": "321bb734e2785de063eab80a8f5caa935ccf3424c844642544c388913ed5237d",
     "blocks.js": "19409637b4045aaedb1ea341c4135e7a11a22ff4e5a28ebdbe07c1df1ccee827",
     "blocks.css": "fb5f2fb9c6f90a8758d69eb70fbea17200f2693d8e5ca5ec2c398b66bba96f27"
+  },
+  "tocChangeBase": "4eaf223",
+  "toc": {
+    "eventAnchorChecks": 136,
+    "sectionDeepLinks": [
+      "#biography",
+      "#timeline"
+    ],
+    "sectionDeepLinkChecks": 16
   }
 }

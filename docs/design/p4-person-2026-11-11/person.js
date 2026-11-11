@@ -109,11 +109,9 @@
     }
   }
 
-  function addTocItem({ target, focusTarget = target, title, icon }) {
-    const item = element("li", undefined, icon ? undefined : "person-toc-event");
-    const tocLink = link(undefined, `#${target.id}`);
-    if (icon) tocLink.insertAdjacentHTML("afterbegin", icon);
-    tocLink.append(element("span", title));
+  function addTocItem(target, focusTarget) {
+    const item = element("li");
+    const tocLink = link(focusTarget.textContent, `#${target.id}`);
     item.append(tocLink);
     tocList.append(item);
     focusTarget.tabIndex = -1;
@@ -135,13 +133,13 @@
       body.append(date, heading, ...renderContent(paragraphs));
       item.append(marker, body);
       list.append(item);
-      addTocItem({ target: item, focusTarget: heading, title: heading.textContent });
+      addTocItem(item, heading);
     }
     return list;
   }
 
   function renderSections() {
-    for (const { id, title, icon, paragraphs = [], links = [], events = [] } of person.sections) {
+    for (const { id, title, paragraphs = [], links = [], events = [] } of person.sections) {
       if (!paragraphs.length && !links.length && !events.length) continue;
       const section = element("section");
       const heading = element("h2", title, id === "biography" ? "visually-hidden" : undefined);
@@ -158,13 +156,13 @@
         }
         section.append(list);
       }
-      const pictogram = window.tocIcons[id === "personal-life" ? "UsersRound" : icon] ?? window.tocIcons.ListTree;
-      addTocItem({ target: section, title, icon: pictogram });
+      section.tabIndex = -1;
+      targets.set(id, { target: section, focusTarget: section });
       if (events.length) section.append(renderEvents(id, events));
       article.append(section);
       if (events.length) revealTimeline(section);
     }
-    toc.hidden = !targets.size;
+    toc.hidden = !tocList.childElementCount;
   }
 
   function renderSocials() {
@@ -300,7 +298,7 @@
     const header = document.querySelector(".site-header");
     const actions = document.querySelector(".person-actions");
     const narrowLayout = matchMedia("(max-width: 900px)");
-    const sections = [...targets.values()].map(({ target }) => target);
+    const events = [...targets.values()].filter(entry => entry.tocLink).map(entry => entry.target);
     let activeId;
     let anchorPosition;
     let scrollFrame;
@@ -321,26 +319,26 @@
 
     function setActive(id) {
       if (activeId === id) return;
-      targets.get(activeId)?.tocLink.removeAttribute("aria-current");
-      targets.get(id).tocLink.setAttribute("aria-current", "location");
+      targets.get(activeId)?.tocLink?.removeAttribute("aria-current");
+      targets.get(id)?.tocLink?.setAttribute("aria-current", "location");
       activeId = id;
       revealActiveLink();
     }
 
     function syncActiveSection() {
       scrollFrame = undefined;
-      if (anchorPosition !== undefined && Math.abs(window.scrollY - anchorPosition) <= 2) return;
+      if (!events.length || (anchorPosition !== undefined && Math.abs(window.scrollY - anchorPosition) <= 2)) return;
       anchorPosition = undefined;
       const edge = header.offsetHeight + (narrowLayout.matches ? toc.offsetHeight : 0) + 22;
-      let active = sections[0];
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top > edge) break;
-        active = section;
+      let active;
+      for (const event of events) {
+        if (event.getBoundingClientRect().top > edge) break;
+        active = event;
       }
       if (window.scrollY > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-        active = sections.at(-1);
+        active = events.at(-1);
       }
-      setActive(active.id);
+      setActive(active?.id);
     }
 
     function scheduleSync() {
@@ -368,11 +366,11 @@
         scheduleSync();
         return;
       }
-      const { target, focusTarget } = entry;
+      const { target, focusTarget, tocLink } = entry;
       focusTarget.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
       anchorPosition = window.scrollY;
-      setActive(target.id);
+      setActive(tocLink ? target.id : undefined);
       revealActiveLink();
     }
 
