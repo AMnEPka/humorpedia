@@ -6,6 +6,7 @@
       "theme": "light",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 1,
       "discoverColumns": 2
@@ -15,6 +16,7 @@
       "theme": "dark",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 1,
       "discoverColumns": 2
@@ -24,6 +26,7 @@
       "theme": "light",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
       "discoverColumns": 2
@@ -33,6 +36,7 @@
       "theme": "dark",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
       "discoverColumns": 2
@@ -42,6 +46,7 @@
       "theme": "light",
       "menuLinks": 9,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 2
@@ -51,6 +56,7 @@
       "theme": "dark",
       "menuLinks": 9,
       "newsRows": 10,
+      "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 2
@@ -60,6 +66,7 @@
       "theme": "light",
       "menuLinks": 9,
       "newsRows": 12,
+      "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 4
@@ -69,6 +76,7 @@
       "theme": "dark",
       "menuLinks": 9,
       "newsRows": 12,
+      "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 4
@@ -82,20 +90,20 @@
     },
     {
       "count": 11,
-      "repetitions": 1,
+      "repetitions": 4,
       "gap": 0
     },
     {
       "count": 10,
-      "repetitions": 3,
+      "repetitions": 6,
       "gap": 0
     }
   ],
   "interactions": [
     "mobile menu and Escape focus",
     "sticky mobile search",
-    "poll card and simulated vote",
-    "poll archive link",
+    "inline simulated vote",
+    "quiz cover and public link",
     "persistent theme"
   ],
   "errors": []

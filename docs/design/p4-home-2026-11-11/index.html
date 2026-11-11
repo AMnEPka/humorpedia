@@ -21,13 +21,13 @@
       <a href="https://humorpedia.ru/teams">Команды</a>
       <a href="https://humorpedia.ru/shows">Шоу</a>
       <a href="https://humorpedia.ru/city">География</a>
-      <a href="https://humorpedia.ru/quizzes">Квизы</a>
+      <a href="https://humorpedia.ru/quiz/">Квизы</a>
       <a href="https://humorpedia.ru/contacts">Контакты</a>
     </nav>
     <form class="search" action="https://humorpedia.ru/search">
-      <label class="visually-hidden" for="query">Поиск по энциклопедии</label>
-      <button type="submit" aria-label="Найти"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true" focusable="false"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></button>
-      <input id="query" type="search" name="q" placeholder="Поиск по энциклопедии" required minlength="2">
+      <label class="visually-hidden" for="query">Поиск по humorpedia</label>
+      <input id="query" type="search" name="q" placeholder="поиск по humorpedia" required minlength="2">
+      <button type="submit" aria-label="Найти"><img src="search-mark.svg" width="20" height="24" alt=""></button>
     </form>
     <div class="header-actions">
       <button id="theme" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему">
@@ -44,7 +44,7 @@
           <a href="https://humorpedia.ru/teams">Команды</a>
           <a href="https://humorpedia.ru/shows">Шоу</a>
           <a href="https://humorpedia.ru/city">География</a>
-          <a href="https://humorpedia.ru/quizzes">Квизы</a>
+          <a href="https://humorpedia.ru/quiz/">Квизы</a>
           <a href="https://humorpedia.ru/contacts">Контакты</a>
         </nav>
       </details>
@@ -53,7 +53,7 @@
 </header>
 <main class="shell">
   <div class="intro">
-    <h1>Энциклопедия юмора</h1>
+    <h1 class="visually-hidden">Энциклопедия юмора</h1>
     <nav class="quick-links" aria-label="Разделы энциклопедии">
       <a href="https://humorpedia.ru/people">Люди</a>
       <a href="https://humorpedia.ru/teams">Команды</a>
@@ -142,17 +142,26 @@
           <div class="article-text"><span class="meta">Человек</span><h3 id="discover-person">Карим Курмангалиев</h3></div>
         </a>
       </article>
-      <article class="article-card poll-card">
-        <button class="card-action" id="open-poll" type="button" aria-haspopup="dialog" aria-labelledby="discover-poll">
-          <span class="article-cover card-illustration"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-no-axes-column" aria-hidden="true" focusable="false"><line x1="18" x2="18" y1="20" y2="10"></line><line x1="12" x2="12" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="14"></line></svg></span>
-          <span class="article-text"><span class="meta">Опрос</span><span class="card-title" id="discover-poll">Что вы чаще смотрите?</span></span>
-        </button>
-        <a class="text-link poll-index" href="#poll-archive">Перейти на все опросы</a>
+      <article class="article-card poll-card" aria-labelledby="poll-title">
+        <div class="article-text">
+          <span class="meta">Опрос</span>
+          <h3 id="poll-title">Что вы чаще смотрите?</h3>
+          <form id="vote">
+            <fieldset>
+              <legend class="visually-hidden">Выберите ответ</legend>
+              <label><input type="radio" name="answer" value="КВН" required>КВН</label>
+              <label><input type="radio" name="answer" value="Стендап">Стендап</label>
+              <label><input type="radio" name="answer" value="Комедийные шоу">Комедийные шоу</label>
+            </fieldset>
+            <button class="primary" type="submit">Проголосовать</button>
+          </form>
+          <div id="vote-result" hidden aria-live="polite"></div>
+        </div>
       </article>
-      <article class="article-card">
-        <a href="https://humorpedia.ru/quizzes/humorquiz-2" aria-labelledby="discover-quiz">
-          <span class="article-cover card-illustration"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks" aria-hidden="true" focusable="false"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg></span>
-          <div class="article-text"><span class="meta">Квиз · 15 вопросов</span><h3 id="discover-quiz">Humorquiz #2</h3></div>
+      <article class="article-card quiz-card">
+        <a href="https://humorpedia.ru/quiz/liga-gorodov.html" aria-labelledby="discover-quiz">
+          <img class="article-cover" src="covers/quiz-liga-gorodov.png" alt="">
+          <div class="article-text"><span class="meta">Квиз · 15 вопросов</span><h3 id="discover-quiz">Лига Городов</h3></div>
         </a>
       </article>
     </div>
@@ -161,24 +170,5 @@
 <footer class="site-footer">
   <div class="shell"><span>Humorpedia</span><a class="text-link" href="https://humorpedia.ru/contacts">Контакты</a></div>
 </footer>
-<dialog id="poll-dialog" aria-labelledby="poll-title">
-  <form method="dialog" class="dialog-close"><button class="outline" aria-label="Закрыть опрос">Закрыть</button></form>
-  <h2 id="poll-title">Что вы чаще смотрите?</h2>
-  <form id="vote">
-    <fieldset>
-      <legend class="visually-hidden">Выберите ответ</legend>
-      <label><input type="radio" name="answer" value="КВН" required>КВН</label>
-      <label><input type="radio" name="answer" value="Стендап">Стендап</label>
-      <label><input type="radio" name="answer" value="Комедийные шоу">Комедийные шоу</label>
-    </fieldset>
-    <button class="primary" type="submit">Проголосовать</button>
-  </form>
-  <div id="vote-result" hidden aria-live="polite"></div>
-</dialog>
-<dialog id="poll-archive" aria-labelledby="archive-title">
-  <form method="dialog" class="dialog-close"><button class="outline" aria-label="Закрыть список опросов">Закрыть</button></form>
-  <h2 id="archive-title">Все опросы</h2>
-  <a class="text-link" href="https://humorpedia.ru/articles/poll-kto-vyigraet-vysshuyu-2024">Кто выиграет Высшую лигу КВН 2024 года?</a>
-</dialog>
 </body>
 </html>

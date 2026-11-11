@@ -85,8 +85,6 @@ document.addEventListener("keydown", event => {
 
 const voteForm = document.querySelector("#vote");
 const voteResult = document.querySelector("#vote-result");
-const pollDialog = document.querySelector("#poll-dialog");
-document.querySelector("#open-poll").addEventListener("click", () => pollDialog.showModal());
 const sampleVotes = [["КВН", 54], ["Стендап", 28], ["Комедийные шоу", 18]];
 voteForm.addEventListener("submit", event => {
   event.preventDefault();
@@ -117,10 +115,4 @@ voteForm.addEventListener("submit", event => {
   voteResult.hidden = false;
   voteResult.tabIndex = -1;
   voteResult.focus();
-});
-
-const archive = document.querySelector("#poll-archive");
-document.querySelector(".poll-index").addEventListener("click", event => {
-  event.preventDefault();
-  archive.showModal();
 });

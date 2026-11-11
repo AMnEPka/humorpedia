@@ -111,5 +111,13 @@
       "slug": "vtoroy-sezon-show-zvezdy",
       "published_at": "2025-08-31T20:06:00+00:00"
     }
-  ]
+  ],
+  "quiz": {
+    "title": "Лига Городов",
+    "slug": "liga-gorodov",
+    "questions": 15,
+    "source_cover": "/media/imported/images/quiz/quiz-lg.png",
+    "cover": "covers/quiz-liga-gorodov.png",
+    "public_url": "https://humorpedia.ru/quiz/liga-gorodov.html"
+  }
 }
