@@ -5,13 +5,23 @@
   const profileGrid = document.querySelector(".compare-profiles");
   const timeline = document.querySelector("#timeline");
   const timelinePerson = document.querySelector("#timeline-person");
-  const allMarkers = document.querySelector("#timeline-all");
-  const activeMarker = document.querySelector("#timeline-active");
+  const eventList = document.querySelector("#timeline-events");
   const eventLinks = new Map();
+  const revealedEvents = new Set();
+  const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      revealObserver.unobserve(entry.target);
+      revealedEvents.add(entry.target.id);
+      entry.target.classList.add("compare-event-entered");
+    }
+  }, { rootMargin: "0px 0px -20px 0px" }) : null;
+  const socialSymbols = { "ВКонтакте": "vk", Telegram: "telegram", Instagram: "instagram", YouTube: "youtube" };
+  const svgNamespace = "http://www.w3.org/2000/svg";
   const votes = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
   const voteRules = new Intl.PluralRules("ru");
   const scoreFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
-  let personId = "ekaterina-morgunova";
+  let personId;
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -74,7 +84,9 @@
       setPressed(button, false);
       art.dataset.score = score;
       art.setAttribute("aria-hidden", "true");
-      button.append(art);
+      const number = element("span", String(score), "compare-score-number");
+      number.setAttribute("aria-hidden", "true");
+      button.append(art, number);
       group.append(button);
       button.addEventListener("click", () => {
         const previous = group.querySelector('[aria-pressed="true"]');
@@ -88,6 +100,25 @@
 
   function eventId(id, index) {
     return `timeline-${id}-${index + 1}`;
+  }
+
+  function socialLink(label, href) {
+    const anchor = link(label, href);
+    const service = socialSymbols[label];
+    if (!service) return anchor;
+
+    const icon = document.createElementNS(svgNamespace, "svg");
+    const use = document.createElementNS(svgNamespace, "use");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    use.setAttribute("href", `#compare-social-${service}`);
+    icon.append(use);
+    anchor.setAttribute("aria-label", label);
+    anchor.title = label;
+    anchor.dataset.service = service;
+    anchor.replaceChildren(icon);
+    return anchor;
   }
 
   function renderProfile(id) {
@@ -115,7 +146,7 @@
     const socialList = socials.querySelector("ul");
     for (const { label, href, notice } of person.socials) {
       const item = element("li");
-      item.append(link(label, href));
+      item.append(socialLink(label, href));
       if (notice) item.append(element("span", notice, "compare-social-notice"));
       socialList.append(item);
     }
@@ -130,9 +161,8 @@
     for (const [index, { title }] of timelines.get(id).entries()) {
       const item = element("li");
       const fragment = eventId(id, index);
-      const anchor = link(title, `#${fragment}`);
-      eventLinks.set(fragment, { id, index, anchor });
-      item.append(anchor);
+      eventLinks.set(fragment, id);
+      item.append(link(title, `#${fragment}`));
       tocList.append(item);
     }
 
@@ -140,72 +170,48 @@
     return { profile, toc, socials };
   }
 
-  function firstParagraph(paragraphs) {
-    const paragraph = paragraphs?.[0];
-    if (!paragraph) return null;
+  function renderParagraph(paragraph) {
     if (typeof paragraph === "string") return element("p", paragraph);
     const node = element("p");
     for (const part of paragraph) node.append(typeof part === "string" ? part : link(part.label, part.href));
     return node;
   }
 
-  function renderEvent(event, index, withFragment) {
+  function renderEvent(event, index) {
     const item = element("li", undefined, "compare-event");
-    item.dataset.eventIndex = String(index);
-    if (withFragment) item.id = eventId(personId, index);
+    item.id = eventId(personId, index);
 
     const marker = element("span", undefined, "compare-event-marker");
     marker.setAttribute("aria-hidden", "true");
     const body = element("div", undefined, "compare-event-body");
-    const button = element("button", undefined, "compare-event-button");
-    button.type = "button";
-    button.append(element("span", event.year, "compare-event-year"), element("span", event.title));
-    button.addEventListener("click", () => {
-      activateEvent(index);
-      const fragment = `#${eventId(personId, index)}`;
-      if (location.hash !== fragment) history.replaceState(history.state, "", fragment);
-    });
-    body.append(button);
-
-    const paragraph = firstParagraph(event.paragraphs);
-    if (paragraph) body.append(paragraph);
+    const heading = element("h3", event.title, "compare-event-title");
+    heading.tabIndex = -1;
+    body.append(element("p", event.year, "compare-event-year"), heading);
+    body.append(...(event.paragraphs || []).map(renderParagraph));
     item.append(marker, body);
     return item;
   }
 
-  function activateEvent(index) {
-    for (const item of timeline.querySelectorAll(".compare-event")) {
-      const active = Number(item.dataset.eventIndex) === index;
-      item.classList.toggle("is-active", active);
-      setPressed(item.querySelector(".compare-event-button"), active);
-    }
-    for (const { anchor } of eventLinks.values()) anchor.removeAttribute("aria-current");
-    eventLinks.get(eventId(personId, index)).anchor.setAttribute("aria-current", "location");
-  }
-
-  function renderTimeline(id, activeIndex) {
+  function renderTimeline(id) {
+    if (personId === id) return;
     personId = id;
     timelinePerson.textContent = personPages[id].shortLabel;
-    const events = timelines.get(id);
-    const start = Math.max(0, Math.min(activeIndex - 1, events.length - 3));
-    const visibleEvents = events.slice(start, start + 3);
-    allMarkers.replaceChildren(...visibleEvents.map((event, offset) => renderEvent(event, start + offset, true)));
-    activeMarker.replaceChildren(...visibleEvents.map((event, offset) => renderEvent(event, start + offset, false)));
-    activateEvent(activeIndex);
+    revealObserver?.disconnect();
+    const events = timelines.get(id).map(renderEvent);
+    eventList.replaceChildren(...events);
+    for (const event of events) {
+      if (!revealedEvents.has(event.id)) revealObserver?.observe(event);
+    }
   }
 
   function openLinkedEvent() {
-    const selected = eventLinks.get(location.hash.slice(1));
-    if (!selected) return false;
-    renderTimeline(selected.id, selected.index);
-    timeline.focus({ preventScroll: true });
-    timeline.scrollIntoView({ block: "start" });
-    const button = document.getElementById(eventId(selected.id, selected.index)).querySelector(".compare-event-button");
-    const { top, bottom } = button.getBoundingClientRect();
-    if (bottom > window.innerHeight || top < header.getBoundingClientRect().bottom) {
-      button.focus({ preventScroll: true });
-      button.scrollIntoView({ block: "start" });
-    }
+    const fragment = location.hash.slice(1);
+    const id = eventLinks.get(fragment);
+    if (!id) return false;
+    renderTimeline(id);
+    const event = document.getElementById(fragment);
+    event.querySelector(".compare-event-title").focus({ preventScroll: true });
+    event.scrollIntoView({ block: "start" });
     return true;
   }
 
@@ -226,12 +232,13 @@
   measureHeader();
   new ResizeObserver(measureHeader).observe(header);
 
-  if (!openLinkedEvent()) renderTimeline(personId, 1);
+  if (!openLinkedEvent()) renderTimeline("ekaterina-morgunova");
   window.addEventListener("hashchange", openLinkedEvent);
   profileGrid.addEventListener("click", event => {
     const anchor = event.target.closest(".compare-toc a");
-    if (!anchor || anchor.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (anchor.hash !== location.hash) history.pushState(history.state, "", anchor.hash);
     openLinkedEvent();
   });
 })();
