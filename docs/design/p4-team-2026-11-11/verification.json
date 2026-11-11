@@ -798,5 +798,36 @@
       "p4-team-2026-11-11/team.css": "806491df8b3870d95d7cb2354ecfa5e493c301e00e4ae62f65e6002b89d1f449",
       "p4-team-2026-11-11/team.js": "dee8c88abd2d1189df112c152cd8b92f6a2696127ba36d0a35ddf3fe6a17545a"
     }
+  },
+  "showTeams": {
+    "sourceHead": "d02b716",
+    "checkedAt": "2026-11-11T12:23:40.512Z",
+    "teams": [
+      "soyuz-zvezdy",
+      "komanda-mechty-zvezdy",
+      "derzkie-ik",
+      "fantasticheskie-ik"
+    ],
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "cases": 32,
+    "tocTransitions": 104,
+    "scrollingTableChecks": 8,
+    "regressionCases": 24,
+    "errors": [],
+    "sha256": {
+      "index.html": "937941a1ac998676d0035c30aa7c5df00debb2fa42a40d52b06b5fa210e1318f",
+      "show-team-data.js": "108568b2c5379170d892a2ef255931761f0f099c5c266c296b629c2bf89fda7d",
+      "team.js": "7aff9406ced2b179fd61c11d755df18a8c01baf5f78703f3c8fbafb33a738a65",
+      "team-profile.css": "0aa42781d9e3172ac2bdce60ba28198b8c3b590fed89a5da5f66dcb482c226c0"
+    }
   }
 }

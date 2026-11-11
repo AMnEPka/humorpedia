@@ -4,7 +4,7 @@
   const requestedTeam = query.get("team");
   const teamId = Object.hasOwn(teamPages, requestedTeam) ? requestedTeam : "region-13";
   const team = teamPages[teamId];
-  const { games = [], achievements = [], projects = [] } = team;
+  const { games = [], achievements = [], projects = [], showSections = [] } = team;
   const siteHeader = document.querySelector(".site-header");
   const tagsList = document.querySelector(".team-tags");
   const toc = document.querySelector(".team-toc");
@@ -109,13 +109,13 @@
 
   function renderProse(paragraphs) {
     const prose = element("div", undefined, "team-prose");
-    prose.append(...paragraphs.map(paragraph => element("p", paragraph)));
+    prose.append(...window.personPreview.renderContent(paragraphs));
     return prose;
   }
 
-  function renderRoster() {
+  function renderRoster(members = team.roster) {
     const list = element("ul", undefined, "team-roster");
-    for (const { name, role, href, photo } of team.roster) {
+    for (const { name, role, href, photo } of members) {
       const member = element("li");
       if (photo) {
         const image = element("img");
@@ -179,13 +179,36 @@
       row.insertCell().textContent = result;
     }
     const gamesContent = document.createDocumentFragment();
-    const scrollArea = element("div", undefined, "team-games-scroll");
-    scrollArea.setAttribute("role", "region");
-    scrollArea.setAttribute("aria-labelledby", "results-title");
-    scrollArea.append(table);
-    gamesContent.append(scrollArea);
+    gamesContent.append(scrollableTable(table, "results-title"));
     if (team.results.length) gamesContent.append(renderSeasonResults("season-results"));
     return gamesContent;
+  }
+
+  function scrollableTable(table, labelledBy) {
+    const scrollArea = element("div", undefined, "team-games-scroll");
+    scrollArea.setAttribute("role", "region");
+    scrollArea.setAttribute("aria-labelledby", labelledBy);
+    scrollArea.append(table);
+    return scrollArea;
+  }
+
+  function renderShowSection({ id, blocks = [], members = [], table }) {
+    const sectionContent = document.createDocumentFragment();
+    if (blocks.length) sectionContent.append(renderProse(blocks));
+    if (members.length) sectionContent.append(renderRoster(members));
+    if (table?.rows.length) {
+      const labelledBy = `${id}-title`;
+      const grid = createTable(labelledBy, table.headings, "team-results team-show-table");
+      const body = grid.createTBody();
+      for (const cells of table.rows) {
+        const row = body.insertRow();
+        for (const cell of cells) {
+          row.insertCell().append(typeof cell === "string" ? cell : link(cell.label, cell.href));
+        }
+      }
+      sectionContent.append(scrollableTable(grid, labelledBy));
+    }
+    return sectionContent;
   }
 
   function renderAchievements() {
@@ -236,13 +259,23 @@
   }
 
   function renderSections() {
-    if (team.lead) content.append(element("p", team.lead, "team-lead"));
+    if (team.lead) {
+      const [lead] = window.personPreview.renderContent([team.lead]);
+      lead.classList.add("team-lead");
+      content.append(lead);
+    }
     const hasHistory = team.history.length > 0 || team.timeline.length > 0;
     const definitions = [
       { id: "roster", title: "Состав команды", visible: team.roster.length, render: renderRoster },
       { id: "history", title: "История команды", visible: hasHistory, render: renderHistory },
       { id: "projects", title: "Достижения участников в других шоу", visible: achievements.length || projects.length, render: renderAchievements },
       { id: "results", title: "Список игр команды в ТВ-лигах", visible: games.length, render: renderGames },
+      ...showSections.map(section => ({
+        id: section.id,
+        title: section.title,
+        visible: section.blocks?.length || section.members?.length || section.table?.rows.length,
+        render: () => renderShowSection(section),
+      })),
     ];
     for (const { id, title, visible, render } of definitions) {
       if (!visible) continue;
@@ -314,6 +347,7 @@
     const viewport = window.matchMedia("(max-width: 900px)");
     const sections = Array.from(content.querySelectorAll("section"));
     const links = Array.from(tocList.querySelectorAll("a"));
+    const scrollAreas = content.querySelectorAll(".team-games-scroll");
     const documentRoot = document.documentElement;
     let activeId;
     let anchorPosition;
@@ -367,8 +401,9 @@
     function measureNavigation() {
       documentRoot.style.setProperty("--site-header-height", `${siteHeader.offsetHeight}px`);
       documentRoot.style.setProperty("--person-toc-height", `${toc.offsetHeight}px`);
-      const gamesScrollArea = content.querySelector(".team-games-scroll");
-      if (gamesScrollArea) gamesScrollArea.tabIndex = gamesScrollArea.scrollWidth > gamesScrollArea.clientWidth ? 0 : -1;
+      for (const scrollArea of scrollAreas) {
+        scrollArea.tabIndex = scrollArea.scrollWidth > scrollArea.clientWidth ? 0 : -1;
+      }
       revealActiveLink();
       scheduleSync();
     }
@@ -383,11 +418,11 @@
         return;
       }
       const heading = target === section ? section.querySelector("h2") : target;
+      setActive(section?.id);
+      measureNavigation();
       heading.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
       anchorPosition = window.scrollY;
-      setActive(section?.id);
-      revealActiveLink();
     }
 
     tocList.addEventListener("click", event => {
@@ -403,6 +438,7 @@
     const observer = new ResizeObserver(measureNavigation);
     observer.observe(siteHeader);
     observer.observe(toc);
+    for (const scrollArea of scrollAreas) observer.observe(scrollArea.firstElementChild);
     measureNavigation();
     goToFragment();
   }

@@ -15,5 +15,9 @@
 .team-games thead th:first-child { width: 15%; }
 .team-games thead th:nth-child(2) { width: 49%; }
 .team-game-league { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+.team-show-table { table-layout: auto; overflow-wrap: normal; }
+.team-show-table thead th:nth-child(-n + 2) { width: auto; }
+.team-show-table :is(th, td):last-child { white-space: nowrap; }
+.team-prose + .team-games-scroll { margin-top: 12px; }
 .team-season-results { margin-top: 18px; }
 .team-season-results h3 { margin-bottom: 8px; }
