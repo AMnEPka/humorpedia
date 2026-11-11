@@ -4,9 +4,11 @@
   const requestedPerson = query.get("person");
   const personId = Object.hasOwn(personPages, requestedPerson) ? requestedPerson : "andrey-averin";
   const person = personPages[personId];
+  const { createSocialLink, renderContent, revealTimeline } = window.personPreview;
   const toc = document.querySelector(".person-toc");
   const tocList = toc.querySelector("ul");
   const article = document.querySelector(".person-article");
+  const targets = new Map();
 
   function element(tagName, text, className) {
     const node = document.createElement(tagName);
@@ -79,31 +81,22 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
   }
 
-  function renderOverview() {
-    const overview = document.querySelector(".person-overview");
+  function renderProfile() {
     if (person.cover) {
       const { src, alt, width, height } = person.cover;
-      const ratio = width / height;
-      overview.dataset.orientation = ratio > 1.1 ? "landscape" : ratio < .9 ? "portrait" : "square";
-      const cover = element("figure", undefined, "person-cover");
+      const cover = document.querySelector(".person-cover");
       const image = element("img");
       Object.assign(image, { alt, width, height });
-      image.addEventListener("error", () => {
-        cover.remove();
-        delete overview.dataset.orientation;
-        overview.hidden = !overview.childElementCount;
-      }, { once: true });
+      if (width < height * .9) cover.dataset.orientation = "portrait";
+      image.addEventListener("error", () => { cover.hidden = true; }, { once: true });
       cover.append(image);
-      overview.append(cover);
+      cover.hidden = false;
       image.src = src;
     }
 
     if (person.facts.length) {
-      const dossier = element("section", undefined, "person-facts");
-      const title = element("h2", "Биографические данные");
-      title.id = "person-facts-title";
-      dossier.setAttribute("aria-labelledby", title.id);
-      const facts = element("dl", undefined, "team-facts");
+      const dossier = document.querySelector(".person-facts");
+      const facts = dossier.querySelector("dl");
       for (const [label, value] of person.facts) {
         const fact = element("div", undefined, "team-fact");
         const term = element("dt");
@@ -112,32 +105,37 @@
         fact.append(term, element("dd", value));
         facts.append(fact);
       }
-      dossier.append(title, facts);
-      overview.append(dossier);
+      dossier.hidden = false;
     }
-    overview.hidden = !overview.childElementCount;
   }
 
-  function renderParagraphs(paragraphs) {
-    return paragraphs.map(paragraph => {
-      if (typeof paragraph === "string") return element("p", paragraph);
-      const node = element("p");
-      for (const part of paragraph) node.append(typeof part === "string" ? part : link(part.label, part.href));
-      return node;
-    });
+  function addTocItem({ target, focusTarget = target, title, icon }) {
+    const item = element("li", undefined, icon ? undefined : "person-toc-event");
+    const tocLink = link(undefined, `#${target.id}`);
+    if (icon) tocLink.insertAdjacentHTML("afterbegin", icon);
+    tocLink.append(element("span", title));
+    item.append(tocLink);
+    tocList.append(item);
+    focusTarget.tabIndex = -1;
+    targets.set(target.id, { target, focusTarget, tocLink });
   }
 
-  function renderEvents(events) {
+  function renderEvents(sectionId, events) {
     const list = element("ol", undefined, "person-events");
-    for (const { year, title, paragraphs = [] } of events) {
-      const item = element("li");
-      const date = /^\d{4}$/.test(year) ? element("time", year) : element("span", year, "event-year");
+    for (const [index, { year, title, paragraphs = [] }] of events.entries()) {
+      const item = element("li", undefined, "person-event");
+      item.id = `${sectionId}-${personId}-${index + 1}`;
+
+      const marker = element("span", undefined, "person-event-marker");
+      marker.setAttribute("aria-hidden", "true");
+      const date = element(/^\d{4}$/.test(year) ? "time" : "span", year, "person-event-year");
       if (date.tagName === "TIME") date.dateTime = year;
-      const details = element("div");
-      if (title) details.append(element("p", title));
-      details.append(...renderParagraphs(paragraphs));
-      item.append(date, details);
+      const body = element("div", undefined, "person-event-body");
+      const heading = element("h3", title || year, "person-event-title");
+      body.append(date, heading, ...renderContent(paragraphs));
+      item.append(marker, body);
       list.append(item);
+      addTocItem({ target: item, focusTarget: heading, title: heading.textContent });
     }
     return list;
   }
@@ -148,10 +146,9 @@
       const section = element("section");
       const heading = element("h2", title, id === "biography" ? "visually-hidden" : undefined);
       section.id = id;
-      section.tabIndex = -1;
       heading.id = `${id}-title`;
       section.setAttribute("aria-labelledby", heading.id);
-      section.append(heading, ...renderParagraphs(paragraphs));
+      section.append(heading, ...renderContent(paragraphs));
       if (links.length) {
         const list = element("ul", undefined, "person-section-links");
         for (const { label, href } of links) {
@@ -161,18 +158,13 @@
         }
         section.append(list);
       }
-      if (events.length) section.append(renderEvents(events));
-      article.append(section);
-
-      const item = element("li");
-      const tocLink = link(undefined, `#${id}`);
       const pictogram = window.tocIcons[id === "personal-life" ? "UsersRound" : icon] ?? window.tocIcons.ListTree;
-      tocLink.insertAdjacentHTML("afterbegin", pictogram);
-      tocLink.append(element("span", title));
-      item.append(tocLink);
-      tocList.append(item);
+      addTocItem({ target: section, title, icon: pictogram });
+      if (events.length) section.append(renderEvents(id, events));
+      article.append(section);
+      if (events.length) revealTimeline(section);
     }
-    toc.hidden = !tocList.childElementCount;
+    toc.hidden = !targets.size;
   }
 
   function renderSocials() {
@@ -181,8 +173,14 @@
     const list = socials.querySelector("ul");
     for (const { label, href, notice } of person.socials) {
       const item = element("li");
-      item.append(link(label, href));
-      if (notice) item.append(element("span", notice, "person-social-notice"));
+      const socialLink = createSocialLink(label, href);
+      item.append(socialLink);
+      if (notice) {
+        const description = element("span", notice, "person-social-notice");
+        description.id = `social-notice-${list.childElementCount + 1}`;
+        socialLink.setAttribute("aria-describedby", description.id);
+        item.append(description);
+      }
       list.append(item);
     }
     socials.hidden = false;
@@ -206,12 +204,14 @@
     for (let score = 1; score <= 10; score++) {
       const button = element("button", undefined, "person-score");
       const art = element("span", undefined, "score-art");
+      const number = element("span", String(score), "profile-score-number");
       button.type = "button";
       button.setAttribute("aria-label", `Оценить на ${score} из 10`);
       button.setAttribute("aria-pressed", "false");
       art.dataset.score = score;
       art.setAttribute("aria-hidden", "true");
-      button.append(art);
+      number.setAttribute("aria-hidden", "true");
+      button.append(art, number);
       scores.append(button);
     }
     scores.addEventListener("click", event => {
@@ -223,6 +223,29 @@
       choice.setAttribute("aria-pressed", "true");
       status.textContent = previous ? "Оценка изменена в макете" : "Оценка сохранена в макете";
     });
+  }
+
+  function renderRelated() {
+    if (!person.related?.length) return;
+    const section = element("section", undefined, "person-related");
+    const heading = element("h2", "Читайте также");
+    heading.id = "person-related-title";
+    section.setAttribute("aria-labelledby", heading.id);
+    const list = element("ul");
+    for (const { label, href, image } of person.related) {
+      const item = element("li");
+      const card = link(undefined, href);
+      if (image) {
+        const thumbnail = element("img");
+        Object.assign(thumbnail, image, { alt: "", loading: "lazy" });
+        card.append(thumbnail);
+      }
+      card.append(element("h3", label));
+      item.append(card);
+      list.append(item);
+    }
+    section.append(heading, list);
+    article.append(section);
   }
 
   function renderExamples() {
@@ -272,33 +295,40 @@
   }
 
   function setupToc() {
+    if (!targets.size) return;
     const root = document.documentElement;
     const header = document.querySelector(".site-header");
+    const actions = document.querySelector(".person-actions");
     const narrowLayout = matchMedia("(max-width: 900px)");
-    const sections = [...article.querySelectorAll(":scope > section")];
-    const links = new Map([...tocList.querySelectorAll("a")].map(item => [item.hash.slice(1), item]));
+    const sections = [...targets.values()].map(({ target }) => target);
     let activeId;
     let anchorPosition;
     let scrollFrame;
 
-    function centerActiveLink() {
-      if (!narrowLayout.matches || !activeId) return;
-      const current = links.get(activeId);
-      const offset = current.getBoundingClientRect().left - tocList.getBoundingClientRect().left;
-      tocList.scrollLeft += offset - (tocList.clientWidth - current.offsetWidth) / 2;
+    function revealActiveLink() {
+      if (!activeId) return;
+      const current = targets.get(activeId).tocLink;
+      const item = current.getBoundingClientRect();
+      if (narrowLayout.matches) {
+        const viewport = tocList.getBoundingClientRect();
+        tocList.scrollLeft += item.left - viewport.left - (viewport.width - item.width) / 2;
+      } else {
+        const viewport = toc.getBoundingClientRect();
+        if (item.top < viewport.top) toc.scrollTop += item.top - viewport.top;
+        if (item.bottom > viewport.bottom) toc.scrollTop += item.bottom - viewport.bottom;
+      }
     }
 
     function setActive(id) {
       if (activeId === id) return;
-      links.get(activeId)?.removeAttribute("aria-current");
-      links.get(id).setAttribute("aria-current", "location");
+      targets.get(activeId)?.tocLink.removeAttribute("aria-current");
+      targets.get(id).tocLink.setAttribute("aria-current", "location");
       activeId = id;
-      centerActiveLink();
+      revealActiveLink();
     }
 
     function syncActiveSection() {
       scrollFrame = undefined;
-      if (!sections.length) return;
       if (anchorPosition !== undefined && Math.abs(window.scrollY - anchorPosition) <= 2) return;
       anchorPosition = undefined;
       const edge = header.offsetHeight + (narrowLayout.matches ? toc.offsetHeight : 0) + 22;
@@ -320,22 +350,30 @@
     function measureNavigation() {
       root.style.setProperty("--site-header-height", `${header.offsetHeight}px`);
       root.style.setProperty("--person-toc-height", `${toc.offsetHeight}px`);
-      centerActiveLink();
+      revealActiveLink();
       scheduleSync();
     }
 
+    function positionActions() {
+      const focusedAction = actions.contains(document.activeElement) ? document.activeElement : null;
+      toc.parentElement.insertBefore(actions, narrowLayout.matches ? toc.nextSibling : toc);
+      focusedAction?.focus({ preventScroll: true });
+      measureNavigation();
+    }
+
     function goToFragment() {
-      const target = sections.find(section => `#${section.id}` === location.hash);
-      if (!target) {
+      const entry = targets.get(location.hash.slice(1));
+      if (!entry) {
         anchorPosition = undefined;
         scheduleSync();
         return;
       }
-      target.focus({ preventScroll: true });
+      const { target, focusTarget } = entry;
+      focusTarget.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
       anchorPosition = window.scrollY;
       setActive(target.id);
-      centerActiveLink();
+      revealActiveLink();
     }
 
     tocList.addEventListener("click", event => {
@@ -348,10 +386,11 @@
     window.addEventListener("hashchange", goToFragment);
     window.addEventListener("scroll", scheduleSync, { passive: true });
     window.addEventListener("resize", measureNavigation);
+    narrowLayout.addEventListener("change", positionActions);
     const observer = new ResizeObserver(measureNavigation);
     observer.observe(header);
     observer.observe(toc);
-    measureNavigation();
+    positionActions();
     goToFragment();
   }
 
@@ -359,10 +398,11 @@
   document.querySelector("#person-title").textContent = person.title;
   renderBreadcrumbs();
   renderTags();
-  renderOverview();
+  renderProfile();
   renderSections();
   renderSocials();
   renderRating();
+  renderRelated();
   renderExamples();
   setupShare();
   setupToc();

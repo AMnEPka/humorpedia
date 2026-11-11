@@ -113,23 +113,6 @@
 .compare-socials, .compare-rating, .compare-toc { margin-top: 14px; }
 .compare-socials ul, .compare-toc ol { list-style: none; padding: 0; margin: 0; }
 .compare-socials ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
-.compare-socials a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
-.compare-socials a[data-service] {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--social-background);
-  color: #fff;
-  text-decoration: none;
-}
-.compare-socials a[data-service]:hover { filter: brightness(.92); }
-.compare-socials [data-service="vk"] { --social-background: #0077ff; }
-.compare-socials [data-service="telegram"] { --social-background: #229ed9; }
-.compare-socials [data-service="instagram"] { --social-background: linear-gradient(35deg, #ffdc80, #f56040, #c13584); }
-.compare-socials [data-service="youtube"] { --social-background: #e60000; }
-.compare-socials svg { width: 20px; height: 20px; fill: currentColor; }
 .compare-social-notice { display: block; color: var(--muted); font-size: 13px; }
 
 .compare-rating-summary { margin-top: 3px; }
@@ -156,7 +139,6 @@
 .compare-score:focus-visible { outline-offset: -2px; }
 .compare-score[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
 .compare-score .score-art { width: 29px; height: 29px; }
-.compare-score-number { font-size: 13px; font-weight: 690; line-height: 1; font-variant-numeric: tabular-nums; }
 
 .compare-toc { padding-top: 13px; border-top: 1px solid var(--line); }
 .compare-toc ol { margin-top: 5px; }
@@ -216,20 +198,8 @@
 .compare-event-year { color: var(--muted); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .compare-event-title { margin: 3px 0 8px; }
 .compare-event-body p + p { margin-top: 10px; }
+.compare-event-body :is(.profile-rich-list, .profile-rich-image) { margin-block: 10px; }
 .compare-event-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .compare-event-entered .compare-event-body { animation: timeline-enter 260ms ease-out; }
-  .compare-event-entered .compare-event-marker { animation: timeline-marker-enter 260ms ease-out; }
-}
-@keyframes timeline-enter {
-  from { opacity: .4; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes timeline-marker-enter {
-  from { opacity: .45; }
-  to { opacity: 1; }
-}
 
 @media (min-width: 1100px) {
   .compare-profiles { grid-template-columns: repeat(3, minmax(0, 334px)); }

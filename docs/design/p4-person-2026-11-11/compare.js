@@ -1,4 +1,5 @@
 (() => {
+  const { createSocialLink, renderContent, revealTimeline } = window.personPreview;
   const profileIds = ["karim-kurmangaliev", "ekaterina-morgunova", "dmitry-permyakov"];
   const timelines = new Map(profileIds.map(id => [id, personPages[id].sections.find(section => section.id === "timeline").events]));
   const template = document.querySelector("#compare-profile");
@@ -7,17 +8,6 @@
   const timelinePerson = document.querySelector("#timeline-person");
   const eventList = document.querySelector("#timeline-events");
   const eventLinks = new Map();
-  const revealedEvents = new Set();
-  const revealObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      revealObserver.unobserve(entry.target);
-      revealedEvents.add(entry.target.id);
-      entry.target.classList.add("compare-event-entered");
-    }
-  }, { rootMargin: "0px 0px -20px 0px" }) : null;
-  const socialSymbols = { "ВКонтакте": "vk", Telegram: "telegram", Instagram: "instagram", YouTube: "youtube" };
-  const svgNamespace = "http://www.w3.org/2000/svg";
   const votes = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
   const voteRules = new Intl.PluralRules("ru");
   const scoreFormat = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 });
@@ -84,7 +74,7 @@
       setPressed(button, false);
       art.dataset.score = score;
       art.setAttribute("aria-hidden", "true");
-      const number = element("span", String(score), "compare-score-number");
+      const number = element("span", String(score), "profile-score-number");
       number.setAttribute("aria-hidden", "true");
       button.append(art, number);
       group.append(button);
@@ -100,25 +90,6 @@
 
   function eventId(id, index) {
     return `timeline-${id}-${index + 1}`;
-  }
-
-  function socialLink(label, href) {
-    const anchor = link(label, href);
-    const service = socialSymbols[label];
-    if (!service) return anchor;
-
-    const icon = document.createElementNS(svgNamespace, "svg");
-    const use = document.createElementNS(svgNamespace, "use");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("aria-hidden", "true");
-    icon.setAttribute("focusable", "false");
-    use.setAttribute("href", `#compare-social-${service}`);
-    icon.append(use);
-    anchor.setAttribute("aria-label", label);
-    anchor.title = label;
-    anchor.dataset.service = service;
-    anchor.replaceChildren(icon);
-    return anchor;
   }
 
   function renderProfile(id) {
@@ -146,7 +117,7 @@
     const socialList = socials.querySelector("ul");
     for (const { label, href, notice } of person.socials) {
       const item = element("li");
-      item.append(socialLink(label, href));
+      item.append(createSocialLink(label, href));
       if (notice) item.append(element("span", notice, "compare-social-notice"));
       socialList.append(item);
     }
@@ -170,13 +141,6 @@
     return { profile, toc, socials };
   }
 
-  function renderParagraph(paragraph) {
-    if (typeof paragraph === "string") return element("p", paragraph);
-    const node = element("p");
-    for (const part of paragraph) node.append(typeof part === "string" ? part : link(part.label, part.href));
-    return node;
-  }
-
   function renderEvent(event, index) {
     const item = element("li", undefined, "compare-event");
     item.id = eventId(personId, index);
@@ -187,7 +151,7 @@
     const heading = element("h3", event.title, "compare-event-title");
     heading.tabIndex = -1;
     body.append(element("p", event.year, "compare-event-year"), heading);
-    body.append(...(event.paragraphs || []).map(renderParagraph));
+    body.append(...renderContent(event.paragraphs || []));
     item.append(marker, body);
     return item;
   }
@@ -196,12 +160,7 @@
     if (personId === id) return;
     personId = id;
     timelinePerson.textContent = personPages[id].shortLabel;
-    revealObserver?.disconnect();
-    const events = timelines.get(id).map(renderEvent);
-    eventList.replaceChildren(...events);
-    for (const event of events) {
-      if (!revealedEvents.has(event.id)) revealObserver?.observe(event);
-    }
+    eventList.replaceChildren(...timelines.get(id).map(renderEvent));
   }
 
   function openLinkedEvent() {
@@ -233,6 +192,7 @@
   new ResizeObserver(measureHeader).observe(header);
 
   if (!openLinkedEvent()) renderTimeline("ekaterina-morgunova");
+  revealTimeline(timeline);
   window.addEventListener("hashchange", openLinkedEvent);
   profileGrid.addEventListener("click", event => {
     const anchor = event.target.closest(".compare-toc a");

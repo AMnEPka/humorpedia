@@ -1,0 +1,30 @@
+.profile-social-link {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--social-background);
+  color: #fff;
+  text-decoration: none;
+}
+.profile-social-link:hover { filter: brightness(.92); }
+.profile-social-link[data-service="vk"] { --social-background: #0077ff; }
+.profile-social-link[data-service="telegram"] { --social-background: #229ed9; }
+.profile-social-link[data-service="instagram"] { --social-background: linear-gradient(35deg, #ffdc80, #f56040, #c13584); }
+.profile-social-link[data-service="youtube"] { --social-background: #e60000; }
+.profile-social-link svg { width: 20px; height: 20px; fill: currentColor; }
+
+.profile-score-number { font-size: 13px; font-weight: 690; line-height: 1; font-variant-numeric: tabular-nums; }
+.profile-rich-image { display: block; max-width: 100%; height: auto; border-radius: 5px; }
+.profile-rich-list { padding-inline-start: 1.5em; }
+.profile-rich-list li + li { margin-top: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-timeline-entered { animation: profile-timeline-slide 420ms cubic-bezier(.22, .61, .36, 1); }
+}
+
+@keyframes profile-timeline-slide {
+  from { opacity: .25; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
