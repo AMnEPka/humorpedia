@@ -7,9 +7,13 @@
   <link rel="icon" href="../p4-home-2026-11-11/search-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../p4-home-2026-11-11/home.css">
   <link rel="stylesheet" href="team.css">
+  <link rel="stylesheet" href="../p4-person-2026-11-11/blocks.css">
+  <link rel="stylesheet" href="../p4-person-2026-11-11/person.css">
+  <link rel="stylesheet" href="team-profile.css">
   <script src="../p4-home-2026-11-11/header.js" defer></script>
   <script src="../p4-text-2026-11-08/toc/icons.js" defer></script>
   <script src="team-data.js" defer></script>
+  <script src="../p4-person-2026-11-11/blocks.js" defer></script>
   <script src="team.js" defer></script>
 </head>
 <body>
@@ -59,26 +63,36 @@
     </div>
   </div>
 </header>
-<main class="shell team-layout" id="team-page">
-  <header class="team-intro">
+<main class="shell person-layout" id="team-page">
+  <div class="person-intro">
     <nav class="breadcrumbs" aria-label="Хлебные крошки"><ol></ol></nav>
     <ul class="team-tags" aria-label="Теги команды"></ul>
-    <div class="team-title">
-      <h1 id="team-title"></h1>
-      <button class="team-share" type="button" aria-label="Поделиться" title="Поделиться">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 13.5 6.6 4M15.3 6.5l-6.6 4"></path>
-        </svg>
-      </button>
-      <span class="share-status" role="status"></span>
+  </div>
+  <div class="person-body">
+    <div class="person-sidebar">
+      <header class="person-profile">
+        <div class="person-title">
+          <h1 id="team-title"></h1>
+          <button class="team-share" type="button" aria-label="Поделиться" title="Поделиться">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 13.5 6.6 4M15.3 6.5l-6.6 4"></path>
+            </svg>
+          </button>
+          <span class="share-status" role="status"></span>
+        </div>
+        <figure class="person-cover" hidden></figure>
+        <section class="person-facts" aria-labelledby="team-facts-title" hidden>
+          <h2 id="team-facts-title">Сведения о команде</h2>
+          <dl class="team-facts"></dl>
+        </section>
+      </header>
+      <nav class="team-toc person-toc" aria-label="Оглавление" hidden>
+        <p class="team-toc-title">Оглавление</p>
+        <ul class="team-toc-list"></ul>
+      </nav>
     </div>
-    <div class="team-overview" id="team-overview"></div>
-  </header>
-  <nav class="team-toc" aria-label="Оглавление">
-    <p class="team-toc-title">Оглавление</p>
-    <ul class="team-toc-list"></ul>
-  </nav>
-  <div class="team-content" id="team-content"></div>
+    <article class="person-article" id="team-content" aria-labelledby="team-title"></article>
+  </div>
   <noscript><p>Для просмотра макета включите JavaScript.</p></noscript>
 </main>
 <footer class="site-footer team-footer">

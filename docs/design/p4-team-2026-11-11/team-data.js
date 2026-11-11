@@ -157,7 +157,86 @@ const teamPages = {
       "average": 7.5,
       "count": 2
     },
-    "publicUrl": "https://humorpedia.ru/kvn/team/region-13.html"
+    "publicUrl": "https://humorpedia.ru/kvn/team/region-13.html",
+    "games": [
+      {
+        "season": "2005",
+        "competition": "Высшая лига",
+        "game": "Первая 1/8 финала",
+        "result": "4-е место · 12 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2005.html"
+      },
+      {
+        "season": "2005",
+        "competition": "Премьер-лига",
+        "game": "Третья 1/8 финала",
+        "result": "4-е место · 12,8 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2005.html"
+      },
+      {
+        "season": "2004",
+        "competition": "Высшая лига",
+        "game": "Первая 1/8 финала",
+        "result": "4-е место · 14,8 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2004.html"
+      },
+      {
+        "season": "2004",
+        "competition": "Премьер-лига",
+        "game": "Четвёртая 1/8 финала",
+        "result": "1-е место · 15,5 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2004.html"
+      },
+      {
+        "season": "2004",
+        "competition": "Премьер-лига",
+        "game": "Первая 1/4 финала",
+        "result": "2-е место · 15,3 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2004.html"
+      },
+      {
+        "season": "2004",
+        "competition": "Премьер-лига",
+        "game": "Вторая 1/2 финала",
+        "result": "2-е место · 19 б. · добор",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2004.html"
+      },
+      {
+        "season": "2004",
+        "competition": "Премьер-лига",
+        "game": "Финал",
+        "result": "4-е место · 15,2 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2004.html"
+      },
+      {
+        "season": "2003",
+        "competition": "Премьер-лига",
+        "game": "Вторая 1/8 финала",
+        "result": "1-е место · 15 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2003.html"
+      },
+      {
+        "season": "2003",
+        "competition": "Премьер-лига",
+        "game": "Третья 1/4 финала",
+        "result": "2-е место · 16,9 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2003.html"
+      },
+      {
+        "season": "2003",
+        "competition": "Премьер-лига",
+        "game": "Вторая 1/2 финала",
+        "result": "2-е место · 17,5 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2003.html"
+      },
+      {
+        "season": "2003",
+        "competition": "Премьер-лига",
+        "game": "Финал",
+        "result": "Победа · 15,8 б.",
+        "href": "https://humorpedia.ru/kvn/premier-liga/2003.html"
+      }
+    ]
   },
   "kamyzyaki": {
     "title": "Камызяки",
@@ -347,7 +426,163 @@ const teamPages = {
       "average": 9.22,
       "count": 18
     },
-    "publicUrl": "https://humorpedia.ru/kvn/team/kamyzyaki.html"
+    "publicUrl": "https://humorpedia.ru/kvn/team/kamyzyaki.html",
+    "games": [
+      {
+        "season": "2015",
+        "competition": "Высшая лига",
+        "game": "Первая 1/8 финала",
+        "result": "1-е место · 16,4 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2015.html"
+      },
+      {
+        "season": "2015",
+        "competition": "Высшая лига",
+        "game": "Вторая 1/4 финала",
+        "result": "1-е место · 13,9 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2015.html"
+      },
+      {
+        "season": "2015",
+        "competition": "Высшая лига",
+        "game": "Первая 1/2 финала",
+        "result": "1-е место · 13,4 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2015.html"
+      },
+      {
+        "season": "2015",
+        "competition": "Высшая лига",
+        "game": "Финал",
+        "result": "Победа · 9,9 б.",
+        "href": "https://humorpedia.ru/kvn/vysshaya-liga/2015.html"
+      },
+      {
+        "season": "2013",
+        "competition": "Высшая лига",
+        "game": "Первая 1/8 финала",
+        "result": "1-е место · 11,5 б."
+      },
+      {
+        "season": "2013",
+        "competition": "Высшая лига",
+        "game": "Вторая 1/4 финала",
+        "result": "1-е место · 13,2 б."
+      },
+      {
+        "season": "2013",
+        "competition": "Высшая лига",
+        "game": "Первая 1/2 финала",
+        "result": "2-е место · 17,2 б."
+      },
+      {
+        "season": "2013",
+        "competition": "Высшая лига",
+        "game": "Кубок мэра Москвы",
+        "result": "1-е место · 9,9 б."
+      },
+      {
+        "season": "2013",
+        "competition": "Высшая лига",
+        "game": "Финал",
+        "result": "2-е место · 13,2 б."
+      },
+      {
+        "season": "2012",
+        "competition": "Высшая лига",
+        "game": "Четвертая 1/8 финала",
+        "result": "1-е место · 12 б."
+      },
+      {
+        "season": "2012",
+        "competition": "Высшая лига",
+        "game": "Третья 1/4 финала",
+        "result": "1-е место · 19,1 б."
+      },
+      {
+        "season": "2012",
+        "competition": "Высшая лига",
+        "game": "Вторая 1/2 финала",
+        "result": "3-е место · 13,1 б."
+      },
+      {
+        "season": "2011",
+        "competition": "Премьер-лига",
+        "game": "Первая 1/8 финала",
+        "result": "10 б."
+      },
+      {
+        "season": "2011",
+        "competition": "Премьер-лига",
+        "game": "Первая 1/4 финала",
+        "result": "9,2 б."
+      },
+      {
+        "season": "2011",
+        "competition": "Премьер-лига",
+        "game": "Первая 1/2 финала",
+        "result": "15,4 б."
+      },
+      {
+        "season": "2011",
+        "competition": "Премьер-лига",
+        "game": "Финал",
+        "result": "26 б."
+      },
+      {
+        "season": "2010",
+        "competition": "Первая лига",
+        "game": "Третья 1/8 финала",
+        "result": "2-е место · 5,3 б."
+      },
+      {
+        "season": "2010",
+        "competition": "Первая лига",
+        "game": "Первая 1/4 финала",
+        "result": "2-е место · 9,6 б."
+      },
+      {
+        "season": "2010",
+        "competition": "Первая лига",
+        "game": "Вторая 1/2 финала",
+        "result": "1-е место · 8,7 б."
+      }
+    ],
+    "projects": [
+      "Азамат Мусагалиев – ведущий телеигры «Где логика?», снимался в сериале «Интерны».",
+      "Азамат Мусагалиев и Денис Дорохов – с первого сезона постоянные актёры шоу «Однажды в России». С 2016 по 2018 годы также актёром шоу был Вячеслав Макаров.",
+      "Вячеслав Макаров – финалист шоу «Ну-ка, все вместе!», ведущий музыкального шоу «Маска» на НТВ.",
+      "Ренат Мухамбаев – актёр сериала «Корни» и «Между нами шоу» на телеканале СТС.",
+      "«Камызяки Бэнд» в составе Александр Панекин, Ренат Мухамбаев, Вячеслав Макаров и Сергей Каламбацкий снимаются на СТС в «Шоу Выходного дня»."
+    ],
+    "achievements": [
+      {
+        "title": "Stand Up на ТНТ",
+        "href": "https://humorpedia.ru/show/standup.html",
+        "members": [
+          {
+            "name": "Денис Дорохов",
+            "caption": "участник",
+            "href": "https://humorpedia.ru/people/denis-dorohov.html"
+          }
+        ]
+      },
+      {
+        "title": "Это миниатюры",
+        "href": "https://humorpedia.ru/show/miniatures.html",
+        "members": [
+          {
+            "name": "Азамат Мусагалиев",
+            "caption": "участник",
+            "href": "https://humorpedia.ru/people/azamat-musagaliev.html"
+          },
+          {
+            "name": "Денис Дорохов",
+            "caption": "участник",
+            "href": "https://humorpedia.ru/people/denis-dorohov.html"
+          }
+        ]
+      }
+    ]
   },
   "soyuz-zvezdy": {
     "title": "Союз",

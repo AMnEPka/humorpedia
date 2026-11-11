@@ -734,5 +734,38 @@
     }
   ],
   "errors": [],
-  "failures": []
+  "failures": [],
+  "personFormat": {
+    "sourceHead": "f72c044",
+    "checkedAt": "2026-11-11T11:54:50.102Z",
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "cases": 24,
+    "tocTransitions": 72,
+    "motionCases": 8,
+    "navigationCases": 2,
+    "personRegressionCases": 4,
+    "gameRows": {
+      "region-13": 11,
+      "kamyzyaki": 19,
+      "soyuz-zvezdy": 0
+    },
+    "seasonLinksAndDeepFragmentsChecked": true,
+    "errors": [],
+    "failures": [],
+    "sha256": {
+      "index.html": "ef9abe016186cbeea3527f9b1906130475d866590d2688ff2744568f1cb521fd",
+      "team-data.js": "89f2547b21a84e94f0e81d1ee90f4a581eb3b6a4a911f86e86041987f6491b8a",
+      "team.js": "9eb8fa3cec476910f1046fd2578517e83d74d669d8f2408eca17296bfcca4c3f",
+      "team-profile.css": "82ae4475b1ee4b20fe35e3f90069e062fbf16985fa9ca360321074d234e46b1d"
+    }
+  }
 }
