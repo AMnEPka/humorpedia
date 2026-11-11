@@ -4,65 +4,73 @@
     {
       "width": 320,
       "theme": "light",
-      "columns": 1,
-      "newsShare": null,
-      "font": "Medeo"
+      "menuLinks": 0,
+      "newsRows": 10,
+      "articleColumns": 1,
+      "discoverColumns": 2
     },
     {
       "width": 320,
       "theme": "dark",
-      "columns": 1,
-      "newsShare": null,
-      "font": "Medeo"
+      "menuLinks": 0,
+      "newsRows": 10,
+      "articleColumns": 1,
+      "discoverColumns": 2
     },
     {
       "width": 390,
       "theme": "light",
-      "columns": 2,
-      "newsShare": null,
-      "font": "Medeo"
+      "menuLinks": 0,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 2
     },
     {
       "width": 390,
       "theme": "dark",
-      "columns": 2,
-      "newsShare": null,
-      "font": "Medeo"
+      "menuLinks": 0,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 2
     },
     {
       "width": 768,
       "theme": "light",
-      "columns": 2,
-      "newsShare": 0.4,
-      "font": "Medeo"
+      "menuLinks": 9,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 2
     },
     {
       "width": 768,
       "theme": "dark",
-      "columns": 2,
-      "newsShare": 0.4,
-      "font": "Medeo"
+      "menuLinks": 9,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 2
     },
     {
       "width": 1440,
       "theme": "light",
-      "columns": 2,
-      "newsShare": 0.4,
-      "font": "Medeo"
+      "menuLinks": 9,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 4
     },
     {
       "width": 1440,
       "theme": "dark",
-      "columns": 2,
-      "newsShare": 0.4,
-      "font": "Medeo"
+      "menuLinks": 9,
+      "newsRows": 10,
+      "articleColumns": 2,
+      "discoverColumns": 4
     }
   ],
   "interactions": [
-    "KVN disclosure and Escape focus",
+    "mobile menu and Escape focus",
     "sticky mobile search",
-    "poll answer to simulated results",
-    "poll archive dialog",
+    "poll card and simulated vote",
+    "poll archive link",
     "persistent theme"
   ],
   "errors": []

@@ -5,9 +5,9 @@ const systemTheme = matchMedia("(prefers-color-scheme: dark)");
 
 function setTheme(theme) {
   root.dataset.theme = theme;
-  const next = theme === "dark" ? "Светлая тема" : "Тёмная тема";
-  themeButton.textContent = next;
-  themeButton.setAttribute("aria-label", theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
+  const label = theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
 }
 
 let savedTheme;
@@ -37,6 +37,8 @@ document.addEventListener("keydown", event => {
 
 const voteForm = document.querySelector("#vote");
 const voteResult = document.querySelector("#vote-result");
+const pollDialog = document.querySelector("#poll-dialog");
+document.querySelector("#open-poll").addEventListener("click", () => pollDialog.showModal());
 const sampleVotes = [["КВН", 54], ["Стендап", 28], ["Комедийные шоу", 18]];
 voteForm.addEventListener("submit", event => {
   event.preventDefault();
