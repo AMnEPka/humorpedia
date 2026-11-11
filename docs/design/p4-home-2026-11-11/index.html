@@ -144,17 +144,18 @@
       </article>
       <article class="article-card poll-card" aria-labelledby="poll-title">
         <div class="article-text">
-          <span class="meta">Опрос</span>
-          <h3 id="poll-title">Что вы чаще смотрите?</h3>
-          <form id="vote">
-            <fieldset>
-              <legend class="visually-hidden">Выберите ответ</legend>
-              <label><input type="radio" name="answer" value="КВН" required>КВН</label>
-              <label><input type="radio" name="answer" value="Стендап">Стендап</label>
-              <label><input type="radio" name="answer" value="Комедийные шоу">Комедийные шоу</label>
-            </fieldset>
-            <button class="primary" type="submit">Проголосовать</button>
-          </form>
+          <div class="poll-heading">
+            <div><span class="meta">Опрос</span><h3 id="poll-title">Что вы чаще смотрите?</h3></div>
+            <button class="poll-undo" id="vote-undo" type="button" aria-label="Отменить голосование" title="Отменить голосование" hidden><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+          </div>
+          <fieldset id="vote">
+            <legend class="visually-hidden">Выберите ответ</legend>
+            <button class="poll-choice" type="button" value="КВН">КВН</button>
+            <button class="poll-choice" type="button" value="Стендап">Стендап</button>
+            <button class="poll-choice" type="button" value="Комедийные шоу">Комедийные шоу</button>
+            <button class="poll-choice" type="button" value="Импровизация">Импровизация</button>
+            <button class="poll-choice" type="button" value="Юмор в сети">Юмор в сети</button>
+          </fieldset>
           <div id="vote-result" hidden aria-live="polite"></div>
         </div>
       </article>

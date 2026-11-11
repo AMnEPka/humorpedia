@@ -83,22 +83,28 @@ document.addEventListener("keydown", event => {
   }
 });
 
-const voteForm = document.querySelector("#vote");
+const voteChoices = document.querySelector("#vote");
 const voteResult = document.querySelector("#vote-result");
-const sampleVotes = [["КВН", 54], ["Стендап", 28], ["Комедийные шоу", 18]];
-voteForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const answer = new FormData(voteForm).get("answer");
-  if (!answer) return;
+const voteUndo = document.querySelector("#vote-undo");
+const sampleVotes = [["КВН", 42], ["Стендап", 24], ["Комедийные шоу", 16], ["Импровизация", 10], ["Юмор в сети", 8]];
+const totalWithVote = sampleVotes.reduce((sum, [, votes]) => sum + votes, 1);
+let selectedChoice;
+
+voteChoices.addEventListener("click", event => {
+  const choice = event.target.closest(".poll-choice");
+  if (!choice) return;
+  selectedChoice = choice;
   const note = document.createElement("p");
   note.className = "meta";
-  note.textContent = "Пример результата после голосования";
-  voteResult.append(note);
-  for (const [label, percent] of sampleVotes) {
+  note.textContent = "Результаты";
+  voteResult.replaceChildren(note);
+  for (const [label, votes] of sampleVotes) {
+    const chosen = label === choice.value;
+    const percent = Math.round((votes + Number(chosen)) / totalWithVote * 100);
     const row = document.createElement("div");
-    row.className = label === answer ? "result-row chosen" : "result-row";
+    row.className = chosen ? "result-row chosen" : "result-row";
     const name = document.createElement("span");
-    name.textContent = label === answer ? label + " · ваш ответ" : label;
+    name.textContent = chosen ? label + " · ваш ответ" : label;
     const score = document.createElement("span");
     score.textContent = percent + "%";
     const track = document.createElement("span");
@@ -111,8 +117,17 @@ voteForm.addEventListener("submit", event => {
     row.append(name, score, track);
     voteResult.append(row);
   }
-  voteForm.hidden = true;
+  voteChoices.hidden = true;
   voteResult.hidden = false;
-  voteResult.tabIndex = -1;
-  voteResult.focus();
+  voteUndo.hidden = false;
+  voteUndo.focus();
+});
+
+voteUndo.addEventListener("click", () => {
+  voteChoices.hidden = false;
+  voteResult.hidden = true;
+  voteResult.replaceChildren();
+  voteUndo.hidden = true;
+  selectedChoice?.focus();
+  selectedChoice = undefined;
 });

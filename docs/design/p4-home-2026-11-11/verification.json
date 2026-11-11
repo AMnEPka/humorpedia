@@ -102,9 +102,23 @@
   "interactions": [
     "mobile menu and Escape focus",
     "sticky mobile search",
-    "inline simulated vote",
+    "five choices, immediate simulated vote and undo with keyboard focus",
     "quiz cover and public link",
     "persistent theme"
+  ],
+  "menuComparisons": [
+    {
+      "theme": "light",
+      "options": 3,
+      "linksPerOption": 9,
+      "selectable": true
+    },
+    {
+      "theme": "dark",
+      "options": 3,
+      "linksPerOption": 9,
+      "selectable": true
+    }
   ],
   "errors": []
 }
