@@ -579,6 +579,7 @@ const teamPages = {
   },
   "soyuz-zvezdy": {
     "title": "Союз",
+    "rating": { "average": 5.67, "count": 3 },
     "shortLabel": "Союз · Звёзды",
     "canonicalPath": "/shows/zvezdy-ntv/teams/soyuz",
     "context": "Команда шоу «Звёзды»",

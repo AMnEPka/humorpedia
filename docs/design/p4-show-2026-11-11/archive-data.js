@@ -1,6 +1,7 @@
 // Полная статистика и состав «Убойной лиги» из локального снимка.
 export const archiveShow = {
   "title": "Убойная лига",
+  "rating": { "average": 10, "count": 5 },
   "href": "https://humorpedia.ru/show/ubojnaya-liga.html",
   "cover": {
     "src": "images/ubojnaya-liga.jpg",

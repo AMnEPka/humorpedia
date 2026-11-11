@@ -58,6 +58,7 @@ function renderProfile() {
     facts.closest("section").after(website);
   }
 
+  window.personPreview.renderRatingSummary(document.querySelector(".person-rating-summary"), show.rating);
   window.personPreview.renderRatingChoices(document.querySelector(".person-scores"), document.querySelector(".person-rating-status"));
 }
 

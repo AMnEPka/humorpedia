@@ -185,17 +185,8 @@
   }
 
   function renderRating() {
-    const { average, count = 0 } = person.rating ?? {};
     const summary = document.querySelector(".person-rating-summary");
-    if (count > 0 && Number.isFinite(average)) {
-      const score = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 }).format(average);
-      const voteLabels = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
-      const voteLabel = voteLabels[new Intl.PluralRules("ru").select(count)];
-      summary.append(element("strong", `${score} из 10`), ` · ${count} ${voteLabel}`);
-    } else {
-      summary.textContent = "Пока нет оценок";
-    }
-    summary.hidden = false;
+    window.personPreview.renderRatingSummary(summary, person.rating);
 
     const scores = document.querySelector(".person-scores");
     const status = document.querySelector(".person-rating-status");

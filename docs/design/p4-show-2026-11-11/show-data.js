@@ -2,6 +2,7 @@
 export const showPages = {
   "zvezdy-ntv": {
     "title": "Звёзды на НТВ",
+    "rating": { "average": 9.86, "count": 7 },
     "href": "https://humorpedia.ru/zvezdy-ntv",
     "cover": {
       "src": "images/zvezdy-ntv.jpg",
@@ -84,6 +85,7 @@ export const showPages = {
   },
   "improv-teams": {
     "title": "Импровизация. Команды",
+    "rating": { "average": 8, "count": 7 },
     "href": "https://humorpedia.ru/improv-teams",
     "cover": {
       "src": "images/improv-teams.jpg",

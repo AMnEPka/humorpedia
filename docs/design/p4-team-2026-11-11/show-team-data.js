@@ -2,6 +2,7 @@
 Object.assign(teamPages, {
   "komanda-mechty-zvezdy": {
     "title": "Команда мечты",
+    "rating": { "average": 9.57, "count": 7 },
     "shortLabel": "Команда мечты · Звёзды",
     "canonicalPath": "/shows/zvezdy-ntv/teams/komanda-mechty",
     "context": "Команда шоу «Звёзды»",
@@ -181,6 +182,7 @@ Object.assign(teamPages, {
   },
   "derzkie-ik": {
     "title": "Дерзкие",
+    "rating": { "average": null, "count": 0 },
     "shortLabel": "Дерзкие · ИК",
     "canonicalPath": "/shows/improv-teams/teams/derzkie",
     "context": "Команда шоу «Импровизация. Команды»",
@@ -292,6 +294,7 @@ Object.assign(teamPages, {
   },
   "fantasticheskie-ik": {
     "title": "Фантастические",
+    "rating": { "average": null, "count": 0 },
     "shortLabel": "Фантастические · ИК",
     "canonicalPath": "/shows/improv-teams/teams/fantasticheskie",
     "context": "Команда шоу «Импровизация. Команды»",

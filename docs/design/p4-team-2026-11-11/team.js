@@ -347,6 +347,9 @@
   renderBreadcrumbs();
   renderTags();
   renderProfile();
+  if (team.rating) {
+    window.personPreview.renderRatingSummary(document.querySelector(".person-rating-summary"), team.rating);
+  }
   window.personPreview.renderRatingChoices(document.querySelector(".person-scores"), document.querySelector(".person-rating-status"));
   renderSections();
   renderExamples();

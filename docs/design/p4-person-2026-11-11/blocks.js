@@ -75,6 +75,21 @@
     observer.observe(section);
   }
 
+  function renderRatingSummary(summary, rating) {
+    const { average, count = 0 } = rating ?? {};
+    if (count > 0 && Number.isFinite(average)) {
+      const score = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 }).format(average);
+      const voteLabels = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
+      const voteLabel = voteLabels[new Intl.PluralRules("ru").select(count)];
+      const value = document.createElement("strong");
+      value.textContent = `${score} из 10`;
+      summary.replaceChildren(value, ` · ${count} ${voteLabel}`);
+    } else {
+      summary.textContent = "Пока нет оценок";
+    }
+    summary.hidden = false;
+  }
+
   function renderRatingChoices(scores, status) {
     for (let score = 1; score <= 10; score++) {
       const button = document.createElement("button");
@@ -104,5 +119,5 @@
     });
   }
 
-  window.personPreview = { createSocialLink, renderContent, revealTimeline, renderRatingChoices };
+  window.personPreview = { createSocialLink, renderContent, revealTimeline, renderRatingChoices, renderRatingSummary };
 })();
