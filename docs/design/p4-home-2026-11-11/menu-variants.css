@@ -2,19 +2,14 @@
 .comparison { display: grid; gap: 20px; padding-block: 19px 26px; }
 .comparison h2 { margin-bottom: 9px; }
 .menu-preview { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0 6px; }
-.menu-preview a {
+:where(.menu-preview) a {
   position: relative; display: inline-flex; align-items: center; min-height: 52px;
   padding-inline: 15px; font-size: 16px; font-weight: 690; line-height: 1.2;
   text-decoration: none; color: var(--heading); white-space: nowrap;
 }
-.menu-preview a:hover { background: var(--hover); }
-.menu-preview a[aria-current="page"] { font-weight: 750; }
-.menu-band { padding-inline: 7px; border-radius: 5px; background: #003f67; }
-[data-theme="dark"] .menu-band { background: #183e5b; border: 1px solid #425c70; }
-.menu-band a { color: #fff; }
-.menu-band a:hover, .menu-band a[aria-current="page"] { background: #ffffff13; }
-.menu-band a:focus-visible { outline-color: #ffb449; outline-offset: -4px; }
-.menu-band a[aria-current="page"]::after, .menu-groups a[aria-current="page"]::after {
+:where(.menu-preview) a:hover { background: var(--hover); }
+:where(.menu-preview) a[aria-current="page"] { font-weight: 750; }
+.menu-groups a[aria-current="page"]::after {
   content: ""; position: absolute; inset: auto 14px 0; height: 3px; background: var(--accent);
 }
 .menu-groups { padding-inline: 6px; background: var(--surface); border-block: 1px solid var(--line); }

@@ -42,6 +42,86 @@
       "discoverColumns": 2
     },
     {
+      "width": 680,
+      "theme": "light",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 680,
+      "theme": "dark",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 681,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 681,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 750,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 750,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 751,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
+      "width": 751,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2
+    },
+    {
       "width": 768,
       "theme": "light",
       "menuLinks": 9,
@@ -60,6 +140,26 @@
       "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 2
+    },
+    {
+      "width": 921,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 4
+    },
+    {
+      "width": 921,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 4
     },
     {
       "width": 1440,
@@ -100,6 +200,7 @@
     }
   ],
   "interactions": [
+    "approved blue desktop menu stays visible on scroll",
     "mobile menu and Escape focus",
     "sticky mobile search",
     "five choices, immediate simulated vote and undo with keyboard focus",
