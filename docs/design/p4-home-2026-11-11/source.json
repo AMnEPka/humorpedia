@@ -112,6 +112,13 @@
       "published_at": "2025-08-31T20:06:00+00:00"
     }
   ],
+  "show": {
+    "title": "Открытый микрофон",
+    "slug": "openmicrophone",
+    "source_cover": "/media/imported/images/shows/om.webp",
+    "cover": "../p4-photos-2026-11-10/sources/show-landscape.webp",
+    "public_url": "https://humorpedia.ru/shows/openmicrophone"
+  },
   "quiz": {
     "title": "Лига Городов",
     "slug": "liga-gorodov",

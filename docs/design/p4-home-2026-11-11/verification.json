@@ -9,7 +9,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 1,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 143,
+      "discoveryBottom": 2600.390625
     },
     {
       "width": 320,
@@ -19,7 +22,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 1,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 143,
+      "discoveryBottom": 2600.390625
     },
     {
       "width": 390,
@@ -29,7 +35,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 174,
+      "discoveryBottom": 2042.5625
     },
     {
       "width": 390,
@@ -39,7 +48,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 174,
+      "discoveryBottom": 2042.5625
     },
     {
       "width": 680,
@@ -49,7 +61,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 319,
+      "discoveryBottom": 2206.953125
     },
     {
       "width": 680,
@@ -59,7 +74,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": null,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 319,
+      "discoveryBottom": 2206.953125
     },
     {
       "width": 681,
@@ -69,7 +87,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 303.5,
+      "discoveryBottom": 1878.796875
     },
     {
       "width": 681,
@@ -79,7 +100,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 303.5,
+      "discoveryBottom": 1880.796875
     },
     {
       "width": 750,
@@ -89,7 +113,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338,
+      "discoveryBottom": 1826.265625
     },
     {
       "width": 750,
@@ -99,7 +126,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338,
+      "discoveryBottom": 1828.265625
     },
     {
       "width": 751,
@@ -109,7 +139,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338.5,
+      "discoveryBottom": 1805.921875
     },
     {
       "width": 751,
@@ -119,7 +152,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338.5,
+      "discoveryBottom": 1807.921875
     },
     {
       "width": 768,
@@ -129,7 +165,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 347,
+      "discoveryBottom": 1792.671875
     },
     {
       "width": 768,
@@ -139,7 +178,36 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 2
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 347,
+      "discoveryBottom": 1794.671875
+    },
+    {
+      "width": 920,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 423,
+      "discoveryBottom": 1656.375
+    },
+    {
+      "width": 920,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 423,
+      "discoveryBottom": 1658.375
     },
     {
       "width": 921,
@@ -149,7 +217,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 4
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 277,
+      "discoveryBottom": 1392.265625
     },
     {
       "width": 921,
@@ -159,7 +230,62 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 4
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 277,
+      "discoveryBottom": 1394.265625
+    },
+    {
+      "width": 1199,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 369.65625,
+      "discoveryBottom": 1384.1875
+    },
+    {
+      "width": 1199,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 369.65625,
+      "discoveryBottom": 1386.1875
+    },
+    {
+      "width": 1200,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 216.796875,
+      "discoveryBottom": 1100.125
+    },
+    {
+      "width": 1200,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 216.796875,
+      "discoveryBottom": 1102.125
     },
     {
       "width": 1440,
@@ -169,7 +295,10 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 4
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1115.46875
     },
     {
       "width": 1440,
@@ -179,7 +308,36 @@
       "newsLineOffset": 0,
       "newsBottomGap": 0,
       "articleColumns": 2,
-      "discoverColumns": 4
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1117.46875
+    },
+    {
+      "width": 1920,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1115.46875
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1117.46875
     }
   ],
   "headlineLengthCases": [
@@ -199,8 +357,15 @@
       "gap": 0
     }
   ],
+  "wideStress": {
+    "singleRow": true,
+    "allContentFits": true,
+    "resultRows": 5
+  },
   "interactions": [
-    "approved blue desktop menu stays visible on scroll",
+    "blue desktop menu links fill the band and remain visible on scroll",
+    "logo and search match in height on desktop",
+    "five discovery cards in one row at 1920px",
     "mobile menu and Escape focus",
     "sticky mobile search",
     "five choices, immediate simulated vote and undo with keyboard focus",
