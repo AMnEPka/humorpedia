@@ -1,0 +1,114 @@
+#season-page .person-cover { order: 0; }
+#season-page .person-toc a::before { display: none; }
+#season-page .team-tags:has(.season-extra-tag) .tag-toggle { display: block; }
+#season-page .team-tags:not(.is-expanded) .season-extra-tag { display: none; }
+
+.season-winner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding: 17px 20px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--table-winner);
+}
+
+.season-winner-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--heading);
+}
+
+#season-content .season-winner-label {
+  margin: 0 0 3px;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+#season-content .season-winner-label::before { display: none; }
+.season-winner-names { margin: 0; font-size: clamp(20px, 2.2vw, 27px); line-height: 1.18; font-weight: 700; color: var(--heading); }
+#season-content .season-winner-score { margin: 4px 0 0; font-size: 14px; color: var(--heading); }
+.season-final-link { justify-self: end; white-space: nowrap; }
+.season-section-date { margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
+
+#season-content :is(h2, .team-games-scroll):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.season-prose :is(ul, ol) { padding-inline-start: 1.45em; }
+.season-prose li + li { margin-top: 4px; }
+.season-prose > :is(p, ul, ol, div, .team-games-scroll) + :is(p, ul, ol, div, h3, h4, .team-games-scroll) { margin-top: 12px; }
+.season-prose > :is(h3, h4) { margin-bottom: 4px; color: var(--heading); }
+#season-content .team-show-table { max-width: none; }
+#season-content .team-show-table :is(td, th):first-child { text-align: start; }
+#season-content .team-show-table .is-winner > :first-child { box-shadow: inset 3px 0 0 var(--accent); }
+#season-content .season-kvn-table .is-winner th { box-shadow: none; }
+.season-table-hint { display: none; color: var(--muted); font-size: 13px; }
+.season-table-hint:has(+ .team-games-scroll[tabindex="0"]) { display: block; margin-bottom: 4px; }
+.season-game-detail > .season-table-hint + .team-games-scroll { margin-top: 0; }
+.season-kvn-table thead th:nth-child(n+3) { text-align: end; }
+.season-kvn-table tbody td:nth-child(n+3) { text-align: end; font-variant-numeric: tabular-nums; }
+.season-team-city { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 400; }
+
+.season-game { margin-top: 8px; border: 1px solid var(--line); border-radius: 6px; }
+.season-game summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 33px 8px 12px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--heading);
+  background: var(--surface);
+  border-radius: 5px;
+}
+
+.season-game summary::-webkit-details-marker { display: none; }
+.season-game summary::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 6px);
+  inset-inline-end: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.season-game summary:hover { background: var(--hover); }
+.season-game[open] summary { border-radius: 5px 5px 0 0; border-bottom: 1px solid var(--line); }
+.season-game[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.season-game-title { display: block; font-weight: 660; line-height: 1.28; }
+.season-game-date { display: block; margin-top: 3px; font-size: 13px; line-height: 1.2; color: var(--muted); }
+.season-game-result { display: flex; justify-content: end; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; max-width: 230px; }
+.season-game-leader { font-size: 13px; line-height: 1.25; color: var(--muted); text-align: end; }
+.season-game-score { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--line); background: var(--page); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.season-game-detail { min-width: 0; padding: 12px; }
+.season-game-detail > :not(:first-child) { margin-top: 10px; }
+
+@media (max-width: 900px) {
+  #season-page .person-cover img { max-width: min(100%, 250px); }
+}
+
+@media (max-width: 540px) {
+  .season-winner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 11px;
+    padding: 12px;
+    margin-bottom: 24px;
+  }
+  .season-winner-icon { width: 34px; height: 34px; }
+  .season-winner-icon svg { width: 18px; height: 18px; }
+  .season-final-link { grid-column: 2; justify-self: start; }
+  .season-game-result { max-width: min(32vw, 124px); }
+  .season-game-score { padding: 2px 5px; }
+}

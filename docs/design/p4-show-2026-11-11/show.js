@@ -8,6 +8,10 @@ const show = showId === archiveId ? (await import("./archive-data.js")).archiveS
 const content = document.querySelector("#show-content");
 const toc = document.querySelector(".person-toc");
 const site = "https://humorpedia.ru";
+const seasonPreviews = new Map([
+  [site + "/zvezdy-ntv/season2.html", "../p4-season-2026-11-11/?season=zvezdy-2"],
+  [site + "/improv-teams/season4.html", "../p4-season-2026-11-11/?season=improv-teams-4"],
+]);
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -103,6 +107,10 @@ function renderHtml(markup, title) {
   const container = element("div", undefined, "show-prose");
   // The local snapshot was reduced to content markup and safe links before export.
   container.innerHTML = markup;
+  for (const anchor of container.querySelectorAll("a[href]")) {
+    const preview = seasonPreviews.get(anchor.href);
+    if (preview) anchor.href = preview;
+  }
   const tables = [...container.querySelectorAll("table")];
   for (const table of tables) {
     let label = title;
@@ -121,7 +129,7 @@ function renderSeasons(seasons) {
   const list = element("ul", undefined, "show-seasons");
   for (const { title, href, winner, note } of seasons) {
     const item = element("li");
-    const target = link(undefined, href, "show-season-link");
+    const target = link(undefined, seasonPreviews.get(href) ?? href, "show-season-link");
     target.append(element("span", title, "show-season-title"));
     if (winner) target.append(element("span", `Победители — ${winner}`, "show-season-winner"));
     if (note) target.append(element("span", note, "show-season-winner"));
