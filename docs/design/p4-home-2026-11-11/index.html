@@ -26,7 +26,10 @@
     </nav>
     <form class="search" action="https://humorpedia.ru/search">
       <label class="visually-hidden" for="query">Поиск по humorpedia</label>
-      <input id="query" type="search" name="q" placeholder="Поиск по humorpedia" required minlength="2">
+      <div class="search-field">
+        <input id="query" type="search" name="q" placeholder="Поиск по humorpedia" required minlength="2">
+        <span class="search-example" aria-hidden="true" hidden></span>
+      </div>
       <button type="submit" aria-label="Найти"><img src="search-mark.svg" width="20" height="24" alt=""></button>
     </form>
     <div class="header-actions">

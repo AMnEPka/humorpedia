@@ -362,8 +362,43 @@
     "allContentFits": true,
     "resultRows": 5
   },
+  "searchChecks": [
+    {
+      "width": 1920,
+      "theme": "light",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    }
+  ],
   "interactions": [
-    "blue desktop menu links fill the band and remain visible on scroll",
+    "larger blue desktop menu links fill the band and remain visible on scroll",
+    "rotating search examples for people, KVN teams and shows",
     "logo and search match in height on desktop",
     "five discovery cards in one row at 1920px",
     "mobile menu and Escape focus",

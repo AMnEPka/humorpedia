@@ -20,6 +20,55 @@ themeButton.addEventListener("click", () => {
   try { localStorage.setItem("humorpedia-home-specimen-theme", next); } catch {}
 });
 
+const searchForm = document.querySelector(".search");
+const searchInput = document.querySelector("#query");
+const searchExample = document.querySelector(".search-example");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const exampleGroups = [
+  ["Карим Курмангалиев", "Екатерина Моргунова", "Дмитрий Пермяков"],
+  ["Регион-13", "ЛУНа", "Городъ Пятигорскъ"],
+  ["Открытый микрофон", "Чувство юмора", "Теория"],
+];
+const exampleDelay = 3600;
+let exampleGroup = Math.floor(Math.random() * exampleGroups.length);
+let exampleTimer;
+
+function canShowSearchExample() {
+  return !document.hidden && !reducedMotion.matches && !searchForm.matches(":focus-within") && !searchInput.value;
+}
+
+function rotateSearchExample() {
+  if (!canShowSearchExample()) {
+    resetSearchExample();
+    return;
+  }
+
+  const examples = exampleGroups[exampleGroup];
+  const example = examples[Math.floor(Math.random() * examples.length)];
+  exampleGroup = (exampleGroup + 1) % exampleGroups.length;
+  const outgoing = document.createElement("span");
+  const incoming = document.createElement("span");
+  outgoing.textContent = searchExample.lastElementChild?.textContent ?? searchInput.placeholder;
+  incoming.textContent = `Например, ${example}`;
+  searchExample.replaceChildren(outgoing, incoming);
+  searchExample.hidden = false;
+  exampleTimer = setTimeout(rotateSearchExample, exampleDelay);
+}
+
+function resetSearchExample() {
+  clearTimeout(exampleTimer);
+  searchExample.hidden = true;
+  searchExample.replaceChildren();
+  if (canShowSearchExample()) exampleTimer = setTimeout(rotateSearchExample, exampleDelay);
+}
+
+searchForm.addEventListener("focusin", resetSearchExample);
+searchForm.addEventListener("focusout", () => queueMicrotask(resetSearchExample));
+searchInput.addEventListener("input", resetSearchExample);
+document.addEventListener("visibilitychange", resetSearchExample);
+reducedMotion.addEventListener("change", resetSearchExample);
+resetSearchExample();
+
 const editorial = document.querySelector(".editorial");
 const articleGrid = editorial.querySelector(".article-grid");
 const newsList = editorial.querySelector(".news-list");
