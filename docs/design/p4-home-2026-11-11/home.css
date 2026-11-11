@@ -121,6 +121,14 @@ details { position: relative; }
 .article-grid .article-card:nth-child(4) .article-cover { object-position: center 14%; }
 .article-text { display: block; padding: 12px 13px 13px; }
 .article-text p { font-size: 14px; line-height: 1.43; color: var(--text); margin-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (min-width: 681px) {
+  .editorial :is(.news, .articles) { display: flex; flex-direction: column; }
+  .editorial :is(.news-list, .article-grid) { flex: 1 0 auto; }
+  .news-list { display: flex; flex-direction: column; }
+  .news-list li { display: flex; flex: 1 0 auto; }
+  .news-list a { width: 100%; align-content: center; }
+  .editorial.is-measuring :is(.news-list, .news-list li, .article-grid) { flex: none; }
+}
 .discover { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .discover-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 .discover .article-text { padding: 8px 11px 10px; }

@@ -6,6 +6,7 @@
       "theme": "light",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsBottomGap": null,
       "articleColumns": 1,
       "discoverColumns": 2
     },
@@ -14,6 +15,7 @@
       "theme": "dark",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsBottomGap": null,
       "articleColumns": 1,
       "discoverColumns": 2
     },
@@ -22,6 +24,7 @@
       "theme": "light",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsBottomGap": null,
       "articleColumns": 2,
       "discoverColumns": 2
     },
@@ -30,6 +33,7 @@
       "theme": "dark",
       "menuLinks": 0,
       "newsRows": 10,
+      "newsBottomGap": null,
       "articleColumns": 2,
       "discoverColumns": 2
     },
@@ -38,6 +42,7 @@
       "theme": "light",
       "menuLinks": 9,
       "newsRows": 10,
+      "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 2
     },
@@ -46,6 +51,7 @@
       "theme": "dark",
       "menuLinks": 9,
       "newsRows": 10,
+      "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 2
     },
@@ -53,7 +59,8 @@
       "width": 1440,
       "theme": "light",
       "menuLinks": 9,
-      "newsRows": 10,
+      "newsRows": 12,
+      "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 4
     },
@@ -61,9 +68,27 @@
       "width": 1440,
       "theme": "dark",
       "menuLinks": 9,
-      "newsRows": 10,
+      "newsRows": 12,
+      "newsBottomGap": 0,
       "articleColumns": 2,
       "discoverColumns": 4
+    }
+  ],
+  "headlineLengthCases": [
+    {
+      "count": 12,
+      "repetitions": 0,
+      "gap": 0
+    },
+    {
+      "count": 11,
+      "repetitions": 1,
+      "gap": 0
+    },
+    {
+      "count": 10,
+      "repetitions": 3,
+      "gap": 0
     }
   ],
   "interactions": [

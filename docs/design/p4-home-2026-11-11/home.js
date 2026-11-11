@@ -20,6 +20,54 @@ themeButton.addEventListener("click", () => {
   try { localStorage.setItem("humorpedia-home-specimen-theme", next); } catch {}
 });
 
+const editorial = document.querySelector(".editorial");
+const articleGrid = editorial.querySelector(".article-grid");
+const newsList = editorial.querySelector(".news-list");
+const newsRows = [...newsList.children];
+const desktopColumns = matchMedia("(min-width: 681px)");
+const minimumNews = 10;
+const maximumNews = 12;
+
+function showNews(count) {
+  newsRows.forEach((row, index) => { row.hidden = index >= count; });
+}
+
+function fitNews() {
+  if (!desktopColumns.matches) {
+    showNews(minimumNews);
+    return;
+  }
+
+  editorial.classList.add("is-measuring");
+  showNews(maximumNews);
+  const listBorders = getComputedStyle(newsList);
+  const available = articleGrid.getBoundingClientRect().bottom - newsList.getBoundingClientRect().top
+    - parseFloat(listBorders.borderTopWidth) - parseFloat(listBorders.borderBottomWidth);
+  let used = 0;
+  let count = 0;
+  for (const row of newsRows.slice(0, maximumNews)) {
+    used += row.getBoundingClientRect().height;
+    if (used > available + 0.5) break;
+    count += 1;
+  }
+  showNews(Math.max(minimumNews, count));
+  editorial.classList.remove("is-measuring");
+}
+
+let fitFrame = 0;
+function scheduleNewsFit() {
+  if (fitFrame) return;
+  fitFrame = requestAnimationFrame(() => {
+    fitFrame = 0;
+    fitNews();
+  });
+}
+
+fitNews();
+document.fonts.ready.then(scheduleNewsFit);
+desktopColumns.addEventListener("change", scheduleNewsFit);
+new ResizeObserver(scheduleNewsFit).observe(articleGrid);
+
 const disclosures = [...document.querySelectorAll("details")];
 document.addEventListener("click", event => {
   for (const disclosure of disclosures) {
