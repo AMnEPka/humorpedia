@@ -94,17 +94,15 @@
 .quiz-option:nth-child(odd) { background: var(--table-stripe); }
 .quiz-option:first-child { border-radius: 5px 5px 0 0; }
 .quiz-option:last-child { border-radius: 0 0 5px 5px; }
-label.quiz-option { cursor: pointer; }
-label.quiz-option:hover { background: var(--hover); }
-label.quiz-option:has(input:checked) { background: var(--table-winner); box-shadow: inset 3px 0 var(--accent); }
-label.quiz-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.quiz-option input {
-  flex: none;
-  width: 19px;
-  height: 19px;
-  margin: 0;
-  accent-color: var(--accent);
+.quiz-answer {
+  width: 100%;
+  border: 0;
+  background: var(--page);
+  text-align: start;
 }
+.quiz-answer:enabled:hover { background: var(--hover); }
+.quiz-answer:focus-visible { outline-offset: -2px; }
+.quiz-answer:disabled { opacity: 1; cursor: default; }
 .quiz-question-actions { margin-top: 16px; }
 .quiz-question-actions button { min-width: 126px; }
 
@@ -174,14 +172,16 @@ label.quiz-option:has(input:focus-visible) { outline: 2px solid var(--focus); ou
 .quiz-outcome { flex: none; font-size: 13px; font-weight: 720; }
 .quiz-review-detail { padding: 0 10px 10px; }
 .quiz-review-options .quiz-option { min-height: 38px; font-size: 15px; gap: 8px; }
-.quiz-review-options small { margin-inline-start: auto; text-align: end; font-size: 12px; }
-.quiz-review-icon { min-width: 15px; text-align: center; font-weight: 700; }
+.quiz-option small { margin-inline-start: auto; text-align: end; font-size: 12px; }
+.quiz-option-icon { flex: none; min-width: 15px; text-align: center; font-weight: 700; }
 [data-outcome="correct"] { color: var(--quiz-correct); }
 [data-outcome="wrong"] { color: var(--quiz-wrong); }
 .quiz-option[data-outcome="correct"], .quiz-explanation[data-outcome="correct"] { background: var(--quiz-correct-bg); }
 .quiz-option[data-outcome="wrong"], .quiz-explanation[data-outcome="wrong"] { background: var(--quiz-wrong-bg); }
 .quiz-option[data-outcome], .quiz-explanation { box-shadow: inset 3px 0 currentColor; }
 .quiz-explanation { margin-top: 8px; padding: 8px 10px; border-radius: 4px; font-size: 14px; }
+.quiz-explanation:empty { margin: 0; padding: 0; }
+.quiz-explanation strong { display: block; }
 
 @media (max-width: 720px) {
   .quiz-page { max-width: 580px; padding-top: 13px; }

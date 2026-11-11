@@ -38,6 +38,18 @@ function display(panel, heading, focus) {
   }
 }
 
+function renderOptionContent(row, text) {
+  const icon = element("span", "○", "quiz-option-icon");
+  icon.setAttribute("aria-hidden", "true");
+  row.append(icon, element("span", text));
+}
+
+function markOption(row, outcome, label) {
+  row.dataset.outcome = outcome;
+  row.firstElementChild.textContent = outcome === "correct" ? "✓" : "×";
+  row.append(element("small", label));
+}
+
 function renderStart(focus = false) {
   const panel = element("section", undefined, "quiz-start");
   const intro = element("div", undefined, "quiz-intro");
@@ -82,37 +94,46 @@ function renderQuestion(index, focus = false) {
 
   const questionTitle = element("h2", question.text, "quiz-question-title");
   questionTitle.id = "question-title";
-  const form = element("form");
-  const group = element("fieldset", undefined, "quiz-options");
+  const group = element("div", undefined, "quiz-options");
+  group.setAttribute("role", "group");
   group.setAttribute("aria-labelledby", questionTitle.id);
   for (const [number, text] of question.options.entries()) {
-    const label = element("label", undefined, "quiz-option");
-    const radio = element("input");
-    radio.type = "radio";
-    radio.name = "answer";
-    radio.value = number;
-    label.append(radio, element("span", text));
-    group.append(label);
+    const option = button(undefined, "quiz-option quiz-answer");
+    option.value = number;
+    renderOptionContent(option, text);
+    group.append(option);
   }
 
-  const submit = button(last ? "Показать результат" : "Далее", "quiz-button quiz-primary");
-  submit.type = "submit";
-  submit.disabled = true;
+  const feedback = element("p", undefined, "quiz-explanation");
+  feedback.setAttribute("role", "status");
+  const next = button(last ? "Показать результат" : "Далее", "quiz-button quiz-primary");
+  next.disabled = true;
   const actions = element("div", undefined, "quiz-question-actions");
-  actions.append(submit);
-  form.append(group, actions);
-  form.addEventListener("change", () => { submit.disabled = false; });
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const selected = new FormData(form).get("answer");
-    if (selected === null) return;
-    answers.push(Number(selected));
+  actions.append(next);
+  group.addEventListener("click", event => {
+    const choice = event.target.closest(".quiz-answer");
+    if (!choice || answers[index] !== undefined) return;
+    const selected = Number(choice.value);
+    answers[index] = selected;
+    const correct = selected === question.correct;
+    markOption(group.children[question.correct], "correct", correct ? "Ваш ответ" : "Правильный ответ");
+    if (!correct) markOption(choice, "wrong", "Ваш ответ");
+    for (const option of group.children) option.disabled = true;
+    feedback.dataset.outcome = correct ? "correct" : "wrong";
+    feedback.append(element("strong", correct ? "Верно!" : "Неверно"));
+    const explanation = correct ? question.success : question.error;
+    if (explanation) feedback.append(element("span", explanation));
+    next.disabled = false;
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: "nearest" });
+  });
+  next.addEventListener("click", () => {
     if (last) renderResults(true);
     else renderQuestion(index + 1, true);
   });
   const counter = element("p", "Вопрос " + (index + 1) + " из " + questionCount, "quiz-counter");
   counter.setAttribute("aria-hidden", "true");
-  panel.append(title, counter, progress, questionTitle, form);
+  panel.append(title, counter, progress, questionTitle, group, feedback, actions);
   display(panel, questionTitle, focus);
 }
 
@@ -165,17 +186,11 @@ function renderReview() {
     const options = element("ul", undefined, "quiz-options quiz-review-options");
     for (const [number, option] of question.options.entries()) {
       const row = element("li", undefined, "quiz-option");
-      const icon = element("span", "○", "quiz-review-icon");
-      icon.setAttribute("aria-hidden", "true");
-      row.append(icon, element("span", option));
+      renderOptionContent(row, option);
       if (number === question.correct) {
-        row.dataset.outcome = "correct";
-        icon.textContent = "✓";
-        row.append(element("small", correct ? "Ваш ответ · верно" : "Правильный ответ"));
+        markOption(row, "correct", correct ? "Ваш ответ · верно" : "Правильный ответ");
       } else if (number === answer) {
-        row.dataset.outcome = "wrong";
-        icon.textContent = "×";
-        row.append(element("small", "Ваш ответ · неверно"));
+        markOption(row, "wrong", "Ваш ответ · неверно");
       }
       options.append(row);
     }
