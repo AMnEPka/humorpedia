@@ -153,10 +153,6 @@ const teamPages = {
         "title": "Высшая лига"
       }
     ],
-    "rating": {
-      "average": 7.5,
-      "count": 2
-    },
     "publicUrl": "https://humorpedia.ru/kvn/team/region-13.html",
     "games": [
       {
@@ -318,7 +314,8 @@ const teamPages = {
       {
         "name": "Азамат Мусагалиев",
         "role": "капитан",
-        "href": "https://humorpedia.ru/people/azamat-musagaliev.html"
+        "href": "https://humorpedia.ru/people/azamat-musagaliev.html",
+        "photo": "images/azamat-musagaliev.jpg"
       },
       {
         "name": "Денис Дорохов",
@@ -422,10 +419,6 @@ const teamPages = {
         "title": "Телепроекты"
       }
     ],
-    "rating": {
-      "average": 9.22,
-      "count": 18
-    },
     "publicUrl": "https://humorpedia.ru/kvn/team/kamyzyaki.html",
     "games": [
       {
@@ -653,23 +646,28 @@ const teamPages = {
       {
         "name": "Александр Ревва",
         "role": "звезда",
-        "href": "https://humorpedia.ru/people/alexander-revva.html"
+        "href": "https://humorpedia.ru/people/alexander-revva.html",
+        "photo": "images/alexander-revva.jpg"
       },
       {
         "name": "Айдар Гараев",
-        "href": "https://humorpedia.ru/people/ajdar-garaev.html"
+        "href": "https://humorpedia.ru/people/ajdar-garaev.html",
+        "photo": "images/ajdar-garaev.jpg"
       },
       {
         "name": "Елена Гущина",
-        "href": "https://humorpedia.ru/people/elena-gushhina.html"
+        "href": "https://humorpedia.ru/people/elena-gushhina.html",
+        "photo": "images/elena-gushhina.png"
       },
       {
         "name": "Артём Муратов",
-        "href": "https://humorpedia.ru/people/artem-muratov.html"
+        "href": "https://humorpedia.ru/people/artem-muratov.html",
+        "photo": "images/artem-muratov.jpg"
       },
       {
         "name": "Александр Алымов",
-        "href": "https://humorpedia.ru/people/alexander-alumov.html"
+        "href": "https://humorpedia.ru/people/alexander-alumov.html",
+        "photo": "images/alexander-alumov.jpg"
       },
       {
         "name": "Кирилл Коковкин",
@@ -678,7 +676,8 @@ const teamPages = {
       },
       {
         "name": "Виктор Щетков",
-        "href": "https://humorpedia.ru/people/viktor-shhetkov.html"
+        "href": "https://humorpedia.ru/people/viktor-shhetkov.html",
+        "photo": "images/viktor-shhetkov.jpg"
       }
     ],
     "results": [
@@ -690,10 +689,6 @@ const teamPages = {
       }
     ],
     "timeline": [],
-    "rating": {
-      "average": 5.67,
-      "count": 3
-    },
     "publicUrl": "https://humorpedia.ru/zvezdy-ntv/team/soyuz.html"
   }
 };

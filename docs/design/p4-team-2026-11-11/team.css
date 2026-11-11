@@ -266,8 +266,6 @@
 }
 .team-timeline :is(time, .timeline-year) { color: var(--heading); font-weight: 690; font-variant-numeric: tabular-nums; }
 
-.team-rating-summary { margin-top: 25px; color: var(--muted); font-size: 15px; }
-.team-rating-summary strong { color: var(--heading); }
 .team-footer .team-examples {
   justify-content: flex-start;
   gap: 0 18px;

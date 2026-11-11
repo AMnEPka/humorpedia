@@ -767,5 +767,36 @@
       "team.js": "9eb8fa3cec476910f1046fd2578517e83d74d669d8f2408eca17296bfcca4c3f",
       "team-profile.css": "82ae4475b1ee4b20fe35e3f90069e062fbf16985fa9ca360321074d234e46b1d"
     }
+  },
+  "ratingsAndRoster": {
+    "sourceHead": "3360adb",
+    "checkedAt": "2026-11-11T12:05:24.244Z",
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "teamCases": 24,
+    "personRatingCases": 8,
+    "linkedMemberPhotos": {
+      "region-13": 0,
+      "kamyzyaki": 5,
+      "soyuz-zvezdy": 7
+    },
+    "tocTransitions": 72,
+    "errors": [],
+    "sha256": {
+      "p4-person-2026-11-11/blocks.js": "3460ddcd785b20e8ecad19db49bfb78d86cf0459cd8edf8d872ddff3a0c3d41c",
+      "p4-person-2026-11-11/person.js": "543e74ab5c98508094dfa4bd0a5dd77999204f897a92e112b046a403ae82eb11",
+      "p4-team-2026-11-11/index.html": "f29067e10be2b25219b2e04c8d2101636d1c4fbdd729c88141e2f6ed8db2e493",
+      "p4-team-2026-11-11/team-data.js": "a48857d0726c195a9be30bc60655b9cd833810b4d13aaa8aaf91932ada8273a6",
+      "p4-team-2026-11-11/team.css": "806491df8b3870d95d7cb2354ecfa5e493c301e00e4ae62f65e6002b89d1f449",
+      "p4-team-2026-11-11/team.js": "dee8c88abd2d1189df112c152cd8b92f6a2696127ba36d0a35ddf3fe6a17545a"
+    }
   }
 }

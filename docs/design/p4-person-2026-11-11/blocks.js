@@ -75,5 +75,34 @@
     observer.observe(section);
   }
 
-  window.personPreview = { createSocialLink, renderContent, revealTimeline };
+  function renderRatingChoices(scores, status) {
+    for (let score = 1; score <= 10; score++) {
+      const button = document.createElement("button");
+      const art = document.createElement("span");
+      const number = document.createElement("span");
+      button.className = "person-score";
+      button.type = "button";
+      button.setAttribute("aria-label", `Оценить на ${score} из 10`);
+      button.setAttribute("aria-pressed", "false");
+      art.className = "score-art";
+      art.dataset.score = score;
+      art.setAttribute("aria-hidden", "true");
+      number.className = "profile-score-number";
+      number.textContent = score;
+      number.setAttribute("aria-hidden", "true");
+      button.append(art, number);
+      scores.append(button);
+    }
+    scores.addEventListener("click", event => {
+      const choice = event.target.closest(".person-score");
+      if (!choice) return;
+      const previous = scores.querySelector('[aria-pressed="true"]');
+      if (choice === previous) return;
+      previous?.setAttribute("aria-pressed", "false");
+      choice.setAttribute("aria-pressed", "true");
+      status.textContent = previous ? "Оценка изменена в макете" : "Оценка сохранена в макете";
+    });
+  }
+
+  window.personPreview = { createSocialLink, renderContent, revealTimeline, renderRatingChoices };
 })();

@@ -199,28 +199,7 @@
 
     const scores = document.querySelector(".person-scores");
     const status = document.querySelector(".person-rating-status");
-    for (let score = 1; score <= 10; score++) {
-      const button = element("button", undefined, "person-score");
-      const art = element("span", undefined, "score-art");
-      const number = element("span", String(score), "profile-score-number");
-      button.type = "button";
-      button.setAttribute("aria-label", `Оценить на ${score} из 10`);
-      button.setAttribute("aria-pressed", "false");
-      art.dataset.score = score;
-      art.setAttribute("aria-hidden", "true");
-      number.setAttribute("aria-hidden", "true");
-      button.append(art, number);
-      scores.append(button);
-    }
-    scores.addEventListener("click", event => {
-      const choice = event.target.closest(".person-score");
-      if (!choice) return;
-      const previous = scores.querySelector('[aria-pressed="true"]');
-      if (choice === previous) return;
-      previous?.setAttribute("aria-pressed", "false");
-      choice.setAttribute("aria-pressed", "true");
-      status.textContent = previous ? "Оценка изменена в макете" : "Оценка сохранена в макете";
-    });
+    window.personPreview.renderRatingChoices(scores, status);
   }
 
   function renderRelated() {

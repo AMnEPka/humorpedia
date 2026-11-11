@@ -263,17 +263,6 @@
     window.personPreview.revealTimeline(content.querySelector("#timeline"));
   }
 
-  function renderRating() {
-    if (!team.rating) return;
-    const { average, count } = team.rating;
-    const score = new Intl.NumberFormat("ru", { maximumFractionDigits: 2 }).format(average);
-    const voteLabels = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
-    const voteLabel = voteLabels[new Intl.PluralRules("ru").select(count)];
-    const rating = element("p", undefined, "team-rating-summary");
-    rating.append("Оценка читателей ", element("strong", `${score} из 10`), ` · ${count} ${voteLabel}`);
-    content.append(rating);
-  }
-
   function renderExamples() {
     const examples = document.querySelector(".team-examples");
     examples.append(element("span", "Макеты команд"));
@@ -423,8 +412,8 @@
   renderBreadcrumbs();
   renderTags();
   renderProfile();
+  window.personPreview.renderRatingChoices(document.querySelector(".person-scores"), document.querySelector(".person-rating-status"));
   renderSections();
-  renderRating();
   renderExamples();
   setupShare();
   setupToc();
