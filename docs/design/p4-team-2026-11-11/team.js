@@ -46,11 +46,10 @@
       item.append(tagLink);
       tagsList.append(item);
     }
-    const extraCount = team.tags.length - 3;
-    if (extraCount <= 0) return;
+    if (team.tags.length <= 3) return;
 
     const item = element("li", undefined, "tag-toggle");
-    const toggle = element("button", undefined, "tag-control");
+    const toggle = element("button", undefined, "tag-disclosure");
     toggle.type = "button";
     const label = element("span");
     toggle.append(label);
@@ -60,8 +59,7 @@
     function setExpanded(expanded) {
       tagsList.classList.toggle("is-expanded", expanded);
       toggle.setAttribute("aria-expanded", expanded);
-      toggle.setAttribute("aria-label", expanded ? "Свернуть список тегов" : `Показать остальные теги (${extraCount})`);
-      label.textContent = expanded ? "Свернуть" : `… +${extraCount}`;
+      label.textContent = expanded ? "Свернуть теги" : "Все теги";
     }
     setExpanded(false);
     toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") !== "true"));

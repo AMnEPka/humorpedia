@@ -75,11 +75,10 @@ function renderTags() {
     item.append(tagLink);
     tags.append(item);
   }
-  const extra = show.tags.length - 3;
-  if (extra <= 0) return;
+  if (show.tags.length <= 3) return;
 
   const item = element("li", undefined, "tag-toggle");
-  const toggle = element("button", undefined, "tag-control");
+  const toggle = element("button", undefined, "tag-disclosure");
   toggle.type = "button";
   const label = element("span");
   toggle.append(label);
@@ -88,8 +87,7 @@ function renderTags() {
   function setExpanded(expanded) {
     tags.classList.toggle("is-expanded", expanded);
     toggle.setAttribute("aria-expanded", expanded);
-    toggle.setAttribute("aria-label", expanded ? "Свернуть список тегов" : `Показать остальные теги (${extra})`);
-    label.textContent = expanded ? "Свернуть" : `… +${extra}`;
+    label.textContent = expanded ? "Свернуть теги" : "Все теги";
   }
   setExpanded(false);
   toggle.addEventListener("click", () => setExpanded(toggle.getAttribute("aria-expanded") !== "true"));

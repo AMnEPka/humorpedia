@@ -70,7 +70,7 @@ function renderTags() {
   if (season.tags.length <= 3) return;
 
   const item = element("li", undefined, "tag-toggle");
-  const toggle = element("button", undefined, "tag-control");
+  const toggle = element("button", undefined, "tag-disclosure");
   toggle.type = "button";
   const label = element("span");
   toggle.append(label);

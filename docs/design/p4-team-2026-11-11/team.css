@@ -83,6 +83,44 @@
 .tag-control:hover span { background: var(--hover); }
 .team-tags .tag-toggle { display: none; }
 
+.tag-disclosure {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 20px;
+}
+
+.tag-disclosure span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.tag-disclosure span::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.tag-disclosure[aria-expanded="true"] span::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.tag-disclosure:hover span { background: var(--hover); }
+
 .team-title {
   display: flex;
   flex-wrap: wrap;
