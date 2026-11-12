@@ -9,10 +9,10 @@ import { sharePage } from '../utils/share';
 const SCORES = Array.from({ length: 10 }, (_, index) => index + 1);
 const scoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
 
-export function TeamTags({ tags }) {
+export function TeamTags({ tags, label = 'Теги команды' }) {
   const [expanded, setExpanded] = useState(false);
   if (!tags?.length) return null;
-  return <ul className="hp-team-tags" data-expanded={expanded} aria-label="Теги команды">
+  return <ul className="hp-team-tags" data-expanded={expanded} aria-label={label}>
     {tags.slice(0, 3).map(tag => <li key={tag}><TeamTag tag={tag} /></li>)}
     {tags.length > 3 && <li className="hp-team-tag-toggle">
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
@@ -28,11 +28,13 @@ function TeamTag({ tag }) {
 }
 
 export function TeamPortrait({ team }) {
-  const source = teamLogoUrl(team);
-  const fallback = placeholderImageUrl(team);
+  return <ProfilePortrait source={teamLogoUrl(team)} fallback={placeholderImageUrl(team)} alt={team.title} />;
+}
+
+export function ProfilePortrait({ source, fallback, alt }) {
   const [image, setImage] = useState({ source, portrait: false });
   return <figure className="hp-team-portrait" data-portrait={image.portrait}>
-    <img src={image.source} alt={team.title}
+    <img src={image.source} alt={alt}
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
         setImage(previous => ({ ...previous, portrait: naturalWidth < naturalHeight * 0.9 }));
       }}
@@ -42,7 +44,7 @@ export function TeamPortrait({ team }) {
   </figure>;
 }
 
-export function TeamTitle({ title, id = 'team-title' }) {
+export function TeamTitle({ title, id = 'team-title', marker }) {
   const [message, setMessage] = useState('');
   const share = async () => {
     setMessage('');
@@ -50,7 +52,7 @@ export function TeamTitle({ title, id = 'team-title' }) {
     catch { setMessage('Не удалось скопировать ссылку'); }
   };
   return <div className="hp-team-title">
-    <h1 id={id}>{title}</h1>
+    <h1 id={id}>{title}{marker}</h1>
     <button type="button" onClick={share} aria-label="Поделиться" title="Поделиться">
       <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
     </button>
@@ -124,8 +126,7 @@ export function TeamMemberList({ members }) {
   </ul>;
 }
 
-export function TeamTimeline({ modules }) {
-  const timeline = useRef(null);
+export function useTimelineEntrance(timeline) {
   useEffect(() => {
     const element = timeline.current;
     if (!element || !window.IntersectionObserver || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -136,7 +137,12 @@ export function TeamTimeline({ modules }) {
     }, { rootMargin: '0px 0px -24px 0px' });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [timeline]);
+}
+
+export function TeamTimeline({ modules }) {
+  const timeline = useRef(null);
+  useTimelineEntrance(timeline);
 
   return <div id="timeline" ref={timeline} className="hp-team-timeline" tabIndex={-1}>
     {modules.map(({ id, events }) => <ol key={id} id={`p4-team-timeline-${id}`} tabIndex={-1}>

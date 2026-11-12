@@ -1,23 +1,16 @@
 import { personTocItems } from './personTocItems';
 
-test('person navigation follows the actual modules and inserted relation blocks in DOM order', () => {
+test('contents list populated timeline events with their original module and event indexes', () => {
   const modules = [
-    { type: 'gallery', data: {} }, // Does not produce a TOC item, but occupies a module index.
+    { type: 'gallery' },
     { type: 'text_block', data: { title: 'Биография' } },
-    { type: 'timeline', data: { title: 'Хронология' } },
-    { type: 'text', data: { title: 'Дополнение' } },
+    { type: 'timeline', data: { content_html: '<p>История</p>' } },
+    { type: 'timeline', data: { events: [null, { year: '2020' }, { title: 'Выступление' }] } },
+    { type: 'timeline', data: { events: [{ description: 'Подробности' }] } },
   ];
-  const items = personTocItems(modules, {
-    career: { teams: [{ team: { name: 'Команда КВН' } }], roles: [{ role: 'jury' }] },
-    appearances: [{ id: 'show' }], insertIndex: 2,
-  });
-  expect(items.map(item => item.id)).toEqual([
-    'section-1', 'section-career-teams', 'section-career-roles', 'section-shows', 'timeline-2', 'text-3',
+  expect(personTocItems(modules)).toEqual([
+    { id: 'timeline-3-event-1', title: '2020' },
+    { id: 'timeline-3-event-2', title: 'Выступление' },
+    { id: 'timeline-4-event-0', title: 'Событие 1' },
   ]);
-});
-
-test('without a timeline, relations follow all content and empty relation blocks produce no links', () => {
-  const modules = [{ type: 'text_block', data: { title: 'Биография' } }];
-  expect(personTocItems(modules, { career: { teams: [{ team: { show_id: 'show' } }], roles: [] }, insertIndex: 1 }).map(item => item.id)).toEqual(['section-0']);
-  expect(personTocItems(modules, { appearances: [{ id: 'show' }], insertIndex: 1 }).map(item => item.id)).toEqual(['section-0', 'section-shows']);
 });

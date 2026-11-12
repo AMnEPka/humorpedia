@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function TeamProfileToc({ items, article, page, seasonsLoaded }) {
+const INITIAL_FRAGMENT_TIMEOUT_MS = 5000;
+const MANUAL_NAVIGATION_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+const TOC_SCROLL_STATE = 'hpPersonTocScrollY';
+
+export default function TeamProfileToc({ items, article, page, seasonsLoaded, layoutReady = seasonsLoaded, manageFragmentScroll = false }) {
   const nav = useRef(null);
   const list = useRef(null);
   const anchorPosition = useRef(null);
@@ -31,8 +35,13 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
       if (frame === undefined) frame = window.requestAnimationFrame(sync);
     };
     const followHash = () => {
-      followedHash.current = goToTarget(window.location.hash, article.current, setActiveId, anchorPosition)
-        ? window.location.hash : '';
+      const { hash } = window.location;
+      const scrollY = manageFragmentScroll && !hash ? window.history.state?.[TOC_SCROLL_STATE] : undefined;
+      if (Number.isFinite(scrollY)) {
+        anchorPosition.current = null;
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+      }
+      followedHash.current = goToTarget(hash, article.current, setActiveId, anchorPosition) ? hash : '';
       schedule();
     };
     const measure = () => {
@@ -40,7 +49,7 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
       schedule();
     };
     measure();
-    if (window.location.hash && window.location.hash !== followedHash.current) followHash();
+    if (!manageFragmentScroll && window.location.hash && window.location.hash !== followedHash.current) followHash();
     window.addEventListener('hashchange', followHash);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', measure);
@@ -54,7 +63,46 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', measure);
     };
-  }, [ids, article, page, seasonsLoaded]);
+  }, [ids, article, page, layoutReady, manageFragmentScroll]);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!manageFragmentScroll || !hash || hash === followedHash.current) return undefined;
+    let frame;
+    let positioned = false;
+    let stopped = false;
+    const align = () => {
+      frame = undefined;
+      if (window.location.hash !== hash) return;
+      positioned = goToTarget(hash, article.current, setActiveId, anchorPosition, { focus: !positioned }) || positioned;
+    };
+    const schedule = () => {
+      if (!stopped && frame === undefined) frame = window.requestAnimationFrame(align);
+    };
+    // The first hash can arrive before profile media and related sections establish their sizes.
+    const observer = window.ResizeObserver ? new window.ResizeObserver(schedule) : null;
+    observer?.observe(page.current);
+    observer?.observe(article.current);
+    if (nav.current) observer?.observe(nav.current);
+    page.current.querySelectorAll('.hp-team-dossier, .hp-person-actions').forEach(element => observer?.observe(element));
+    const header = page.current.closest('.hp-p4')?.querySelector('.hp-p4-header');
+    if (header) observer?.observe(header);
+    const timer = window.setTimeout(finish, INITIAL_FRAGMENT_TIMEOUT_MS);
+    function finish() {
+      stopped = true;
+      if (positioned && window.location.hash === hash) followedHash.current = hash;
+      observer?.disconnect();
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener('hashchange', finish);
+      MANUAL_NAVIGATION_EVENTS.forEach(event => window.removeEventListener(event, finish, true));
+    }
+    window.addEventListener('hashchange', finish);
+    MANUAL_NAVIGATION_EVENTS.forEach(event => window.addEventListener(event, finish, { capture: true, passive: true }));
+    document.fonts?.ready.then(schedule);
+    schedule();
+    return finish;
+  }, [article, page, manageFragmentScroll]);
 
   useEffect(() => {
     const links = list.current;
@@ -89,30 +137,51 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
         onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           const { hash } = event.currentTarget;
-          if (!goToTarget(hash, article.current, setActiveId, anchorPosition)) return;
-          event.preventDefault();
-          if (hash !== window.location.hash) window.history.pushState(window.history.state, '', hash);
-          followedHash.current = hash;
+          goToTarget(hash, article.current, setActiveId, anchorPosition, { beforeNavigation: () => {
+            event.preventDefault();
+            if (hash !== window.location.hash) pushFragment(hash, manageFragmentScroll);
+            followedHash.current = hash;
+          } });
         }}>{Icon && <Icon size={18} aria-hidden="true" />}{title}</a>
     </li>)}</ul>
   </nav>;
 }
 
-function goToTarget(hash, article, setActiveId, anchorPosition) {
+function pushFragment(hash, preserveScroll) {
+  const { history, location } = window;
+  if (!preserveScroll || location.hash) {
+    history.pushState(history.state, '', hash);
+    return;
+  }
+  // The global scroll manager uses manual restoration. Keep the position on the entry we're leaving.
+  const state = { ...history.state };
+  delete state[TOC_SCROLL_STATE];
+  history.replaceState({ ...state, [TOC_SCROLL_STATE]: window.scrollY }, '');
+  history.pushState(state, '', hash);
+}
+
+function goToTarget(hash, article, setActiveId, anchorPosition, { beforeNavigation, focus = true } = {}) {
   if (!hash) return false;
   let id;
   try { id = decodeURIComponent(hash.slice(1)); }
   catch { return false; }
   const target = document.getElementById(id);
   if (!target || !article?.contains(target)) return false;
-  const section = target.closest('[data-team-section]');
-  setActiveId(section?.id || '');
-  const heading = target === section || target.matches('.hp-team-anchor') ? section?.querySelector('h2') : target;
-  if (heading) {
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView?.({ block: 'start' });
+  beforeNavigation?.();
+  const isEvent = target.hasAttribute('data-toc-event');
+  const section = target.closest('[data-team-section], [data-person-section]');
+  setActiveId(isEvent ? target.id : section?.id || '');
+  const isSectionAnchor = target === section || target.matches('.hp-team-anchor');
+  const heading = isEvent ? target.querySelector('h3') :
+    isSectionAnchor ? section?.querySelector('h2:not(.sr-only)') : null;
+  const focusTarget = heading || (isSectionAnchor ? section : target) || target;
+  const scrollTarget = isEvent ? target :
+    isSectionAnchor && section?.hasAttribute('data-person-section') ? section : focusTarget;
+  if (focus) {
+    focusTarget.tabIndex = -1;
+    focusTarget.focus({ preventScroll: true });
   }
+  scrollTarget.scrollIntoView?.({ block: 'start' });
   anchorPosition.current = window.scrollY;
   return true;
 }

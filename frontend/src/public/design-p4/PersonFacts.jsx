@@ -41,12 +41,13 @@ function factIcon(label) {
 
 export default function PersonFacts({ person, pilot = false }) {
   const entries = personFactEntries(person);
-  if (pilot) return <section className="hp-p4-person-facts order-6" aria-label="Биографические данные">
+  if (pilot && !entries.length) return null;
+  if (pilot) return <section className="hp-team-facts" aria-label="Биографические данные">
     <h2>Биографические данные</h2>
     <dl>{entries.map(({ label, value }) => {
       const Icon = factIcon(label);
-      return <div className="hp-p4-person-fact" key={label}>
-        <dt><Icon size={21} aria-hidden="true" /><span>{label}</span></dt>
+      return <div key={label}>
+        <dt><Icon size={16} strokeWidth={1.7} aria-hidden="true" /><span>{label}</span></dt>
         <dd dangerouslySetInnerHTML={{ __html: value }} />
       </div>;
     })}</dl>

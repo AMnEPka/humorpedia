@@ -93,44 +93,15 @@
 .hp-p4 .hp-p4-catalog-team:hover h2 { text-decoration: underline; text-decoration-color: var(--hp-brand); }
 .hp-p4 .hp-p4-catalog-media { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 5 / 6; background: transparent; }
 .hp-p4 .hp-p4-catalog-media img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: .35rem; }
-.hp-p4 .hp-p4-person-grid { display: block; }
-.hp-p4 .hp-p4-person-side { display: contents; }
 .hp-p4 .hp-p4-team-grid, .hp-p4 .hp-p4-season-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 0 30px; }
 .hp-p4 .hp-p4-season-grid { grid-template-areas: 'profile champion' 'profile main'; grid-template-rows: auto 1fr; }
 .hp-p4 .hp-p4-season-grid > .hp-p4-champion { grid-area: champion; }
 .hp-p4 .hp-p4-season-profile { grid-area: profile; min-width: 0; }
 .hp-p4 .hp-p4-season-main { grid-area: main; min-width: 0; }
 .hp-p4 .hp-p4-team-side, .hp-p4 .hp-p4-team-main { grid-column: auto; }
-.hp-p4 .hp-p4-person-profile { border: 0; background: none; }
-.hp-p4 .hp-p4-person-profile > div { padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 32px; align-items: start; }
-.hp-p4 .hp-p4-person-profile > div > * { order: initial; grid-column: 1; }
-.hp-p4 .hp-p4-person-profile > div > :first-child.relative { grid-column: 2; grid-row: 1 / span 6; }
-.hp-p4 .hp-p4-person-profile .hp-p4-person-intro { display: block; background: none; padding: 0; margin-bottom: 20px; }
-.hp-p4 .hp-p4-person-profile .hp-p4-person-intro p { font-size: 1.05rem; line-height: 1.65; }
-.hp-p4 .hp-p4-person-profile .hp-p4-person-intro > div { display: none; }
-.hp-p4 .hp-p4-person-profile > div > h1 { font-size: clamp(1.9rem, 3vw, 2.65rem); }
-.hp-p4 .hp-p4-person-profile > div > .rounded-xl.order-6 { border: 0; }
-.hp-p4 .hp-p4-person-profile > div > .rounded-xl.order-6 > div:first-child { display: none; }
-.hp-p4 .hp-p4-person-profile > div > .rounded-xl.order-6 > div:last-child { padding: 0; }
-.hp-p4 .hp-p4-person-profile > div > button { width: fit-content; margin-bottom: 8px; }
-.hp-p4 .hp-p4-person-profile > div > span:empty { display: none; }
-.hp-p4 .hp-p4-person-profile > div > .flex.gap-3 { margin-bottom: 8px; }
-.hp-p4 .hp-p4-person-main { margin-top: 28px; }
-.hp-p4 .hp-p4-person-tags { margin: -8px 0 24px; }
-.hp-p4 .hp-p4-person-supplement-anchor:empty, .hp-p4 .hp-p4-rail-supplement-slot:empty { display: none; }
+.hp-p4 .hp-p4-rail-supplement-slot:empty { display: none; }
 .hp-p4 .hp-p4-rail-supplement-slot { margin-top: 16px; }
-.hp-p4 .hp-p4-person-socials { align-items: center; }
-.hp-p4 .hp-p4-person-facts { margin-top: 16px; min-width: 0; width: 100%; }
-.hp-p4 .hp-p4-person-facts h2 { display: flex; align-items: center; gap: 16px; font-size: 1.2rem; font-weight: 750; margin-bottom: 16px; }
-.hp-p4 .hp-p4-person-facts h2::before { content: ''; width: 40px; height: 3px; flex: 0 0 auto; background: var(--hp-brand); }
-.hp-p4 .hp-p4-person-facts dl { margin: 0; border-top: 1px solid var(--hp-border); }
-.hp-p4 .hp-p4-person-fact { display: grid; grid-template-columns: minmax(140px, .8fr) minmax(0, 1.65fr); gap: 16px; align-items: start; padding: 13px 12px; border-bottom: 1px solid var(--hp-border); }
-.hp-p4 .hp-p4-person-fact:nth-child(even) { background: var(--hp-fact-stripe); }
-.hp-p4 .hp-p4-person-fact dt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; color: var(--hp-muted); font-size: .9rem; }
-.hp-p4 .hp-p4-person-fact dt svg { color: var(--hp-text); margin-top: 1px; }
-.hp-p4 .hp-p4-person-fact dd { margin: 0; min-width: 0; font-size: 1.05rem; font-weight: 650; line-height: 1.4; color: var(--hp-text); overflow-wrap: anywhere; }
-.hp-p4 .hp-p4-person-fact a { color: var(--hp-link); text-decoration: underline; }
-.hp-p4 .hp-p4-person-side > .rounded-xl, .hp-p4 .hp-p4-team-side > .rounded-xl { margin: 20px 0; }
+.hp-p4 .hp-p4-team-side > .rounded-xl { margin: 20px 0; }
 .hp-p4 main .hp-p4-team-summary { padding: 0 0 18px; border-bottom: 1px solid var(--hp-border); border-radius: 0; background: none; margin-bottom: 22px; }
 .hp-p4 .hp-p4-team-summary > div { display: block; }
 .hp-p4 .hp-p4-team-summary .text-center { text-align: left; }
@@ -184,8 +155,8 @@
 .hp-p4 .hp-p4-team-summary h1 { color: var(--hp-text); }
 .hp-p4 .hp-p4-team-summary .text-blue-100 { color: var(--hp-muted); }
 .hp-p4 .hp-p4-team-side > .rounded-xl { max-width: 100%; }
-.hp-p4 .hp-p4-person-main > .rounded-xl, .hp-p4 .hp-p4-team-main > .rounded-xl { border: 0; border-top: 1px solid var(--hp-border); border-radius: 0; box-shadow: none; }
-.hp-p4 .hp-p4-person-main > .rounded-xl > div, .hp-p4 .hp-p4-team-main > .rounded-xl > div { padding-left: 0; padding-right: 0; }
+.hp-p4 .hp-p4-team-main > .rounded-xl { border: 0; border-top: 1px solid var(--hp-border); border-radius: 0; box-shadow: none; }
+.hp-p4 .hp-p4-team-main > .rounded-xl > div { padding-left: 0; padding-right: 0; }
 .hp-p4 .hp-p4-season-heading { gap: 16px; }
 .hp-p4 .hp-p4-season-heading > div.text-center { min-width: 0; }
 .hp-p4 .hp-p4-season-heading h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
@@ -274,7 +245,6 @@
   .hp-p4 .hp-p4-toc-wrap--supplemented .hp-p4-toc { position: static; min-height: 0; max-height: var(--hp-toc-available-height); }
   .hp-p4 .hp-p4-toc-wrap--supplemented.hp-p4-toc-wrap--flow { position: static; }
   .hp-p4 .hp-p4-rail-supplement-slot { margin-top: 0; padding: 16px 0 12px; border-top: 1px solid var(--hp-border); }
-  .hp-p4 .hp-p4-rail-supplement-slot .hp-p4-person-socials { justify-content: center; }
   .hp-p4 .hp-p4-rail-supplement-slot .hp-p4-rating { display: block; margin: 16px 0 0; }
   .hp-p4 .hp-p4-rail-supplement-slot .hp-p4-rating > div:first-child { margin: 0 12px 8px; }
   .hp-p4 .hp-p4-rail-supplement-slot .hp-p4-rating > div:last-child { display: block; }
@@ -286,11 +256,6 @@
   .hp-p4 .hp-p4-rail-supplement-slot .hp-p4-rating [role='alert'] { color: #ffb1aa; }
 }
 @media (max-width: 639px) {
-  .hp-p4 .hp-p4-person-facts h2 { font-size: 1.1rem; gap: 10px; }
-  .hp-p4 .hp-p4-person-facts h2::before { width: 28px; }
-  .hp-p4 .hp-p4-person-fact { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; padding: 12px 8px; }
-  .hp-p4 .hp-p4-person-fact dt { grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: .85rem; overflow-wrap: anywhere; }
-  .hp-p4 .hp-p4-person-fact dd { font-size: 1rem; }
   .hp-p4 .hp-p4-rating { display: block; }
   .hp-p4 .hp-p4-rating > div:first-child { margin-bottom: 8px; }
   .hp-p4 .hp-p4-rating > div:last-child { display: block; }
@@ -310,10 +275,6 @@
   .hp-p4 .hp-p4-home-cover { aspect-ratio: 3 / 2; }
   .hp-p4 .hp-p4-news-list li:nth-child(n + 11) { display: none; }
   .hp-p4 .hp-p4-news-list a { padding: 8px; }
-  .hp-p4 .hp-p4-person-profile > div { display: flex; flex-direction: column; }
-  .hp-p4 .hp-p4-person-profile > div > :first-child.relative { width: min(260px, 100%); }
-  .hp-p4 .hp-p4-person-profile > div > h1 { order: -2; }
-  .hp-p4 .hp-p4-person-profile .hp-p4-person-intro { order: -1; }
   .hp-p4 .hp-p4-toc-items { grid-template-columns: 1fr; }
   .hp-p4 .hp-p4-season-heading { gap: 8px; flex-wrap: wrap; }
   .hp-p4 .hp-p4-season-heading > div.text-center { order: -1; width: 100%; margin-bottom: 8px; }

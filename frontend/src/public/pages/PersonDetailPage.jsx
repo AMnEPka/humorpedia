@@ -1,7 +1,7 @@
 import { isHtmlPilotEnabled, useHtmlPilotReady, beginPage, isHtmlPilotResultCurrent } from '../utils/htmlPilot';
 import { Fragment, useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
-import { Calendar, MapPin, Share2, ArrowLeft, List, Trophy } from 'lucide-react';
+import { Share2, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,9 +21,9 @@ import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { sharePage } from '../utils/share';
-import { useDesignPilot, usePageToc } from '../design-p4/DesignPilot';
-import { personTocItems } from '../design-p4/personTocItems';
-import PersonSupplement from '../design-p4/PersonSupplement';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { personTimelineEvents, personTocItems } from '../design-p4/personTocItems';
+import PersonProfilePage, { PersonSection, PersonTimeline } from '../design-p4/PersonProfilePage';
 import PersonSocialLinks from '../components/PersonSocialLinks';
 import PersonFacts from '../design-p4/PersonFacts';
 
@@ -90,6 +90,7 @@ function TableOfContents({ modules, mode = 'auto', contentType = 'person' }) {
 
 const EMPTY_PREVIEW_RELATIONS = [];
 const APPEARANCE_LABELS = { participant: 'Участник', finalist: 'Финалист', winner: 'Победитель' };
+const isTextModule = ({ type }) => type === 'text' || type === 'text_block';
 
 export default function PersonDetailPage({ preview = false, previewDocument = null, previewRelations = EMPTY_PREVIEW_RELATIONS } = {}) {
   const { enabled: publicPilot } = useDesignPilot();
@@ -181,8 +182,7 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
 
   const timelineModuleIndex = contentModules.findIndex(module => module.type === 'timeline');
   const careerInsertIndex = timelineModuleIndex === -1 ? contentModules.length : timelineModuleIndex;
-  const designToc = useMemo(() => personTocItems(contentModules, { career, appearances, insertIndex: careerInsertIndex }), [contentModules, career, appearances, careerInsertIndex]);
-  usePageToc(designToc, { disabled: preview || loading || pilotWaiting || !!error });
+  const designToc = useMemo(() => designPilot ? personTocItems(contentModules) : [], [contentModules, designPilot]);
 
   if (loading || pilotWaiting) return <PageLoading />;
 
@@ -197,7 +197,48 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
     );
   }
 
-  const hasSocialLinks = sidebarModules.some(module => module.type === 'social_links') && Object.keys(person.social_links || {}).length > 0;
+  const showModule = type => sidebarModules.some(module => module.type === type);
+  const hasSocialLinks = showModule('social_links') && Object.keys(person.social_links || {}).length > 0;
+  const hasFacts = showModule('facts_table') && Object.keys(person.facts || {}).length > 0;
+  const personId = person._id || person.id;
+  const contentId = personId || person.slug;
+  const leadIndex = designPilot ? contentModules.findIndex(isTextModule) : -1;
+  const biographyIndex = designPilot ? contentModules.findIndex(module => isTextModule(module) && /^биография$/i.test(module.data?.title?.trim() || '')) : -1;
+  const familyIndex = designPilot ? contentModules.findIndex(module => isTextModule(module) && /^личная жизнь$/i.test(module.data?.title?.trim() || '')) : -1;
+  const leadIsUntitled = leadIndex >= 0 && !contentModules[leadIndex].data?.title;
+  const getSectionAlias = index => {
+    if (index === biographyIndex || (biographyIndex === -1 && index === leadIndex && leadIsUntitled)) return 'biography';
+    if (index === familyIndex) return 'personal-life';
+    if (index === timelineModuleIndex) return 'timeline';
+    return undefined;
+  };
+  const renderModule = (module, index) => <Fragment key={module.id || index}>
+    <ModuleRenderer module={module} index={index} personId={personId} profile={designPilot}
+      alias={designPilot ? getSectionAlias(index) : undefined} />
+    {!preview && index === 0 && <RelatedNews entityType="person" entityId={contentId} />}
+  </Fragment>;
+  const emptyArticleNews = !preview && contentModules.length === 0 && <RelatedNews entityType="person" entityId={contentId} />;
+  const articleContent = <>
+    {contentModules.slice(0, careerInsertIndex).map(renderModule)}
+    <PersonCareer personSlug={person.slug || person._id} career={career} />
+    <ShowAppearances personId={personId} appearances={appearances} />
+    {contentModules.slice(careerInsertIndex).map((module, index) => renderModule(module, careerInsertIndex + index))}
+    <ForeignAgentNotice visible={person.foreign_agent_notice} />
+    {!preview && <RelatedArticles contentType="person" contentId={contentId}
+      className={designPilot ? 'hp-person-related' : undefined} compact={designPilot} />}
+  </>;
+
+  if (designPilot) {
+    const fallbackLead = leadIndex === -1 && (person.seo?.meta_description || person.bio?.occupation?.join(', '));
+    return <PersonProfilePage key={person.slug || personId} person={person} showPhoto={showModule('poster_photo')}
+      showFacts={hasFacts} showTags={showModule('tags_cloud')} hasSocialLinks={hasSocialLinks} tocItems={designToc}
+      relationsLoaded={`${career !== null}:${appearances.length}`}>
+      {fallbackLead && <PersonSection id="biography" title="Биография" hiddenTitle><p>{fallbackLead}</p></PersonSection>}
+      {emptyArticleNews}
+      {articleContent}
+    </PersonProfilePage>;
+  }
+
   const personTags = <>
           {sidebarModules.find(m => m.type === 'tags_cloud') && person.tags?.length > 0 && (
             <div role="group" aria-label="Теги" className="flex flex-wrap gap-2 hp-p4-person-tags">
@@ -225,8 +266,6 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
         </ol>
       </nav>
 
-      {designPilot && personTags}
-
       <div className="grid lg:grid-cols-3 gap-8 hp-p4-person-grid">
         {/* Sidebar - динамический рендер системных модулей */}
         <div className="lg:col-span-1 space-y-6 min-w-0 hp-p4-person-side">
@@ -234,7 +273,7 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
           <Card className="hp-p4-person-profile">
             <CardContent className="p-6 flex flex-col">
               {/* Poster Photo Module */}
-              {sidebarModules.find(m => m.type === 'poster_photo') && (
+              {showModule('poster_photo') && (
                 <FittedImage
                   src={personPhotoUrl(person)}
                   fallbackKey={person}
@@ -272,7 +311,7 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
               </div>
               
               {/* Social links */}
-              {!designPilot && hasSocialLinks && <PersonSocialLinks links={person.social_links} />}
+              {hasSocialLinks && <PersonSocialLinks links={person.social_links} />}
 
               {/* Share */}
               {!preview && <Button variant="outline" className="w-full mb-4 order-5" onClick={async () => {
@@ -284,17 +323,11 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
               {!preview && <span role="status" className="block text-sm text-gray-600 order-5">{shareMessage}</span>}
 
               {/* Facts Table Module */}
-              {sidebarModules.find(m => m.type === 'facts_table') && person.facts && Object.keys(person.facts).length > 0 && (
-                <PersonFacts person={person} pilot={designPilot} />
-              )}
+              {hasFacts && <PersonFacts person={person} />}
             </CardContent>
           </Card>
 
-          {designPilot && <PersonSupplement>
-            {hasSocialLinks && <PersonSocialLinks links={person.social_links} className="hp-p4-person-socials flex flex-wrap gap-1.5" />}
-            <RatingCard entityType="person" entityId={person._id || person.id} className="hp-p4-rating" />
-          </PersonSupplement>}
-          {!preview && !designPilot && <RatingCard entityType="person" entityId={person._id || person.id} className="hp-p4-rating" />}
+          {!preview && <RatingCard entityType="person" entityId={personId} className="hp-p4-rating" />}
 
           {/* Table of Contents */}
           <TableOfContents modules={contentModules} contentType="person" />
@@ -302,39 +335,9 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
 
         {/* Main content - динамический рендер контентных модулей */}
         <div className="lg:col-span-2 space-y-6 min-w-0 hp-p4-person-main">
-          {!preview && contentModules.length === 0 && <RelatedNews entityType="person" entityId={person._id || person.id || person.slug} />}
-
-          {/* Tags Cloud Module */}
-          {!designPilot && personTags}
-
-          {/* Content Modules */}
-          {contentModules.slice(0, careerInsertIndex).map((module, i) => (
-            <Fragment key={module.id || i}>
-              <ModuleRenderer module={module} index={i} personId={person._id || person.id} />
-              {!preview && i === 0 && <RelatedNews entityType="person" entityId={person._id || person.id || person.slug} />}
-            </Fragment>
-          ))}
-
-          {/* Команды КВН из составов и роли в турнирах */}
-          <PersonCareer personSlug={person.slug || person._id} career={career} />
-          <ShowAppearances personId={person._id || person.id} appearances={appearances} />
-
-          {contentModules.slice(careerInsertIndex).map((module, i) => {
-            const moduleIndex = careerInsertIndex + i;
-            return (
-              <Fragment key={module.id || moduleIndex}>
-                <ModuleRenderer
-                  module={module}
-                  index={moduleIndex}
-                  personId={person._id || person.id}
-                />
-                {!preview && moduleIndex === 0 && <RelatedNews entityType="person" entityId={person._id || person.id || person.slug} />}
-              </Fragment>
-            );
-          })}
-
-          <ForeignAgentNotice visible={person.foreign_agent_notice} />
-          {!preview && <RelatedArticles contentType="person" contentId={person._id || person.id || person.slug} />}
+          {emptyArticleNews}
+          {personTags}
+          {articleContent}
         </div>
       </div>
     </div>
@@ -342,7 +345,7 @@ export default function PersonDetailPage({ preview = false, previewDocument = nu
 }
 
 // Module renderer component
-export function ModuleRenderer({ module, index, personId }) {
+export function ModuleRenderer({ module, index, personId, profile = false, alias }) {
   const normalizeRichText = (value) => {
     if (typeof value !== 'string') return value || '';
     let v = value;
@@ -371,6 +374,24 @@ export function ModuleRenderer({ module, index, personId }) {
     // Detect both real tags and leftovers like <a> or </p>
     return typeof v === 'string' && /<\s*\/?\s*[a-zA-Z][^>]*>/.test(v);
   };
+
+  if (profile && (isTextModule(module) || module.type === 'timeline')) {
+    const { title, content, content_html: contentHtml, period } = module.data || {};
+    const richText = (text, html) => html || hasHtmlTags(text)
+      ? <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: html || normalizeRichText(text) }} />
+      : text && <p className="whitespace-pre-line">{normalizeRichText(text)}</p>;
+    if (module.type === 'timeline') {
+      const events = personTimelineEvents(module, index).map(event => ({ ...event, description: richText(event.description) }));
+      return <PersonTimeline id={`timeline-${index}`} alias={alias} title={title || 'Хронология'} period={period} events={events}>
+        {richText(content, contentHtml)}
+      </PersonTimeline>;
+    }
+    const isBiography = alias === 'biography';
+    const id = module.type === 'text_block' ? `section-${index}` : `text-${index}`;
+    return <PersonSection id={id} alias={alias} title={title || (isBiography ? 'Биография' : undefined)} hiddenTitle={isBiography}>
+      {richText(content, contentHtml)}
+    </PersonSection>;
+  }
 
   switch (module.type) {
     case 'timeline':
