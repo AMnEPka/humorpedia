@@ -62,6 +62,7 @@ test('П4 выводит счёт чемпиона из финала и оста
   const navigation = html.match(/<nav[^>]*aria-label="Соседние сезоны"[^>]*>.*?<\/nav>/u)?.[0];
   expect(navigation).toContain('href="/kvn/vl-kvn/vl-2025"');
   expect(navigation).toContain('href="/kvn/vl-kvn/vl-2027"');
-  expect(html.indexOf(navigation)).toBeLessThan(html.indexOf('<h1'));
+  expect(html.indexOf(navigation)).toBeGreaterThan(html.indexOf('id="p4-season-winners"'));
+  expect(html.indexOf(navigation)).toBeLessThan(html.indexOf('id="season-stage-1"'));
   expect(html).not.toContain('id="p4-season-about"');
 });

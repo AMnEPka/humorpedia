@@ -144,7 +144,6 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
       <li aria-current="page">{year ? `Сезон ${year}` : title}</li>
     </ol></nav>
     <PilotTags tags={season.tags} />
-    <SeasonNeighbors previous={previous} next={next} />
     <div className="hp-team-profile-body">
       <div className="hp-team-sidebar">
         <header className="hp-team-dossier" id="p4-season-overview">
@@ -156,6 +155,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
       </div>
       <article className="hp-team-article" ref={article} aria-labelledby="season-title">
         <SeasonWinners winners={winners} final={final} teamNames={teamNames} />
+        <SeasonNeighbors previous={previous} next={next} />
         {(overview || editors) && <SeasonSection id="p4-season-about" title="О сезоне">
           {overview && <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(overview) }} />}
           {editors && <p>Редакторы: {editors}</p>}
