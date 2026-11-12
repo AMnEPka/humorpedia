@@ -10,10 +10,13 @@ import FittedImage from '@/components/FittedImage';
 import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
 import CatalogFilters from '../components/CatalogFilters';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PilotCatalogSearch } from '../design-p4/PilotSearch';
 
 const sortOptions = [{ value: 'popular', label: 'По популярности' }];
 
 export default function PeopleListPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const [people, setPeople] = useState([]);
   const [total, setTotal] = useState(0);
@@ -25,7 +28,7 @@ export default function PeopleListPage() {
   const query = searchParams.get('q') || '';
   const letter = searchParams.get('letter') || '';
   const city = searchParams.get('city') || '';
-  const role = searchParams.get('role') || '';
+  const role = designPilot ? '' : searchParams.get('role') || '';
   const team = searchParams.get('team') || '';
   const show = searchParams.get('show') || '';
   const sort = searchParams.get('sort') || '';
@@ -72,13 +75,22 @@ export default function PeopleListPage() {
 
   const totalPages = Math.ceil(total / limit);
 
-  const handleSearch = (event) => {
-    event.preventDefault();
+  const applySearch = value => {
     const params = new URLSearchParams(searchParams);
-    if (search.trim()) params.set('q', search.trim());
+    if (value) params.set('q', value);
     else params.delete('q');
     params.set('page', '1');
     setSearchParams(params);
+  };
+
+  const handleSearch = event => {
+    event.preventDefault();
+    applySearch(search.trim());
+  };
+
+  const updateSearch = value => {
+    setSearch(value);
+    if (!value && query) applySearch('');
   };
 
   const handleLetterClick = (nextLetter) => {
@@ -107,6 +119,9 @@ export default function PeopleListPage() {
         onSearch={handleSearch}
         placeholder="Поиск человека..."
         searchId="people-search"
+        searchControl={designPilot ? <PilotCatalogSearch id="people-search" query={search}
+          onChange={updateSearch} onSubmit={handleSearch} placeholder="Поиск по имени человека"
+          clearLabel="Очистить поиск по людям" submitLabel="Найти человека" /> : undefined}
       >
         <AlphabetFilter
           selectedLetter={letter}
@@ -118,7 +133,7 @@ export default function PeopleListPage() {
       <CatalogFilters key={searchParams.toString()} searchParams={searchParams} setSearchParams={setSearchParams}
         fields={[
           { name: 'city', label: 'Город', options: filterOptions.cities || [] },
-          { name: 'role', label: 'Роль / деятельность', options: filterOptions.roles || [] },
+          ...(!designPilot ? [{ name: 'role', label: 'Роль / деятельность', options: filterOptions.roles || [] }] : []),
           { name: 'team', label: 'Команда', type: 'text', placeholder: 'Название команды' },
           { name: 'show', label: 'Шоу', options: filterOptions.shows || [] },
           { name: 'sort', label: 'Порядок', defaultLabel: 'По алфавиту', options: sortOptions },

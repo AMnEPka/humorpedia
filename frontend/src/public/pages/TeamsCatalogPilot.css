@@ -26,10 +26,6 @@
   letter-spacing: -.015em;
 }
 
-.hp-p4 .hp-p4-teams-search {
-  width: min(290px, 35vw);
-}
-
 .hp-p4 .hp-p4-teams-heading .hp-p4-projects {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -108,7 +104,7 @@
   .hp-p4 .hp-p4-body:has(.hp-p4-catalog) { padding-block-start: 15px; }
   .hp-p4 .hp-p4-catalog nav[aria-label='Хлебные крошки'] { margin-bottom: 11px; }
   .hp-p4 .hp-p4-catalog .hp-p4-teams-heading { gap: 10px; }
-  .hp-p4 .hp-p4-teams-search { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .hp-p4 .hp-p4-teams-heading .hp-p4-catalog-search { grid-column: 1 / -1; grid-row: 2; }
   .hp-p4 .hp-p4-teams-heading .hp-p4-projects { grid-row: 3; }
   .hp-p4 .hp-p4-teams-filter-toggle { grid-column: 2; grid-row: 1; }
   .hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {

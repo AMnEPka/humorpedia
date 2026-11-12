@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { Building2, CircleAlert, Clapperboard, FileText, Loader2, Newspaper, PanelsTopLeft, Search, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { teamUrl } from '@/utils/teams';
 import './PilotSearch.css';
 
@@ -40,6 +42,19 @@ export function PilotSearchActions({ query, onClear, clearLabel, submitLabel }) 
       <img src="/design-p4/search-mark.svg" alt="" width="21" height="24" />
     </button>
   </>;
+}
+
+export function PilotCatalogSearch({ id, query, onChange, onSubmit, placeholder, clearLabel, submitLabel }) {
+  const input = useRef(null);
+
+  return <form className="hp-p4-search-form hp-p4-catalog-search" onSubmit={onSubmit} role="search">
+    <Input ref={input} id={id} type="search" aria-label={placeholder} placeholder={placeholder}
+      value={query} onChange={event => onChange(event.target.value)} />
+    <PilotSearchActions query={query} clearLabel={clearLabel} submitLabel={submitLabel} onClear={() => {
+      onChange('');
+      input.current?.focus();
+    }} />
+  </form>;
 }
 
 export function PilotSearchPending() {

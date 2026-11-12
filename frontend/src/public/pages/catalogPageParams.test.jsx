@@ -54,6 +54,23 @@ test('people deep link sends structured filters to the API', async () => {
   }));
 });
 
+test('the P4 people catalog uses the shared search and ignores the role filter', async () => {
+  publicApi.getPeople.mockResolvedValue({ data: { ...emptyList.data, filters: {
+    roles: [{ value: 'Комик', label: 'Комик' }],
+  } } });
+  await act(async () => root.render(<MemoryRouter initialEntries={['/people?design=p4&q=Моргунова&role=Комик']}>
+    <DesignPilotProvider><PeopleListPage /></DesignPilotProvider>
+  </MemoryRouter>));
+
+  expect(host.querySelector('#catalog-filter-role')).toBeNull();
+  expect(publicApi.getPeople).toHaveBeenCalledWith(expect.objectContaining({ search: 'Моргунова', role: undefined }));
+  const search = host.querySelector('.hp-p4-search-form');
+  expect(search?.querySelector('[type=submit] img')?.getAttribute('src')).toBe('/design-p4/search-mark.svg');
+  await act(async () => search.querySelector('button[type=button]').click());
+  expect(publicApi.getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined }));
+  expect(search.querySelector('input')).toBe(document.activeElement);
+});
+
 test('KVN team deep link sends league and year to the API', async () => {
   await renderCatalog('/teams?city=Томск&league=vl-kvn&year=2024&sort=popular', '/teams', TeamsListPage);
   expect(publicApi.getTeamsByCategory).toHaveBeenCalledWith('kvn', expect.objectContaining({

@@ -52,6 +52,12 @@
   font-size: .875rem;
 }
 
+.hp-p4 .hp-p4-catalog-search { width: min(290px, 35vw); }
+
+@media (max-width: 760px) {
+  .hp-p4 .hp-p4-catalog-search { width: 100%; }
+}
+
 .hp-p4 :is(.hp-p4-result-field, .hp-p4-search-form) input::-webkit-search-cancel-button {
   display: none;
 }
