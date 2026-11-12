@@ -1,16 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const INITIAL_FRAGMENT_TIMEOUT_MS = 5000;
 const MANUAL_NAVIGATION_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 const TOC_SCROLL_STATE = 'hpPersonTocScrollY';
 
-export default function TeamProfileToc({ items, article, page, seasonsLoaded, layoutReady = seasonsLoaded, manageFragmentScroll = false }) {
+export default function TeamProfileToc({ items, article, page, seasonsLoaded, layoutReady = seasonsLoaded, manageFragmentScroll = false, linkedAnchor }) {
   const nav = useRef(null);
   const list = useRef(null);
   const anchorPosition = useRef(null);
   const followedHash = useRef('');
   const [activeId, setActiveId] = useState('');
   const ids = items.map(({ id }) => id).join(' ');
+  const followLink = useCallback(event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const { hash } = event.currentTarget;
+    goToTarget(hash, article.current, setActiveId, anchorPosition, { beforeNavigation: () => {
+      event.preventDefault();
+      if (hash !== window.location.hash) pushFragment(hash, manageFragmentScroll);
+      followedHash.current = hash;
+    } });
+  }, [article, manageFragmentScroll]);
+
+  useEffect(() => {
+    const anchor = linkedAnchor?.current;
+    if (!anchor) return undefined;
+    anchor.addEventListener('click', followLink);
+    return () => anchor.removeEventListener('click', followLink);
+  }, [followLink, linkedAnchor]);
 
   useEffect(() => {
     const element = page.current;
@@ -133,16 +149,9 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded, la
   return <nav ref={nav} className="hp-team-toc" aria-label="Оглавление">
     <p>Оглавление</p>
     <ul ref={list}>{items.map(({ id, title, icon: Icon }) => <li key={id}>
-      <a href={`#${id}`} aria-current={activeId === id ? 'location' : undefined}
-        onClick={event => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          const { hash } = event.currentTarget;
-          goToTarget(hash, article.current, setActiveId, anchorPosition, { beforeNavigation: () => {
-            event.preventDefault();
-            if (hash !== window.location.hash) pushFragment(hash, manageFragmentScroll);
-            followedHash.current = hash;
-          } });
-        }}>{Icon && <Icon size={18} aria-hidden="true" />}{title}</a>
+      <a href={`#${id}`} aria-current={activeId === id ? 'location' : undefined} onClick={followLink}>
+        {Icon && <Icon size={18} aria-hidden="true" />}{title}
+      </a>
     </li>)}</ul>
   </nav>;
 }

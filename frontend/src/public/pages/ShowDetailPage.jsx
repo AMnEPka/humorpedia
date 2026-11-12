@@ -23,6 +23,9 @@ import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import ShowProfilePage from '../design-p4/ShowProfilePage';
+import ShowSeasonPage from '../design-p4/ShowSeasonPage';
+
+const P4_SHOW_SEASON_PATHS = new Set(['zvezdy-ntv/season2', 'improv-teams/season4']);
 
 // Module renderer component
 export function ModuleRenderer({ module }) {
@@ -225,7 +228,8 @@ export default function ShowDetailPage({ preview = false, previewDocument = null
   if (isShowTeamPath(fullPath)) {
     return <TeamDetailPage showTeamPath={fullPath} />;
   }
-  return <ShowPage fullPath={fullPath} preview={preview} previewDocument={previewDocument} previewRelations={previewRelations} />;
+  return <ShowPage key={preview ? 'preview' : fullPath} fullPath={fullPath} preview={preview}
+    previewDocument={previewDocument} previewRelations={previewRelations} />;
 }
 
 function ShowPage({ fullPath, preview = false, previewDocument = null, previewRelations = [] }) {
@@ -303,6 +307,9 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
 
   const breadcrumbs = buildBreadcrumbs();
 
+  if (designPilot && !preview && P4_SHOW_SEASON_PATHS.has(fullPath)) return <ShowSeasonPage key={fullPath}
+    show={show} path={fullPath} breadcrumbs={breadcrumbs} sidebarModules={sidebarModules}
+    contentModules={contentModules} ModuleRenderer={ModuleRenderer} />;
   if (designPilot && !preview && !fullPath.includes('/')) return <ShowProfilePage key={fullPath} show={show} breadcrumbs={breadcrumbs}
     sidebarModules={sidebarModules} contentModules={contentModules} ModuleRenderer={ModuleRenderer} />;
 

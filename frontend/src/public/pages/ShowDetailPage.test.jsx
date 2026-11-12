@@ -134,3 +134,66 @@ test('nested show-team route still uses the team renderer', async () => {
   expect(host.textContent).toContain('example/teams/example-team');
   expect(publicApi.getShowByPath).not.toHaveBeenCalled();
 });
+
+test('P4 season derives safe facts, opens the final, and preserves nested game content and neighboring routes', async () => {
+  const scores = (home, homeScore, away, awayScore) => `
+    <table><tbody>
+      <tr><td>Команда</td><td>Итого</td></tr>
+      <tr><td>${home}</td><td>${homeScore}</td></tr>
+      <tr><td>${away}</td><td>${awayScore}</td></tr>
+    </tbody></table>`;
+  const season = {
+    _id: 'test-season', slug: 'season4', title: 'Четвёртый сезон',
+    breadcrumbs: [{ title: 'Импровизация. Команды', path: '/shows/improv-teams' }],
+    facts: { Платформа: '<a href="/articles/channel">Канал</a>' },
+    modules: [
+      { id: 'poster', type: 'poster_photo', order: 0 },
+      { id: 'overview', type: 'text_block', order: 1, data: { content: `
+        <div>Рефери всех игр сезона – &lt;img src="/invalid.jpg"&gt;.</div>
+        <p>Игры состоялись в 2022 году.</p>
+        <h3>Команды</h3><ul><li>Альфа</li><li><a href="/shows/improv-teams/teams/beta">Бета</a></li></ul>` } },
+      { id: 'round', type: 'text_block', order: 2, data: { title: '1/8 финала', content: `
+        <div><div><strong>«Альфа» (Астрахань) : «Бета» (Казань)</strong></div>
+          <p>Судьи: Иван Иванов</p><a href="https://example.org/game">Видео игры</a>
+          ${scores('Альфа', 81, 'Бета', 58)}
+          <p id="mvp">MVP первой игры</p>
+          <div><strong>«Бета» (Казань) 3 : 2 «Альфа» (Астрахань)</strong>
+            ${scores('Бета', 3, 'Альфа', 2)}
+          </div>
+        </div>` } },
+      { id: 'final', type: 'text_block', order: 3, data: { title: 'Финал', content: `
+        <strong>«Альфа» (Астрахань) 94 : 98 «Бета» (Казань)</strong>
+        ${scores('Альфа', 94, 'Бета', 98)}` } },
+    ],
+  };
+  publicApi.getShowByPath.mockImplementation(path => Promise.resolve({ data: path === 'improv-teams' ? { children: [
+    { full_path: 'improv-teams/season1' }, { full_path: 'improv-teams/season3' }, { full_path: 'improv-teams/rounds' },
+    { full_path: 'different-show/season5' },
+  ] } : season }));
+  await mount('/shows/improv-teams/season4?design=p4');
+
+  const profile = host.querySelector('.hp-show-season-page');
+  const facts = profile.querySelector('.hp-team-facts');
+  expect(facts.textContent).toContain('Рефери<img src="/invalid.jpg">');
+  expect(facts.querySelector('img')).toBeNull();
+  expect(facts.querySelector('a').getAttribute('href')).toBe('/articles/channel');
+  expect(profile.querySelector('img')).toBeNull();
+  const article = profile.querySelector('article');
+  expect(article.querySelector('.hp-season-winner-name a').getAttribute('href')).toBe('/shows/improv-teams/teams/beta');
+  expect(article.querySelector('.hp-season-winner-detail').textContent).toContain('98 : 94');
+  const neighbors = article.querySelector('nav[aria-label="Соседние сезоны"]');
+  expect([...neighbors.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual(['/shows/improv-teams/season3']);
+  const round = article.querySelector('#eighth');
+  expect([...round.querySelectorAll('summary')].map(row => row.textContent)).toEqual(['Альфа — Бета81 : 58', 'Бета — Альфа3 : 2']);
+  expect(round.querySelector('table')).toBeNull();
+  await open(round.querySelector('details'));
+  expect(round.querySelector('#mvp').textContent).toBe('MVP первой игры');
+  expect(round.querySelector('a[href="https://example.org/game"]')).not.toBeNull();
+  expect(article.querySelector('#final details').open).toBe(true);
+  expect(article.querySelector('#final th[scope="col"]').textContent).toBe('Команда');
+  expect(article.querySelector('#final [data-winner]').textContent).toContain('Бета');
+  await act(async () => article.querySelector('a[href="#final"]').click());
+  expect(window.location.hash).toBe('#final');
+  expect(document.activeElement.id).toBe('final-title');
+  window.history.replaceState(null, '', '/');
+});
