@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import publicApi from '../utils/api';
 import FittedImage from '@/components/FittedImage';
-import { isPlaceholderMedia, teamLogoUrl } from '@/utils/media';
+import { teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
 import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
@@ -27,16 +27,10 @@ const retroProjectOrder = ['liga-gorodov', 'igra', 'improv-teams'];
 const pilotProjectLabel = category => category.slug === 'kvn' ? 'КВН' : category.title;
 
 function PilotTeamCatalogCard({ team, category }) {
-  const src = teamLogoUrl(team);
-  const [failedSrc, setFailedSrc] = useState(null);
   const city = team.city || team.facts?.['Город'] || team.facts?.city;
   return <li>
     <Link to={teamUrl(team)} className="hp-p4-catalog-team">
-      <div className="hp-p4-catalog-media">
-        {src !== failedSrc && !isPlaceholderMedia(src)
-          ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />
-          : <span className="hp-p4-catalog-no-photo">Без фото</span>}
-      </div>
+      <FittedImage src={teamLogoUrl(team)} fallbackKey={team} className="hp-p4-catalog-media" />
       <h2>{team.title}</h2>
       <p>{[pilotProjectLabel(category), city].filter(Boolean).join(' · ')}</p>
     </Link>

@@ -124,20 +124,6 @@
   line-height: 1.3;
 }
 
-.hp-p4 .hp-p4-catalog-no-photo {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  min-height: 88px;
-  max-height: 100%;
-  aspect-ratio: 1.2;
-  border: 1px solid var(--hp-border);
-  border-radius: 5px;
-  background: var(--hp-surface);
-  color: var(--hp-muted);
-  font-size: 14px;
-}
-
 @media (max-width: 1120px) {
   .hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {
     --photo-height: 217px;
