@@ -1,13 +1,17 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import TeamDetailPage from './TeamDetailPage';
 import publicApi from '../utils/api';
+import { DesignPilotProvider } from '../design-p4/DesignPilot';
 
-jest.mock('../utils/api', () => ({
-  __esModule: true,
-  default: { getTeam: jest.fn(), getTeamByPath: jest.fn(), getTeamMembers: jest.fn(), getTeamProjects: jest.fn() },
-}));
+jest.mock('../utils/api', () => {
+  const api = {
+    getTeam: jest.fn(), getTeamByPath: jest.fn(), getTeamMembers: jest.fn(), getTeamProjects: jest.fn(),
+    getTeamParticipations: jest.fn(), getRating: jest.fn(), getRelatedNews: jest.fn(), getRecommendations: jest.fn(),
+  };
+  return { __esModule: true, default: api, publicApi: api };
+});
 jest.mock('../utils/share', () => ({ sharePage: jest.fn() }));
 
 let host;
@@ -17,11 +21,17 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
+  publicApi.getTeamProjects.mockResolvedValue({ data: { items: [] } });
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [] } });
+  publicApi.getRating.mockResolvedValue({ data: { average: null, my_score: null } });
+  publicApi.getRelatedNews.mockResolvedValue({ data: { enabled: false } });
+  publicApi.getRecommendations.mockResolvedValue({ data: { items: [] } });
 });
 
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
+  sessionStorage.clear();
   jest.clearAllMocks();
 });
 
@@ -42,4 +52,81 @@ test('renders preview membership relations through the normal roster card withou
   expect(host.textContent).toContain('Сергей');
   expect(publicApi.getTeamMembers).not.toHaveBeenCalled();
   expect(publicApi.getTeam).not.toHaveBeenCalled();
+});
+
+function textModule(id, title, content) {
+  return { id, type: 'text_block', data: { title, content } };
+}
+
+async function renderPilot(team, members) {
+  const path = team.show_id ? '/shows/zvezdy-ntv/teams/soyuz' : '/kvn/teams/soyuz';
+  publicApi.getTeam.mockResolvedValue({ data: team });
+  publicApi.getTeamByPath.mockResolvedValue({ data: team });
+  publicApi.getTeamMembers.mockResolvedValue({ data: members });
+  await act(async () => root.render(
+    <MemoryRouter initialEntries={[`${path}?design=p4`]}>
+      <DesignPilotProvider>
+        <Routes>
+          <Route path={team.show_id ? path : '/kvn/teams/:slug'}
+            element={<TeamDetailPage showTeamPath={team.show_id ? path.slice('/shows/'.length) : null} />} />
+        </Routes>
+      </DesignPilotProvider>
+    </MemoryRouter>,
+  ));
+}
+
+test('P4 orders filled sections, keeps chronology in history and shows photos and real game links', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
+    _id: 'season', season_year: 2014, season_path: 'kvn/vl-kvn/vl-2014', is_champion: true,
+    tournament: { title: 'Высшая лига' },
+    games: [{ _id: 'game', game_name: 'Финал', stage_code: 'final', place: 1, total: 10.3 }],
+  }] } });
+  await renderPilot({
+    _id: 'team', slug: 'soyuz', title: 'Союз', facts: { Город: 'Тюмень' }, tags: ['Союз'],
+    modules: [
+      { id: 'facts', type: 'facts_table' },
+      textModule('lead', '', '<p>Команда из Тюмени.</p>'),
+      { id: 'chronology', type: 'timeline', data: { events: [{ year: '2014', title: 'Победа' }] } },
+      textModule('roster', 'Состав команды КВН', '<ul><li>Айдар Гараев</li></ul>'),
+      textModule('history', 'История команды', '<p>Текст истории.</p>'),
+      textModule('projects', 'Сторонние проекты команды после/во время игры в КВН', '<p>Студия Союз.</p>'),
+      textModule('empty', 'Пустой блок', '<p><br></p>'),
+    ],
+  }, {
+    total: 1, roster_blocks: [{ module_id: 'roster', complete: true }],
+    current: [{ _id: 'member', person_name: 'Айдар Гараев', person: { slug: 'ajdar-garaev', photo: { url: '/media/aidar.jpg' } } }],
+  });
+
+  const toc = host.querySelector('nav[aria-label="Оглавление"]');
+  expect([...toc.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['#roster', '#history', '#projects', '#results']);
+  expect(host.querySelector('#team-content > :first-child').textContent).toBe('Команда из Тюмени.');
+  expect(host.querySelector('#roster img').getAttribute('src')).toBe('/media/aidar.jpg');
+  expect(host.querySelector('#history #p4-team-timeline-chronology #timeline-2014')).not.toBeNull();
+  expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
+  expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014');
+  expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
+});
+
+test('P4 show team keeps a second seasonal roster, its editorial caption and a working portrait', async () => {
+  await renderPilot({
+    _id: 'show-team', show_id: 'show', slug: 'soyuz', title: 'Союз', modules: [
+      textModule('roster', 'Состав команды', '<ul><li>Антон</li></ul>'),
+      textModule('history', 'История команды', '<p>История команды шоу.</p>'),
+      textModule('third-season', 'Состав команды', '<h3>Известные участники третьего сезона:</h3><ul><li><a href="/people/ivan">Иван Абрамов</a> — звезда (3 сезон, 2026)</li></ul>'),
+    ],
+  }, {
+    total: 2, roster_blocks: [{ module_id: 'roster', complete: true }, { module_id: 'third-season', complete: true }],
+    current: [
+      { _id: 'member-one', person_name: 'Антон', source_ref: 'roster' },
+      { _id: 'member-two', person_name: 'Иван Абрамов', source_ref: 'third-season', person: { slug: 'ivan', photo: '/media/ivan.jpg' } },
+    ],
+  });
+
+  const toc = host.querySelector('nav[aria-label="Оглавление"]');
+  expect([...toc.querySelectorAll('a')].map(a => a.textContent)).toEqual(['Состав команды', 'История команды', 'Известные участники третьего сезона']);
+  expect(host.querySelector('#roster').textContent).not.toContain('Иван');
+  const additionalRoster = host.querySelector('#section-third-season');
+  expect(additionalRoster.querySelector('img').getAttribute('src')).toBe('/media/ivan.jpg');
+  expect(additionalRoster.textContent).toContain('звезда (3 сезон, 2026)');
+  expect(publicApi.getTeamProjects).not.toHaveBeenCalled();
 });

@@ -22,8 +22,7 @@ import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { sharePage } from '../utils/share';
 import { useDesignPilot } from '../design-p4/DesignPilot';
-import PageToc from '../design-p4/PageToc';
-import PilotTags from '../design-p4/PilotTags';
+import TeamProfilePage from '../design-p4/TeamProfilePage';
 import TeamProjects, {
   TEAM_PROJECTS_TITLE,
   hasManualTeamProjects,
@@ -55,7 +54,7 @@ function teamMembersFromPreviewRelations(relations = []) {
 const isGamesTableModule = (m) => m.type === 'text_block' && (m.data?.title || '').trim().toLowerCase().startsWith('список игр команды');
 
 function TeamFacts({ entries }) {
-  return <Card className="hp-p4-team-facts">
+  return <Card>
     <CardHeader><CardTitle className="flex items-center gap-2"><Trophy className="h-5 w-5" /> Информация</CardTitle></CardHeader>
     <CardContent className="p-4 pt-0"><table className="w-full text-sm border-collapse border border-gray-200"><tbody>
       {entries.map(([key, value], index) => <tr key={key} className={`border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
@@ -66,7 +65,7 @@ function TeamFacts({ entries }) {
   </Card>;
 }
 
-export function teamTocItems(modules = [], mode = 'auto', projectsVisible = false, includeTimelines = false, { replacedRosterIds, firstRosterId } = {}) {
+export function teamTocItems(modules = [], mode = 'auto', projectsVisible = false) {
   const effectiveMode = mode === 'auto' ? 'sections' : mode;
   if (effectiveMode === 'timeline') {
     const timelineModule = modules.find(m => m.type === 'timeline');
@@ -81,11 +80,6 @@ export function teamTocItems(modules = [], mode = 'auto', projectsVisible = fals
   const items = [];
   let projectsAdded = false;
   for (const module of modules) {
-    if (replacedRosterIds?.has(module.id) && module.id !== firstRosterId) continue;
-    if (includeTimelines && module.type === 'timeline' && (module.data?.events || module.data?.items)?.length) {
-      items.push({ id: `p4-team-timeline-${module.id}`, label: module.data?.title || 'Хронология', icon: 'timeline' });
-      continue;
-    }
     if (isTeamProjectsModule(module)) {
       if (projectsVisible && !projectsAdded) {
         items.push({
@@ -97,7 +91,7 @@ export function teamTocItems(modules = [], mode = 'auto', projectsVisible = fals
       }
       continue;
     }
-    if (module.type === 'text_block' && module.data?.title && (!includeTimelines || module.data?.content?.trim() || module.id === firstRosterId)) {
+    if (module.type === 'text_block' && module.data?.title) {
       items.push({
         id: `section-${module.id}`,
         label: module.data.title,
@@ -159,7 +153,6 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
   const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState('');
   const [shareMessage, setShareMessage] = useState('');
-  const [participatingTeam, setParticipatingTeam] = useState(null);
 
   usePageTitle(teamPageTitle(team) || (loading ? 'Команда' : (error ? 'Команда не найдена' : 'Команда')));
 
@@ -248,11 +241,6 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
     return new Set(blocks.map(b => b.module_id));
   }, [members]);
   const firstRosterId = contentModules.find(m => replacedRosterIds.has(m.id))?.id;
-  const designToc = useMemo(() => [
-    ...(team?.history ? [{ id: 'p4-team-history', label: 'История команды', icon: 'history' }] : []),
-    ...teamTocItems(contentModules, 'sections', projectsVisible, true, { replacedRosterIds, firstRosterId }),
-    ...(teamKey && participatingTeam === teamKey ? [{ id: 'section-participations', label: 'Телевизионные лиги КВН', icon: 'results' }] : []),
-  ], [team?.history, contentModules, projectsVisible, replacedRosterIds, firstRosterId, teamKey, participatingTeam]);
 
   const cityValue = team?.city || team?.facts?.['Город'] || team?.facts?.city || '';
 
@@ -305,11 +293,11 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
 
   const photo = sidebarModules.some(module => module.type === 'poster_photo') && <FittedImage
     src={teamLogoUrl(team)} fallbackKey={team} alt={team.title} loading="eager"
-    className={designPilot ? 'hp-p4-profile-photo' : 'w-full h-full bg-white/95'}
+    className="w-full h-full bg-white/95"
   />;
   const facts = sidebarModules.some(module => module.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />;
   const showTags = sidebarModules.some(module => module.type === 'tags_cloud') && team.tags?.length > 0;
-  const tags = !designPilot && showTags && (
+  const tags = showTags && (
     <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
       {team.tags.map((tag, index) => <Link key={index} to={`/tags/${encodeURIComponent(tag)}`} className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
         <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30 min-h-11 flex items-center">{tag}</Badge>
@@ -317,8 +305,155 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
     </div>
   );
 
+  const sidebarExtras = <>
+    {/* Та же команда в других шоу (related_team_ids) */}
+    {team.related_teams?.length > 0 && (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" /> {team.show_id ? 'Команда в КВН и других шоу' : 'Команда в других шоу'}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 pt-0 space-y-1">
+          {team.related_teams.map(rt => (
+            <Link key={rt.id} to={rt.url} className="block p-2 rounded hover:bg-gray-100 transition-colors">
+              <div className="font-medium text-sm text-blue-700">{rt.name}</div>
+              <div className="text-xs text-gray-500">{[teamSubtitle(rt), rt.city].filter(Boolean).join(' · ')}</div>
+            </Link>
+          ))}
+        </CardContent>
+      </Card>
+    )}
+
+    {/* Team Members */}
+    {team.members?.length > 0 && (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" /> Состав
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+          <div className="space-y-3">
+            {team.members.map((member, i) => (
+              <Link
+                key={i}
+                to={`/people/${member.slug}`}
+                className="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition-colors"
+              >
+                <div className="w-10 h-10 bg-gray-100 rounded-full overflow-hidden">
+                  {member.photo ? (
+                    <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-bold">
+                      {member.name?.charAt(0)}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <div className="font-medium text-sm">{member.name}</div>
+                  {member.role && <div className="text-xs text-gray-500">{member.role}</div>}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    )}
+
+    {/* Achievements */}
+    {team.achievements?.length > 0 && (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="h-5 w-5" /> Достижения
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+          <ul className="space-y-2">
+            {team.achievements.map((ach, i) => (
+              <li key={i} className="flex items-start gap-2 text-sm">
+                <Trophy className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                <span>{ach}</span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    )}
+
+    {/* Social Links - рендерится если есть модуль social_links */}
+    {sidebarModules.find(m => m.type === 'social_links') && team.social_links && Object.keys(team.social_links).length > 0 && (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Share2 className="h-5 w-5" /> Ссылки
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-4 pt-0">
+          <div className="space-y-2">
+            {team.social_links.website && (
+              <a
+                href={team.social_links.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
+              >
+                🌐 Официальный сайт
+              </a>
+            )}
+            {team.social_links.vk && (
+              <a
+                href={team.social_links.vk}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
+              >
+                VK
+              </a>
+            )}
+            {team.social_links.youtube && (
+              <a
+                href={team.social_links.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
+              >
+                YouTube
+              </a>
+            )}
+            {team.social_links.instagram && (
+              <a
+                href={team.social_links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
+              >
+                Instagram
+              </a>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    )}
+  </>;
+
+  if (designPilot) return <TeamProfilePage
+    key={teamKey || team.slug}
+    team={team}
+    members={members}
+    modules={contentModules}
+    factEntries={sidebarModules.some(module => module.type === 'facts_table') ? factEntries : []}
+    showPhoto={sidebarModules.some(module => module.type === 'poster_photo')}
+    showTags={showTags}
+    crumbs={crumbs}
+    teamProjects={teamProjects}
+    sidebarExtras={sidebarExtras}
+    ModuleRenderer={ModuleRenderer}
+  />;
+
   return (
-    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-team-page' : ''}`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
       <nav className="mb-6" aria-label="Хлебные крошки">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
@@ -335,16 +470,15 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
       </nav>
 
       {/* Hero */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white mb-8 hp-p4-team-summary">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white mb-8">
         <div className="flex flex-col md:flex-row items-center gap-8">
           {/* Logo/Photo - рендерится если есть модуль poster_photo */}
-          {!designPilot && photo && (
+          {photo && (
             <div className="w-32 h-32 bg-white/10 rounded-xl overflow-hidden flex-shrink-0">
               {photo}
             </div>
           )}
           <div className="text-center md:text-left">
-            {designPilot && showTags && <PilotTags key={teamKey} tags={team.tags} />}
             <h1 className="text-3xl md:text-4xl font-bold mb-2">{team.title}</h1>
             {team.show_id && (
               <div className="text-blue-100 mb-2">
@@ -359,154 +493,21 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
                 <span>{cityValue}</span>
               </div>
             )}
-            {designPilot && team.seo?.meta_description && <p className="hp-p4-team-intro">{team.seo.meta_description}</p>}
             {/* Tags - рендерятся если есть модуль tags_cloud */}
-            {!designPilot && tags}
+            {tags}
           </div>
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-8 hp-p4-team-grid">
+      <div className="grid lg:grid-cols-3 gap-8">
         {/* Sidebar */}
-        <div className="lg:col-span-1 space-y-6 min-w-0 hp-p4-team-side">
-          {designPilot && photo}
-          {designPilot && facts}
-          {!preview && <RatingCard entityType="team" entityId={team._id || team.id} className={designPilot ? 'hp-p4-rating' : undefined} />}
-          {designPilot && designToc.length > 0 && <PageToc items={designToc} inline />}
+        <div className="lg:col-span-1 space-y-6 min-w-0">
+          {!preview && <RatingCard entityType="team" entityId={team._id || team.id} />}
 
           {/* Facts Table - рендерится если есть модуль facts_table */}
-          {!designPilot && facts}
+          {facts}
 
-          {/* Та же команда в других шоу (related_team_ids) */}
-          {team.related_teams?.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" /> {team.show_id ? 'Команда в КВН и других шоу' : 'Команда в других шоу'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0 space-y-1">
-                {team.related_teams.map(rt => (
-                  <Link key={rt.id} to={rt.url} className="block p-2 rounded hover:bg-gray-100 transition-colors">
-                    <div className="font-medium text-sm text-blue-700">{rt.name}</div>
-                    <div className="text-xs text-gray-500">{[teamSubtitle(rt), rt.city].filter(Boolean).join(' · ')}</div>
-                  </Link>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Team Members */}
-          {team.members?.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" /> Состав
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <div className="space-y-3">
-                  {team.members.map((member, i) => (
-                    <Link 
-                      key={i} 
-                      to={`/people/${member.slug}`}
-                      className="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition-colors"
-                    >
-                      <div className="w-10 h-10 bg-gray-100 rounded-full overflow-hidden">
-                        {member.photo ? (
-                          <img src={member.photo} alt={member.name} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-bold">
-                            {member.name?.charAt(0)}
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <div className="font-medium text-sm">{member.name}</div>
-                        {member.role && <div className="text-xs text-gray-500">{member.role}</div>}
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Achievements */}
-          {team.achievements?.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5" /> Достижения
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <ul className="space-y-2">
-                  {team.achievements.map((ach, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm">
-                      <Trophy className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                      <span>{ach}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Social Links - рендерится если есть модуль social_links */}
-          {sidebarModules.find(m => m.type === 'social_links') && team.social_links && Object.keys(team.social_links).length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Share2 className="h-5 w-5" /> Ссылки
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <div className="space-y-2">
-                  {team.social_links.website && (
-                    <a 
-                      href={team.social_links.website} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
-                    >
-                      🌐 Официальный сайт
-                    </a>
-                  )}
-                  {team.social_links.vk && (
-                    <a 
-                      href={team.social_links.vk} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
-                    >
-                      VK
-                    </a>
-                  )}
-                  {team.social_links.youtube && (
-                    <a 
-                      href={team.social_links.youtube} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
-                    >
-                      YouTube
-                    </a>
-                  )}
-                  {team.social_links.instagram && (
-                    <a 
-                      href={team.social_links.instagram} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-blue-600 hover:underline text-sm"
-                    >
-                      Instagram
-                    </a>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          {sidebarExtras}
 
           {!preview && <Button variant="outline" className="w-full" onClick={async () => {
             try { setShareMessage(await sharePage(team.title) ? 'Ссылка скопирована' : ''); }
@@ -521,7 +522,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
         </div>
 
         {/* Main content */}
-        <div className="lg:col-span-2 space-y-6 min-w-0 hp-p4-team-main">
+        <div className="lg:col-span-2 space-y-6 min-w-0">
           {/* History/Bio */}
           {team.history && (
             <>
@@ -575,7 +576,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
             <TeamProjects items={teamProjects} />
           )}
 
-          {!preview && <TeamParticipations key={teamKey} teamSlug={teamKey} teamName={team.name || team.title} onAvailabilityChange={designPilot ? setParticipatingTeam : undefined} />}
+          {!preview && <TeamParticipations key={teamKey} teamSlug={teamKey} teamName={team.name || team.title} />}
           {!preview && <RelatedArticles contentType="team" contentId={team._id || team.id || team.slug} />}
         </div>
       </div>

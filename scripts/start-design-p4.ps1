@@ -21,6 +21,7 @@ $pilotEnvironment = @{
     DOCKER_ENV = 'false'
     REACT_APP_USE_API_PROXY = 'true'
     REACT_APP_BACKEND_URL = $BackendUrl.TrimEnd('/')
+    REACT_APP_DESIGN_P4_DEFAULT = 'true'
 }
 $savedEnvironment = @{}
 foreach ($name in $pilotEnvironment.Keys) {
@@ -31,7 +32,7 @@ $locationPushed = $false
 try {
     Push-Location -LiteralPath $frontendRoot
     $locationPushed = $true
-    Write-Host "Design pilot: http://127.0.0.1:$Port/?design=p4"
+    Write-Host "Design pilot: http://127.0.0.1:$Port/ (add ?design=p4 to re-enable it after classic mode)"
     Write-Host "Classic view: http://127.0.0.1:$Port/?design=classic"
     & $nodeCommand $viteFile --host 127.0.0.1 --port $Port --strictPort
     if ($LASTEXITCODE -ne 0) { throw "Vite exited with code $LASTEXITCODE" }

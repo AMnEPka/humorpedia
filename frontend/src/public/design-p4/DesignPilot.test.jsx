@@ -2,7 +2,7 @@ import React, { act, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { DesignPilotProvider, DesignPilotFrame, ThemeControl, useDesignPilot, usePageToc } from './DesignPilot';
-import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY } from './pilotPreferences';
+import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY, designChoice } from './pilotPreferences';
 import Header from '../components/Header';
 import publicApi from '../utils/api';
 import { tocIcon } from './PageToc';
@@ -97,6 +97,14 @@ test('real TOC links focus their target and do not leak into a new route', async
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
   expect(host.querySelector('.hp-p4-toc')).toBeNull();
+});
+
+test('dedicated preview enables direct links and supports an explicit classic mode', () => {
+  expect(designChoice('', null, true)).toBe(true);
+  expect(designChoice('?design=classic', 'p4', true)).toBe(false);
+  expect(designChoice('', 'classic', true)).toBe(false);
+  expect(designChoice('?design=p4', 'classic', true)).toBe(true);
+  expect(designChoice('', null)).toBe(false);
 });
 
 test.each(['Личная жизнь', 'Семья', 'Семейная жизнь'])('%s uses the existing relationships icon', label => {

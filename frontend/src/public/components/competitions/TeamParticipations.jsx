@@ -7,22 +7,29 @@ import {
   RESULT_TONE_CLASSES, formatDate, formatScore, pagePath, seasonResult, tournamentTitle,
 } from './labels';
 
-// Участие команды в сезонах всех турниров (КВН-лиги и другие шоу) — из participations.
-export default function TeamParticipations({ teamSlug, teamName, onAvailabilityChange }) {
-  const [data, setData] = useState(null);
+const EMPTY_SEASONS = [];
+
+export function useTeamSeasons(teamSlug) {
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
+    if (!teamSlug) return undefined;
     let cancelled = false;
-    setData(null);
     publicApi.getTeamParticipations(teamSlug, true)
-      .then((res) => { if (!cancelled) setData(res.data); })
-      .catch(() => { if (!cancelled) setData({ seasons: [] }); });
+      .then((res) => { if (!cancelled) setResult({ teamSlug, seasons: res.data?.seasons }); })
+      .catch(() => { if (!cancelled) setResult(null); });
     return () => { cancelled = true; };
   }, [teamSlug]);
 
+  return result && result.teamSlug === teamSlug ? result.seasons || EMPTY_SEASONS : EMPTY_SEASONS;
+}
+
+// Участие команды в сезонах всех турниров (КВН-лиги и другие шоу) — из participations.
+export default function TeamParticipations({ teamSlug, teamName }) {
+  const seasons = useTeamSeasons(teamSlug);
   const groups = useMemo(() => {
     const byTournament = new Map();
-    for (const season of data?.seasons || []) {
+    for (const season of seasons) {
       const key = season.tournament_id;
       if (!byTournament.has(key)) {
         byTournament.set(key, { tournament: season.tournament, seasons: [] });
@@ -32,15 +39,11 @@ export default function TeamParticipations({ teamSlug, teamName, onAvailabilityC
     return [...byTournament.values()].sort(
       (a, b) => (a.tournament?.order ?? 999) - (b.tournament?.order ?? 999)
     );
-  }, [data]);
+  }, [seasons]);
 
-  useEffect(() => {
-    onAvailabilityChange?.(groups.length > 0 ? teamSlug : null);
-  }, [groups.length, teamSlug, onAvailabilityChange]);
+  if (groups.length === 0) return null;
 
-  if (!data || groups.length === 0) return null;
-
-  const championships = data.seasons.filter((s) => s.is_champion);
+  const championships = seasons.filter((s) => s.is_champion);
 
   return (
     <Card id="section-participations" className="scroll-mt-20">
@@ -74,6 +77,64 @@ export default function TeamParticipations({ teamSlug, teamName, onAvailabilityC
       </CardContent>
     </Card>
   );
+}
+
+export function TeamSeasonResults({ seasons, teamName }) {
+  if (!seasons.length) return null;
+  return <div className="hp-team-season-results">
+    <h3 id="season-results">Сезоны и результаты</h3>
+    <div className="hp-team-table-scroll" role="region" aria-labelledby="season-results" tabIndex={0}>
+      <table className="hp-team-results" aria-labelledby="season-results">
+        <thead><tr>
+          <th scope="col">Сезон</th><th scope="col">Турнир / шоу</th><th scope="col">Результат</th>
+        </tr></thead>
+        <tbody>{seasons.map((season) => {
+          const label = tournamentTitle(season.tournament) || season.season_title;
+          const href = pagePath(season.season_path);
+          return <tr key={season._id} className={season.is_champion ? 'hp-team-winner' : undefined}>
+            <th scope="row">{season.season_year || '—'}</th>
+            <td>
+              {href ? <Link to={href}>{label}</Link> : label}
+              {season.name && !sameName(season.name, teamName) && <span className="hp-team-game-meta">как «{season.name}»</span>}
+            </td>
+            <td>{seasonResult(season).label}</td>
+          </tr>;
+        })}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function gameResult(game, season) {
+  const wonFinal = season.is_champion && game.stage_code === 'final' && game.place === 1;
+  const score = formatScore(game.total);
+  return [
+    game.is_winner || wonFinal ? 'Победа' : game.place && `${game.place}-е место`,
+    score && `${score} б.`,
+    game.is_additional && 'добор',
+  ].filter(Boolean).join(' · ') || (game.passed ? 'Прошла дальше' : '—');
+}
+
+export function TeamGames({ seasons, headingId }) {
+  return <div className="hp-team-table-scroll" role="region" aria-labelledby={headingId} tabIndex={0}>
+    <table className="hp-team-results hp-team-games" aria-labelledby={headingId}>
+      <thead><tr>
+        <th scope="col">Сезон</th><th scope="col">Лига и игра</th><th scope="col">Результат</th>
+      </tr></thead>
+      <tbody>{seasons.flatMap((season) => {
+        const label = tournamentTitle(season.tournament) || season.season_title;
+        const href = pagePath(season.season_path);
+        return (season.games || []).map((game) => <tr key={game._id}>
+          <td>{season.season_year || '—'}</td>
+          <th scope="row">
+            {game.game_name || game.stage_name}
+            {href ? <Link to={href} className="hp-team-game-meta">{label}</Link> : <span className="hp-team-game-meta">{label}</span>}
+          </th>
+          <td>{gameResult(game, season)}</td>
+        </tr>);
+      })}</tbody>
+    </table>
+  </div>;
 }
 
 function SeasonRow({ season, teamName }) {

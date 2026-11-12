@@ -17,11 +17,13 @@ export function writeStorage(storage, key, value) {
   } catch { /* The pilot also works when browser storage is unavailable. */ }
 }
 
-export function designChoice(search, stored) {
+export function designChoice(search, stored, defaultEnabled = false) {
   const requested = new URLSearchParams(search).get('design');
   if (requested === 'p4') return true;
   if (requested === 'off' || requested === 'classic') return false;
-  return stored === 'p4';
+  if (stored === 'p4') return true;
+  if (stored === 'classic') return false;
+  return defaultEnabled;
 }
 
 export function validTheme(value) {
