@@ -1,6 +1,7 @@
 import { useRef } from 'react';
-import { Clapperboard, ListTree, Trophy, UsersRound } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, ListTree, Trophy, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { StageSection, formatSeasonScore } from '../components/StageSection';
 import { selectVisibleModules } from '../components/moduleSelection';
 import { containsHTML, sanitizeHTML } from '../utils/sanitize';
@@ -70,6 +71,30 @@ function SeasonSection({ id, title, alias, children }) {
   </section>;
 }
 
+function SeasonNeighbors({ previous, next }) {
+  if (!previous && !next) return null;
+  return <nav className="hp-season-neighbors" aria-label="Соседние сезоны">
+    {previous && <Button variant="outline" asChild>
+      <Link to={previous.to} aria-label={`Предыдущий сезон ${previous.year}`}>
+        <ChevronLeft aria-hidden="true" />{previous.year}
+      </Link>
+    </Button>}
+    {next && <Button variant="outline" asChild>
+      <Link className="hp-season-next" to={next.to} aria-label={`Следующий сезон ${next.year}`}>
+        {next.year}<ChevronRight aria-hidden="true" />
+      </Link>
+    </Button>}
+  </nav>;
+}
+
+function removeInlineSeasonNavigation(html, previous, next) {
+  // Old imports include a standalone “‹ сезон 2024” link before the editorial text.
+  return (html || '').replace(
+    /<p\b[^>]*>\s*<a\b[^>]*\bhref=(["'])([^"']+)\1[^>]*>\s*(?:&lt;|<|‹|←)?\s*сезон\s+\d{4}\s*(?:&gt;|>|›|→)?\s*<\/a>\s*<\/p>/giu,
+    (paragraph, _quote, path) => path === previous?.to || path === next?.to ? '' : paragraph,
+  ).trim();
+}
+
 export default function SeasonPilot({ season, leagueName, teamNames, previous, next, seasonsNav }) {
   const page = useRef(null);
   const article = useRef(null);
@@ -77,7 +102,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
   const { year, all_teams: teams = [], stages = [], winners = [], extra_sections: extras = [] } = data;
   const modules = selectVisibleModules(season.modules);
   const editorialOverview = editorialSection(modules, /^Сезон\s+(?:Высшей|Первой|Премьер|Международной|\d{4})/iu);
-  const overview = editorialOverview || data.intro_html;
+  const overview = removeInlineSeasonNavigation(editorialOverview || data.intro_html, previous, next);
   const participants = editorialSection(modules, /^Участники$/iu);
   const participantSummary = !participants && editorialOverview && !/первыми\s+участниками/iu.test(editorialOverview)
     ? data.intro_html?.match(/<p\b[^>]*>\s*Первыми\s+участниками[\s\S]*?<\/p>/iu)?.[0] : null;
@@ -97,7 +122,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
     id: `p4-season-extra-${index}`, title: extra.title, html: extra.html, icon: ListTree,
   }] : []);
   const toc = [
-    ...(overview || previous || editors ? [{ id: 'p4-season-about', title: 'О сезоне', icon: ListTree }] : []),
+    ...(overview || editors ? [{ id: 'p4-season-about', title: 'О сезоне', icon: ListTree }] : []),
     ...(participantsHtml || teams.length ? [{ id: 'p4-season-teams', title: 'Участники', icon: UsersRound }] : []),
     ...stageSections, ...extraSections,
   ];
@@ -119,6 +144,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
       <li aria-current="page">{year ? `Сезон ${year}` : title}</li>
     </ol></nav>
     <PilotTags tags={season.tags} />
+    <SeasonNeighbors previous={previous} next={next} />
     <div className="hp-team-profile-body">
       <div className="hp-team-sidebar">
         <header className="hp-team-dossier" id="p4-season-overview">
@@ -130,8 +156,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
       </div>
       <article className="hp-team-article" ref={article} aria-labelledby="season-title">
         <SeasonWinners winners={winners} final={final} teamNames={teamNames} />
-        {(overview || previous || editors) && <SeasonSection id="p4-season-about" title="О сезоне">
-          {previous && !overview?.includes(previous.to) && <p><Link to={previous.to}>‹ Сезон {previous.year}</Link></p>}
+        {(overview || editors) && <SeasonSection id="p4-season-about" title="О сезоне">
           {overview && <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(overview) }} />}
           {editors && <p>Редакторы: {editors}</p>}
         </SeasonSection>}
@@ -145,10 +170,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
         {extraSections.map(({ id, title: sectionTitle, html }) => <SeasonSection key={id} id={id} title={sectionTitle}>
           <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(html) }} />
         </SeasonSection>)}
-        {(next || seasonsNav) && <div className="hp-team-supplements">
-          {next && <Link to={next.to}>Сезон {next.year} ›</Link>}
-          {seasonsNav}
-        </div>}
+        {seasonsNav && <div className="hp-team-supplements">{seasonsNav}</div>}
       </article>
     </div>
   </div>;

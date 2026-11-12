@@ -43,6 +43,8 @@ test('П4 выводит счёт чемпиона из финала и оста
   useDesignPilot.mockReturnValue({ enabled: true });
   const season = { title: 'Сезон 2026', season_data: {
     year: 2026,
+    prev_season: 'vl-2025',
+    next_season: 'vl-2027',
     winners: [{ name: 'Союз', slug: 'soyuz', city: 'Тюмень' }],
     stages: [
       { name: 'Полуфинал', games: [{ name: 'Первая игра', teams: [] }] },
@@ -57,4 +59,9 @@ test('П4 выводит счёт чемпиона из финала и оста
   expect(html).toContain('Сведения о сезоне');
   expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
   expect(html).toContain('30 декабря');
+  const navigation = html.match(/<nav[^>]*aria-label="Соседние сезоны"[^>]*>.*?<\/nav>/u)?.[0];
+  expect(navigation).toContain('href="/kvn/vl-kvn/vl-2025"');
+  expect(navigation).toContain('href="/kvn/vl-kvn/vl-2027"');
+  expect(html.indexOf(navigation)).toBeLessThan(html.indexOf('<h1'));
+  expect(html).not.toContain('id="p4-season-about"');
 });

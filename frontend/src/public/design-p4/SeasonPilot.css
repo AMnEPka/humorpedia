@@ -10,6 +10,9 @@
 }
 .hp-season-profile-page .hp-team-toc a::before { display: none; }
 .hp-season-profile-page .hp-team-toc a svg { flex: none; color: var(--hp-team-icon); }
+.hp-season-neighbors { display: flex; gap: 12px; margin-top: 10px; }
+.hp-season-neighbors a { min-width: 84px; min-height: 44px; }
+.hp-season-neighbors .hp-season-next { margin-inline-start: auto; }
 .hp-season-poster img { display: block; width: auto; max-width: 100%; max-height: 410px; margin-inline: auto; border-radius: 5px; }
 
 .hp-season-winner {
