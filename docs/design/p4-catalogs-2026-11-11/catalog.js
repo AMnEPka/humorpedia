@@ -36,16 +36,17 @@ function renderCard({ title, href, subtitle, src, width, height }, index) {
   const item = element("li");
   const card = element("a", undefined, "catalog-card");
   card.href = href;
+  const media = element("div", undefined, "catalog-media");
   if (src) {
     const image = element("img", undefined, "catalog-photo");
     Object.assign(image, { src, width, height, alt: "", decoding: "async", loading: index < 6 ? "eager" : "lazy" });
     image.addEventListener("error", () => image.replaceWith(fallbackImage()), { once: true });
-    card.append(image);
-  } else card.append(fallbackImage());
+    media.append(image);
+  } else media.append(fallbackImage());
   const caption = element("div", undefined, "catalog-caption");
   caption.append(element("h2", title));
   if (subtitle) caption.append(element("p", subtitle));
-  card.append(caption);
+  card.append(media, caption);
   item.append(card);
   return item;
 }
