@@ -8,7 +8,7 @@ import {
 } from './labels';
 
 // Участие команды в сезонах всех турниров (КВН-лиги и другие шоу) — из participations.
-export default function TeamParticipations({ teamSlug, teamName }) {
+export default function TeamParticipations({ teamSlug, teamName, onAvailabilityChange }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -33,6 +33,10 @@ export default function TeamParticipations({ teamSlug, teamName }) {
       (a, b) => (a.tournament?.order ?? 999) - (b.tournament?.order ?? 999)
     );
   }, [data]);
+
+  useEffect(() => {
+    onAvailabilityChange?.(groups.length > 0 ? teamSlug : null);
+  }, [groups.length, teamSlug, onAvailabilityChange]);
 
   if (!data || groups.length === 0) return null;
 

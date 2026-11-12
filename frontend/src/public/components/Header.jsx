@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import publicApi from '../utils/api';
 import { PilotLogo, ThemeControl } from '../design-p4/DesignPilot';
+import { PilotSearchIcon, pilotSearchLabel } from '../design-p4/PilotSearch';
 
 const staticNavigation = [
   { name: 'Новости', href: '/news' },
@@ -30,6 +31,9 @@ const contentTypeLabels = {
   quiz: 'Квиз',
 };
 
+const pilotSearchExamples = ['Чувство юмора', 'Союз', 'Александр Гудков', 'Звёзды на НТВ', 'Камызяки'];
+const pilotSearchPlaceholder = 'Поиск по humorpedia';
+
 export default function Header({ designPilot = false }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -39,6 +43,9 @@ export default function Header({ designPilot = false }) {
   const [suggestionError, setSuggestionError] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [menuSections, setMenuSections] = useState([]);
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [animateExamples, setAnimateExamples] = useState(false);
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
   const location = useLocation();
@@ -47,6 +54,21 @@ export default function Header({ designPilot = false }) {
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (!designPilot) return undefined;
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const update = () => setAnimateExamples(!media?.matches);
+    update();
+    media?.addEventListener?.('change', update);
+    return () => media?.removeEventListener?.('change', update);
+  }, [designPilot]);
+
+  useEffect(() => {
+    if (!animateExamples || searchFocused || searchQuery) return undefined;
+    const timer = setInterval(() => setExampleIndex(index => (index + 1) % pilotSearchExamples.length), 3600);
+    return () => clearInterval(timer);
+  }, [animateExamples, searchFocused, searchQuery]);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +104,7 @@ export default function Header({ designPilot = false }) {
     if (query.length >= 2) {
       setLoadingSuggestions(true);
       setSuggestionError(false);
+      if (designPilot) setSuggestions([]);
       let cancelled = false;
       const timer = setTimeout(() => {
         publicApi.searchAutocomplete(query)
@@ -90,14 +113,14 @@ export default function Header({ designPilot = false }) {
               return;
             }
             setSuggestions(res.data);
-            setShowSuggestions(true);
+            if (!designPilot) setShowSuggestions(true);
           })
           .catch(err => {
             if (!cancelled) {
               console.error('Autocomplete error:', err);
               setSuggestions([]);
               setSuggestionError(true);
-              setShowSuggestions(true);
+              if (!designPilot) setShowSuggestions(true);
             }
           })
           .finally(() => {
@@ -116,7 +139,7 @@ export default function Header({ designPilot = false }) {
       setLoadingSuggestions(false);
       setSuggestionError(false);
     }
-  }, [searchQuery]);
+  }, [searchQuery, designPilot]);
 
   useEffect(() => {
     // Close suggestions when clicking outside
@@ -129,7 +152,7 @@ export default function Header({ designPilot = false }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navigation = [...menuSections, ...staticNavigation];
+  const navigation = designPilot ? staticNavigation : [...menuSections, ...staticNavigation];
 
   const openSearchResults = () => {
     const query = searchQuery.trim();
@@ -147,10 +170,14 @@ export default function Header({ designPilot = false }) {
     openSearchResults();
   };
 
-  const handleSuggestionClick = (suggestion) => {
+  const closeSearch = () => {
     setSearchOpen(false);
     setShowSuggestions(false);
     setSearchQuery('');
+  };
+
+  const handleSuggestionClick = (suggestion) => {
+    closeSearch();
     navigate(suggestion.path);
   };
 
@@ -189,32 +216,46 @@ export default function Header({ designPilot = false }) {
           {/* Search & User Actions */}
           <div className={cn('flex items-center gap-2', designPilot && 'hp-p4-header-actions')}>
             {/* Search */}
-            <div className={cn('relative', designPilot && 'hp-p4-header-search', designPilot && searchOpen && 'hp-p4-header-search--open')} ref={searchRef}>
+            <div className={cn('relative', designPilot && 'hp-p4-header-search')} ref={searchRef} onBlur={designPilot ? event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setShowSuggestions(false);
+            } : undefined} onKeyDown={designPilot ? event => {
+              if (event.key !== 'Escape' || !showSuggestions) return;
+              event.preventDefault();
+              searchInputRef.current?.focus();
+              setShowSuggestions(false);
+            } : undefined}>
               {searchOpen || designPilot ? (
                 <div className={cn('relative', designPilot && 'hp-p4-search-panel')}>
-                  {designPilot && <Search className="hp-p4-search-symbol" size={18} aria-hidden="true" />}
                   <form onSubmit={handleSearch} className="flex items-center">
                     <Input
                       ref={searchInputRef}
                       type="search"
                       aria-label="Поиск по энциклопедии"
-                      placeholder={designPilot ? 'Поиск по энциклопедии' : 'Поиск...'}
+                      placeholder={designPilot ? animateExamples && !searchFocused ? `Например, ${pilotSearchExamples[exampleIndex]}` : pilotSearchPlaceholder : 'Поиск...'}
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={e => {
+                        setSearchQuery(e.target.value);
+                        if (designPilot) setShowSuggestions(e.target.value.trim().length >= 2);
+                      }}
+                      onFocus={designPilot ? () => {
+                        setSearchFocused(true);
+                        setShowSuggestions(searchQuery.trim().length >= 2);
+                      } : undefined}
+                      onBlur={designPilot ? () => setSearchFocused(false) : undefined}
                       className="w-48 sm:w-64 pr-8"
                       autoFocus={searchOpen}
                       onKeyDown={event => {
-                        if (event.key === 'Escape') {
+                        if (!designPilot && event.key === 'Escape') {
                           setSearchOpen(false);
                           setShowSuggestions(false);
-                          searchRef.current?.querySelector('.hp-p4-search-trigger')?.focus();
                         }
                       }}
                     />
-                    {loadingSuggestions && (
+                    {loadingSuggestions && !designPilot && (
                       <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
                     )}
-                    {(!designPilot || searchOpen) && <Button
+                    {designPilot && <button type="submit" className="hp-p4-search-submit" aria-label="Найти"><img src="/design-p4/search-mark.svg" alt="" width="21" height="24" /></button>}
+                    {!designPilot && <Button
                       type="button"
                       variant="ghost"
                       size="icon"
@@ -232,14 +273,20 @@ export default function Header({ designPilot = false }) {
                   
                   {/* Autocomplete suggestions */}
                   {showSuggestions && searchQuery.trim().length >= 2 && (
-                    <div className="absolute top-full mt-2 w-full sm:w-96 bg-white rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto" aria-live="polite">
+                    <div className={cn('absolute top-full mt-2 w-full sm:w-96 bg-white rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto', designPilot && 'hp-p4-search-suggestions')} aria-live="polite">
+                      {designPilot && loadingSuggestions && <p role="status" className="hp-p4-search-status"><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Ищем…</p>}
                       {suggestionError && <p role="alert" className="px-4 py-3 text-sm text-red-700">Не удалось загрузить подсказки. Откройте полную выдачу.</p>}
                       {!suggestionError && !loadingSuggestions && suggestions.length === 0 && (
                         <p className="px-4 py-3 text-sm text-gray-600">Подсказок пока нет. Попробуйте полную выдачу.</p>
                       )}
-                      {suggestions.map((item) => (
-                        <button
-                          key={item.id}
+                      {designPilot ? suggestions.map(item => <Link key={`${item.type}:${item.id}`} to={item.path} onClick={event => {
+                        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeSearch();
+                      }} className="hp-p4-search-suggestion">
+                        <PilotSearchIcon type={item.type} />
+                        <span><strong>{item.title}</strong><small>{pilotSearchLabel(item.type, item)}</small></span>
+                      </Link>) : suggestions.map((item) => (
+                        <button type="button"
+                          key={`${item.type}:${item.id}`}
                           onClick={() => handleSuggestionClick(item)}
                           className="w-full min-h-11 text-left px-4 py-3 hover:bg-gray-50 border-b last:border-b-0 transition-colors"
                         >
@@ -260,7 +307,7 @@ export default function Header({ designPilot = false }) {
                       <button
                         type="button"
                         onClick={openSearchResults}
-                        className="w-full min-h-11 px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 border-t transition-colors"
+                        className={cn('w-full min-h-11 px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 border-t transition-colors', designPilot && 'hp-p4-search-all')}
                       >
                         Показать все результаты по запросу «{searchQuery.trim()}»
                       </button>
@@ -278,7 +325,6 @@ export default function Header({ designPilot = false }) {
                   <Search className="h-5 w-5" />
                 </Button>
               )}
-              {designPilot && !searchOpen && <Button type="button" variant="ghost" size="icon" aria-label="Открыть поиск" className="hp-p4-search-trigger min-w-11 min-h-11" onClick={() => setSearchOpen(true)}><Search size={21} /></Button>}
             </div>
             {designPilot && <ThemeControl />}
             {designPilot && <Button type="button" variant="ghost" size="icon" aria-label={mobileMenuOpen ? 'Скрыть разделы сайта' : 'Открыть разделы сайта'} aria-expanded={mobileMenuOpen} className="hp-p4-mobile-menu min-w-11 min-h-11" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>{mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}</Button>}

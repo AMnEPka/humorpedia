@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GameTable } from './GameTable';
 
-export function StageSection({ stage }) {
+export function StageSection({ stage, collapsible = false, defaultOpen = false }) {
   const { name, comment = '', games = [], additional_teams = [], additional_notes = '', notes = '' } = stage;
 
   // Проверяем, является ли notes HTML контентом (для Кубка мэра и т.п.)
@@ -32,7 +32,12 @@ export function StageSection({ stage }) {
             <div className="prose max-w-none mb-6" dangerouslySetInnerHTML={{ __html: notes }} />
           )}
           
-          {games.map((game, gameIdx) => (
+          {games.map((game, gameIdx) => collapsible ? (
+            <details key={gameIdx} className="hp-p4-season-game" open={defaultOpen}>
+              <summary>{game.name || `Игра ${gameIdx + 1}`}</summary>
+              <GameTable game={game} stageName={name} />
+            </details>
+          ) : (
             <div key={gameIdx} className="mb-8 last:mb-0">
               <GameTable game={game} stageName={name} />
             </div>

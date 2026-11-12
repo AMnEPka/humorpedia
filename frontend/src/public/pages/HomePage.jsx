@@ -1,13 +1,68 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles, Loader2, FileText, GraduationCap, Shuffle } from 'lucide-react';
+import { ArrowRight, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import publicApi from '../utils/api';
 import NewsCard from '../components/NewsCard';
 import ArticleCard from '../components/ArticleCard';
 import { useDesignPilot } from '../design-p4/DesignPilot';
+import FittedImage from '@/components/FittedImage';
+import { contentImageUrl, personPhotoUrl, teamLogoUrl } from '@/utils/media';
+import { teamSubtitle, teamUrl } from '@/utils/teams';
+
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Moscow' });
+
+const randomKinds = {
+  team: {
+    title: teamSubtitle,
+    path: teamUrl,
+    image: teamLogoUrl,
+  },
+  person: {
+    title: () => 'Человек',
+    path: item => `/people/${item.slug}`,
+    image: personPhotoUrl,
+    detail: item => publicApi.getPerson(item.slug),
+  },
+  show: {
+    title: () => 'Шоу',
+    path: item => `/shows/${item.full_path || item.slug}`,
+    image: item => contentImageUrl(item, item.poster, item.cover_image, item.image),
+    detail: item => publicApi.getShowByPath(item.full_path || item.slug),
+  },
+  quiz: {
+    title: () => 'Квиз',
+    path: item => `/quizzes/${item.slug}`,
+    image: item => contentImageUrl(item, item.cover_image, item.poster, item.image),
+    detail: item => publicApi.getQuiz(item.slug),
+  },
+};
+
+async function randomHomeItem(type) {
+  if (type === 'team') {
+    const { data } = await publicApi.getTeamsByCategory('kvn', { limit: 1 });
+    const skip = Math.floor(Math.random() * (data.total || 0));
+    const page = skip ? (await publicApi.getTeamsByCategory('kvn', { limit: 1, skip })).data : data;
+    return page.items?.[0] ? [type, page.items[0]] : null;
+  }
+  const { data } = await publicApi.getRandomContent(type);
+  if (!data?.slug) return null;
+  try {
+    const { data: details } = await randomKinds[type].detail(data);
+    return [type, { ...data, ...details }];
+  } catch {
+    return [type, data];
+  }
+}
+
+function HomeSectionHeading({ id, title, to, linkLabel }) {
+  return <div className="hp-p4-home-section-heading">
+    <h2 id={id}>{title}</h2>
+    {to && <Link to={to} className="hp-p4-editorial-link">{linkLabel} <ArrowRight size={16} aria-hidden="true" /></Link>}
+  </div>;
+}
 
 export default function HomePage() {
   const { enabled: designPilot } = useDesignPilot();
@@ -16,47 +71,46 @@ export default function HomePage() {
   const [randomArticle, setRandomArticle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
-  const [pilotRandom, setPilotRandom] = useState(null);
-  const [pilotQuiz, setPilotQuiz] = useState(null);
-  const [pilotArticles, setPilotArticles] = useState([]);
+  const [pilotRandom, setPilotRandom] = useState([]);
 
   usePublicPageReady({loading, error: metadataError});
 
   useEffect(() => {
     if (!designPilot) return undefined;
     let active = true;
-    publicApi.getRandomContent('person').then(({ data }) => { if (active && data?.slug) setPilotRandom(data); }).catch(() => {});
-    publicApi.getRandomContent('quiz').then(({ data }) => { if (active && data?.slug) setPilotQuiz(data); }).catch(() => {});
-    publicApi.getArticles({ limit: 6, sort: '-published_at' }).then(({ data }) => { if (active) setPilotArticles(data.items || []); }).catch(() => {});
+    Promise.allSettled(Object.keys(randomKinds).map(randomHomeItem)).then(results => {
+      if (active) setPilotRandom(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
+    });
     return () => { active = false; };
   }, [designPilot]);
 
   useEffect(() => {
+    let active = true;
     const fetchData = async () => {
+      setLoading(true);
+      setMetadataError(null);
       try {
         const [newsRes, articlesRes] = await Promise.all([
-          publicApi.getNews({ limit: 10, sort: '-published_at' }),
-          publicApi.getPopularArticles(5),
+          publicApi.getNews({ limit: designPilot ? 12 : 10, sort: '-published_at' }),
+          designPilot ? publicApi.getArticles({ limit: 6, sort: '-published_at' }) : publicApi.getPopularArticles(5),
         ]);
-        setNews(newsRes.data.items || []);
+        if (!active) return;
+        const newsItems = newsRes.data.items || [];
+        setNews(designPilot ? [...newsItems].sort((left, right) =>
+          (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)) : newsItems);
         setArticles(articlesRes.data.items || []);
-        
-        // Get random article
-        try {
-          const randomRes = await publicApi.getRandomArticle();
-          setRandomArticle(randomRes.data);
-        } catch (e) {
-          // Random article is optional
-        }
+        if (!designPilot) publicApi.getRandomArticle().then(({ data }) => {
+          if (active) setRandomArticle(data);
+        }).catch(() => {});
       } catch (err) {
-        setMetadataError(err);
-        console.error('Error fetching data:', err);
+        if (active) setMetadataError(err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchData();
-  }, []);
+    return () => { active = false; };
+  }, [designPilot]);
 
   if (loading) {
     return (
@@ -66,32 +120,47 @@ export default function HomePage() {
     );
   }
 
-  if (designPilot) return <div>
-    <div className="hp-p4-home-title"><h1>Энциклопедия юмора</h1><p>Люди, команды, шоу и история КВН</p></div>
-    <div className="hp-p4-home-grid">
-      <section aria-labelledby="p4-home-news"><h2 id="p4-home-news">Новости и статьи</h2>
-        <ul className="hp-p4-news-list">{[
-          ...news.slice(0, 3).map(item => ({ ...item, type: 'news', label: 'Новость' })),
-          ...pilotArticles.slice(0, 3).map(item => ({ ...item, type: 'articles', label: 'Статья' })),
-        ].sort((left, right) => (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)).map(item => <li key={`${item.type}-${item.id || item.slug}`}>
-          <Link to={`/${item.type}/${item.slug}`}><FileText size={21} aria-hidden="true" /><strong><span className="hp-p4-feed-type">{item.label}</span>{item.title}</strong>
-            {item.published_at && <time dateTime={item.published_at}>{new Date(item.published_at).toLocaleDateString('ru-RU')}</time>}
+  if (designPilot) return <div className="hp-p4-home">
+    <h1 className="sr-only">Энциклопедия юмора</h1>
+    <nav className="hp-p4-home-quick-links" aria-label="Каталоги">
+      <Link to="/people">Люди</Link><Link to="/teams">Команды</Link><Link to="/shows">Шоу</Link><Link to="/kvn">КВН</Link>
+    </nav>
+    {metadataError && <p role="alert">Не удалось загрузить новости и статьи.</p>}
+    {!metadataError && <div className="hp-p4-home-grid">
+      <section aria-labelledby="p4-home-news">
+        <HomeSectionHeading id="p4-home-news" title="Новости" to="/news" linkLabel="Все новости" />
+        {news.length > 0 ? <ul className="hp-p4-news-list">{news.map(item => <li key={item.id || item.slug}>
+          <Link to={`/news/${item.slug}`}>
+            <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
+            <strong>{item.title}</strong>
           </Link>
-        </li>)}</ul><Link to="/news">Все новости <ArrowRight size={15} className="inline" aria-hidden="true" /></Link>
+        </li>)}</ul> : <p>Нет новостей</p>}
       </section>
-      <div>
-        {pilotQuiz && <section className="hp-p4-feature" aria-labelledby="p4-home-quiz"><GraduationCap size={27} aria-hidden="true" /><h2 id="p4-home-quiz">Случайный квиз</h2><h3>{pilotQuiz.title}</h3>
-          <p>{pilotQuiz.description || 'Проверить знания о юморе и КВН'}</p><Link to={`/quizzes/${pilotQuiz.slug}`} className="hp-p4-action">Начать квиз</Link>
-        </section>}
-        {pilotRandom && <section className="hp-p4-feature" aria-labelledby="p4-home-random"><Shuffle size={25} aria-hidden="true" /><h2 id="p4-home-random">Случайная страница</h2><h3><Link to={`/people/${pilotRandom.slug}`}>{pilotRandom.title}</Link></h3>
-          <p>{pilotRandom.seo?.meta_description || pilotRandom.bio?.occupation?.join(', ')}</p><Link to={`/people/${pilotRandom.slug}`} className="hp-p4-action">Открыть страницу</Link>
-        </section>}
+      <section aria-labelledby="p4-home-articles">
+        <HomeSectionHeading id="p4-home-articles" title="Статьи" to="/articles" linkLabel="Все статьи" />
+        {articles.length > 0 ? <div className="hp-p4-article-links">
+          {articles.slice(0, 4).map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
+            <FittedImage src={contentImageUrl(article, article.cover_image, article.image, article.poster)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
+            <div>
+              <h3>{article.title}</h3>
+              {article.excerpt && <p className="line-clamp-2">{article.excerpt}</p>}
+            </div>
+          </Link>)}
+        </div> : <p>Нет статей</p>}
+      </section>
+    </div>}
+    {pilotRandom.length > 0 && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
+      <HomeSectionHeading id="p4-home-random" title="Наугад" />
+      <div className="hp-p4-home-random">
+        {pilotRandom.map(([type, item]) => {
+          const kind = randomKinds[type];
+          return <Link key={type} className="hp-p4-home-card" to={kind.path(item)}>
+            <FittedImage src={kind.image(item)} fallbackKey={item} className="hp-p4-home-cover" fit="cover" />
+            <div><small>{kind.title(item)}</small><h3>{item.title || item.name}</h3></div>
+          </Link>;
+        })}
       </div>
-    </div>
-    <section className="hp-p4-home-section" aria-labelledby="p4-home-articles"><h2 id="p4-home-articles">Из энциклопедии</h2><div className="hp-p4-article-links">
-      {articles.slice(0, 4).map(article => <Link key={article.id || article.slug} to={`/articles/${article.slug}`}>{article.title}</Link>)}
-    </div></section>
-    {randomArticle && <section className="hp-p4-home-section"><h2>Случайная статья</h2><Link to={`/articles/${randomArticle.slug}`}>{randomArticle.title} <ArrowRight size={16} className="inline" aria-hidden="true" /></Link></section>}
+    </section>}
   </div>;
 
   return (

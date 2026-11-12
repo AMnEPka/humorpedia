@@ -17,9 +17,9 @@
   font-display: swap;
 }
 .hp-p4, .hp-p4-portal {
-  --hp-canvas: #fffcf7;
-  --hp-surface: #fff;
-  --hp-raised: #f3f0e9;
+  --hp-canvas: #fff;
+  --hp-surface: #f2f6f9;
+  --hp-raised: #e8f0f5;
   --hp-text: #17364d;
   --hp-muted: #526575;
   --hp-link: #00547e;
@@ -35,8 +35,8 @@
   --hp-warning-border: #cba967;
   --hp-champion-surface: #fff0d9;
   --hp-champion-text: #5b3700;
-  --hp-fact-stripe: #fff5e9;
-  --background: 36 100% 98%;
+  --hp-fact-stripe: #f2f6f9;
+  --background: 0 0% 100%;
   --foreground: 206 54% 20%;
   --card: 0 0% 100%;
   --card-foreground: 206 54% 20%;
@@ -44,11 +44,11 @@
   --popover-foreground: 206 54% 20%;
   --primary: 33 100% 50%;
   --primary-foreground: 206 54% 14%;
-  --secondary: 40 25% 94%;
+  --secondary: 203 36% 94%;
   --secondary-foreground: 206 54% 20%;
-  --muted: 40 25% 94%;
+  --muted: 203 36% 94%;
   --muted-foreground: 206 18% 38%;
-  --accent: 40 25% 94%;
+  --accent: 203 36% 94%;
   --accent-foreground: 206 54% 20%;
   --border: 204 18% 83%;
   --input: 204 18% 83%;

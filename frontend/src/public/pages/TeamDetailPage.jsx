@@ -21,7 +21,9 @@ import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
 import { sharePage } from '../utils/share';
-import { useDesignPilot, usePageToc } from '../design-p4/DesignPilot';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import PageToc from '../design-p4/PageToc';
+import PilotTags from '../design-p4/PilotTags';
 import TeamProjects, {
   TEAM_PROJECTS_TITLE,
   hasManualTeamProjects,
@@ -80,7 +82,7 @@ export function teamTocItems(modules = [], mode = 'auto', projectsVisible = fals
   let projectsAdded = false;
   for (const module of modules) {
     if (replacedRosterIds?.has(module.id) && module.id !== firstRosterId) continue;
-    if (includeTimelines && module.type === 'timeline') {
+    if (includeTimelines && module.type === 'timeline' && (module.data?.events || module.data?.items)?.length) {
       items.push({ id: `p4-team-timeline-${module.id}`, label: module.data?.title || 'Хронология', icon: 'timeline' });
       continue;
     }
@@ -95,7 +97,7 @@ export function teamTocItems(modules = [], mode = 'auto', projectsVisible = fals
       }
       continue;
     }
-    if (module.type === 'text_block' && module.data?.title) {
+    if (module.type === 'text_block' && module.data?.title && (!includeTimelines || module.data?.content?.trim() || module.id === firstRosterId)) {
       items.push({
         id: `section-${module.id}`,
         label: module.data.title,
@@ -157,6 +159,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
   const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState('');
   const [shareMessage, setShareMessage] = useState('');
+  const [participatingTeam, setParticipatingTeam] = useState(null);
 
   usePageTitle(teamPageTitle(team) || (loading ? 'Команда' : (error ? 'Команда не найдена' : 'Команда')));
 
@@ -171,21 +174,25 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
       setError('');
       return undefined;
     }
+    let active = true;
     const fetchTeam = async () => {
       setLoading(true);
       setError('');
       setShareMessage('');
       try {
         const res = showTeamPath ? await publicApi.getTeamByPath(showTeamPath) : await publicApi.getTeam(slug);
-        setTeam(res.data);
+        if (active) setTeam(res.data);
       } catch (err) {
-        setTeam(null);
-        setError('Команда не найдена');
+        if (active) {
+          setTeam(null);
+          setError('Команда не найдена');
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchTeam();
+    return () => { active = false; };
   }, [slug, showTeamPath, preview, previewDocument, previewRelations]);
 
   // Составы и турниры — по _id: slug команды шоу уникален только внутри шоу
@@ -242,10 +249,10 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
   }, [members]);
   const firstRosterId = contentModules.find(m => replacedRosterIds.has(m.id))?.id;
   const designToc = useMemo(() => [
-    ...(team?.history ? [{ id: 'p4-team-history', label: 'История', icon: 'history' }] : []),
+    ...(team?.history ? [{ id: 'p4-team-history', label: 'История команды', icon: 'history' }] : []),
     ...teamTocItems(contentModules, 'sections', projectsVisible, true, { replacedRosterIds, firstRosterId }),
-  ], [team?.history, contentModules, projectsVisible, replacedRosterIds, firstRosterId]);
-  usePageToc(designToc, { disabled: preview || loading || !!error });
+    ...(teamKey && participatingTeam === teamKey ? [{ id: 'section-participations', label: 'Телевизионные лиги КВН', icon: 'results' }] : []),
+  ], [team?.history, contentModules, projectsVisible, replacedRosterIds, firstRosterId, teamKey, participatingTeam]);
 
   const cityValue = team?.city || team?.facts?.['Город'] || team?.facts?.city || '';
 
@@ -293,12 +300,27 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
   // Хлебные крошки: у команды шоу — шоу и страница «Команды …» (от API), у команды КВН — список команд КВН
   const crumbs = team.show_id
     ? [{ title: 'Шоу', path: '/shows' }, ...(team.breadcrumbs || [])]
-    : [{ title: 'КВН', path: '/kvn/teams' }];
+    : designPilot ? [{ title: 'КВН', path: '/kvn' }, { title: 'Команды КВН', path: '/kvn/teams' }]
+      : [{ title: 'КВН', path: '/kvn/teams' }];
+
+  const photo = sidebarModules.some(module => module.type === 'poster_photo') && <FittedImage
+    src={teamLogoUrl(team)} fallbackKey={team} alt={team.title} loading="eager"
+    className={designPilot ? 'hp-p4-profile-photo' : 'w-full h-full bg-white/95'}
+  />;
+  const facts = sidebarModules.some(module => module.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />;
+  const showTags = sidebarModules.some(module => module.type === 'tags_cloud') && team.tags?.length > 0;
+  const tags = !designPilot && showTags && (
+    <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
+      {team.tags.map((tag, index) => <Link key={index} to={`/tags/${encodeURIComponent(tag)}`} className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+        <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30 min-h-11 flex items-center">{tag}</Badge>
+      </Link>)}
+    </div>
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-team-page' : ''}`}>
       {/* Breadcrumb */}
-      <nav className="mb-6">
+      <nav className="mb-6" aria-label="Хлебные крошки">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
           <li><Link to="/" className="hover:text-blue-600">Главная</Link></li>
           {crumbs.map((crumb) => (
@@ -316,18 +338,13 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl p-8 md:p-12 text-white mb-8 hp-p4-team-summary">
         <div className="flex flex-col md:flex-row items-center gap-8">
           {/* Logo/Photo - рендерится если есть модуль poster_photo */}
-          {sidebarModules.find(m => m.type === 'poster_photo') && (
+          {!designPilot && photo && (
             <div className="w-32 h-32 bg-white/10 rounded-xl overflow-hidden flex-shrink-0">
-              <FittedImage
-                src={teamLogoUrl(team)}
-                fallbackKey={team}
-                alt={team.title}
-                className="w-full h-full bg-white/95"
-                loading="eager"
-              />
+              {photo}
             </div>
           )}
           <div className="text-center md:text-left">
+            {designPilot && showTags && <PilotTags key={teamKey} tags={team.tags} />}
             <h1 className="text-3xl md:text-4xl font-bold mb-2">{team.title}</h1>
             {team.show_id && (
               <div className="text-blue-100 mb-2">
@@ -344,30 +361,21 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
             )}
             {designPilot && team.seo?.meta_description && <p className="hp-p4-team-intro">{team.seo.meta_description}</p>}
             {/* Tags - рендерятся если есть модуль tags_cloud */}
-            {sidebarModules.find(m => m.type === 'tags_cloud') && team.tags?.length > 0 && (
-              <div className="flex flex-wrap justify-center md:justify-start gap-2 mt-4">
-                {team.tags.map((tag, i) => (
-                  <Link key={i} to={`/tags/${encodeURIComponent(tag)}`}
-                    className="rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
-                    <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30 min-h-11 flex items-center">{tag}</Badge>
-                  </Link>
-                ))}
-              </div>
-            )}
+            {!designPilot && tags}
           </div>
-          {designPilot && sidebarModules.some(module => module.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />}
         </div>
       </div>
-
-      {designPilot && <RatingCard entityType="team" entityId={team._id || team.id} className="hp-p4-rating" />}
 
       <div className="grid lg:grid-cols-3 gap-8 hp-p4-team-grid">
         {/* Sidebar */}
         <div className="lg:col-span-1 space-y-6 min-w-0 hp-p4-team-side">
-          {!preview && !designPilot && <RatingCard entityType="team" entityId={team._id || team.id} />}
+          {designPilot && photo}
+          {designPilot && facts}
+          {!preview && <RatingCard entityType="team" entityId={team._id || team.id} className={designPilot ? 'hp-p4-rating' : undefined} />}
+          {designPilot && designToc.length > 0 && <PageToc items={designToc} inline />}
 
           {/* Facts Table - рендерится если есть модуль facts_table */}
-          {!designPilot && sidebarModules.find(m => m.type === 'facts_table') && factEntries.length > 0 && <TeamFacts entries={factEntries} />}
+          {!designPilot && facts}
 
           {/* Та же команда в других шоу (related_team_ids) */}
           {team.related_teams?.length > 0 && (
@@ -567,7 +575,7 @@ export default function TeamDetailPage({ showTeamPath = null, preview = false, p
             <TeamProjects items={teamProjects} />
           )}
 
-          {!preview && <TeamParticipations teamSlug={team._id} teamName={team.name || team.title} />}
+          {!preview && <TeamParticipations key={teamKey} teamSlug={teamKey} teamName={team.name || team.title} onAvailabilityChange={designPilot ? setParticipatingTeam : undefined} />}
           {!preview && <RelatedArticles contentType="team" contentId={team._id || team.id || team.slug} />}
         </div>
       </div>

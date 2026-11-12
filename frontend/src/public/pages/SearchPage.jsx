@@ -1,7 +1,7 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Loader2, Search as SearchIcon } from 'lucide-react';
+import { ArrowRight, Loader2, Search as SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import publicApi from '../utils/api';
 import { usePageTitle } from '@/utils/pageTitle';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PilotSearchIcon, pilotSearchLabel } from '../design-p4/PilotSearch';
 
 const contentTypeLabels = {
   person: 'Люди',
@@ -41,6 +43,7 @@ const getItemTitle = (item, type) => {
 };
 
 export default function SearchPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
   const selectedType = searchParams.get('type') || '';
@@ -50,44 +53,36 @@ export default function SearchPage() {
   const [searchInput, setSearchInput] = useState(query);
   const [totalResults, setTotalResults] = useState(0);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   usePageTitle(query ? `Поиск: ${query}` : 'Поиск');
 
   usePublicPageReady({loading, error: error});
 
   useEffect(() => {
-    if (query && query.length >= 2) {
-      setSearchInput(query); // Синхронизировать input с query из URL
-      performSearch(query, selectedType);
-    } else {
-      setSearchInput(query || ''); // Обновить input даже если query пустой
-      setResults({});
-      setTotalResults(0);
-    }
-  }, [query, selectedType]);
+    setSearchInput(query);
+  }, [query]);
 
-  const performSearch = async (q, type) => {
-    setLoading(true);
+  useEffect(() => {
+    setResults({});
+    setTotalResults(0);
     setError(false);
-    try {
-      const res = await publicApi.search(q, { limit: 100, ...(type ? { types: type } : {}) });
-      setResults(res.data);
-      
-      // Calculate total
-      let total = 0;
-      Object.values(res.data).forEach(items => {
-        total += Array.isArray(items) ? items.length : 0;
-      });
-      setTotalResults(total);
-    } catch (err) {
-      console.error('Search error:', err);
-      setResults({});
-      setTotalResults(0);
-      setError(true);
-    } finally {
+    if (query.trim().length < 2) {
       setLoading(false);
+      return undefined;
     }
-  };
+    let active = true;
+    setLoading(true);
+    publicApi.search(query, { limit: 100, ...(selectedType ? { types: selectedType } : {}) })
+      .then(({ data }) => {
+        if (!active) return;
+        setResults(data);
+        setTotalResults(Object.values(data).reduce((total, items) => total + (Array.isArray(items) ? items.length : 0), 0));
+      })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [query, selectedType, attempt]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -97,18 +92,24 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-search-page' : ''}`}>
       {/* Search Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Поиск</h1>
+        <div className={designPilot ? 'hp-p4-search-heading' : undefined}>
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{designPilot && query ? 'Результаты поиска' : 'Поиск'}</h1>
+          {designPilot && <Link className="hp-p4-editorial-link" to={results.team?.length ? `/teams?q=${encodeURIComponent(query)}` : '/teams'}>
+            Каталог команд <ArrowRight size={16} aria-hidden="true" />
+          </Link>}
+        </div>
         
         <form onSubmit={handleSearch} className="flex gap-2">
           <Input
             type="search"
+            aria-label="Поисковый запрос"
             placeholder="Введите поисковый запрос..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="flex-1"
+            className="min-w-0 flex-1"
           />
           <Button type="submit">
             <SearchIcon className="h-4 w-4 mr-2" />
@@ -128,8 +129,9 @@ export default function SearchPage() {
 
       {/* Loading */}
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <div className="flex items-center justify-center gap-3 py-12" role="status">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" aria-hidden="true" />
+          {designPilot && 'Ищем…'}
         </div>
       )}
 
@@ -145,7 +147,7 @@ export default function SearchPage() {
       {!loading && query && error && (
         <div role="alert" className="text-center py-12 text-gray-600">
           <p>Не удалось выполнить поиск. Проверьте соединение и попробуйте ещё раз.</p>
-          <Button variant="link" onClick={() => performSearch(query, selectedType)}>Повторить поиск</Button>
+          <Button variant={designPilot ? 'default' : 'link'} onClick={() => setAttempt(value => value + 1)}>Повторить поиск</Button>
         </div>
       )}
 
@@ -162,7 +164,18 @@ export default function SearchPage() {
                 Найдено результатов: <strong>{totalResults}</strong>
               </p>
 
-              {Object.entries(results).filter(([, items]) => Array.isArray(items) && items.length > 0).map(([type, items]) => (
+              {designPilot ? <ul className="hp-p4-search-results">
+                {Object.entries(results).flatMap(([type, items]) => Array.isArray(items) ? items.map(item => <li key={`${type}:${item._id}`}>
+                  <Link to={getItemPath(item, type)}>
+                    <PilotSearchIcon type={type} />
+                    <span>
+                      <small>{pilotSearchLabel(type, item)}</small>
+                      <strong>{getItemTitle(item, type)}</strong>
+                      {(item.excerpt || item.description) && <span className="hp-p4-search-excerpt line-clamp-2">{item.excerpt || item.description}</span>}
+                    </span>
+                  </Link>
+                </li>) : [])}
+              </ul> : Object.entries(results).filter(([, items]) => Array.isArray(items) && items.length > 0).map(([type, items]) => (
                 <Card key={type}>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">

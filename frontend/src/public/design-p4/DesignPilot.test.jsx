@@ -1,7 +1,7 @@
 import React, { act, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import { DesignPilotProvider, DesignPilotFrame, useDesignPilot, usePageToc } from './DesignPilot';
+import { DesignPilotProvider, DesignPilotFrame, ThemeControl, useDesignPilot, usePageToc } from './DesignPilot';
 import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY } from './pilotPreferences';
 import Header from '../components/Header';
 import publicApi from '../utils/api';
@@ -24,7 +24,7 @@ function Page({ toc = true }) {
   return <>
     <output data-testid="theme">{pilot.theme}</output>
     <output data-testid="path">{location.pathname + location.search}</output>
-    <button onClick={() => pilot.setThemeChoice('light')}>Светлая</button>
+    <ThemeControl />
     <button onClick={() => navigate('/news')}>Новости</button>
     <h2 id="biography">Биография</h2>
   </>;
@@ -66,11 +66,13 @@ test('pilot is opt-in, follows OS and remembers a manual theme without global da
   darkDevice = false;
   await act(async () => osChange({ matches: false }));
   expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('light');
-  await act(async () => host.querySelector('button').click());
-  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-  darkDevice = true;
-  await act(async () => osChange({ matches: true }));
+  await act(async () => host.querySelector('button[aria-label="Включить тёмную тему"]').click());
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+  await act(async () => osChange({ matches: false }));
+  expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('dark');
+  await act(async () => host.querySelector('button[aria-label="Включить светлую тему"]').click());
   expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('light');
+  expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
 });
 
 test('default and explicit opt-out do not enable the public skin', async () => {
@@ -125,14 +127,13 @@ test('mobile TOC docks on reading and returns to its full entrance without losin
   expect(host.querySelector('.hp-p4-toc-wrap--docked')).toBeNull();
 });
 
-test('desktop search is already available, mobile open focuses it, and submit reaches existing search results', async () => {
+test('pilot search is already available and reaches existing search results', async () => {
   await act(async () => root.render(<MemoryRouter initialEntries={['/?design=p4']}>
     <DesignPilotProvider><DesignPilotFrame header={<Header designPilot />}><Page toc={false} /></DesignPilotFrame></DesignPilotProvider>
   </MemoryRouter>));
   const input = host.querySelector('input[aria-label="Поиск по энциклопедии"]');
   expect(input).not.toBeNull();
-  await act(async () => host.querySelector('button[aria-label="Открыть поиск"]').click());
-  expect(document.activeElement).toBe(input);
+  expect(input.form.querySelector('button[aria-label="Найти"]')).not.toBeNull();
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Карим');
     input.dispatchEvent(new Event('input', { bubbles: true }));

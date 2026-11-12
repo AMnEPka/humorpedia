@@ -16,7 +16,7 @@ export function tocIcon(item) {
   return BookOpen;
 }
 
-export default function PageToc({ items, supplementTargetRef }) {
+export default function PageToc({ items, supplementTargetRef, inline = false }) {
   const sentinel = useRef(null);
   const nav = useRef(null);
   const wasDocked = useRef(false);
@@ -89,7 +89,7 @@ export default function PageToc({ items, supplementTargetRef }) {
     setActiveId(item.id);
   };
 
-  return <aside className={`hp-p4-toc-wrap${docked ? ' hp-p4-toc-wrap--docked' : ''}${rail.present ? ' hp-p4-toc-wrap--supplemented' : ''}${rail.flow ? ' hp-p4-toc-wrap--flow' : ''}`} style={{ '--hp-toc-height': `${entranceHeight}px`, '--hp-toc-available-height': `${rail.height}px`, '--hp-rail-top': `${rail.top}px` }}>
+  return <aside className={`hp-p4-toc-wrap${inline ? ' hp-p4-toc-wrap--inline' : ''}${docked ? ' hp-p4-toc-wrap--docked' : ''}${rail.present ? ' hp-p4-toc-wrap--supplemented' : ''}${rail.flow ? ' hp-p4-toc-wrap--flow' : ''}`} style={{ '--hp-toc-height': `${entranceHeight}px`, '--hp-toc-available-height': `${rail.height}px`, '--hp-rail-top': `${rail.top}px` }}>
     <div ref={sentinel} className="hp-p4-toc-sentinel" aria-hidden="true" />
     <nav ref={nav} className="hp-p4-toc" aria-label="Оглавление страницы">
       <p className="hp-p4-toc-title"><List size={16} aria-hidden="true" /> Оглавление</p>

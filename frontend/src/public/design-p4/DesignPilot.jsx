@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY, browserStorage, designChoice, readStorage, validTheme, writeStorage } from './pilotPreferences';
 import PageToc from './PageToc';
 import './DesignPilot.css';
@@ -72,16 +72,14 @@ export function PilotLogo() {
 }
 
 export function ThemeControl() {
-  const { themeChoice, setThemeChoice } = useDesignPilot();
-  const Icon = themeChoice === 'system' ? Monitor : themeChoice === 'dark' ? Moon : Sun;
-  return <label className="hp-p4-theme" title="Тема оформления">
+  const { theme, setThemeChoice } = useDesignPilot();
+  const isDark = theme === 'dark';
+  const Icon = isDark ? Sun : Moon;
+  const label = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  return <button type="button" className="hp-p4-theme" title={label} aria-label={label}
+    onClick={() => setThemeChoice(isDark ? 'light' : 'dark')}>
     <Icon size={19} aria-hidden="true" />
-    <select aria-label="Тема оформления" value={themeChoice} onChange={event => setThemeChoice(event.target.value)}>
-      <option value="system">Как на устройстве</option>
-      <option value="light">Светлая</option>
-      <option value="dark">Тёмная</option>
-    </select>
-  </label>;
+  </button>;
 }
 
 export function DesignPilotFrame({ children, header, footer, correction }) {

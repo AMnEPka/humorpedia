@@ -1,5 +1,7 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { useDesignPilot, usePageToc } from '../design-p4/DesignPilot';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import PageToc from '../design-p4/PageToc';
+import PilotTags from '../design-p4/PilotTags';
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, Trophy, Calendar, Users, Award } from 'lucide-react';
@@ -82,7 +84,6 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
       ...(data.extra_sections || []).flatMap((section, index) => section.title && section.html ? [{ id: `p4-season-extra-${index}`, label: section.title, icon: 'history' }] : []),
     ];
   }, [season?.season_data, season?.facts]);
-  usePageToc(designToc, { disabled: loading || !!error });
 
   useEffect(() => {
     // Если данные уже переданы через props - используем их
@@ -345,6 +346,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
   };
   const leagueName = leagueNames[league_slug] || league_slug;
   const gameCount = stages.reduce((sum, stage) => sum + (stage.games?.length || 0), 0);
+  const finalStageIndex = stages.findIndex(stage => /^\s*финал(?:$|[\s.:-])/iu.test(stage.name || ''));
 
   const renderSeasonFacts = () => {
     // Приоритет: используем facts из админки, если есть, иначе используем данные из seasonData
@@ -512,11 +514,22 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
         </div>
       )}
   </>;
+  const seasonPoster = season.poster && (
+    <div className="mb-8">
+      <img src={season.poster.url || season.poster} alt={season.poster.alt || season.name || season.title}
+        className={designPilot ? 'hp-p4-profile-photo' : 'w-full h-auto rounded-lg shadow-lg object-cover max-h-[500px]'} />
+    </div>
+  );
+  const seasonTags = !designPilot && season.tags?.length > 0 && <div className="mb-8 flex flex-wrap gap-2">
+    {season.tags.map((tag, index) => <Badge key={index} variant="secondary" asChild>
+      <Link to={`/tags/${tag}`}>{tag}</Link>
+    </Badge>)}
+  </div>;
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-season-page' : ''}`}>
       {/* Breadcrumbs */}
       {season.breadcrumbs && season.breadcrumbs.length > 0 && (
-        <nav className="mb-6">
+        <nav className="mb-6" aria-label="Хлебные крошки">
           <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <li>
               <Link to="/" className="hover:text-blue-600">
@@ -540,6 +553,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
       )}
 
       {/* Header with navigation */}
+      {designPilot && <PilotTags key={location.pathname} tags={season.tags} />}
       <div className="mb-8" id="p4-season-overview">
         <div className="flex items-center justify-between mb-4 hp-p4-season-heading">
           {effectivePrev && league_slug ? (
@@ -576,6 +590,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
         </div>
       </div>
 
+      <div className={designPilot ? 'hp-p4-season-grid' : undefined}>
       {designPilot && winners.length > 0 && <div id="p4-season-winners" className="hp-p4-champion">
         <Trophy size={26} aria-hidden="true" /><span>{winners.length === 1 ? 'Чемпион' : 'Чемпионы'} — </span>
         {winners.map((winner, index) => {
@@ -583,29 +598,17 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
           const name = seasonParticipantLabel(winner, teamNames[slug]);
           return <strong key={slug || index}>{slug ? <Link to={`/kvn/teams/${slug}`}>{name}</Link> : name}{index < winners.length - 1 ? ', ' : ''}</strong>;
         })}
+        {finalStageIndex >= 0 && <a className="hp-p4-editorial-link" href={`#p4-season-stage-${finalStageIndex}`}>Результаты финала</a>}
       </div>}
 
-      {/* Poster/Image */}
-      {season.poster && (
-        <div className="mb-8">
-          <img
-            src={season.poster.url || season.poster}
-            alt={season.poster.alt || season.name || season.title}
-            className="w-full h-auto rounded-lg shadow-lg object-cover max-h-[500px]"
-          />
-        </div>
-      )}
-
-      {/* Tags */}
-      {!designPilot && season.tags && season.tags.length > 0 && (
-        <div className="mb-8 flex flex-wrap gap-2">
-          {season.tags.map((tag, idx) => (
-            <Badge key={idx} variant="secondary" asChild>
-              <Link to={`/tags/${tag}`}>{tag}</Link>
-            </Badge>
-          ))}
-        </div>
-      )}
+      {designPilot && <div className="hp-p4-season-profile">
+        {seasonPoster}
+        {renderSeasonFacts()}
+        {designToc.length > 0 && <PageToc items={designToc} inline />}
+      </div>}
+      <div className={designPilot ? 'hp-p4-season-main' : undefined}>
+      {!designPilot && seasonPoster}
+      {!designPilot && seasonTags}
 
       {/* Информационная таблица сезона */}
       {!designPilot && renderSeasonFacts()}
@@ -653,16 +656,15 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-6">Результаты</h2>
           {stages.map((stage, idx) => (
-            <div id={`p4-season-stage-${idx}`} key={idx}><StageSection stage={stage} /></div>
+            <div id={`p4-season-stage-${idx}`} key={idx}>
+              <StageSection stage={stage} collapsible={designPilot} defaultOpen={idx === finalStageIndex} />
+            </div>
           ))}
         </div>
       )}
 
       {designPilot && seasonIntro}
       {designPilot && seasonTeams}
-      {designPilot && renderSeasonFacts()}
-
-      {designPilot && season.tags?.length > 0 && <div className="mb-8 flex flex-wrap gap-2">{season.tags.map(tag => <Badge key={tag} variant="secondary" asChild><Link to={`/tags/${tag}`}>{tag}</Link></Badge>)}</div>}
 
       {/* Extra sections (Кубок мэра и другие) */}
       {extra_sections.length > 0 && extra_sections.map((section, idx) => (
@@ -702,6 +704,8 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
           />
         ) : null
       )}
+      </div>
+      </div>
     </div>
   );
 }

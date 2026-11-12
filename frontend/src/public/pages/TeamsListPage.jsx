@@ -1,6 +1,6 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { teamSubtitle, teamUrl } from '@/utils/teams';
 import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
 import CatalogFilters from '../components/CatalogFilters';
+import { useDesignPilot } from '../design-p4/DesignPilot';
 
 const categories = [
   { slug: 'kvn', title: 'Команды КВН', featured: true },
@@ -22,6 +23,8 @@ const categories = [
 const sortOptions = [{ value: 'popular', label: 'По популярности' }];
 
 export default function TeamsListPage() {
+  const { enabled: designPilot } = useDesignPilot();
+  const navigate = useNavigate();
   const { category: categoryParam } = useParams();
   const category = categoryParam ? categories.find(item => item.slug === categoryParam) : categories[0];
   const categorySlug = category?.slug;
@@ -87,8 +90,26 @@ export default function TeamsListPage() {
 
   if (!category) return <Navigate to="/teams" replace />;
 
+  const filters = <>
+    <CatalogFilters key={`${categorySlug}:${searchParams}`} searchParams={searchParams} setSearchParams={setSearchParams}
+      fields={[
+        { name: 'city', label: 'Город', type: 'text', placeholder: 'Например, Томск' },
+        ...(categorySlug === 'kvn' ? [
+          { name: 'league', label: 'Лига', options: filterOptions.leagues || [] },
+          { name: 'year', label: 'Год участия', options: filterOptions.years || [] },
+        ] : []),
+        { name: 'sort', label: 'Порядок', defaultLabel: 'По алфавиту', options: sortOptions },
+      ]} />
+
+    <div className="mb-8">
+      <AlphabetFilter selectedLetter={letter}
+        onLetterClick={nextLetter => updateParam('letter', nextLetter)}
+        availableLetters={availableLetters} />
+    </div>
+  </>;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-catalog' : ''}`}>
       <nav className="mb-6" aria-label="Хлебные крошки">
         <ol className="flex items-center gap-2 text-sm text-gray-500">
           <li><Link to="/" className="hover:text-blue-600">Главная</Link></li>
@@ -99,7 +120,15 @@ export default function TeamsListPage() {
       <ListPageHeader title="Команды" search={search} onSearchChange={setSearch}
         onSearch={event => { event.preventDefault(); updateParam('q', search.trim()); }}
         placeholder="Поиск команды..." searchId="teams-search" />
-      <nav aria-label="Тип команд" className="flex flex-wrap gap-2 mb-6">
+      {designPilot ? <nav aria-label="Проекты команд" className="hp-p4-projects">
+        {categories.filter(item => item.featured).map(item => <Link key={item.slug} to={categoryHref(item.slug)} aria-current={category.slug === item.slug ? 'page' : undefined}>
+          {item.slug === 'kvn' ? 'КВН' : item.title}
+        </Link>)}
+        <select aria-label="Ретро-шоу" value={category.retro ? category.slug : ''} onChange={event => navigate(categoryHref(event.target.value))}>
+          <option value="" disabled>Ретро-шоу</option>
+          {categories.filter(item => item.retro).map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+        </select>
+      </nav> : <nav aria-label="Тип команд" className="flex flex-wrap gap-2 mb-6">
         <div className="grid w-full grid-cols-2 gap-3">
           {categories.filter(item => item.featured).map(item => (
             <Link key={item.slug} to={categoryHref(item.slug)}
@@ -119,23 +148,11 @@ export default function TeamsListPage() {
             </Link>
           ))}
         </div>
-      </nav>
-
-      <CatalogFilters key={`${categorySlug}:${searchParams}`} searchParams={searchParams} setSearchParams={setSearchParams}
-        fields={[
-          { name: 'city', label: 'Город', type: 'text', placeholder: 'Например, Томск' },
-          ...(categorySlug === 'kvn' ? [
-            { name: 'league', label: 'Лига', options: filterOptions.leagues || [] },
-            { name: 'year', label: 'Год участия', options: filterOptions.years || [] },
-          ] : []),
-          { name: 'sort', label: 'Порядок', defaultLabel: 'По алфавиту', options: sortOptions },
-        ]} />
-
-      <div className="mb-8">
-        <AlphabetFilter selectedLetter={letter}
-          onLetterClick={nextLetter => updateParam('letter', nextLetter)}
-          availableLetters={availableLetters} />
-      </div>
+      </nav>}
+      {designPilot ? <details className="hp-p4-catalog-filters" open={letter || city || activeLeague || activeYear || sort ? true : undefined}>
+        <summary>Фильтры и сортировка</summary>
+        {filters}
+      </details> : filters}
 
       {loading ? (
         <div className="flex items-center justify-center min-h-[40vh]" aria-label="Загрузка команд">
@@ -151,8 +168,12 @@ export default function TeamsListPage() {
       ) : (
         <>
           <p className="text-sm text-gray-600 mb-4">{category.title}: {total}</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {teams.map(team => (
+          <div className={designPilot ? 'hp-p4-catalog-grid' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4'}>
+            {teams.map(team => designPilot ? <Link key={team._id || team.id} to={teamUrl(team)} className="hp-p4-catalog-team">
+              <FittedImage src={teamLogoUrl(team)} fallbackKey={team} alt="" className="hp-p4-catalog-media" />
+              <h2>{team.title}</h2>
+              <p>{[team.show?.title || category.title, team.city || team.facts?.['Город'] || team.facts?.city].filter(Boolean).join(' · ')}</p>
+            </Link> : (
               <Link key={team._id || team.id} to={teamUrl(team)} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 rounded-lg">
                 <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow group">
                   <FittedImage src={teamLogoUrl(team)} fallbackKey={team} alt="" className="aspect-square bg-gray-100" />
