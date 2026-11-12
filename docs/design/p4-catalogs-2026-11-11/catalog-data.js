@@ -189,6 +189,60 @@ export const data = {
         "href": "https://humorpedia.ru/kvn/teams/tmi",
         "project": "kvn",
         "subtitle": "КВН · Тюмень"
+      },
+      {
+        "title": "Татары",
+        "href": "https://humorpedia.ru/igra/team/tatary.html",
+        "project": "igra",
+        "subtitle": "ИГРА · Казань",
+        "src": "images/tatary.png",
+        "width": 960,
+        "height": 540
+      },
+      {
+        "title": "Просто команда",
+        "href": "https://humorpedia.ru/igra/team/prosto.html",
+        "project": "igra",
+        "subtitle": "ИГРА · Саратов",
+        "src": "images/prosto-team.jpg",
+        "width": 1280,
+        "height": 852
+      },
+      {
+        "title": "Наша команда",
+        "href": "https://humorpedia.ru/igra/team/moscow.html",
+        "project": "igra",
+        "subtitle": "ИГРА · Москва",
+        "src": "images/moscow2.jpg",
+        "width": 716,
+        "height": 713
+      },
+      {
+        "title": "Чемодан",
+        "href": "https://humorpedia.ru/liga-gorodov/team/chemodan.html",
+        "project": "liga-gorodov",
+        "subtitle": "Лига Городов · Гурьевск",
+        "src": "images/chemodan4.jpg",
+        "width": 1280,
+        "height": 853
+      },
+      {
+        "title": "Бомбалейла",
+        "href": "https://humorpedia.ru/liga-gorodov/team/bombaleila.html",
+        "project": "liga-gorodov",
+        "subtitle": "Лига Городов · Мытищи",
+        "src": "images/bombaleila.jpg",
+        "width": 1280,
+        "height": 853
+      },
+      {
+        "title": "Женщины",
+        "href": "https://humorpedia.ru/zvezdy-ntv/team/zhenshchiny.html",
+        "project": "zvezdy-ntv",
+        "subtitle": "Звёзды",
+        "src": "images/zhenshchiny.jpg",
+        "width": 748,
+        "height": 748
       }
     ],
     "shows": [
@@ -265,6 +319,7 @@ export const data = {
     "kvn": "КВН",
     "zvezdy-ntv": "Звёзды",
     "improv-teams": "Импровизация. Команды",
-    "liga-gorodov": "Лига Городов"
+    "liga-gorodov": "Лига Городов",
+    "igra": "ИГРА"
   }
 };

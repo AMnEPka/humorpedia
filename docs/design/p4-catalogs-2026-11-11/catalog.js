@@ -13,9 +13,13 @@ const labelsForCatalog = labels[key];
 const page = document.querySelector(".catalog-page");
 const grid = document.querySelector(".catalog-grid");
 const search = document.querySelector("#catalog-search");
-const project = document.querySelector("#catalog-project");
+const projects = document.querySelector(".catalog-projects");
+const projectButtons = projects.querySelectorAll("button[data-project]");
+const retroSelect = document.querySelector("#catalog-project");
+const retroProjects = ["liga-gorodov", "igra", "improv-teams"];
 const empty = document.querySelector(".catalog-empty");
 const count = document.querySelector("#catalog-count");
+let activeProject = key === "teams" ? "kvn" : "";
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -55,12 +59,23 @@ function filterCards() {
   let matches = 0;
   for (const [index, record] of catalog.entries()) {
     const names = searchable([record.title, record.subtitle].filter(Boolean).join(" "));
-    const visible = (!project.value || record.project === project.value) && words.every(word => names.includes(word));
+    const visible = (!activeProject || record.project === activeProject) && words.every(word => names.includes(word));
     grid.children[index].hidden = !visible;
     if (visible) matches++;
   }
   empty.hidden = matches !== 0;
   count.textContent = "Найдено: " + matches;
+}
+
+function selectProject(slug) {
+  activeProject = slug;
+  for (const button of projectButtons) {
+    button.setAttribute("aria-pressed", button.dataset.project === slug);
+  }
+  const isRetro = retroProjects.includes(slug);
+  retroSelect.value = isRetro ? slug : "";
+  retroSelect.toggleAttribute("data-active", isRetro);
+  filterCards();
 }
 
 page.dataset.catalog = key;
@@ -73,20 +88,23 @@ for (const anchor of document.querySelectorAll('.site-header a[href="?catalog=' 
   anchor.setAttribute("aria-current", "page");
 }
 if (key === "teams") {
-  for (const [value, name] of Object.entries(data.projects)) {
-    const option = element("option", name);
+  for (const value of retroProjects) {
+    const option = element("option", data.projects[value]);
     option.value = value;
-    project.append(option);
+    retroSelect.append(option);
   }
-  project.hidden = false;
-  document.querySelector("#catalog-project-label").hidden = false;
+  projects.hidden = false;
+  for (const button of projectButtons) {
+    button.addEventListener("click", () => selectProject(button.dataset.project));
+  }
+  retroSelect.addEventListener("change", () => selectProject(retroSelect.value));
 }
 grid.append(...catalog.map(renderCard));
+filterCards();
 search.addEventListener("input", filterCards);
-project.addEventListener("change", filterCards);
 empty.querySelector("button").addEventListener("click", () => {
   search.value = "";
-  project.value = "";
-  filterCards();
+  if (key === "teams") selectProject("kvn");
+  else filterCards();
   search.focus();
 });

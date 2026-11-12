@@ -15,7 +15,8 @@
 
 .catalog-heading h1 { font-size: clamp(33px, 4.3vw, 48px); letter-spacing: -.015em; }
 .catalog-filters { display: flex; gap: 8px; }
-.catalog-filters :is(input, select) {
+.catalog-projects { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-filters :is(input, select, button) {
   min-width: 0;
   min-height: 44px;
   padding: 6px 10px;
@@ -29,7 +30,14 @@
 
 .catalog-filters input { width: min(290px, 35vw); }
 .catalog-filters input::placeholder { color: var(--muted); opacity: 1; }
-.catalog-filters select { max-width: 100%; }
+.catalog-projects button { padding-inline: 12px; font-weight: 650; }
+.catalog-projects button:hover { background: var(--hover); }
+.catalog-projects :is(button[aria-pressed="true"], select[data-active]) {
+  border-color: var(--accent);
+  background: var(--table-winner);
+  font-weight: 700;
+}
+.catalog-filters select { max-width: 100%; field-sizing: content; }
 .catalog-filters select:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
 .catalog-grid {
@@ -51,6 +59,7 @@
   border-radius: 5px;
   color: var(--heading);
   text-decoration: none;
+  text-align: center;
 }
 
 .catalog-photo {
@@ -59,6 +68,7 @@
   height: auto;
   max-width: 100%;
   max-height: var(--photo-height);
+  margin-inline: auto;
   border-radius: 5px;
   object-fit: contain;
 }

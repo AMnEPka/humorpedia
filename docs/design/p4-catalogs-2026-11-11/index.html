@@ -70,10 +70,13 @@
     <div class="catalog-filters">
       <label class="visually-hidden" id="catalog-search-label" for="catalog-search">Поиск в каталоге</label>
       <input id="catalog-search" type="search" autocomplete="off" spellcheck="false">
-      <label class="visually-hidden" id="catalog-project-label" for="catalog-project" hidden>Проект</label>
-      <select id="catalog-project" hidden>
-        <option value="">Все проекты</option>
-      </select>
+      <div class="catalog-projects" role="group" aria-label="Проект команды" hidden>
+        <button type="button" data-project="kvn" aria-pressed="true">КВН</button>
+        <button type="button" data-project="zvezdy-ntv" aria-pressed="false">Звёзды</button>
+        <select id="catalog-project" aria-label="Ретро-шоу">
+          <option value="" disabled selected>Ретро-шоу</option>
+        </select>
+      </div>
     </div>
   </div>
   <ul class="catalog-grid" aria-labelledby="catalog-title"></ul>
