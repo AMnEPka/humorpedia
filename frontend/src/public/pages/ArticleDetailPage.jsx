@@ -13,9 +13,13 @@ import { usePageTitle } from '@/utils/pageTitle';
 import ForeignAgentNotice from '../components/ForeignAgentNotice';
 import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import EditorialPage from '../design-p4/EditorialPage';
+import { EDITORIAL_SLUGS } from '../design-p4/editorialContent';
 
 export default function ArticleDetailPage() {
   const { slug } = useParams();
+  const { enabled: designPilot } = useDesignPilot();
   const { pathname, search, key: navigationKey } = useLocation();
   const pilot = isHtmlPilotEnabled();
   const pilotPathname = pilot ? pathname + search : null;
@@ -37,15 +41,15 @@ export default function ArticleDetailPage() {
       setError('');
       try {
         const res = await publicApi.getArticle(slug);
-        if (pilot && !active) return;
+        if (!active) return;
         setArticle(res.data);
         setPilotResult({ token: pageToken, status: 'ready', metadata: res.data.page_metadata ?? null });
       } catch (err) {
-        if (pilot && !active) return;
+        if (!active) return;
         setError('Статья не найдена');
         setPilotResult({ token: pageToken, status: err?.response?.status === 404 ? 'not_found' : 'network_error', metadata: null });
       } finally {
-        if (!pilot || active) setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchArticle();
@@ -80,6 +84,12 @@ export default function ArticleDetailPage() {
   const headerImageModule = visibleModules[0]?.type === 'image' ? visibleModules[0] : null;
   const featuredImageUrl = headerImageModule?.data?.url || article.cover_image?.url || article.image;
   const contentModules = headerImageModule ? visibleModules.slice(1) : article.modules;
+
+  if (designPilot && slug === EDITORIAL_SLUGS.article && article.slug === slug) {
+    const cover = headerImageModule?.data?.url ? headerImageModule.data : article.cover_image || article.image;
+    return <EditorialPage key={slug} kind="article" material={article} cover={cover}
+      modules={headerImageModule ? visibleModules.slice(1) : visibleModules} />;
+  }
 
   return (
     <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

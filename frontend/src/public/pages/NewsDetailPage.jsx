@@ -11,9 +11,14 @@ import { ModuleList } from '../components/ModuleRenderer';
 import { usePageTitle } from '@/utils/pageTitle';
 import ForeignAgentNotice from '../components/ForeignAgentNotice';
 import RelatedArticles from '../components/RelatedArticles';
+import { selectVisibleModules } from '../components/moduleSelection';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import EditorialPage from '../design-p4/EditorialPage';
+import { EDITORIAL_SLUGS } from '../design-p4/editorialContent';
 
 export default function NewsDetailPage() {
   const { slug } = useParams();
+  const { enabled: designPilot } = useDesignPilot();
   const [news, setNews] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,18 +28,21 @@ export default function NewsDetailPage() {
   usePublicPageReady({loading, error: error});
 
   useEffect(() => {
+    let active = true;
     const fetchNews = async () => {
       setLoading(true);
+      setError('');
       try {
         const res = await publicApi.getNewsItem(slug);
-        setNews(res.data);
+        if (active) setNews(res.data);
       } catch (err) {
-        setError('Новость не найдена');
+        if (active) setError('Новость не найдена');
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchNews();
+    return () => { active = false; };
   }, [slug]);
 
   if (loading) {
@@ -54,6 +62,11 @@ export default function NewsDetailPage() {
         </Button>
       </div>
     );
+  }
+
+  if (designPilot && slug === EDITORIAL_SLUGS.news && news.slug === slug) {
+    return <EditorialPage key={slug} kind="news" material={news} cover={news.cover_image}
+      modules={selectVisibleModules(news.modules)} />;
   }
 
   const formattedDate = news.published_at 
