@@ -1,0 +1,108 @@
+.hp-p4 .hp-poll {
+  --hp-poll-fill: #07527a;
+  --hp-poll-track: #cadbe5;
+  margin-block: 24px;
+  min-width: 0;
+  color: var(--hp-text);
+  overflow-wrap: anywhere;
+}
+
+.hp-p4[data-theme='dark'] .hp-poll {
+  --hp-poll-fill: #a5dbf8;
+  --hp-poll-track: #405e71;
+}
+
+.hp-p4 .hp-poll-question {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2.1vw, 25px);
+  line-height: 1.18;
+  font-weight: 720;
+  letter-spacing: normal;
+}
+
+.hp-poll-question::before {
+  content: '';
+  display: block;
+  width: 34px;
+  height: 4px;
+  margin-bottom: 9px;
+  border-radius: 4px;
+  background: var(--hp-brand);
+}
+
+.hp-poll-status { display: flex; align-items: center; gap: 7px; color: var(--hp-muted); }
+.hp-poll-status svg { flex: none; color: var(--hp-link); }
+.hp-poll-status strong { color: var(--hp-text); }
+.hp-poll-state, .hp-poll-hint, .hp-poll-total { font-size: 14px; color: var(--hp-muted); }
+.hp-poll-state > p + p { margin-top: 3px; }
+.hp-poll-hint { margin: 0; }
+
+.hp-poll-list {
+  min-inline-size: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 1px solid var(--hp-border);
+  border-radius: 5px;
+  list-style: none;
+}
+.hp-poll-list > :nth-child(odd) { background: var(--hp-fact-stripe); }
+.hp-poll-list > :nth-child(even) { background: var(--hp-canvas); }
+.hp-poll-list > :first-child { border-radius: 4px 4px 0 0; }
+.hp-poll-list > :last-child { border-radius: 0 0 4px 4px; }
+.hp-poll-list > * + * { border-top: 1px solid var(--hp-border); }
+.hp-poll-list > [data-selected='true'] { background: var(--hp-champion-surface); box-shadow: inset 3px 0 var(--hp-brand); }
+
+.hp-poll-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.hp-poll-choice input { flex: 0 0 18px; width: 18px; height: 18px; accent-color: var(--hp-brand); }
+.hp-poll-list:not(:disabled) > .hp-poll-choice:not([data-selected='true']):hover { background: var(--hp-raised); }
+.hp-poll-list:disabled .hp-poll-choice { cursor: wait; }
+.hp-p4 .hp-poll-choice:has(input:focus-visible) { outline: 2px solid var(--hp-focus); outline-offset: -2px; }
+.hp-p4 .hp-poll-choice input:focus-visible { outline: none; }
+
+.hp-p4 .hp-poll .hp-poll-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 13px;
+  padding: 8px 20px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--hp-brand);
+  color: #102c40;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.hp-p4 .hp-poll .hp-poll-submit:enabled:hover { background: #ff9c24; }
+.hp-p4 .hp-poll .hp-poll-submit:disabled { background: var(--hp-surface); color: var(--hp-muted); border-color: var(--hp-border); }
+
+.hp-poll-result { padding: 8px 12px; }
+.hp-poll-result-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 10px; }
+.hp-poll-answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; min-width: 0; font-weight: 620; }
+.hp-poll-personal { display: inline-flex; align-items: center; gap: 4px; color: var(--hp-link); font-size: 12px; font-weight: 650; }
+.hp-poll-metrics { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px 8px; white-space: nowrap; }
+.hp-poll-metrics strong { font-variant-numeric: tabular-nums; }
+.hp-poll-metrics span { color: var(--hp-muted); font-size: 13px; }
+.hp-poll-track { height: 7px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: var(--hp-poll-track); }
+.hp-poll-fill { height: 100%; background: var(--hp-poll-fill); }
+.hp-poll-result[data-selected='true'] .hp-poll-fill { background: var(--hp-brand); }
+.hp-poll-total { margin-top: 10px; }
+.hp-poll-error { margin-top: 12px; color: #a92e38; font-size: 14px; }
+.hp-p4[data-theme='dark'] .hp-poll-error { color: #ffb8bc; }
+
+@media (max-width: 640px) {
+  .hp-p4 .hp-poll .hp-poll-submit { width: 100%; }
+  .hp-poll-result { padding-inline: 8px; }
+  .hp-poll-result-row { gap: 4px 7px; }
+  .hp-poll-metrics { gap: 4px; font-size: 14px; }
+  .hp-poll-metrics span { font-size: 12px; }
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
@@ -10,6 +10,8 @@ import EpisodeQuestionArchive from './EpisodeQuestionArchive';
 import { isGenericModule } from '@/moduleContract';
 import { ModuleFrame, StructuredListModule, ContentWidget, VideoModule } from './AdditionalModules';
 import { selectVisibleModules } from './moduleSelection';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import PollPilot from '../design-p4/PollPilot';
 
 /**
  * Renders a single content module based on its type
@@ -239,11 +241,18 @@ export default function ModuleRenderer({ module, personId }) {
 
 function PollModule({ module }) {
   const pollId = module?.data?.poll_id;
+  return pollId ? <PollResponse key={pollId} pollId={pollId} /> : null;
+}
+
+function PollResponse({ pollId }) {
+  const { enabled: designPilot } = useDesignPilot();
   const [poll, setPoll] = useState(null);
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const voteRequest = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -251,41 +260,59 @@ function PollModule({ module }) {
     setPoll(null);
     setSelected('');
     setError('');
-    if (!pollId) {
-      setLoading(false);
-      return undefined;
-    }
     publicApi.getPoll(pollId)
       .then((response) => {
         if (!active) return;
         setPoll(response.data);
-        setSelected(response.data.selected_option_id || '');
+        setSelected(response.data?.selected_option_id || '');
       })
       .catch((requestError) => {
-        if (active && requestError.response?.status !== 404) setError('Не удалось загрузить опрос');
+        if (active && requestError?.response?.status !== 404) setError('Не удалось загрузить опрос');
       })
       .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, [pollId]);
+    return () => {
+      active = false;
+      voteRequest.current = null;
+    };
+  }, [pollId, loadAttempt]);
 
   const submit = async () => {
-    if (!selected || submitting || poll?.archive_mode || poll?.can_vote === false) return;
+    if (!selected || voteRequest.current || !poll || poll.archive_mode || poll.can_vote === false || poll.selected_option_id) return;
+    const token = Symbol();
+    voteRequest.current = token;
     setSubmitting(true);
     setError('');
     try {
       const response = await publicApi.votePoll(pollId, selected);
-      setPoll(response.data);
+      if (voteRequest.current === token) setPoll(response.data);
     } catch (requestError) {
-      const status = requestError.response?.status;
-      setError(status === 401
-        ? 'Чтобы проголосовать, войдите в личный кабинет.'
-        : (requestError.response?.data?.detail || 'Не удалось сохранить голос'));
+      if (voteRequest.current !== token) return;
+      const status = requestError?.response?.status;
+      if (designPilot && status === 409) {
+        // A previous request may have saved the vote even if its response was lost.
+        const current = await publicApi.getPoll(pollId).then(response => response.data, () => null);
+        if (voteRequest.current !== token) return;
+        if (current?.archive_mode || current?.selected_option_id) {
+          setPoll(current);
+          setSelected(current.selected_option_id || '');
+          return;
+        }
+      }
+      const detail = requestError?.response?.data?.detail;
+      if (designPilot && (status === 401 || status === 403)) setError('Голосование сейчас недоступно.');
+      else if (status === 401) setError('Чтобы проголосовать, войдите в личный кабинет.');
+      else setError(typeof detail === 'string' && detail.trim() ? detail : 'Не удалось сохранить голос');
     } finally {
-      setSubmitting(false);
+      if (voteRequest.current === token) {
+        voteRequest.current = null;
+        setSubmitting(false);
+      }
     }
   };
 
-  if (!pollId || (!loading && !poll && !error)) return null;
+  if (!loading && !poll && !error) return null;
+  if (designPilot) return <PollPilot pollId={pollId} poll={poll} selected={selected} onSelect={setSelected} onVote={submit}
+    onRetry={() => setLoadAttempt(value => value + 1)} loading={loading} submitting={submitting} error={error} />;
   if (loading) return <div className="my-6 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>;
 
   return (
