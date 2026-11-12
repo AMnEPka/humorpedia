@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Menu, X, Loader2 } from 'lucide-react';
+import { ArrowRight, Search, Menu, X, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import publicApi from '../utils/api';
 import { PilotLogo, ThemeControl } from '../design-p4/DesignPilot';
-import { PilotSearchIcon, pilotSearchLabel } from '../design-p4/PilotSearch';
+import { PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
 
 const staticNavigation = [
   { name: 'Новости', href: '/news' },
@@ -41,6 +41,7 @@ export default function Header({ designPilot = false }) {
   const [suggestions, setSuggestions] = useState([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [suggestionError, setSuggestionError] = useState(false);
+  const [suggestionAttempt, setSuggestionAttempt] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [menuSections, setMenuSections] = useState([]);
   const [exampleIndex, setExampleIndex] = useState(0);
@@ -139,7 +140,7 @@ export default function Header({ designPilot = false }) {
       setLoadingSuggestions(false);
       setSuggestionError(false);
     }
-  }, [searchQuery, designPilot]);
+  }, [searchQuery, designPilot, suggestionAttempt]);
 
   useEffect(() => {
     // Close suggestions when clicking outside
@@ -254,6 +255,10 @@ export default function Header({ designPilot = false }) {
                     {loadingSuggestions && !designPilot && (
                       <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
                     )}
+                    {designPilot && searchQuery && <button type="button" className="hp-p4-search-clear" aria-label="Очистить поиск по энциклопедии" onClick={() => {
+                      setSearchQuery('');
+                      searchInputRef.current?.focus();
+                    }}><X size={18} aria-hidden="true" /></button>}
                     {designPilot && <button type="submit" className="hp-p4-search-submit" aria-label="Найти"><img src="/design-p4/search-mark.svg" alt="" width="21" height="24" /></button>}
                     {!designPilot && <Button
                       type="button"
@@ -273,12 +278,17 @@ export default function Header({ designPilot = false }) {
                   
                   {/* Autocomplete suggestions */}
                   {showSuggestions && searchQuery.trim().length >= 2 && (
-                    <div className={cn('absolute top-full mt-2 w-full sm:w-96 bg-white rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto', designPilot && 'hp-p4-search-suggestions')} aria-live="polite">
-                      {designPilot && loadingSuggestions && <p role="status" className="hp-p4-search-status"><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Ищем…</p>}
-                      {suggestionError && <p role="alert" className="px-4 py-3 text-sm text-red-700">Не удалось загрузить подсказки. Откройте полную выдачу.</p>}
+                    <div className={cn('absolute top-full mt-2 w-full sm:w-96 bg-white rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto', designPilot && 'hp-p4-search-suggestions')} aria-live={designPilot ? undefined : 'polite'}>
+                      {designPilot && loadingSuggestions && <PilotSearchPending />}
+                      {suggestionError && (designPilot ? <PilotSearchMessage title="Не удалось загрузить подсказки" onRetry={() => {
+                        searchInputRef.current?.focus();
+                        setSuggestionAttempt(attempt => attempt + 1);
+                      }}>Проверьте соединение и попробуйте ещё раз.</PilotSearchMessage> :
+                        <p role="alert" className="px-4 py-3 text-sm text-red-700">Не удалось загрузить подсказки. Откройте полную выдачу.</p>)}
                       {!suggestionError && !loadingSuggestions && suggestions.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-gray-600">Подсказок пока нет. Попробуйте полную выдачу.</p>
+                        <p role={designPilot ? 'status' : undefined} className="px-4 py-3 text-sm text-gray-600">Подсказок пока нет. Попробуйте полную выдачу.</p>
                       )}
+                      {designPilot && suggestions.length > 0 && <p role="status" className="sr-only">Найдено подсказок: {suggestions.length}</p>}
                       {designPilot ? suggestions.map(item => <Link key={`${item.type}:${item.id}`} to={item.path} onClick={event => {
                         if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeSearch();
                       }} className="hp-p4-search-suggestion">
@@ -307,9 +317,10 @@ export default function Header({ designPilot = false }) {
                       <button
                         type="button"
                         onClick={openSearchResults}
+                        aria-label={designPilot ? `Показать все результаты по запросу «${searchQuery.trim()}»` : undefined}
                         className={cn('w-full min-h-11 px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 border-t transition-colors', designPilot && 'hp-p4-search-all')}
                       >
-                        Показать все результаты по запросу «{searchQuery.trim()}»
+                        {designPilot ? <>Все результаты <ArrowRight size={16} aria-hidden="true" /></> : `Показать все результаты по запросу «${searchQuery.trim()}»`}
                       </button>
                     </div>
                   )}

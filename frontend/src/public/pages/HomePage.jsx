@@ -1,5 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,10 +9,15 @@ import NewsCard from '../components/NewsCard';
 import ArticleCard from '../components/ArticleCard';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import FittedImage from '@/components/FittedImage';
-import { contentImageUrl, personPhotoUrl, teamLogoUrl } from '@/utils/media';
+import { contentImageUrl, isPlaceholderMedia, personPhotoUrl, teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
+import './HomePilot.css';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Moscow' });
+const questionPlural = new Intl.PluralRules('ru');
+const questionLabels = { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' };
+const articleCover = item => contentImageUrl(item, item.cover_image, item.image, item.poster);
+const minimumNews = 10;
 
 const randomKinds = {
   team: {
@@ -33,12 +38,65 @@ const randomKinds = {
     detail: item => publicApi.getShowByPath(item.full_path || item.slug),
   },
   quiz: {
-    title: () => 'Квиз',
+    title: item => item.questions_count > 0
+      ? `Квиз · ${item.questions_count} ${questionLabels[questionPlural.select(item.questions_count)]}` : 'Квиз',
     path: item => `/quizzes/${item.slug}`,
     image: item => contentImageUrl(item, item.cover_image, item.poster, item.image),
     detail: item => publicApi.getQuiz(item.slug),
   },
 };
+
+function selectPilotArticles(items) {
+  const withCovers = [];
+  const withoutCovers = [];
+  for (const item of items) {
+    (isPlaceholderMedia(articleCover(item)) ? withoutCovers : withCovers).push(item);
+  }
+  return [...withCovers, ...withoutCovers].slice(0, 4);
+}
+
+function fitNewsToArticles(editorial, newsList, articleGrid) {
+  const rows = [...newsList.children];
+  const desktop = window.matchMedia('(min-width: 681px)');
+  const showRows = count => rows.forEach((row, index) => { row.hidden = index >= count; });
+  function fit() {
+    if (!desktop.matches) {
+      showRows(minimumNews);
+      return;
+    }
+    editorial.classList.add('hp-p4-home-grid--measuring');
+    showRows(rows.length);
+    const listStyle = window.getComputedStyle(newsList);
+    const available = articleGrid.getBoundingClientRect().bottom - newsList.getBoundingClientRect().top
+      - parseFloat(listStyle.borderTopWidth) - parseFloat(listStyle.borderBottomWidth);
+    let count = 0;
+    let used = 0;
+    for (const row of rows) {
+      used += row.getBoundingClientRect().height;
+      if (used > available + 0.5) break;
+      count += 1;
+    }
+    showRows(Math.max(minimumNews, count));
+    editorial.classList.remove('hp-p4-home-grid--measuring');
+  }
+
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = window.requestAnimationFrame(() => { frame = 0; fit(); });
+  };
+  fit();
+  window.addEventListener('resize', schedule);
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+  observer?.observe(articleGrid);
+  document.fonts?.addEventListener('loadingdone', schedule);
+  return () => {
+    window.removeEventListener('resize', schedule);
+    window.cancelAnimationFrame(frame);
+    observer?.disconnect();
+    document.fonts?.removeEventListener('loadingdone', schedule);
+  };
+}
 
 async function randomHomeItem(type) {
   if (type === 'team') {
@@ -72,8 +130,16 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   const [pilotRandom, setPilotRandom] = useState([]);
+  const editorialRef = useRef(null);
+  const newsRef = useRef(null);
+  const articleRef = useRef(null);
 
   usePublicPageReady({loading, error: metadataError});
+
+  useLayoutEffect(() => {
+    if (!editorialRef.current || !newsRef.current || !articleRef.current || !window.matchMedia) return undefined;
+    return fitNewsToArticles(editorialRef.current, newsRef.current, articleRef.current);
+  }, [designPilot, loading, metadataError, news, articles]);
 
   useEffect(() => {
     if (!designPilot) return undefined;
@@ -98,7 +164,8 @@ export default function HomePage() {
         const newsItems = newsRes.data.items || [];
         setNews(designPilot ? [...newsItems].sort((left, right) =>
           (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)) : newsItems);
-        setArticles(articlesRes.data.items || []);
+        const articleItems = articlesRes.data.items || [];
+        setArticles(designPilot ? selectPilotArticles(articleItems) : articleItems);
         if (!designPilot) publicApi.getRandomArticle().then(({ data }) => {
           if (active) setRandomArticle(data);
         }).catch(() => {});
@@ -126,10 +193,10 @@ export default function HomePage() {
       <Link to="/people">Люди</Link><Link to="/teams">Команды</Link><Link to="/shows">Шоу</Link><Link to="/kvn">КВН</Link>
     </nav>
     {metadataError && <p role="alert">Не удалось загрузить новости и статьи.</p>}
-    {!metadataError && <div className="hp-p4-home-grid">
+    {!metadataError && <div className="hp-p4-home-grid" ref={editorialRef}>
       <section aria-labelledby="p4-home-news">
         <HomeSectionHeading id="p4-home-news" title="Новости" to="/news" linkLabel="Все новости" />
-        {news.length > 0 ? <ul className="hp-p4-news-list">{news.map(item => <li key={item.id || item.slug}>
+        {news.length > 0 ? <ul className="hp-p4-news-list" ref={newsRef}>{news.map(item => <li key={item.id || item.slug}>
           <Link to={`/news/${item.slug}`}>
             <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
             <strong>{item.title}</strong>
@@ -138,12 +205,12 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="p4-home-articles">
         <HomeSectionHeading id="p4-home-articles" title="Статьи" to="/articles" linkLabel="Все статьи" />
-        {articles.length > 0 ? <div className="hp-p4-article-links">
-          {articles.slice(0, 4).map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
-            <FittedImage src={contentImageUrl(article, article.cover_image, article.image, article.poster)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
+        {articles.length > 0 ? <div className="hp-p4-article-links" ref={articleRef}>
+          {articles.map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
+            <FittedImage src={articleCover(article)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
             <div>
               <h3>{article.title}</h3>
-              {article.excerpt && <p className="line-clamp-2">{article.excerpt}</p>}
+              {article.excerpt && <p>{article.excerpt}</p>}
             </div>
           </Link>)}
         </div> : <p>Нет статей</p>}
@@ -154,8 +221,8 @@ export default function HomePage() {
       <div className="hp-p4-home-random">
         {pilotRandom.map(([type, item]) => {
           const kind = randomKinds[type];
-          return <Link key={type} className="hp-p4-home-card" to={kind.path(item)}>
-            <FittedImage src={kind.image(item)} fallbackKey={item} className="hp-p4-home-cover" fit="cover" />
+          return <Link key={type} className={`hp-p4-home-card hp-p4-home-card--${type}`} to={kind.path(item)}>
+            <FittedImage src={kind.image(item)} fallbackKey={item} className="hp-p4-home-cover" fit={type === 'quiz' ? 'contain' : 'cover'} />
             <div><small>{kind.title(item)}</small><h3>{item.title || item.name}</h3></div>
           </Link>;
         })}

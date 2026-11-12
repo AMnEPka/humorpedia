@@ -84,7 +84,7 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
   if (!items.length) return null;
   return <nav ref={nav} className="hp-team-toc" aria-label="Оглавление">
     <p>Оглавление</p>
-    <ul ref={list}>{items.map(({ id, title }) => <li key={id}>
+    <ul ref={list}>{items.map(({ id, title, icon: Icon }) => <li key={id}>
       <a href={`#${id}`} aria-current={activeId === id ? 'location' : undefined}
         onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -93,7 +93,7 @@ export default function TeamProfileToc({ items, article, page, seasonsLoaded }) 
           event.preventDefault();
           if (hash !== window.location.hash) window.history.pushState(window.history.state, '', hash);
           followedHash.current = hash;
-        }}>{title}</a>
+        }}>{Icon && <Icon size={18} aria-hidden="true" />}{title}</a>
     </li>)}</ul>
   </nav>;
 }

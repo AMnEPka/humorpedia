@@ -57,3 +57,16 @@ test('classic home retains popular articles and does not request pilot-only feed
   expect(publicApi.getRandomContent).not.toHaveBeenCalled();
   expect(publicApi.getTeamsByCategory).not.toHaveBeenCalled();
 });
+
+test('pilot selects the freshest four articles with real covers when available', async () => {
+  publicApi.getArticles.mockResolvedValue({ data: { items: [
+    { slug: 'first', title: 'Первая', cover_image: '/images/first.jpg' },
+    { slug: 'placeholder', title: 'Заглушка', cover_image: '/media/imported/images/pattern/1.jpg' },
+    { slug: 'second', title: 'Вторая', cover_image: { url: '/images/second.jpg' } },
+    { slug: 'third', title: 'Третья', image: '/images/third.jpg' },
+    { slug: 'fourth', title: 'Четвёртая', poster: '/images/fourth.jpg' },
+  ] } });
+  await act(async () => root.render(<MemoryRouter initialEntries={['/?design=p4']}><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
+  const articles = host.querySelector('[aria-labelledby="p4-home-articles"]');
+  expect([...articles.querySelectorAll('h3')].map(heading => heading.textContent)).toEqual(['Первая', 'Вторая', 'Третья', 'Четвёртая']);
+});

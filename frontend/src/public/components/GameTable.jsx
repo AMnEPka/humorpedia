@@ -13,7 +13,7 @@ function resultPlace(value) {
   return Number.isInteger(place) && place > 0 ? place : null;
 }
 
-export function GameTable({ game, stageName = '' }) {
+export function GameTable({ game, stageName = '', compact = false, seasonHost }) {
   const { name, date, date_raw, teams = [], contests = [], jury = [], host = '', notes = '', is_cancelled = false, video_links = [] } = game;
   const [teamNames, setTeamNames] = useState({}); // Кэш названий команд по slug
   const orderedTeams = [...teams].sort((a, b) => {
@@ -26,6 +26,12 @@ export function GameTable({ game, stageName = '' }) {
   const isFinal = stageName.toLowerCase().includes('финал') && !stageName.toLowerCase().includes('1/8') && 
                   !stageName.toLowerCase().includes('1/4') && !stageName.toLowerCase().includes('1/2') &&
                   !stageName.toLowerCase().includes('четверть') && !stageName.toLowerCase().includes('полу');
+  const showStatus = !compact || !isFinal;
+  const ResultTable = compact ? 'table' : Table;
+  const displayScore = value => {
+    const result = formatDecimalTrim(value, 2);
+    return compact ? result.replace('.', ',') : result;
+  };
 
   // Загружаем названия команд из локального хранилища
   useEffect(() => {
@@ -72,18 +78,18 @@ export function GameTable({ game, stageName = '' }) {
   }
 
   return (
-    <div className="border rounded-lg p-4">
+    <div className={compact ? 'hp-season-game-detail' : 'border rounded-lg p-4'}>
       {/* Game header */}
-      <div className="mb-4">
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>
+      <div className={compact ? 'hp-season-game-meta' : 'mb-4'}>
+        {!compact && <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>}
         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-          {date && (
+          {!compact && date && (
             <div className="flex items-center gap-1">
               <Calendar className="h-4 w-4" />
               <span>{date}</span>
             </div>
           )}
-          {host && (
+          {host && (!compact || host !== seasonHost) && (
             <div className="flex items-center gap-1">
               <Users className="h-4 w-4" />
               <span>Ведущий: {host}</span>
@@ -91,8 +97,8 @@ export function GameTable({ game, stageName = '' }) {
           )}
           {jury.length > 0 && (
             <div className="flex items-center gap-1">
-              <Award className="h-4 w-4" />
-              <span>Жюри: {jury
+              {!compact && <Award className="h-4 w-4" />}
+              <span>{compact ? 'Жюри — ' : 'Жюри: '}{jury
                 .map(name => {
                   // Обрезаем каждый элемент массива, убирая всё после "Конкурсы:" или "Результат игры:"
                   let cleanName = name;
@@ -133,18 +139,21 @@ export function GameTable({ game, stageName = '' }) {
       </div>
 
       {/* Results table */}
+      {compact && teams.length > 0 && <p className="hp-season-scroll-hint">Таблицу можно прокрутить по горизонтали</p>}
       {teams.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table>
+        <div className={compact ? 'hp-season-table-scroll' : 'overflow-x-auto'}
+          role={compact ? 'region' : undefined} tabIndex={compact ? 0 : undefined}
+          aria-label={compact ? `Оценки — ${name || stageName}` : undefined}>
+          <ResultTable>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[60px]">М</TableHead>
+                <TableHead className="w-[60px]">{compact ? 'Место' : 'М'}</TableHead>
                 <TableHead>Команда</TableHead>
                 {contests.map((contest, idx) => (
                   <TableHead key={idx} className="text-center">{contest}</TableHead>
                 ))}
                 <TableHead className="text-center">Итого</TableHead>
-                <TableHead className="w-[100px]">Результат</TableHead>
+                {showStatus && <TableHead className="w-[100px]">Результат</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -160,7 +169,8 @@ export function GameTable({ game, stageName = '' }) {
                 return (
                   <TableRow 
                     key={idx} 
-                    className={bgColor}
+                    className={compact ? undefined : bgColor}
+                    data-winner={compact && isWinner ? true : undefined}
                   >
                     <TableCell className="font-medium">{resultPlace(team.place) ?? '—'}</TableCell>
                     <TableCell>
@@ -179,28 +189,29 @@ export function GameTable({ game, stageName = '' }) {
                             {cleanTeamName(team.team_name)}
                           </span>
                         )}
-                        {isWinner && (
+                        {isWinner && !compact && (
                           <Badge variant="default" className="bg-yellow-600">
                             🏆
                           </Badge>
                         )}
                       </div>
+                      {compact && team.city && <small className="hp-season-team-city">{team.city}</small>}
                     </TableCell>
                     {contests.map((contest, contestIdx) => (
                       <TableCell key={contestIdx} className="text-center">
                         {team.scores && team.scores[contest] !== undefined 
-                          ? formatDecimalTrim(team.scores[contest], 2)
+                          ? displayScore(team.scores[contest])
                           : '-'
                         }
                       </TableCell>
                     ))}
                     <TableCell className="text-center font-semibold">
                       {team.total !== null && team.total !== undefined
-                        ? formatDecimalTrim(team.total, 2)
+                        ? displayScore(team.total)
                         : '-'
                       }
                     </TableCell>
-                    <TableCell>
+                    {showStatus && <TableCell>
                       {isPassed && (
                         <Badge 
                           variant="outline" 
@@ -212,12 +223,12 @@ export function GameTable({ game, stageName = '' }) {
                           {isFinal ? 'Чемпион' : (isWinner ? 'Победитель' : (isAdditional ? 'Добор' : 'Прошёл'))}
                         </Badge>
                       )}
-                    </TableCell>
+                    </TableCell>}
                   </TableRow>
                 );
               })}
             </TableBody>
-          </Table>
+          </ResultTable>
         </div>
       ) : (
         <p className="text-gray-500 italic">Результаты игры отсутствуют</p>

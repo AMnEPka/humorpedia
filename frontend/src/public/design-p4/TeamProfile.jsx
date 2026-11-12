@@ -42,7 +42,7 @@ export function TeamPortrait({ team }) {
   </figure>;
 }
 
-export function TeamTitle({ title }) {
+export function TeamTitle({ title, id = 'team-title' }) {
   const [message, setMessage] = useState('');
   const share = async () => {
     setMessage('');
@@ -50,7 +50,7 @@ export function TeamTitle({ title }) {
     catch { setMessage('Не удалось скопировать ссылку'); }
   };
   return <div className="hp-team-title">
-    <h1 id="team-title">{title}</h1>
+    <h1 id={id}>{title}</h1>
     <button type="button" onClick={share} aria-label="Поделиться" title="Поделиться">
       <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
     </button>

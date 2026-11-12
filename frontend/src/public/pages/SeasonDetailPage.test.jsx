@@ -2,6 +2,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import SeasonDetailPage from './SeasonDetailPage';
+import { useDesignPilot } from '../design-p4/DesignPilot';
 
 jest.mock('react-router-dom', () => ({
   Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
@@ -10,6 +11,8 @@ jest.mock('react-router-dom', () => ({
 }));
 jest.mock('../utils/api', () => ({}));
 jest.mock('../utils/teamStorage', () => ({ teamStorage: { getTeams: jest.fn(() => ({})) } }));
+jest.mock('../design-p4/DesignPilot', () => ({ useDesignPilot: jest.fn() }));
+beforeEach(() => useDesignPilot.mockReturnValue({ enabled: false }));
 
 test('страница сезона показывает факты и места, скрывая редакционные заметки', () => {
   const privateNote = 'Состав финала не подтверждён; passed оставлен false';
@@ -34,4 +37,24 @@ test('страница сезона показывает факты и мест�
   expect(html).not.toContain(privateNote);
   expect(html).not.toContain('passed');
   expect(html.indexOf('Первая команда')).toBeLessThan(html.indexOf('Вторая команда'));
+});
+
+test('П4 выводит счёт чемпиона из финала и оставляет раскрытым только финал', () => {
+  useDesignPilot.mockReturnValue({ enabled: true });
+  const season = { title: 'Сезон 2026', season_data: {
+    year: 2026,
+    winners: [{ name: 'Союз', slug: 'soyuz', city: 'Тюмень' }],
+    stages: [
+      { name: 'Полуфинал', games: [{ name: 'Первая игра', teams: [] }] },
+      { name: 'Финал', games: [{ name: 'Финал', date: '2026-12-30', teams: [
+        { team_name: 'Союз', team_slug: 'soyuz', place: 1, total: 23.5, is_winner: true },
+      ] }] },
+    ],
+  } };
+  const html = renderToStaticMarkup(<SeasonDetailPage seasonData={season} />);
+  expect(html).toContain('Тюмень · 23,5 балла в финале');
+  expect(html).toContain('href="#final"');
+  expect(html).toContain('Сведения о сезоне');
+  expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1);
+  expect(html).toContain('30 декабря');
 });

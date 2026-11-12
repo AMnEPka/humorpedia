@@ -1,7 +1,6 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useDesignPilot } from '../design-p4/DesignPilot';
-import PageToc from '../design-p4/PageToc';
-import PilotTags from '../design-p4/PilotTags';
+import SeasonPilot from '../design-p4/SeasonPilot';
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ChevronLeft, ChevronRight, Trophy, Calendar, Users, Award } from 'lucide-react';
@@ -71,19 +70,6 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
   }, [location.pathname]);
 
   usePublicPageReady({loading, error: error});
-  const designToc = useMemo(() => {
-    const data = season?.season_data;
-    if (!data) return [];
-    return [
-      { id: 'p4-season-overview', label: 'О сезоне', icon: 'history' },
-      ...(data.winners?.length ? [{ id: 'p4-season-winners', label: 'Победители', icon: 'results' }] : []),
-      ...(data.stages || []).map((stage, index) => ({ id: `p4-season-stage-${index}`, label: stage.name || `Этап ${index + 1}`, icon: 'stage' })),
-      ...(data.intro_html ? [{ id: 'p4-season-about', label: 'Описание сезона', icon: 'history' }] : []),
-      ...(data.all_teams?.length ? [{ id: 'p4-season-teams', label: 'Команды-участники', icon: 'team' }] : []),
-      ...(Object.keys(season?.facts || {}).length || data.season_number > 0 || data.all_teams?.length || data.stages?.length || data.hosts?.length || data.host || data.editors?.length || data.winners?.length ? [{ id: 'p4-season-facts', label: 'Информация', icon: 'history' }] : []),
-      ...(data.extra_sections || []).flatMap((section, index) => section.title && section.html ? [{ id: `p4-season-extra-${index}`, label: section.title, icon: 'history' }] : []),
-    ];
-  }, [season?.season_data, season?.facts]);
 
   useEffect(() => {
     // Если данные уже переданы через props - используем их
@@ -345,8 +331,14 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
     'vul': 'Высшая украинская лига КВН',
   };
   const leagueName = leagueNames[league_slug] || league_slug;
-  const gameCount = stages.reduce((sum, stage) => sum + (stage.games?.length || 0), 0);
-  const finalStageIndex = stages.findIndex(stage => /^\s*финал(?:$|[\s.:-])/iu.test(stage.name || ''));
+  const leagueGenitive = {
+    'vl-kvn': 'Высшей лиги КВН', 'premier-liga': 'Премьер-лиги КВН', '1l-kvn': 'Первой лиги КВН',
+    'ml-kvn': 'Международной лиги КВН', 'vul': 'Высшей украинской лиги КВН',
+  };
+  const seasonsNav = leagueSeasons.length > 0 ? <LeagueSeasonsNav seasons={leagueSeasons}
+    leagueSlug={league_slug} title={`Все сезоны ${leagueGenitive[league_slug] || leagueName}`} /> : null;
+  if (designPilot && season.season_data) return <SeasonPilot key={location.pathname} season={season}
+    leagueName={leagueName} teamNames={teamNames} previous={effectivePrev} next={effectiveNext} seasonsNav={seasonsNav} />;
 
   const renderSeasonFacts = () => {
     // Приоритет: используем facts из админки, если есть, иначе используем данные из seasonData
@@ -517,16 +509,16 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
   const seasonPoster = season.poster && (
     <div className="mb-8">
       <img src={season.poster.url || season.poster} alt={season.poster.alt || season.name || season.title}
-        className={designPilot ? 'hp-p4-profile-photo' : 'w-full h-auto rounded-lg shadow-lg object-cover max-h-[500px]'} />
+        className="w-full h-auto rounded-lg shadow-lg object-cover max-h-[500px]" />
     </div>
   );
-  const seasonTags = !designPilot && season.tags?.length > 0 && <div className="mb-8 flex flex-wrap gap-2">
+  const seasonTags = season.tags?.length > 0 && <div className="mb-8 flex flex-wrap gap-2">
     {season.tags.map((tag, index) => <Badge key={index} variant="secondary" asChild>
       <Link to={`/tags/${tag}`}>{tag}</Link>
     </Badge>)}
   </div>;
   return (
-    <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${designPilot ? ' hp-p4-season-page' : ''}`}>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumbs */}
       {season.breadcrumbs && season.breadcrumbs.length > 0 && (
         <nav className="mb-6" aria-label="Хлебные крошки">
@@ -553,7 +545,6 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
       )}
 
       {/* Header with navigation */}
-      {designPilot && <PilotTags key={location.pathname} tags={season.tags} />}
       <div className="mb-8" id="p4-season-overview">
         <div className="flex items-center justify-between mb-4 hp-p4-season-heading">
           {effectivePrev && league_slug ? (
@@ -574,7 +565,6 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
             <p className="text-xl text-gray-600">
               {leagueName} • {year}
             </p>
-            {designPilot && <p className="hp-p4-season-counts">Команд: {all_teams.length} · Игр: {gameCount}</p>}
           </div>
 
           {effectiveNext && league_slug ? (
@@ -590,34 +580,19 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
         </div>
       </div>
 
-      <div className={designPilot ? 'hp-p4-season-grid' : undefined}>
-      {designPilot && winners.length > 0 && <div id="p4-season-winners" className="hp-p4-champion">
-        <Trophy size={26} aria-hidden="true" /><span>{winners.length === 1 ? 'Чемпион' : 'Чемпионы'} — </span>
-        {winners.map((winner, index) => {
-          const slug = typeof winner === 'string' ? winner : winner.slug;
-          const name = seasonParticipantLabel(winner, teamNames[slug]);
-          return <strong key={slug || index}>{slug ? <Link to={`/kvn/teams/${slug}`}>{name}</Link> : name}{index < winners.length - 1 ? ', ' : ''}</strong>;
-        })}
-        {finalStageIndex >= 0 && <a className="hp-p4-editorial-link" href={`#p4-season-stage-${finalStageIndex}`}>Результаты финала</a>}
-      </div>}
-
-      {designPilot && <div className="hp-p4-season-profile">
-        {seasonPoster}
-        {renderSeasonFacts()}
-        {designToc.length > 0 && <PageToc items={designToc} inline />}
-      </div>}
-      <div className={designPilot ? 'hp-p4-season-main' : undefined}>
-      {!designPilot && seasonPoster}
-      {!designPilot && seasonTags}
+      <div>
+      <div>
+      {seasonPoster}
+      {seasonTags}
 
       {/* Информационная таблица сезона */}
-      {!designPilot && renderSeasonFacts()}
+      {renderSeasonFacts()}
 
       {/* Intro HTML (текст до результатов) - базовая информация, должна быть вверху */}
-      {!designPilot && seasonIntro}
+      {seasonIntro}
 
       {/* Winners */}
-      {!designPilot && winners.length > 0 && (
+      {winners.length > 0 && (
         <div id="p4-season-winners" className="mb-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-4">
             <Trophy className="h-6 w-6 text-yellow-600" />
@@ -649,7 +624,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
       )}
 
       {/* Teams list */}
-      {!designPilot && seasonTeams}
+      {seasonTeams}
 
       {/* Stages */}
       {stages.length > 0 && (
@@ -657,14 +632,11 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
           <h2 className="text-3xl font-bold text-gray-900 mb-6">Результаты</h2>
           {stages.map((stage, idx) => (
             <div id={`p4-season-stage-${idx}`} key={idx}>
-              <StageSection stage={stage} collapsible={designPilot} defaultOpen={idx === finalStageIndex} />
+              <StageSection stage={stage} />
             </div>
           ))}
         </div>
       )}
-
-      {designPilot && seasonIntro}
-      {designPilot && seasonTeams}
 
       {/* Extra sections (Кубок мэра и другие) */}
       {extra_sections.length > 0 && extra_sections.map((section, idx) => (
@@ -683,27 +655,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
       ))}
 
       {/* Навигация по сезонам лиги — блок по десятилетиям */}
-      {['1l-kvn', 'vl-kvn', 'premier-liga', 'ml-kvn', 'vul'].includes(league_slug) && leagueSeasons.length > 0 ? (
-        <LeagueSeasonsNav
-          seasons={leagueSeasons}
-          leagueSlug={league_slug}
-          title={`Все сезоны ${({
-            'vl-kvn': 'Высшей лиги КВН',
-            'premier-liga': 'Премьер-лиги КВН',
-            '1l-kvn': 'Первой лиги КВН',
-            'ml-kvn': 'Международной лиги КВН',
-            'vul': 'Высшей украинской лиги КВН',
-          })[league_slug] || leagueName}`}
-        />
-      ) : (
-        leagueSeasons.length > 0 ? (
-          <LeagueSeasonsNav
-            seasons={leagueSeasons}
-            leagueSlug={league_slug}
-            title={`Все сезоны ${leagueName}`}
-          />
-        ) : null
-      )}
+      {seasonsNav}
       </div>
       </div>
     </div>

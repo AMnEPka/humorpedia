@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import SearchPage from './SearchPage';
 import publicApi from '../utils/api';
+import { DesignPilotProvider } from '../design-p4/DesignPilot';
 
 jest.mock('../utils/api', () => ({
   __esModule: true,
@@ -16,6 +17,7 @@ let root;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  sessionStorage.clear();
   publicApi.search.mockResolvedValue({ data: {} });
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -54,4 +56,19 @@ test('filters by type and links a nested show by full_path', async () => {
   expect(publicApi.search).toHaveBeenCalledWith('Звёзды', { limit: 100, types: 'show' });
   expect(host.querySelector('a[href="/shows/zvezdy-ntv/season-2"]')).toBeTruthy();
   expect(host.querySelector('[aria-pressed="true"]')?.textContent).toBe('Шоу');
+});
+
+test('pilot reports failure and retries the same query with its selected type', async () => {
+  publicApi.search.mockRejectedValueOnce(new Error('offline'));
+  await act(async () => root.render(<MemoryRouter initialEntries={['/search?q=Союз&type=team&design=p4']}>
+    <DesignPilotProvider><SearchPage /></DesignPilotProvider>
+  </MemoryRouter>));
+  const alert = host.querySelector('[role="alert"]');
+  expect(alert.querySelector('h2')?.textContent).toBe('Не удалось выполнить поиск');
+  expect(host.querySelector('input[type="search"]').value).toBe('Союз');
+  await act(async () => alert.querySelector('button').click());
+  expect(publicApi.search).toHaveBeenCalledTimes(2);
+  expect(publicApi.search).toHaveBeenLastCalledWith('Союз', { limit: 100, types: 'team' });
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+  expect(host.textContent).toContain('Попробуйте другое слово или проверьте написание.');
 });

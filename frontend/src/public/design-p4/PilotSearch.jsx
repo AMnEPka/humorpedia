@@ -1,5 +1,7 @@
-import { Building2, Clapperboard, FileText, Newspaper, PanelsTopLeft, Trophy, UserRound, Users } from 'lucide-react';
+import { Building2, CircleAlert, Clapperboard, FileText, Loader2, Newspaper, PanelsTopLeft, Search, Trophy, UserRound, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { teamUrl } from '@/utils/teams';
+import './PilotSearch.css';
 
 const typeInfo = {
   person: ['Персона', UserRound],
@@ -27,4 +29,25 @@ export function pilotSearchLabel(type, item) {
 export function PilotSearchIcon({ type }) {
   const Icon = typeInfo[type]?.[1] || FileText;
   return <Icon className="hp-p4-search-result-icon" size={22} aria-hidden="true" />;
+}
+
+export function PilotSearchPending() {
+  return <>
+    <p className="hp-p4-search-status" role="status"><Loader2 size={20} className="animate-spin" aria-hidden="true" /> Ищем…</p>
+    <div className="hp-p4-search-skeleton" aria-hidden="true">
+      {[0, 1, 2].map(row => <div key={row}><span /><span /></div>)}
+    </div>
+  </>;
+}
+
+export function PilotSearchMessage({ title, children, onRetry }) {
+  const Icon = onRetry ? CircleAlert : Search;
+  return <div className="hp-p4-search-message" role={onRetry ? 'alert' : 'status'}>
+    <Icon size={22} aria-hidden="true" />
+    <div>
+      <h2>{title}</h2>
+      <p>{children}</p>
+      {onRetry && <Button className="min-h-11" onClick={onRetry}>Повторить поиск</Button>}
+    </div>
+  </div>;
 }

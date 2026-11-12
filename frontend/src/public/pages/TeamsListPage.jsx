@@ -1,17 +1,19 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import publicApi from '../utils/api';
 import FittedImage from '@/components/FittedImage';
-import { teamLogoUrl } from '@/utils/media';
+import { isPlaceholderMedia, teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
 import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
 import CatalogFilters from '../components/CatalogFilters';
 import { useDesignPilot } from '../design-p4/DesignPilot';
+import './TeamsCatalogPilot.css';
 
 const categories = [
   { slug: 'kvn', title: 'Команды КВН', featured: true },
@@ -21,6 +23,25 @@ const categories = [
   { slug: 'improv-teams', title: 'Импровизация. Команды', retro: true },
 ];
 const sortOptions = [{ value: 'popular', label: 'По популярности' }];
+const retroProjectOrder = ['liga-gorodov', 'igra', 'improv-teams'];
+const pilotProjectLabel = category => category.slug === 'kvn' ? 'КВН' : category.title;
+
+function PilotTeamCatalogCard({ team, category }) {
+  const src = teamLogoUrl(team);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const city = team.city || team.facts?.['Город'] || team.facts?.city;
+  return <li>
+    <Link to={teamUrl(team)} className="hp-p4-catalog-team">
+      <div className="hp-p4-catalog-media">
+        {src !== failedSrc && !isPlaceholderMedia(src)
+          ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailedSrc(src)} />
+          : <span className="hp-p4-catalog-no-photo">Без фото</span>}
+      </div>
+      <h2>{team.title}</h2>
+      <p>{[pilotProjectLabel(category), city].filter(Boolean).join(' · ')}</p>
+    </Link>
+  </li>;
+}
 
 export default function TeamsListPage() {
   const { enabled: designPilot } = useDesignPilot();
@@ -46,6 +67,7 @@ export default function TeamsListPage() {
   const sort = searchParams.get('sort') || '';
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 24;
+  const [pilotFiltersOpen, setPilotFiltersOpen] = useState(Boolean(letter || city || activeLeague || activeYear || sort));
 
   usePublicPageReady({loading, error: error});
 
@@ -72,6 +94,9 @@ export default function TeamsListPage() {
   }, [categorySlug, page, query, letter, city, activeLeague, activeYear, sort]);
 
   useEffect(() => setSearch(query), [query]);
+  useEffect(() => {
+    if (letter || city || activeLeague || activeYear || sort) setPilotFiltersOpen(true);
+  }, [letter, city, activeLeague, activeYear, sort]);
 
   const totalPages = Math.ceil(total / limit);
   const updateParam = (name, value) => {
@@ -89,6 +114,8 @@ export default function TeamsListPage() {
   };
 
   if (!category) return <Navigate to="/teams" replace />;
+
+  const submitSearch = event => { event.preventDefault(); updateParam('q', search.trim()); };
 
   const filters = <>
     <CatalogFilters key={`${categorySlug}:${searchParams}`} searchParams={searchParams} setSearchParams={setSearchParams}
@@ -113,22 +140,38 @@ export default function TeamsListPage() {
       <nav className="mb-6" aria-label="Хлебные крошки">
         <ol className="flex items-center gap-2 text-sm text-gray-500">
           <li><Link to="/" className="hover:text-blue-600">Главная</Link></li>
-          <li>/</li><li className="text-gray-900">Команды</li>
+          <li aria-hidden="true">{designPilot ? '›' : '/'}</li><li aria-current="page" className="text-gray-900">Команды</li>
         </ol>
       </nav>
 
+      {designPilot ? <div className="hp-p4-teams-heading">
+        <h1 id="p4-teams-heading">Команды</h1>
+        <button type="button" className="hp-p4-teams-filter-toggle" aria-expanded={pilotFiltersOpen}
+          aria-controls="p4-teams-advanced-filters" aria-label="Фильтры и сортировка" onClick={() => setPilotFiltersOpen(open => !open)}>
+          <ChevronDown size={16} aria-hidden="true" /> Фильтры
+        </button>
+        <form className="hp-p4-teams-search" onSubmit={submitSearch} role="search">
+          <Input id="teams-search" type="search" aria-label="Поиск по названию команды"
+            placeholder="Поиск по названию команды" value={search} onChange={event => {
+              const value = event.target.value;
+              setSearch(value);
+              if (!value && query) updateParam('q', '');
+            }} />
+          <button type="submit" aria-label="Найти команду"><Search size={17} aria-hidden="true" /></button>
+        </form>
+        <nav aria-label="Проекты команд" className="hp-p4-projects">
+          {categories.filter(item => item.featured).map(item => <Link key={item.slug} to={categoryHref(item.slug)} aria-current={category.slug === item.slug ? 'page' : undefined}>
+            {pilotProjectLabel(item)}
+          </Link>)}
+          <select aria-label="Ретро-шоу" value={category.retro ? category.slug : ''} onChange={event => navigate(categoryHref(event.target.value))}>
+            <option value="" disabled>Ретро-шоу</option>
+            {retroProjectOrder.map(slug => <option key={slug} value={slug}>{categories.find(item => item.slug === slug).title}</option>)}
+          </select>
+        </nav>
+      </div> : <>
       <ListPageHeader title="Команды" search={search} onSearchChange={setSearch}
-        onSearch={event => { event.preventDefault(); updateParam('q', search.trim()); }}
-        placeholder="Поиск команды..." searchId="teams-search" />
-      {designPilot ? <nav aria-label="Проекты команд" className="hp-p4-projects">
-        {categories.filter(item => item.featured).map(item => <Link key={item.slug} to={categoryHref(item.slug)} aria-current={category.slug === item.slug ? 'page' : undefined}>
-          {item.slug === 'kvn' ? 'КВН' : item.title}
-        </Link>)}
-        <select aria-label="Ретро-шоу" value={category.retro ? category.slug : ''} onChange={event => navigate(categoryHref(event.target.value))}>
-          <option value="" disabled>Ретро-шоу</option>
-          {categories.filter(item => item.retro).map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}
-        </select>
-      </nav> : <nav aria-label="Тип команд" className="flex flex-wrap gap-2 mb-6">
+        onSearch={submitSearch} placeholder="Поиск команды..." searchId="teams-search" />
+      <nav aria-label="Тип команд" className="flex flex-wrap gap-2 mb-6">
         <div className="grid w-full grid-cols-2 gap-3">
           {categories.filter(item => item.featured).map(item => (
             <Link key={item.slug} to={categoryHref(item.slug)}
@@ -148,11 +191,10 @@ export default function TeamsListPage() {
             </Link>
           ))}
         </div>
-      </nav>}
-      {designPilot ? <details className="hp-p4-catalog-filters" open={letter || city || activeLeague || activeYear || sort ? true : undefined}>
-        <summary>Фильтры и сортировка</summary>
+      </nav></>}
+      {designPilot ? <div id="p4-teams-advanced-filters" hidden={!pilotFiltersOpen}>
         {filters}
-      </details> : filters}
+      </div> : filters}
 
       {loading ? (
         <div className="flex items-center justify-center min-h-[40vh]" aria-label="Загрузка команд">
@@ -167,13 +209,11 @@ export default function TeamsListPage() {
         </div>
       ) : (
         <>
-          <p className="text-sm text-gray-600 mb-4">{category.title}: {total}</p>
-          <div className={designPilot ? 'hp-p4-catalog-grid' : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4'}>
-            {teams.map(team => designPilot ? <Link key={team._id || team.id} to={teamUrl(team)} className="hp-p4-catalog-team">
-              <FittedImage src={teamLogoUrl(team)} fallbackKey={team} alt="" className="hp-p4-catalog-media" />
-              <h2>{team.title}</h2>
-              <p>{[team.show?.title || category.title, team.city || team.facts?.['Город'] || team.facts?.city].filter(Boolean).join(' · ')}</p>
-            </Link> : (
+          <p className={designPilot ? 'sr-only' : 'text-sm text-gray-600 mb-4'} role={designPilot ? 'status' : undefined}>{category.title}: {total}</p>
+          {designPilot ? <ul className="hp-p4-catalog-grid" aria-labelledby="p4-teams-heading">
+            {teams.map(team => <PilotTeamCatalogCard key={team._id || team.id} team={team} category={category} />)}
+          </ul> : <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {teams.map(team => (
               <Link key={team._id || team.id} to={teamUrl(team)} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 rounded-lg">
                 <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow group">
                   <FittedImage src={teamLogoUrl(team)} fallbackKey={team} alt="" className="aspect-square bg-gray-100" />
@@ -185,7 +225,7 @@ export default function TeamsListPage() {
                 </Card>
               </Link>
             ))}
-          </div>
+          </div>}
           {totalPages > 1 && (
             <div className="flex items-center justify-center gap-2 mt-8">
               <Button variant="outline" size="icon" aria-label="Предыдущая страница" disabled={page <= 1} onClick={() => {
