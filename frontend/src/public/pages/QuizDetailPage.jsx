@@ -1,5 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { publicApi } from '../utils/api';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,9 @@ import { contentImageUrl } from '@/utils/media';
 import { sanitizeHTML } from '../utils/sanitize';
 import { ModuleList } from '../components/ModuleRenderer';
 import PageLoading from '../components/PageLoading';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import QuizPilot from '../design-p4/QuizPilot';
+import { isQuizAnswerCorrect, quizScore, supportsQuizPilot } from '../design-p4/quizAttempt';
 
 export function getQuizModuleData(modules = []) {
   const questionsModule = modules.find(module => module.type === 'quiz_questions' && module.visible !== false);
@@ -31,6 +34,11 @@ export function QuizAdditionalModules({ modules = [] }) {
 
 export default function QuizDetailPage() {
   const { slug } = useParams();
+  return <QuizDetail key={slug} slug={slug} />;
+}
+
+function QuizDetail({ slug }) {
+  const { enabled: designPilot } = useDesignPilot();
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -51,15 +59,18 @@ export default function QuizDetailPage() {
   usePublicPageReady({loading, error: error});
 
   useEffect(() => {
+    let active = true;
     publicApi.getQuiz(slug)
       .then(res => {
+        if (!active) return;
         setQuiz(res.data);
         const moduleData = getQuizModuleData(res.data.modules || []);
         setQuestions(moduleData.questions);
         setResults(moduleData.results);
       })
-      .catch(() => setError('Квиз не найден'))
-      .finally(() => setLoading(false));
+      .catch(() => { if (active) setError('Квиз не найден'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [slug]);
 
   const currentQ = questions[currentQuestion];
@@ -113,40 +124,11 @@ export default function QuizDetailPage() {
     }
   };
 
-  const calculateScoreWithAnswers = useCallback((finalAns) => {
-    let correct = 0;
-    
-    questions.forEach((q, idx) => {
-      const answer = finalAns[idx];
-      
-      if (q.type === 'text') {
-        const userAnswer = (typeof answer === 'string' ? answer : '').toLowerCase().trim();
-        const correctAnswer = (q.correct_answer || '').toLowerCase().trim();
-        if (userAnswer === correctAnswer) correct++;
-      } else if (q.type === 'multiple') {
-        const correctIndices = q.options
-          .map((o, i) => o.correct ? i : -1)
-          .filter(i => i !== -1);
-        const userIndices = Array.isArray(answer) ? [...answer] : [];
-        const sortedCorrect = [...correctIndices].sort();
-        const sortedUser = [...userIndices].sort();
-        if (JSON.stringify(sortedCorrect) === JSON.stringify(sortedUser)) {
-          correct++;
-        }
-      } else {
-        const correctIdx = q.options?.findIndex(o => o.correct);
-        if (answer === correctIdx) correct++;
-      }
-    });
-    
+  const calculateScoreWithAnswers = (finalAns) => {
     setFinalAnswers(finalAns);
-    setScore(correct);
+    setScore(quizScore(questions, finalAns));
     setShowResult(true);
-  }, [questions]);
-
-  const calculateScore = useCallback(() => {
-    calculateScoreWithAnswers(answers);
-  }, [answers, calculateScoreWithAnswers]);
+  };
 
   const getResultForScore = () => {
     const percentage = (score / questions.length) * 100;
@@ -195,6 +177,11 @@ export default function QuizDetailPage() {
         </Button>
       </div>
     );
+  }
+
+  if (designPilot && slug === 'liga-gorodov' && quiz.slug === slug && supportsQuizPilot(questions)) {
+    return <QuizPilot quiz={quiz} questions={questions} results={results}
+      additionalContent={<QuizAdditionalModules modules={quiz.modules || []} />} />;
   }
 
   // Start screen
@@ -274,14 +261,13 @@ export default function QuizDetailPage() {
               <h4 className="font-medium">Ваши ответы:</h4>
               {questions.map((q, idx) => {
                 const answer = finalAnswers[idx];
-                let isCorrect = false;
+                const isCorrect = isQuizAnswerCorrect(q, answer);
                 let userAnswerText = '';
                 let correctAnswerText = '';
                 
                 if (q.type === 'text') {
                   userAnswerText = answer || '(не отвечено)';
                   correctAnswerText = q.correct_answer;
-                  isCorrect = (answer || '').toLowerCase().trim() === (q.correct_answer || '').toLowerCase().trim();
                 } else {
                   const correctIdx = q.options?.findIndex(o => o.correct);
                   if (q.type === 'multiple') {
@@ -290,14 +276,9 @@ export default function QuizDetailPage() {
                       ? answer.map(i => q.options[i]?.text).join(', ') || '(не отвечено)'
                       : '(не отвечено)';
                     correctAnswerText = correctIndices.map(i => q.options[i]?.text).join(', ');
-                    // Compare sorted copies
-                    const sortedCorrect = [...correctIndices].sort();
-                    const sortedUser = [...(answer || [])].sort();
-                    isCorrect = JSON.stringify(sortedCorrect) === JSON.stringify(sortedUser);
                   } else {
                     userAnswerText = answer !== undefined ? q.options[answer]?.text : '(не отвечено)';
                     correctAnswerText = q.options[correctIdx]?.text;
-                    isCorrect = answer === correctIdx;
                   }
                 }
                 const explanation = isCorrect
