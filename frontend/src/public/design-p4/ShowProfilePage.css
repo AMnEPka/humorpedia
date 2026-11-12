@@ -1,0 +1,107 @@
+.hp-p4 .hp-show-profile-page .hp-team-tags a { color: var(--hp-team-heading); }
+.hp-p4 .hp-show-profile-page .hp-team-tags button span { background: var(--hp-team-stripe); }
+.hp-p4 .hp-show-profile-page .hp-team-toc a { align-items: center; }
+.hp-show-external { display: flex; flex-wrap: wrap; gap: 12px; }
+.hp-show-external a,
+.hp-show-child-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--hp-link);
+  text-decoration: underline var(--hp-brand);
+  text-underline-offset: 3px;
+}
+.hp-show-child-link { margin-top: 6px; }
+.hp-show-article > .hp-show-prose + section { margin-top: 24px; }
+.hp-show-prose ul { list-style-type: disc; }
+.hp-show-prose :is(ul, ol) { padding-inline-start: 1.5em; }
+.hp-show-prose > :is(p, ul, ol) + .hp-show-table-scroll { margin-top: 12px; }
+
+.hp-show-seasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 10px; }
+.hp-p4 .hp-show-article .hp-show-season-link {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 68px;
+  height: 100%;
+  padding: 12px 30px 12px 12px;
+  border: 1px solid var(--hp-team-line);
+  border-radius: 8px;
+  background: var(--hp-surface);
+  color: var(--hp-team-heading);
+  text-decoration: none;
+  font-weight: 690;
+}
+.hp-show-season-link::after {
+  content: '›';
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 12px;
+  color: var(--hp-brand);
+  font-size: 22px;
+}
+.hp-p4 .hp-show-article .hp-show-season-link:hover { border-color: var(--hp-brand); background: var(--hp-raised); }
+.hp-show-season-link small { color: var(--hp-team-muted); font-size: 14px; font-weight: 400; }
+.hp-show-seasons + .hp-show-prose { margin-top: 12px; }
+
+.hp-show-participants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+.hp-show-participants > li { display: flex; align-items: flex-start; gap: 9px; padding-block: 11px; border-bottom: 1px solid var(--hp-team-line); }
+.hp-show-participant-photo { flex: 0 0 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: top; }
+.hp-show-participants dl { margin-top: 3px; color: var(--hp-team-muted); font-size: 14px; }
+.hp-show-participants dl div { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.hp-show-participants dd { font-weight: 650; }
+
+.hp-show-disclosure { margin-top: 10px; }
+.hp-show-prose + .hp-show-disclosure { margin-top: 18px; }
+.hp-p4 .hp-show-disclosure > div {
+  border: 1px solid var(--hp-team-line);
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+}
+.hp-p4 .hp-show-disclosure summary {
+  top: var(--hp-team-header-height, 126px);
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--hp-canvas);
+  color: var(--hp-team-heading);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+.hp-show-disclosure summary:hover { background: var(--hp-raised); }
+.hp-show-disclosure summary > span:last-child { font-size: 0; color: var(--hp-team-heading); }
+.hp-show-disclosure summary > span:last-child svg { width: 18px; height: 18px; }
+.hp-p4 .hp-show-disclosure details > div { padding: 12px; }
+
+.hp-show-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.hp-show-table-scroll + .hp-show-table-scroll { margin-top: 18px; }
+.hp-p4 main .hp-show-article table { max-width: none; table-layout: auto; }
+.hp-p4 main .hp-show-article table :is(th, td) { text-align: start; }
+.hp-p4 main .hp-show-article table :is(th, td):first-child { text-align: start; }
+.hp-show-episode-table :is(thead, tbody tr:first-child),
+.hp-show-content-table thead { background: var(--hp-team-thead); }
+.hp-show-episode-table mark { color: var(--hp-team-heading); background: var(--hp-champion-surface); }
+.hp-show-episode-table { min-width: 520px; }
+.hp-show-episode-table tr:nth-child(n + 3) > :is(th, td) { overflow-wrap: normal; }
+.hp-show-episode-table tr:nth-child(n + 3) > :first-child { min-width: 148px; }
+.hp-show-episode-table tr:nth-child(n + 3) > :nth-child(2) { min-width: 115px; }
+.hp-show-episode-table tr:nth-child(n + 3) > :nth-child(n + 3):not([colspan]) {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.hp-show-episode-table tr:nth-child(n + 4) > :nth-child(n + 3):not([colspan]) { white-space: nowrap; }
+.hp-show-content-table table { min-width: 620px; }
+.hp-show-content-table button { min-height: 44px; }
+.hp-show-table-scroll:focus-visible { outline: 2px solid var(--hp-focus); outline-offset: -2px; }
+
+@media (max-width: 900px) {
+  .hp-p4 .hp-p4-body:has(.hp-show-profile-page) { padding-top: 16px; }
+  .hp-show-profile-page .hp-team-toc a { min-height: 54px; }
+  .hp-p4 .hp-show-disclosure summary { top: calc(var(--hp-team-header-height, 110px) + var(--hp-team-toc-height, 0px)); }
+}
+@media (max-width: 540px) {
+  .hp-show-participants { grid-template-columns: minmax(0, 1fr); }
+}

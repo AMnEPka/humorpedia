@@ -5,7 +5,7 @@ import { publicApi } from '../utils/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Tv, Users, ExternalLink, Trophy } from 'lucide-react';
+import { Tv, ExternalLink, Trophy } from 'lucide-react';
 import { usePageTitle } from '@/utils/pageTitle';
 import { contentImageUrl, orderedFacts } from '@/utils/media';
 import FittedImage from '@/components/FittedImage';
@@ -21,6 +21,8 @@ import ForeignAgentNotice from '../components/ForeignAgentNotice';
 import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import RelatedNews from '../components/RelatedNews';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import ShowProfilePage from '../design-p4/ShowProfilePage';
 
 // Module renderer component
 export function ModuleRenderer({ module }) {
@@ -227,6 +229,7 @@ export default function ShowDetailPage({ preview = false, previewDocument = null
 }
 
 function ShowPage({ fullPath, preview = false, previewDocument = null, previewRelations = [] }) {
+  const { enabled: designPilot } = useDesignPilot();
   const [show, setShow] = useState(previewDocument);
   const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState(null);
@@ -251,10 +254,14 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
     }
 
     // by-path отдаёт и корневые, и вложенные шоу вместе с дочерними страницами и хлебными крошками
+    let active = true;
+    setLoading(true);
+    setError(null);
     publicApi.getShowByPath(fullPath)
-      .then(res => setShow(res.data))
-      .catch(() => setError('Шоу не найдено'))
-      .finally(() => setLoading(false));
+      .then(res => { if (active) setShow(res.data); })
+      .catch(() => { if (active) setError('Шоу не найдено'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [fullPath, preview, previewDocument]);
 
   // Разделяем модули на системные (sidebar) и контентные (main)
@@ -276,7 +283,6 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
     );
   }
 
-  const facts = show.facts || {};
   const hasPoster = sidebarModules.some(m => m.type === 'poster_photo');
   const hasTags = sidebarModules.some(m => m.type === 'tags_cloud') && show.tags?.length > 0;
 
@@ -296,6 +302,9 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
   };
 
   const breadcrumbs = buildBreadcrumbs();
+
+  if (designPilot && !preview && !fullPath.includes('/')) return <ShowProfilePage key={fullPath} show={show} breadcrumbs={breadcrumbs}
+    sidebarModules={sidebarModules} contentModules={contentModules} ModuleRenderer={ModuleRenderer} />;
 
   return (
     <div className="container max-w-7xl mx-auto py-8 px-4">

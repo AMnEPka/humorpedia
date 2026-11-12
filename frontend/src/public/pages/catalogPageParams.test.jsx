@@ -96,3 +96,29 @@ test('show deep link sends popularity sorting to the API', async () => {
   await renderCatalog('/shows?sort=popular', '/shows', ShowsListPage);
   expect(publicApi.getShows).toHaveBeenCalledWith(expect.objectContaining({ sort: 'popular' }));
 });
+
+test('the P4 show catalog keeps filters and renders canonical links with contained posters', async () => {
+  const withPoster = { id: 'show-1', slug: 'stars', full_path: 'zvezdy-ntv', title: 'Звёзды', poster: '/media/stars.png' };
+  const missing = { id: 'show-2', slug: 'missing', title: 'Шоу без постера' };
+  publicApi.getShows.mockResolvedValue({ data: { ...emptyList.data, items: [withPoster, missing], total: 2, available_letters: ['З'] } });
+  await act(async () => root.render(<MemoryRouter initialEntries={['/shows?design=p4&sort=popular&q=Звёзды']}>
+    <DesignPilotProvider><ShowsListPage /></DesignPilotProvider>
+  </MemoryRouter>));
+
+  expect(host.querySelector('h1').textContent).toBe('Шоу');
+  expect(host.querySelector('.hp-p4-catalog-grid a').getAttribute('href')).toBe('/shows/zvezdy-ntv');
+  const posters = host.querySelectorAll('.hp-p4-catalog-media img');
+  expect(posters[0].getAttribute('src')).toBe(withPoster.poster);
+  expect(posters[1].getAttribute('src')).toBe(placeholderImageUrl(missing));
+  await act(async () => posters[0].dispatchEvent(new Event('error')));
+  expect(posters[0].getAttribute('src')).toBe(placeholderImageUrl(withPoster));
+  const filters = host.querySelector('[aria-controls="p4-shows-filters"]');
+  expect(filters.getAttribute('aria-expanded')).toBe('true');
+  await act(async () => filters.click());
+  expect(host.querySelector('#p4-shows-filters').hidden).toBe(true);
+
+  const search = host.querySelector('.hp-p4-search-form');
+  expect(search.querySelector('[type=submit] img').getAttribute('src')).toBe('/design-p4/search-mark.svg');
+  await act(async () => search.querySelector('button[type=button]').click());
+  expect(publicApi.getShows).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined, sort: 'popular' }));
+});

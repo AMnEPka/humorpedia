@@ -1,0 +1,101 @@
+.hp-p4 .hp-p4-body:has(.hp-p4-show-catalog) {
+  padding-block-start: 22px;
+}
+
+.hp-p4 .hp-p4-show-catalog nav[aria-label='Хлебные крошки'] {
+  margin-bottom: 15px;
+}
+
+.hp-p4 .hp-p4-show-catalog nav[aria-label='Хлебные крошки'] a {
+  text-decoration-color: var(--hp-brand);
+}
+
+.hp-p4-show-catalog-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 15px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hp-border);
+}
+
+.hp-p4 .hp-p4-show-catalog-heading h1 {
+  font-size: clamp(33px, 4.3vw, 48px);
+  font-weight: 690;
+  letter-spacing: -.015em;
+}
+
+.hp-p4-show-catalog-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--hp-link);
+  font-size: 14px;
+}
+
+.hp-p4-show-catalog-filter-toggle:hover { text-decoration: underline; }
+.hp-p4-show-catalog-filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+#p4-shows-filters:not([hidden]) > * {
+  margin-top: 14px;
+}
+
+.hp-p4 .hp-p4-show-catalog .hp-p4-catalog-grid {
+  --photo-height: 256px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 25px 18px;
+  margin-top: 22px;
+}
+
+.hp-p4 .hp-p4-show-catalog .hp-p4-catalog-media {
+  height: var(--photo-height);
+  aspect-ratio: auto;
+}
+
+.hp-p4-show-catalog-card {
+  display: block;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hp-p4 .hp-p4-show-catalog-card h2 {
+  margin-top: 7px;
+  font-size: clamp(15px, 1.45vw, 19px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hp-p4-show-catalog-card:hover h2 {
+  text-decoration: underline var(--hp-brand);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1120px) {
+  .hp-p4 .hp-p4-show-catalog .hp-p4-catalog-grid {
+    --photo-height: 225px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .hp-p4 .hp-p4-body:has(.hp-p4-show-catalog) { padding-block-start: 15px; }
+  .hp-p4 .hp-p4-show-catalog nav[aria-label='Хлебные крошки'] { margin-bottom: 11px; }
+  .hp-p4-show-catalog-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .hp-p4-show-catalog-heading .hp-p4-catalog-search { grid-column: 1 / -1; }
+  .hp-p4 .hp-p4-show-catalog .hp-p4-catalog-grid {
+    --photo-height: 192px;
+    gap: 20px 12px;
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 540px) {
+  .hp-p4 .hp-p4-show-catalog .hp-p4-catalog-grid {
+    --photo-height: 176px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hp-p4 .hp-p4-show-catalog-card h2 { font-size: 16px; }
+}

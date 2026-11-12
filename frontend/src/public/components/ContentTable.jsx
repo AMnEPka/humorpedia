@@ -15,6 +15,13 @@ function formatCell(value) {
   return n !== null && Number.isInteger(n) && Math.abs(n) >= 10000 ? n.toLocaleString('ru-RU') : value;
 }
 
+function visibleCellText(value) {
+  if (typeof value !== 'string' || !value.includes('<')) return value;
+  const template = document.createElement('template');
+  template.innerHTML = value;
+  return template.content.textContent.trim();
+}
+
 function CellValue({ value }) {
   const formatted = formatCell(value);
   if (typeof formatted === 'string' && formatted.includes('<')) {
@@ -27,7 +34,7 @@ function CellValue({ value }) {
  * Таблица модуля `table` ({headers, rows, hasHeaders, sortable, description}).
  * При sortable — сортировка по клику на заголовок (числа сравниваются как числа).
  */
-export default function ContentTable({ data }) {
+export default function ContentTable({ data, sortByVisibleText = false, scrollLabel }) {
   const rows = data?.rows || EMPTY_ROWS;
   const headers = data?.headers || [];
   const hasHeaders = data?.hasHeaders !== false && headers.length > 0;
@@ -37,13 +44,17 @@ export default function ContentTable({ data }) {
   const sortedRows = useMemo(() => {
     if (!sortable || sort.column === null) return rows;
     const column = sort.column;
-    const numeric = rows.every((row) => row[column] === '' || row[column] == null || toNumber(row[column]) !== null);
+    const keyedRows = rows.map(row => ({
+      row, key: sortByVisibleText ? visibleCellText(row[column]) : row[column],
+    }));
+    const numeric = keyedRows.every(({ key }) => key === '' || key == null || toNumber(key) !== null);
     const factor = sort.direction === 'asc' ? 1 : -1;
-    return [...rows].sort((a, b) => {
-      if (numeric) return ((toNumber(a[column]) ?? -Infinity) - (toNumber(b[column]) ?? -Infinity)) * factor;
-      return String(a[column] ?? '').localeCompare(String(b[column] ?? ''), 'ru') * factor;
+    keyedRows.sort((a, b) => {
+      if (numeric) return ((toNumber(a.key) ?? -Infinity) - (toNumber(b.key) ?? -Infinity)) * factor;
+      return String(a.key ?? '').localeCompare(String(b.key ?? ''), 'ru') * factor;
     });
-  }, [rows, sortable, sort]);
+    return keyedRows.map(({ row }) => row);
+  }, [rows, sortable, sort, sortByVisibleText]);
 
   if (rows.length === 0) return null;
 
@@ -56,13 +67,15 @@ export default function ContentTable({ data }) {
   return (
     <div>
       {data?.description && <p className="text-sm text-gray-600 mb-3">{data.description}</p>}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role={scrollLabel ? 'region' : undefined} aria-label={scrollLabel}
+        tabIndex={scrollLabel ? 0 : undefined}>
         <table className="w-full border-collapse border border-gray-200 text-sm">
           {hasHeaders && (
             <thead className="bg-gray-100">
               <tr>
                 {headers.map((header, i) => (
-                  <th key={i} className="border border-gray-200 px-3 py-2 text-left font-medium align-bottom">
+                  <th key={i} className="border border-gray-200 px-3 py-2 text-left font-medium align-bottom"
+                    aria-sort={sortable && sort.column === i ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
                     {sortable ? (
                       <button
                         type="button"
