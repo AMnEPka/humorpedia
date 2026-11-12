@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from models.poll import Poll, PollCreate, PollUpdate, PollVoteCreate
-from services.polls import poll_for_public, record_vote
+from services.polls import poll_for_public, record_vote, retract_vote
 from utils.auth import get_current_user, require_editor, require_user
 from utils.database import get_db
 
@@ -87,8 +87,20 @@ async def archive_poll(poll_id: str):
     return {"id": poll_id, "archived": True}
 
 
-@router.post("/{poll_id}/vote")
-async def vote(poll_id: str, data: PollVoteCreate, user: dict = Depends(require_user)):
+def _require_vote_permission(user: dict) -> None:
     if "vote" not in (user.get("permissions") or []):
         raise HTTPException(status_code=403, detail="Голосование недоступно для этого аккаунта")
+
+
+@router.post("/{poll_id}/vote")
+async def vote(poll_id: str, data: PollVoteCreate, user: dict = Depends(require_user)):
+    _require_vote_permission(user)
     return await record_vote(await get_db(), poll_id, str(user["_id"]), data.option_id)
+
+
+@router.delete("/{poll_id}/vote")
+async def cancel_vote(poll_id: str, response: Response, user: dict = Depends(require_user)):
+    _require_vote_permission(user)
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Authorization"
+    return await retract_vote(await get_db(), poll_id, str(user["_id"]))

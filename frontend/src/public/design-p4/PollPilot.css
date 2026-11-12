@@ -33,6 +33,19 @@
 .hp-poll-status { display: flex; align-items: center; gap: 7px; color: var(--hp-muted); }
 .hp-poll-status svg { flex: none; color: var(--hp-link); }
 .hp-poll-status strong { color: var(--hp-text); }
+.hp-poll-state-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hp-p4 .hp-poll-cancel {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--hp-border);
+  border-radius: 5px;
+  color: var(--hp-link);
+}
+.hp-p4 .hp-poll-cancel:enabled:hover { background: var(--hp-raised); }
+.hp-p4 .hp-poll-cancel:disabled { color: var(--hp-muted); }
 .hp-poll-state, .hp-poll-hint, .hp-poll-total { font-size: 14px; color: var(--hp-muted); }
 .hp-poll-state > p + p { margin-top: 3px; }
 .hp-poll-hint { margin: 0; }

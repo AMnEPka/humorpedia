@@ -61,12 +61,17 @@ async def poll_for_public(db, poll_id: str, user: dict | None = None) -> dict:
     return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=reveal)
 
 
-async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
+async def _votable_poll(db, poll_id: str) -> dict:
     poll = await db.polls.find_one({"_id": poll_id})
     if not poll or poll.get("status") != "published":
         raise HTTPException(status_code=404, detail="Опрос не найден")
     if poll.get("archive_mode"):
         raise HTTPException(status_code=409, detail="Опрос находится в архиве. Голосование завершено.")
+    return poll
+
+
+async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
+    poll = await _votable_poll(db, poll_id)
     if option_id not in {str(option.get("id")) for option in poll.get("options") or []}:
         raise HTTPException(status_code=422, detail="Вариант ответа не найден")
     now = datetime.now(timezone.utc).isoformat()
@@ -82,3 +87,9 @@ async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
         raise HTTPException(status_code=409, detail="Вы уже голосовали в этом опросе") from None
     counts = await live_vote_counts(db, poll_id)
     return serialize_poll(poll, counts, selected_option_id=option_id, reveal_results=True)
+
+
+async def retract_vote(db, poll_id: str, user_id: str) -> dict:
+    poll = await _votable_poll(db, poll_id)
+    await db.poll_votes.delete_one({"poll_id": poll_id, "user_id": user_id})
+    return serialize_poll(poll, {}, reveal_results=False)

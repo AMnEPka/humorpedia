@@ -10,12 +10,19 @@ import { ru } from 'date-fns/locale';
 import publicApi from '../utils/api';
 import { ModuleList } from '../components/ModuleRenderer';
 import { usePageTitle } from '@/utils/pageTitle';
+import { isGenericModule } from '@/moduleContract';
 import ForeignAgentNotice from '../components/ForeignAgentNotice';
 import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import EditorialPage from '../design-p4/EditorialPage';
 import { EDITORIAL_SLUGS } from '../design-p4/editorialContent';
+
+function isStandalonePoll(article, modules) {
+  if ((article.old_urls || []).some(url => typeof url === 'string' && /(?:^|\/)oprosy(?:\/|$)/i.test(url))) return true;
+  const content = modules.filter(module => module.type !== 'divider' && isGenericModule(module.type));
+  return content.length === 1 && content[0].type === 'poll';
+}
 
 export default function ArticleDetailPage() {
   const { slug } = useParams();
@@ -83,12 +90,14 @@ export default function ArticleDetailPage() {
     .sort((a, b) => (a.order || 0) - (b.order || 0));
   const headerImageModule = visibleModules[0]?.type === 'image' ? visibleModules[0] : null;
   const featuredImageUrl = headerImageModule?.data?.url || article.cover_image?.url || article.image;
-  const contentModules = headerImageModule ? visibleModules.slice(1) : article.modules;
+  const visibleContentModules = headerImageModule ? visibleModules.slice(1) : visibleModules;
+  const contentModules = headerImageModule ? visibleContentModules : article.modules;
+  const standalonePoll = isStandalonePoll(article, visibleContentModules);
 
-  if (designPilot && slug === EDITORIAL_SLUGS.article && article.slug === slug) {
+  if (designPilot && !standalonePoll && slug === EDITORIAL_SLUGS.article && article.slug === slug) {
     const cover = headerImageModule?.data?.url ? headerImageModule.data : article.cover_image || article.image;
     return <EditorialPage key={slug} kind="article" material={article} cover={cover}
-      modules={headerImageModule ? visibleModules.slice(1) : visibleModules} />;
+      modules={visibleContentModules} />;
   }
 
   return (
@@ -169,7 +178,7 @@ export default function ArticleDetailPage() {
       ) : null}
 
       <ForeignAgentNotice visible={article.foreign_agent_notice} />
-      <RatingCard entityType="article" entityId={article._id || article.id} className="mt-8" />
+      {!standalonePoll && <RatingCard entityType="article" entityId={article._id || article.id} className="mt-8" />}
       <RelatedArticles contentType="article" contentId={article._id || article.id || article.slug} />
 
       {/* Share */}

@@ -5,7 +5,7 @@ from pymongo.errors import DuplicateKeyError
 
 from models.poll import PollCreate
 from models.modules import PageModule
-from services.polls import record_vote, serialize_poll
+from services.polls import record_vote, retract_vote, serialize_poll
 
 
 POLL = {
@@ -60,17 +60,28 @@ class _Aggregate:
 class _PollVotes:
     def __init__(self):
         self.docs = {}
+        self.delete_queries = []
 
     async def insert_one(self, doc):
         if doc["_id"] in self.docs:
             raise DuplicateKeyError("duplicate")
         self.docs[doc["_id"]] = doc
 
-    async def aggregate(self, _pipeline):
+    async def aggregate(self, pipeline):
         counts = {}
+        poll_id = pipeline[0]["$match"]["poll_id"]
         for doc in self.docs.values():
+            if doc["poll_id"] != poll_id:
+                continue
             counts[doc["option_id"]] = counts.get(doc["option_id"], 0) + 1
         return _Aggregate([{"_id": key, "count": value} for key, value in counts.items()])
+
+    async def delete_one(self, query):
+        self.delete_queries.append(query)
+        for doc_id, doc in self.docs.items():
+            if all(doc.get(key) == value for key, value in query.items()):
+                del self.docs[doc_id]
+                return
 
 
 class _Polls:
@@ -128,3 +139,67 @@ def test_archive_flag_survives_poll_model_without_becoming_an_editable_switch():
     from models.poll import Poll, PollUpdate
     assert Poll(**POLL, archive_mode=True).model_dump()['archive_mode'] is True
     assert 'archive_mode' not in PollUpdate(archive_mode=False).model_dump(exclude_unset=True)
+
+
+def test_retract_vote_matches_the_public_identity_and_hides_results_on_repeat():
+    db = _Db({**POLL, "show_results_before_vote": True})
+    db.poll_votes.docs = {
+        "imported-u1": {"_id": "imported-u1", "poll_id": "p1", "user_id": "u1", "option_id": "a"},
+        "p1:u2": {"_id": "p1:u2", "poll_id": "p1", "user_id": "u2", "option_id": "b"},
+        "p2:u1": {"_id": "p2:u1", "poll_id": "p2", "user_id": "u1", "option_id": "a"},
+    }
+
+    result = asyncio.run(retract_vote(db, "p1", "u1"))
+    repeated = asyncio.run(retract_vote(db, "p1", "u1"))
+    assert result == repeated
+    assert result["can_vote"] is True
+    assert result["selected_option_id"] is None
+    assert result["results_visible"] is False
+    assert result["total_votes"] is None
+    assert result["options"] == [{"id": "a", "text": "Первый"}, {"id": "b", "text": "Второй"}]
+    assert set(db.poll_votes.docs) == {"p1:u2", "p2:u1"}
+    assert db.poll_votes.delete_queries == [{"poll_id": "p1", "user_id": "u1"}] * 2
+    assert db.polls.poll["options"] == POLL["options"]
+
+    voted_again = asyncio.run(record_vote(db, "p1", "u1", "b"))
+    assert voted_again["selected_option_id"] == "b"
+    assert voted_again["total_votes"] == 6
+
+
+@pytest.mark.parametrize(("changes", "status"), [
+    ({"status": "draft"}, 404), ({"status": "archived"}, 404), ({"archive_mode": True}, 409),
+])
+def test_retract_vote_rejects_closed_polls_without_deleting(changes, status):
+    db = _Db({**POLL, **changes})
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(retract_vote(db, "p1", "u1"))
+    assert error.value.status_code == status
+    assert db.poll_votes.delete_queries == []
+
+
+def test_retract_route_requires_voting_permission_and_uses_current_user(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routes import polls
+    from utils.auth import require_user
+
+    db = _Db()
+
+    async def get_db():
+        return db
+
+    monkeypatch.setattr(polls, "get_db", get_db)
+    app = FastAPI()
+    app.include_router(polls.router)
+    client = TestClient(app)
+    assert client.delete("/polls/p1/vote").status_code == 401
+    app.dependency_overrides[require_user] = lambda: {"_id": "u1", "permissions": []}
+    assert client.delete("/polls/p1/vote").status_code == 403
+    assert db.poll_votes.delete_queries == []
+
+    app.dependency_overrides[require_user] = lambda: {"_id": "u1", "permissions": ["vote"]}
+    response = client.delete("/polls/p1/vote")
+    assert response.status_code == 200
+    assert response.json()["selected_option_id"] is None
+    assert response.headers["cache-control"] == "private, no-store"
+    assert db.poll_votes.delete_queries == [{"poll_id": "p1", "user_id": "u1"}]

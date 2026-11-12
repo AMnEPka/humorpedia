@@ -249,7 +249,7 @@ async def create_indexes(db):
         await _ensure_index(db.editorial_imports, [("status", 1), ("updated_at", -1)])
         await _ensure_index(db.editorial_imports, "source.url")
 
-        # Polls: one immutable vote per user and poll. Result counts are derived
+        # Polls: one active vote per user and poll. Result counts are derived
         # from this collection, so retries and concurrent requests stay safe.
         await _ensure_index(db.polls, "old_id", unique=True, sparse=True)
         await _ensure_index(db.polls, "status")

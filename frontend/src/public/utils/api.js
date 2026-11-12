@@ -124,6 +124,7 @@ export const publicApi = {
   // Polls use the existing JWT contract. Public login/registration UI is a separate backlog item.
   getPoll: (id) => api.get(`/polls/${id}`, pollAuthConfig()),
   votePoll: (id, optionId) => api.post(`/polls/${id}/vote`, { option_id: optionId }, pollAuthConfig()),
+  cancelPollVote: (id) => api.delete(`/polls/${id}/vote`, pollAuthConfig()),
 };
 
 export default publicApi;

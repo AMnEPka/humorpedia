@@ -5,7 +5,7 @@ import ModuleRenderer from '../components/ModuleRenderer';
 import { publicApi } from '../utils/api';
 import { DesignPilotFrame, DesignPilotProvider } from './DesignPilot';
 
-jest.mock('../utils/api', () => ({ publicApi: { getPoll: jest.fn(), votePoll: jest.fn() } }));
+jest.mock('../utils/api', () => ({ publicApi: { getPoll: jest.fn(), votePoll: jest.fn(), cancelPollVote: jest.fn() } }));
 
 const poll = {
   id: 'p1', question: 'Какой вариант?', archive_mode: false, can_vote: true,
@@ -41,6 +41,7 @@ test('P4 hides early results, locks a pending POST, and preserves the choice on 
   const section = await mount();
   expect(section.querySelector('.hp-poll-result')).toBeNull();
   expect(section.textContent).not.toContain('23');
+  expect(section.querySelector('[aria-label="Отменить голос"]')).toBeNull();
   const submit = section.querySelector('button[type="submit"]');
   expect(submit.disabled).toBe(true);
   const radio = section.querySelector('input[value="a"]');
@@ -124,4 +125,43 @@ test('P4 offers a retry after a failed load and preserves a hidden 404', async (
   expect(section.querySelector('[role="alert"]').textContent).toBe('Не удалось загрузить опрос');
   await act(async () => section.querySelector('button').click());
   expect(host.querySelector('.hp-poll')).toBeNull();
+});
+
+test('P4 cancels only after the server confirms removal, preserving results on error and returning focus', async () => {
+  publicApi.getPoll.mockResolvedValue({ data: { ...poll, can_vote: false, selected_option_id: 'b' } });
+  const section = await mount();
+  const cancel = section.querySelector('[aria-label="Отменить голос"]');
+  expect(cancel.title).toBe('Отменить голос');
+
+  let fail;
+  publicApi.cancelPollVote.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  cancel.focus();
+  await act(async () => { cancel.click(); cancel.click(); });
+  expect(publicApi.cancelPollVote).toHaveBeenCalledTimes(1);
+  expect(publicApi.cancelPollVote).toHaveBeenCalledWith('p1');
+  expect(cancel.disabled).toBe(true);
+  expect(section.querySelector('[role="status"]').textContent).toBe('Отменяем голос…');
+  expect(section.querySelector('.hp-poll-result')).not.toBeNull();
+  cancel.blur();
+
+  await act(async () => fail({ response: { status: 503 } }));
+  expect(section.querySelector('[role="alert"]').textContent).toBe('Не удалось отменить голос');
+  expect(cancel.disabled).toBe(false);
+  expect(document.activeElement).toBe(cancel);
+  expect(section.querySelector('.hp-poll-personal')).not.toBeNull();
+
+  publicApi.cancelPollVote.mockResolvedValueOnce({ data: poll });
+  await act(async () => cancel.click());
+  expect(section.querySelector('[aria-label="Отменить голос"], .hp-poll-result, [role="alert"]')).toBeNull();
+  expect(section.textContent).toContain('Голос отменён');
+  expect(section.querySelector('input:checked')).toBeNull();
+  const first = section.querySelector('input[value="a"]');
+  expect(document.activeElement).toBe(first);
+  expect(section.querySelector('button[type="submit"]').disabled).toBe(true);
+
+  publicApi.votePoll.mockResolvedValueOnce({ data: { ...poll, can_vote: false, selected_option_id: 'a' } });
+  await act(async () => first.click());
+  await act(async () => section.querySelector('button[type="submit"]').click());
+  expect(publicApi.votePoll).toHaveBeenCalledWith('p1', 'a');
+  expect(section.querySelector('[aria-label="Отменить голос"]')).not.toBeNull();
 });

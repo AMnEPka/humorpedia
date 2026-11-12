@@ -249,7 +249,8 @@ function PollResponse({ pollId }) {
   const [poll, setPoll] = useState(null);
   const [selected, setSelected] = useState('');
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [cancelled, setCancelled] = useState(false);
   const [error, setError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const voteRequest = useRef(null);
@@ -276,44 +277,63 @@ function PollResponse({ pollId }) {
     };
   }, [pollId, loadAttempt]);
 
-  const submit = async () => {
-    if (!selected || voteRequest.current || !poll || poll.archive_mode || poll.can_vote === false || poll.selected_option_id) return;
+  const mutateVote = async (action) => {
+    if (voteRequest.current || !poll || poll.archive_mode) return;
+    const cancelling = action === 'cancel';
+    if (cancelling ? (!designPilot || !poll.selected_option_id) :
+      (!selected || poll.can_vote === false || poll.selected_option_id)) return;
     const token = Symbol();
     voteRequest.current = token;
-    setSubmitting(true);
+    setPending(action);
+    setCancelled(false);
     setError('');
+
+    function applyCancellation(data) {
+      setSelected(data.selected_option_id || '');
+      setCancelled(!data.selected_option_id && !data.archive_mode);
+    }
+
     try {
-      const response = await publicApi.votePoll(pollId, selected);
-      if (voteRequest.current === token) setPoll(response.data);
+      const response = cancelling ? await publicApi.cancelPollVote(pollId) : await publicApi.votePoll(pollId, selected);
+      if (voteRequest.current !== token) return;
+      if (cancelling && response.data?.id !== pollId) throw new Error('Не удалось подтвердить отмену голоса');
+      setPoll(response.data);
+      if (cancelling) applyCancellation(response.data);
     } catch (requestError) {
       if (voteRequest.current !== token) return;
       const status = requestError?.response?.status;
       if (designPilot && status === 409) {
-        // A previous request may have saved the vote even if its response was lost.
+        // The poll may have changed or a previous request may already have saved the vote.
         const current = await publicApi.getPoll(pollId).then(response => response.data, () => null);
         if (voteRequest.current !== token) return;
-        if (current?.archive_mode || current?.selected_option_id) {
+        if (current?.archive_mode || (cancelling ? current && !current.selected_option_id : current?.selected_option_id)) {
           setPoll(current);
-          setSelected(current.selected_option_id || '');
+          if (cancelling) applyCancellation(current);
+          else setSelected(current.selected_option_id || '');
           return;
         }
       }
       const detail = requestError?.response?.data?.detail;
-      if (designPilot && (status === 401 || status === 403)) setError('Голосование сейчас недоступно.');
-      else if (status === 401) setError('Чтобы проголосовать, войдите в личный кабинет.');
-      else setError(typeof detail === 'string' && detail.trim() ? detail : 'Не удалось сохранить голос');
+      if (designPilot && (status === 401 || status === 403)) {
+        setError(cancelling ? 'Отмена голоса сейчас недоступна.' : 'Голосование сейчас недоступно.');
+      } else if (status === 401) setError('Чтобы проголосовать, войдите в личный кабинет.');
+      else setError(typeof detail === 'string' && detail.trim() ? detail :
+        (cancelling ? 'Не удалось отменить голос' : 'Не удалось сохранить голос'));
     } finally {
       if (voteRequest.current === token) {
         voteRequest.current = null;
-        setSubmitting(false);
+        setPending(null);
       }
     }
   };
+  const submit = () => mutateVote('vote');
+  const cancel = () => mutateVote('cancel');
 
   if (!loading && !poll && !error) return null;
-  if (designPilot) return <PollPilot pollId={pollId} poll={poll} selected={selected} onSelect={setSelected} onVote={submit}
-    onRetry={() => setLoadAttempt(value => value + 1)} loading={loading} submitting={submitting} error={error} />;
+  if (designPilot) return <PollPilot pollId={pollId} poll={poll} selected={selected} onSelect={setSelected} onVote={submit} onCancel={cancel}
+    onRetry={() => setLoadAttempt(value => value + 1)} loading={loading} pending={pending} cancelled={cancelled} error={error} />;
   if (loading) return <div className="my-6 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>;
+  const submitting = pending === 'vote';
 
   return (
     <Card className="my-8">

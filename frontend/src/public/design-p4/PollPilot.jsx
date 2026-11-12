@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef } from 'react';
-import { Check, Loader2, LockKeyhole } from 'lucide-react';
+import { Check, Loader2, LockKeyhole, RotateCcw } from 'lucide-react';
 import './PollPilot.css';
 
 const INTEGER_FORMAT = new Intl.NumberFormat('ru');
@@ -39,10 +39,12 @@ function PollResults({ options, total, personalOptionId }) {
   </>;
 }
 
-export default function PollPilot({ pollId, poll, selected, onSelect, onVote, onRetry, loading, submitting, error }) {
+export default function PollPilot({ pollId, poll, selected, onSelect, onVote, onCancel, onRetry, loading, pending, cancelled, error }) {
   const questionId = useId();
   const hintId = useId();
   const status = useRef(null);
+  const firstOption = useRef(null);
+  const cancelButton = useRef(null);
   const submittedFocus = useRef(null);
   const options = Array.isArray(poll?.options)
     ? poll.options.filter(option => typeof option?.id === 'string' && option.id && typeof option.text === 'string') : [];
@@ -53,22 +55,34 @@ export default function PollPilot({ pollId, poll, selected, onSelect, onVote, on
   const hasQuestion = typeof poll?.question === 'string' && Boolean(poll.question);
 
   useLayoutEffect(() => {
-    if (submitting || !submittedFocus.current) return;
-    const control = submittedFocus.current;
+    if (pending || !submittedFocus.current) return;
+    const { action, control } = submittedFocus.current;
     submittedFocus.current = null;
-    if (!personalOptionId || !status.current) return;
-    const { activeElement, body } = status.current.ownerDocument;
-    if (activeElement === control || activeElement === body) status.current.focus({ preventScroll: true });
-  }, [error, personalOptionId, submitting]);
+    const focusTarget = action === 'cancel'
+      ? (cancelled ? firstOption.current : error && cancelButton.current)
+      : (personalOptionId && status.current);
+    if (!focusTarget) return;
+    const { activeElement, body } = focusTarget.ownerDocument;
+    if (activeElement === control || activeElement === body) focusTarget.focus({ preventScroll: true });
+  }, [cancelled, error, personalOptionId, pending]);
+
+  function rememberFocus(action, element) {
+    const { activeElement } = element.ownerDocument;
+    submittedFocus.current = element.contains(activeElement) ? { action, control: activeElement } : null;
+  }
 
   function submit(event) {
     event.preventDefault();
-    const { activeElement } = event.currentTarget.ownerDocument;
-    submittedFocus.current = event.currentTarget.contains(activeElement) ? activeElement : null;
+    rememberFocus('vote', event.currentTarget);
     onVote();
   }
 
-  return <section className="hp-poll" data-poll-id={pollId} aria-busy={loading || submitting}
+  function cancel(event) {
+    rememberFocus('cancel', event.currentTarget);
+    onCancel();
+  }
+
+  return <section className="hp-poll" data-poll-id={pollId} aria-busy={loading || Boolean(pending)}
     aria-labelledby={hasQuestion ? questionId : undefined} aria-label={hasQuestion ? undefined : 'Опрос'}>
     {loading && <p className="hp-poll-status" role="status"><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Загрузка опроса…</p>}
     {hasQuestion && <h2 id={questionId} className="hp-poll-question">{poll.question}</h2>}
@@ -76,22 +90,31 @@ export default function PollPilot({ pollId, poll, selected, onSelect, onVote, on
       <p className="hp-poll-status"><LockKeyhole size={15} aria-hidden="true" /><strong>Опрос закрыт</strong></p>
       <p>Голосование завершено</p>
     </div>}
-    {!archived && poll && <p className="hp-poll-status" role="status" ref={status} tabIndex={-1}>
-      {personalOptionId && <><Check size={17} aria-hidden="true" /> Голос учтён</>}
-      {!personalOptionId && !canVote && 'Голосование недоступно'}
-    </p>}
+    {!archived && poll && <div className="hp-poll-state-row">
+      <p className="hp-poll-status" role="status" ref={status} tabIndex={-1}>
+        {pending === 'cancel' && 'Отменяем голос…'}
+        {personalOptionId && pending !== 'cancel' && <><Check size={17} aria-hidden="true" /> Голос учтён</>}
+        {cancelled && 'Голос отменён'}
+        {!personalOptionId && !canVote && !cancelled && 'Голосование недоступно'}
+      </p>
+      {personalOptionId && <button type="button" className="hp-poll-cancel" title="Отменить голос" aria-label="Отменить голос"
+        disabled={Boolean(pending)} onClick={cancel} ref={cancelButton}>
+        {pending === 'cancel' ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> :
+          <RotateCcw size={18} aria-hidden="true" />}
+      </button>}
+    </div>}
     {canVote && <form onSubmit={submit}>
       <p className="hp-poll-hint" id={hintId}>Один вариант ответа</p>
-      <fieldset className="hp-poll-list" aria-labelledby={hasQuestion ? questionId : undefined} aria-describedby={hintId} disabled={submitting}>
-        {options.map(option => <label key={option.id} className="hp-poll-choice" data-selected={selected === option.id || undefined}>
+      <fieldset className="hp-poll-list" aria-labelledby={hasQuestion ? questionId : undefined} aria-describedby={hintId} disabled={Boolean(pending)}>
+        {options.map((option, index) => <label key={option.id} className="hp-poll-choice" data-selected={selected === option.id || undefined}>
           <input type="radio" name={questionId} value={option.id} checked={selected === option.id}
-            onChange={() => onSelect(option.id)} />
+            ref={index === 0 ? firstOption : undefined} onChange={() => onSelect(option.id)} />
           <span>{option.text}</span>
         </label>)}
       </fieldset>
-      <button type="submit" className="hp-poll-submit" disabled={!selected || submitting}>
-        {submitting && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-        {submitting ? 'Отправляем…' : 'Проголосовать'}
+      <button type="submit" className="hp-poll-submit" disabled={!selected || Boolean(pending)}>
+        {pending === 'vote' && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+        {pending === 'vote' ? 'Отправляем…' : 'Проголосовать'}
       </button>
     </form>}
     {showResults && <PollResults options={options} total={poll.total_votes} personalOptionId={personalOptionId} />}
