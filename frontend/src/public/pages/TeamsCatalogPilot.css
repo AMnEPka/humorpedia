@@ -27,34 +27,7 @@
 }
 
 .hp-p4 .hp-p4-teams-search {
-  display: flex;
-  align-items: stretch;
   width: min(290px, 35vw);
-  min-height: 44px;
-  border: 1px solid var(--hp-border);
-  border-radius: 5px;
-  background: var(--hp-surface);
-}
-
-.hp-p4 .hp-p4-teams-search input {
-  flex: 1;
-  height: auto;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font-size: 15px;
-}
-
-.hp-p4 .hp-p4-teams-search button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  flex: 0 0 44px;
-}
-
-.hp-p4 .hp-p4-teams-search button:hover {
-  background: var(--hp-raised);
 }
 
 .hp-p4 .hp-p4-teams-heading .hp-p4-projects {

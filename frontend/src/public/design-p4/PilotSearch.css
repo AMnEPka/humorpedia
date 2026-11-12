@@ -32,11 +32,31 @@
   box-shadow: none;
 }
 
-.hp-p4 :is(.hp-p4-result-field, .hp-p4-header-search) input::-webkit-search-cancel-button {
+.hp-p4 .hp-p4-search-form {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--hp-border);
+  border-radius: .35rem;
+  background: var(--hp-surface);
+}
+
+.hp-p4 .hp-p4-search-form input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: .875rem;
+}
+
+.hp-p4 :is(.hp-p4-result-field, .hp-p4-search-form) input::-webkit-search-cancel-button {
   display: none;
 }
 
-.hp-p4 :is(.hp-p4-result-field button, .hp-p4-search-clear) {
+.hp-p4 :is(.hp-p4-result-field button, .hp-p4-search-clear, .hp-p4-search-submit) {
   display: grid;
   place-items: center;
   min-height: 42px;
@@ -44,17 +64,21 @@
   flex: 0 0 44px;
 }
 
-.hp-p4 :is(.hp-p4-result-field button, .hp-p4-search-clear):hover {
+.hp-p4 .hp-p4-search-submit { border-inline-start: 1px solid var(--hp-border); }
+
+.hp-p4 :is(.hp-p4-result-field button, .hp-p4-search-form button):hover,
+.hp-p4 .hp-p4-search-form button:focus-visible {
   background: var(--hp-raised);
 }
 
 .hp-p4 .hp-p4-result-field:focus-within,
-.hp-p4 .hp-p4-header-search form:focus-within {
+.hp-p4 .hp-p4-search-form:focus-within {
   outline: 2px solid var(--hp-focus);
   outline-offset: 2px;
 }
 
-.hp-p4 :is(.hp-p4-result-field, .hp-p4-header-search) input:focus-visible {
+.hp-p4 .hp-p4-result-field input:focus-visible,
+.hp-p4 .hp-p4-search-form :is(input, button):focus-visible {
   outline: none;
   box-shadow: none;
 }

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import publicApi from '../utils/api';
 import { PilotLogo, ThemeControl } from '../design-p4/DesignPilot';
-import { PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
+import { PilotSearchActions, PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
 
 const staticNavigation = [
   { name: 'Новости', href: '/news' },
@@ -226,8 +226,8 @@ export default function Header({ designPilot = false }) {
               setShowSuggestions(false);
             } : undefined}>
               {searchOpen || designPilot ? (
-                <div className={cn('relative', designPilot && 'hp-p4-search-panel')}>
-                  <form onSubmit={handleSearch} className="flex items-center">
+                <div className="relative">
+                  <form onSubmit={handleSearch} className={designPilot ? 'hp-p4-search-form' : 'flex items-center'}>
                     <Input
                       ref={searchInputRef}
                       type="search"
@@ -255,11 +255,11 @@ export default function Header({ designPilot = false }) {
                     {loadingSuggestions && !designPilot && (
                       <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
                     )}
-                    {designPilot && searchQuery && <button type="button" className="hp-p4-search-clear" aria-label="Очистить поиск по энциклопедии" onClick={() => {
-                      setSearchQuery('');
-                      searchInputRef.current?.focus();
-                    }}><X size={18} aria-hidden="true" /></button>}
-                    {designPilot && <button type="submit" className="hp-p4-search-submit" aria-label="Найти"><img src="/design-p4/search-mark.svg" alt="" width="21" height="24" /></button>}
+                    {designPilot && <PilotSearchActions query={searchQuery} clearLabel="Очистить поиск по энциклопедии"
+                      submitLabel="Найти" onClear={() => {
+                        setSearchQuery('');
+                        searchInputRef.current?.focus();
+                      }} />}
                     {!designPilot && <Button
                       type="button"
                       variant="ghost"

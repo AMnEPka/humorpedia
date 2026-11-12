@@ -1,7 +1,7 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Loader2, ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
 import CatalogFilters from '../components/CatalogFilters';
 import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PilotSearchActions } from '../design-p4/PilotSearch';
 import './TeamsCatalogPilot.css';
 
 const categories = [
@@ -51,6 +52,7 @@ export default function TeamsListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState(searchParams.get('q') || '');
+  const searchInput = useRef(null);
   const query = searchParams.get('q') || '';
   const letter = searchParams.get('letter') || '';
   const city = searchParams.get('city') || '';
@@ -110,6 +112,10 @@ export default function TeamsListPage() {
   if (!category) return <Navigate to="/teams" replace />;
 
   const submitSearch = event => { event.preventDefault(); updateParam('q', search.trim()); };
+  const updateSearch = value => {
+    setSearch(value);
+    if (!value && query) updateParam('q', '');
+  };
 
   const filters = <>
     <CatalogFilters key={`${categorySlug}:${searchParams}`} searchParams={searchParams} setSearchParams={setSearchParams}
@@ -144,14 +150,13 @@ export default function TeamsListPage() {
           aria-controls="p4-teams-advanced-filters" aria-label="Фильтры и сортировка" onClick={() => setPilotFiltersOpen(open => !open)}>
           <ChevronDown size={16} aria-hidden="true" /> Фильтры
         </button>
-        <form className="hp-p4-teams-search" onSubmit={submitSearch} role="search">
-          <Input id="teams-search" type="search" aria-label="Поиск по названию команды"
-            placeholder="Поиск по названию команды" value={search} onChange={event => {
-              const value = event.target.value;
-              setSearch(value);
-              if (!value && query) updateParam('q', '');
-            }} />
-          <button type="submit" aria-label="Найти команду"><Search size={17} aria-hidden="true" /></button>
+        <form className="hp-p4-search-form hp-p4-teams-search" onSubmit={submitSearch} role="search">
+          <Input ref={searchInput} id="teams-search" type="search" aria-label="Поиск по названию команды"
+            placeholder="Поиск по названию команды" value={search} onChange={event => updateSearch(event.target.value)} />
+          <PilotSearchActions query={search} clearLabel="Очистить поиск по командам" submitLabel="Найти команду" onClear={() => {
+            updateSearch('');
+            searchInput.current?.focus();
+          }} />
         </form>
         <nav aria-label="Проекты команд" className="hp-p4-projects">
           {categories.filter(item => item.featured).map(item => <Link key={item.slug} to={categoryHref(item.slug)} aria-current={category.slug === item.slug ? 'page' : undefined}>

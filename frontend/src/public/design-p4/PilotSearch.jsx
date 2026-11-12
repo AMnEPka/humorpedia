@@ -1,4 +1,4 @@
-import { Building2, CircleAlert, Clapperboard, FileText, Loader2, Newspaper, PanelsTopLeft, Search, Trophy, UserRound, Users } from 'lucide-react';
+import { Building2, CircleAlert, Clapperboard, FileText, Loader2, Newspaper, PanelsTopLeft, Search, Trophy, UserRound, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { teamUrl } from '@/utils/teams';
 import './PilotSearch.css';
@@ -29,6 +29,17 @@ export function pilotSearchLabel(type, item) {
 export function PilotSearchIcon({ type }) {
   const Icon = typeInfo[type]?.[1] || FileText;
   return <Icon className="hp-p4-search-result-icon" size={22} aria-hidden="true" />;
+}
+
+export function PilotSearchActions({ query, onClear, clearLabel, submitLabel }) {
+  return <>
+    {query && <button type="button" className="hp-p4-search-clear" aria-label={clearLabel} onClick={onClear}>
+      <X size={18} aria-hidden="true" />
+    </button>}
+    <button type="submit" className="hp-p4-search-submit" aria-label={submitLabel}>
+      <img src="/design-p4/search-mark.svg" alt="" width="21" height="24" />
+    </button>
+  </>;
 }
 
 export function PilotSearchPending() {
