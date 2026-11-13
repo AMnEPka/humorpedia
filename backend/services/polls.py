@@ -7,6 +7,13 @@ from fastapi import HTTPException
 from pymongo.errors import DuplicateKeyError
 
 
+HOME_OPTION_LIMIT = 5
+
+
+def supports_home_poll(poll: dict) -> bool:
+    return 2 <= len(poll.get("options") or []) <= HOME_OPTION_LIMIT
+
+
 def serialize_poll(poll: dict, live_counts: dict[str, int], *, selected_option_id: str | None = None,
                    reveal_results: bool = False) -> dict:
     archive_mode = bool(poll.get("archive_mode"))
@@ -56,22 +63,38 @@ async def poll_for_public(db, poll_id: str, user: dict | None = None) -> dict:
     if user:
         vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": str(user["_id"])})
         selected = str(vote["option_id"]) if vote else None
-    reveal = bool(poll.get("show_results_before_vote")) or selected is not None
+    reveal = selected is not None or (not poll.get("show_on_home") and bool(poll.get("show_results_before_vote")))
     counts = await live_vote_counts(db, poll_id) if reveal else {}
     return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=reveal)
 
 
-async def _votable_poll(db, poll_id: str) -> dict:
+async def home_poll(db, voter_id: str | None) -> dict | None:
+    poll = await db.polls.find_one({
+        "status": "published", "archive_mode": {"$ne": True}, "show_on_home": True,
+        "options.1": {"$exists": True}, "options.5": {"$exists": False},
+    }, sort=[("created_at", -1), ("_id", -1)])
+    if not poll:
+        return None
+    poll_id = str(poll["_id"])
+    vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": voter_id}) if voter_id else None
+    selected = str(vote["option_id"]) if vote else None
+    counts = await live_vote_counts(db, poll_id) if selected is not None else {}
+    return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=selected is not None)
+
+
+async def _votable_poll(db, poll_id: str, *, home: bool = False) -> dict:
     poll = await db.polls.find_one({"_id": poll_id})
     if not poll or poll.get("status") != "published":
         raise HTTPException(status_code=404, detail="Опрос не найден")
     if poll.get("archive_mode"):
         raise HTTPException(status_code=409, detail="Опрос находится в архиве. Голосование завершено.")
+    if home and (not poll.get("show_on_home") or not supports_home_poll(poll)):
+        raise HTTPException(status_code=404, detail="Опрос недоступен на главной")
     return poll
 
 
-async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
-    poll = await _votable_poll(db, poll_id)
+async def record_vote(db, poll_id: str, user_id: str, option_id: str, *, home: bool = False) -> dict:
+    poll = await _votable_poll(db, poll_id, home=home)
     if option_id not in {str(option.get("id")) for option in poll.get("options") or []}:
         raise HTTPException(status_code=422, detail="Вариант ответа не найден")
     now = datetime.now(timezone.utc).isoformat()
@@ -89,7 +112,7 @@ async def record_vote(db, poll_id: str, user_id: str, option_id: str) -> dict:
     return serialize_poll(poll, counts, selected_option_id=option_id, reveal_results=True)
 
 
-async def retract_vote(db, poll_id: str, user_id: str) -> dict:
-    poll = await _votable_poll(db, poll_id)
+async def retract_vote(db, poll_id: str, user_id: str, *, home: bool = False) -> dict:
+    poll = await _votable_poll(db, poll_id, home=home)
     await db.poll_votes.delete_one({"poll_id": poll_id, "user_id": user_id})
     return serialize_poll(poll, {}, reveal_results=False)

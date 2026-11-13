@@ -1,14 +1,14 @@
-"""Poll CRUD, public state and authenticated voting."""
-from __future__ import annotations
-
+"""Poll CRUD, public state and voting."""
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from models.poll import Poll, PollCreate, PollUpdate, PollVoteCreate
-from services.polls import poll_for_public, record_vote, retract_vote
+from services.polls import home_poll, poll_for_public, record_vote, retract_vote, supports_home_poll
 from utils.auth import get_current_user, require_editor, require_user
 from utils.database import get_db
+from utils.poll_visitor import home_poll_voter
+from utils.rate_limit import limiter
 
 router = APIRouter(prefix="/polls", tags=["polls"])
 
@@ -31,12 +31,33 @@ async def list_polls(
 @router.post("", dependencies=[Depends(require_editor)])
 @router.post("/", dependencies=[Depends(require_editor)])
 async def create_poll(data: PollCreate):
+    _validate_home_settings(data.model_dump())
     db = await get_db()
     poll = Poll(**data.model_dump()).model_dump(by_alias=True)
     poll["created_at"] = poll["created_at"].isoformat()
     poll["updated_at"] = poll["updated_at"].isoformat()
     await db.polls.insert_one(poll)
     return {"id": poll["_id"]}
+
+
+@router.get("/home")
+async def get_home_poll(request: Request, response: Response):
+    voter = home_poll_voter(request, response)
+    return await home_poll(await get_db(), voter)
+
+
+@router.post("/home/{poll_id}/vote")
+@limiter.limit("10/minute")
+async def vote_on_home(poll_id: str, data: PollVoteCreate, request: Request, response: Response):
+    voter = home_poll_voter(request, response)
+    return await record_vote(await get_db(), poll_id, voter, data.option_id, home=True)
+
+
+@router.delete("/home/{poll_id}/vote")
+@limiter.limit("10/minute")
+async def cancel_vote_on_home(poll_id: str, request: Request, response: Response):
+    voter = home_poll_voter(request, response)
+    return await retract_vote(await get_db(), poll_id, voter, home=True)
 
 
 @router.get("/{poll_id}")
@@ -62,6 +83,7 @@ async def update_poll(poll_id: str, data: PollUpdate):
     if not current:
         raise HTTPException(status_code=404, detail="Опрос не найден")
     changes = data.model_dump(exclude_unset=True)
+    _validate_home_settings({**current, **changes})
     if "options" in changes:
         used = await db.poll_votes.distinct("option_id", {"poll_id": poll_id})
         historical = {
@@ -90,6 +112,15 @@ async def archive_poll(poll_id: str):
 def _require_vote_permission(user: dict) -> None:
     if "vote" not in (user.get("permissions") or []):
         raise HTTPException(status_code=403, detail="Голосование недоступно для этого аккаунта")
+
+
+def _validate_home_settings(poll: dict) -> None:
+    if not poll.get("show_on_home"):
+        return
+    if poll.get("archive_mode") or not supports_home_poll(poll):
+        raise HTTPException(status_code=422, detail="На главной можно разместить опрос с 2–5 вариантами без архивного статуса")
+    if poll.get("show_results_before_vote"):
+        raise HTTPException(status_code=422, detail="В опросе на главной результаты доступны после голосования")
 
 
 @router.post("/{poll_id}/vote")

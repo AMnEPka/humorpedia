@@ -23,6 +23,8 @@ PUBLIC_WRITE_ROUTES = {
     ("POST", "/api/auth/refresh"),   # сам проверяет токен из заголовка
     ("POST", "/api/auth/logout"),
     ("PUT", "/api/ratings/{entity_type}/{entity_id}"),
+    ("POST", "/api/polls/home/{poll_id}/vote"),  # requires a signed browser cookie
+    ("DELETE", "/api/polls/home/{poll_id}/vote"),
     ("POST", "/api/correction-suggestions"),
 }
 

@@ -76,6 +76,9 @@ class _PollVotes:
             counts[doc["option_id"]] = counts.get(doc["option_id"], 0) + 1
         return _Aggregate([{"_id": key, "count": value} for key, value in counts.items()])
 
+    async def find_one(self, query):
+        return next((doc for doc in self.docs.values() if all(doc.get(key) == value for key, value in query.items())), None)
+
     async def delete_one(self, query):
         self.delete_queries.append(query)
         for doc_id, doc in self.docs.items():
@@ -88,7 +91,10 @@ class _Polls:
     def __init__(self, poll):
         self.poll = poll
 
-    async def find_one(self, query):
+    async def find_one(self, query, sort=None):
+        if sort is not None:
+            return self.poll if (self.poll.get("show_on_home") and self.poll["status"] == "published"
+                                 and not self.poll.get("archive_mode") and 2 <= len(self.poll["options"]) <= 5) else None
         return self.poll if query.get("_id") == self.poll.get("_id") else None
 
 
@@ -203,3 +209,65 @@ def test_retract_route_requires_voting_permission_and_uses_current_user(monkeypa
     assert response.json()["selected_option_id"] is None
     assert response.headers["cache-control"] == "private, no-store"
     assert db.poll_votes.delete_queries == [{"poll_id": "p1", "user_id": "u1"}]
+
+
+def test_home_poll_browser_session_can_only_see_and_change_its_own_vote(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routes import polls
+    from utils.poll_visitor import COOKIE_NAME
+
+    db = _Db({**POLL, "show_on_home": True, "show_results_before_vote": True})
+
+    async def get_db():
+        return db
+
+    monkeypatch.setattr(polls, "get_db", get_db)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    app = FastAPI()
+    app.include_router(polls.router, prefix="/api")
+    headers = {"X-Humorpedia-Poll": "home", "Sec-Fetch-Site": "same-origin"}
+    target = "/api/polls/home/p1/vote"
+    alice, bob = TestClient(app), TestClient(app)
+    assert alice.post(target, json={"option_id": "a"}, headers=headers).status_code == 401
+    assert "set-cookie" not in alice.get("/api/polls/home").headers
+    assert "set-cookie" not in alice.get("/api/polls/home", headers={**headers, "Sec-Fetch-Site": "cross-site"}).headers
+    welcome = alice.get("/api/polls/home", headers=headers)
+    assert welcome.headers["cache-control"] == "private, no-store"
+    assert "HttpOnly" in welcome.headers["set-cookie"] and "SameSite=strict" in welcome.headers["set-cookie"]
+    assert welcome.json()["results_visible"] is False
+    assert alice.get("/api/polls/p1").json()["results_visible"] is False
+    assert alice.post(target, json={"option_id": "a"}).status_code == 403
+    assert alice.post(target, json={"option_id": "a"}, headers={**headers, "Sec-Fetch-Site": "same-site"}).status_code == 403
+    forged = TestClient(app, cookies={COOKIE_NAME: "a" * 43 + "." + "0" * 64})
+    assert forged.post(target, json={"option_id": "a"}, headers=headers).status_code == 401
+    vote = alice.post(target, json={"option_id": "a"}, headers=headers)
+    assert vote.json()["selected_option_id"] == "a" and vote.json()["total_votes"] == 5
+    assert alice.post(target, json={"option_id": "b"}, headers=headers).status_code == 409
+    assert alice.get("/api/polls/home", headers=headers).json()["selected_option_id"] == "a"
+    assert bob.get("/api/polls/home", headers=headers).json()["results_visible"] is False
+    assert bob.delete(target, headers=headers).json()["total_votes"] is None
+    assert alice.get("/api/polls/home", headers=headers).json()["selected_option_id"] == "a"
+    assert alice.delete(target, headers=headers).json()["results_visible"] is False
+    assert alice.post(target, json={"option_id": "b"}, headers=headers).json()["selected_option_id"] == "b"
+
+
+@pytest.mark.parametrize("changes,status", [({"show_on_home": False}, 404), ({"status": "draft"}, 404),
+                                           ({"archive_mode": True}, 409), ({"options": []}, 404)])
+def test_home_mutations_reject_unavailable_polls(changes, status):
+    db = _Db({**POLL, "show_on_home": True, **changes})
+    for operation in [record_vote(db, "p1", "visitor", "a", home=True), retract_vote(db, "p1", "visitor", home=True)]:
+        with pytest.raises(HTTPException) as error:
+            asyncio.run(operation)
+        assert error.value.status_code == status
+    assert db.poll_votes.docs == {} and db.poll_votes.delete_queries == []
+
+
+def test_home_poll_settings_reject_archives_extra_options_and_early_results():
+    from routes.polls import _validate_home_settings
+
+    _validate_home_settings({**POLL, "show_on_home": True})
+    for changes in [{"archive_mode": True}, {"options": [{}] * 6}, {"show_results_before_vote": True}]:
+        with pytest.raises(HTTPException) as error:
+            _validate_home_settings({**POLL, "show_on_home": True, **changes})
+        assert error.value.status_code == 422

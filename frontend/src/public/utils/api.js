@@ -17,6 +17,8 @@ const pollAuthConfig = () => {
   return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 };
 
+const homePollConfig = { withCredentials: true, headers: { 'X-Humorpedia-Poll': 'home' } };
+
 // Public API - no auth required
 export const publicApi = {
   getEpisodeArchive: (archiveKey, params) => api.get(`/show-episodes/archives/${encodeURIComponent(archiveKey)}`, { params }),
@@ -125,6 +127,9 @@ export const publicApi = {
   getPoll: (id) => api.get(`/polls/${id}`, pollAuthConfig()),
   votePoll: (id, optionId) => api.post(`/polls/${id}/vote`, { option_id: optionId }, pollAuthConfig()),
   cancelPollVote: (id) => api.delete(`/polls/${id}/vote`, pollAuthConfig()),
+  getHomePoll: () => api.get('/polls/home', homePollConfig),
+  voteHomePoll: (id, optionId) => api.post(`/polls/home/${encodeURIComponent(id)}/vote`, { option_id: optionId }, homePollConfig),
+  cancelHomePollVote: (id) => api.delete(`/polls/home/${encodeURIComponent(id)}/vote`, homePollConfig),
 };
 
 export default publicApi;

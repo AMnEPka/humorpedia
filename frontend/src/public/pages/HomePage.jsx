@@ -8,6 +8,7 @@ import publicApi from '../utils/api';
 import NewsCard from '../components/NewsCard';
 import ArticleCard from '../components/ArticleCard';
 import { useDesignPilot } from '../design-p4/DesignPilot';
+import HomePollCard, { isActiveHomePoll } from '../design-p4/HomePollCard';
 import FittedImage from '@/components/FittedImage';
 import { contentImageUrl, isPlaceholderMedia, personPhotoUrl, teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
@@ -130,6 +131,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   const [pilotRandom, setPilotRandom] = useState([]);
+  const [homePoll, setHomePoll] = useState(null);
   const editorialRef = useRef(null);
   const newsRef = useRef(null);
   const articleRef = useRef(null);
@@ -144,8 +146,12 @@ export default function HomePage() {
   useEffect(() => {
     if (!designPilot) return undefined;
     let active = true;
-    Promise.allSettled(Object.keys(randomKinds).map(randomHomeItem)).then(results => {
-      if (active) setPilotRandom(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
+    const pollRequest = publicApi.getHomePoll().then(({ data }) => isActiveHomePoll(data) ? data : null, () => null);
+    const randomRequest = Promise.allSettled(Object.keys(randomKinds).map(randomHomeItem));
+    Promise.all([pollRequest, randomRequest]).then(([poll, results]) => {
+      if (!active) return;
+      setHomePoll(poll);
+      setPilotRandom(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
     });
     return () => { active = false; };
   }, [designPilot]);
@@ -216,10 +222,13 @@ export default function HomePage() {
         </div> : <p>Нет статей</p>}
       </section>
     </div>}
-    {pilotRandom.length > 0 && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
+    {(pilotRandom.length > 0 || homePoll) && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
       <HomeSectionHeading id="p4-home-random" title="Наугад" />
       <div className="hp-p4-home-random">
-        {pilotRandom.map(([type, item]) => {
+        {['team', 'person', 'show', 'poll', 'quiz'].map(type => {
+          if (type === 'poll') return homePoll && <HomePollCard key={homePoll.id} poll={homePoll} onChange={setHomePoll} />;
+          const item = pilotRandom.find(([kind]) => kind === type)?.[1];
+          if (!item) return null;
           const kind = randomKinds[type];
           return <Link key={type} className={`hp-p4-home-card hp-p4-home-card--${type}`} to={kind.path(item)}>
             <FittedImage src={kind.image(item)} fallbackKey={item} className="hp-p4-home-cover" fit={type === 'quiz' ? 'contain' : 'cover'} />
