@@ -57,17 +57,19 @@ voteChoices.addEventListener("click", event => {
   const choice = event.target.closest(".poll-choice");
   if (!choice) return;
   selectedChoice = choice;
-  const note = document.createElement("p");
-  note.className = "meta";
-  note.textContent = "Результаты";
-  voteResult.replaceChildren(note);
   for (const [label, votes] of sampleVotes) {
     const chosen = label === choice.value;
     const percent = Math.round((votes + Number(chosen)) / totalWithVote * 100);
     const row = document.createElement("div");
     row.className = chosen ? "result-row chosen" : "result-row";
     const name = document.createElement("span");
-    name.textContent = chosen ? label + " · ваш ответ" : label;
+    name.textContent = label;
+    if (chosen) {
+      const personal = document.createElement("span");
+      personal.className = "visually-hidden";
+      personal.textContent = " · ваш ответ";
+      name.append(personal);
+    }
     const score = document.createElement("span");
     score.textContent = percent + "%";
     const track = document.createElement("span");
@@ -83,7 +85,7 @@ voteChoices.addEventListener("click", event => {
   voteChoices.hidden = true;
   voteResult.hidden = false;
   voteUndo.hidden = false;
-  voteUndo.focus();
+  voteUndo.focus({ preventScroll: true });
 });
 
 voteUndo.addEventListener("click", () => {
@@ -91,6 +93,6 @@ voteUndo.addEventListener("click", () => {
   voteResult.hidden = true;
   voteResult.replaceChildren();
   voteUndo.hidden = true;
-  selectedChoice?.focus();
+  selectedChoice?.focus({ preventScroll: true });
   selectedChoice = undefined;
 });
