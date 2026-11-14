@@ -55,14 +55,26 @@ test('people deep link sends structured filters to the API', async () => {
 });
 
 test('the P4 people catalog uses the shared search and ignores the role filter', async () => {
-  publicApi.getPeople.mockResolvedValue({ data: { ...emptyList.data, filters: {
-    roles: [{ value: 'Комик', label: 'Комик' }],
-  } } });
+  const withoutPhoto = { id: '2', slug: 'no-photo', title: 'Человек без фото' };
+  publicApi.getPeople.mockResolvedValue({ data: { ...emptyList.data,
+    items: [{ id: '1', slug: 'ekaterina-morgunova', title: 'Екатерина Моргунова', photo: '/media/morgunova.jpg' }, withoutPhoto],
+    total: 2, filters: { roles: [{ value: 'Комик', label: 'Комик' }] },
+  } });
   await act(async () => root.render(<MemoryRouter initialEntries={['/people?design=p4&q=Моргунова&role=Комик']}>
     <DesignPilotProvider><PeopleListPage /></DesignPilotProvider>
   </MemoryRouter>));
 
   expect(host.querySelector('#catalog-filter-role')).toBeNull();
+  const grid = host.querySelector('.hp-p4-catalog-grid');
+  expect(grid.querySelector('a[href="/people/ekaterina-morgunova"] h2')?.textContent).toBe('Екатерина Моргунова');
+  const images = [...grid.querySelectorAll('.hp-p4-catalog-media img')];
+  expect(images.map(img => img.getAttribute('src'))).toEqual(['/media/morgunova.jpg', placeholderImageUrl(withoutPhoto)]);
+  const toggle = host.querySelector('[aria-controls="p4-people-filters"]');
+  const filters = host.querySelector('#p4-people-filters');
+  expect(filters.hidden).toBe(true);
+  await act(async () => toggle.click());
+  expect(filters.hidden).toBe(false);
+  expect(filters.querySelector('#catalog-filter-team')).not.toBeNull();
   expect(publicApi.getPeople).toHaveBeenCalledWith(expect.objectContaining({ search: 'Моргунова', role: undefined }));
   const search = host.querySelector('.hp-p4-search-form');
   expect(search?.querySelector('[type=submit] img')?.getAttribute('src')).toBe('/design-p4/search-mark.svg');

@@ -29,7 +29,7 @@ const pilotProjectLabel = category => category.slug === 'kvn' ? 'КВН' : categ
 function PilotTeamCatalogCard({ team, category }) {
   const city = team.city || team.facts?.['Город'] || team.facts?.city;
   return <li>
-    <Link to={teamUrl(team)} className="hp-p4-catalog-team">
+    <Link to={teamUrl(team)} className="hp-p4-catalog-team hp-p4-catalog-card">
       <FittedImage src={teamLogoUrl(team)} fallbackKey={team} className="hp-p4-catalog-media" />
       <h2>{team.title}</h2>
       <p>{[pilotProjectLabel(category), city].filter(Boolean).join(' · ')}</p>

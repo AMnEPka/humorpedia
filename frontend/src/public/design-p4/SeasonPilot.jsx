@@ -39,7 +39,7 @@ function SeasonFacts({ season, data, games }) {
   </section>;
 }
 
-function SeasonWinners({ winners, final, teamNames }) {
+function SeasonWinners({ winners, final, teamNames, finalLink }) {
   if (!winners.length) return null;
   const results = final?.games?.flatMap(game => game.teams || []) || [];
   return <div className="hp-season-winner" id="p4-season-winners">
@@ -59,7 +59,7 @@ function SeasonWinners({ winners, final, teamNames }) {
         </div>;
       })}
     </div>
-    {final && <a className="hp-season-final-link" href="#final">К финалу <span aria-hidden="true">↓</span></a>}
+    {final && <a className="hp-season-final-link" href="#final" ref={finalLink}>К финалу <span aria-hidden="true">↓</span></a>}
   </div>;
 }
 
@@ -98,6 +98,7 @@ function removeInlineSeasonNavigation(html, previous, next) {
 export default function SeasonPilot({ season, leagueName, teamNames, previous, next, seasonsNav }) {
   const page = useRef(null);
   const article = useRef(null);
+  const finalLink = useRef(null);
   const data = season.season_data;
   const { year, all_teams: teams = [], stages = [], winners = [], extra_sections: extras = [] } = data;
   const modules = selectVisibleModules(season.modules);
@@ -151,10 +152,10 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
           {poster && <figure className="hp-season-poster"><img src={poster} alt={season.poster?.alt || title} /></figure>}
           <SeasonFacts season={season} data={data} games={gameCount} />
         </header>
-        <TeamProfileToc items={toc} article={article} page={page} />
+        <TeamProfileToc items={toc} article={article} page={page} manageFragmentScroll linkedAnchor={finalLink} />
       </div>
       <article className="hp-team-article" ref={article} aria-labelledby="season-title">
-        <SeasonWinners winners={winners} final={final} teamNames={teamNames} />
+        <SeasonWinners winners={winners} final={final} teamNames={teamNames} finalLink={finalLink} />
         <SeasonNeighbors previous={previous} next={next} />
         {(overview || editors) && <SeasonSection id="p4-season-about" title="О сезоне">
           {overview && <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(overview) }} />}

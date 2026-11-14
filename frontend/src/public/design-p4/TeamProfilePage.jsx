@@ -167,7 +167,7 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
           <TeamProfileFacts entries={factEntries} />
         </header>
         <TeamProfileRating teamId={teamId} showSummary={isShowTeam} />
-        <TeamProfileToc items={toc} article={article} page={page} seasonsLoaded={seasons.length > 0} />
+        <TeamProfileToc items={toc} article={article} page={page} manageFragmentScroll />
       </div>
       <article className="hp-team-article" id="team-content" ref={article} aria-labelledby="team-title">
         {lead ? <RichText html={moduleBody(lead)} className="hp-team-lead" /> :

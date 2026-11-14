@@ -118,7 +118,7 @@ export default function SearchPage() {
         {designPilot && searchForm}
         <div className={designPilot ? 'hp-p4-search-heading' : undefined}>
           <h1 className="text-3xl font-bold text-gray-900 mb-4">{designPilot && submittedQuery.length >= 2 ? 'Результаты поиска' : 'Поиск'}</h1>
-          {designPilot && <Link className="hp-p4-editorial-link" to={results.team?.length ? `/teams?q=${encodeURIComponent(query)}` : '/teams'}>
+          {designPilot && <Link className="hp-p4-editorial-link" to={query ? `/teams?q=${encodeURIComponent(query)}` : '/teams'}>
             Каталог команд <ArrowRight size={16} aria-hidden="true" />
           </Link>}
         </div>

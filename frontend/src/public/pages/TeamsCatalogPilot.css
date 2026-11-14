@@ -69,19 +69,32 @@
   margin-top: 14px;
 }
 
-.hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {
+.hp-p4 .hp-p4-catalog:not(.hp-p4-show-catalog) .hp-p4-catalog-grid {
   --photo-height: 234px;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 25px 18px;
   margin-top: 22px;
 }
 
-.hp-p4 .hp-p4-catalog .hp-p4-catalog-media {
+.hp-p4 .hp-p4-catalog:not(.hp-p4-show-catalog) .hp-p4-catalog-media {
   height: var(--photo-height);
   aspect-ratio: auto;
 }
 
-.hp-p4 .hp-p4-catalog .hp-p4-catalog-team h2 {
+.hp-p4 .hp-p4-catalog-card {
+  display: block;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hp-p4 .hp-p4-catalog-card:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--hp-brand);
+  text-underline-offset: 3px;
+}
+
+.hp-p4 .hp-p4-catalog .hp-p4-catalog-card h2 {
   margin-top: 7px;
   font-size: clamp(15px, 1.45vw, 19px);
   font-weight: 700;
@@ -94,7 +107,7 @@
 }
 
 @media (max-width: 1120px) {
-  .hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {
+  .hp-p4 .hp-p4-catalog:not(.hp-p4-show-catalog) .hp-p4-catalog-grid {
     --photo-height: 217px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -107,7 +120,7 @@
   .hp-p4 .hp-p4-teams-heading .hp-p4-catalog-search { grid-column: 1 / -1; grid-row: 2; }
   .hp-p4 .hp-p4-teams-heading .hp-p4-projects { grid-row: 3; }
   .hp-p4 .hp-p4-teams-filter-toggle { grid-column: 2; grid-row: 1; }
-  .hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {
+  .hp-p4 .hp-p4-catalog:not(.hp-p4-show-catalog) .hp-p4-catalog-grid {
     --photo-height: 192px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px 12px;
@@ -116,10 +129,10 @@
 }
 
 @media (max-width: 540px) {
-  .hp-p4 .hp-p4-catalog .hp-p4-catalog-grid {
+  .hp-p4 .hp-p4-catalog:not(.hp-p4-show-catalog) .hp-p4-catalog-grid {
     --photo-height: 176px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hp-p4 .hp-p4-catalog .hp-p4-catalog-team h2 { font-size: 16px; }
+  .hp-p4 .hp-p4-catalog .hp-p4-catalog-card h2 { font-size: 16px; }
   .hp-p4 .hp-p4-catalog .hp-p4-catalog-team p { font-size: 13px; }
 }
