@@ -21,7 +21,6 @@ $pilotEnvironment = @{
     DOCKER_ENV = 'false'
     REACT_APP_USE_API_PROXY = 'true'
     REACT_APP_BACKEND_URL = $BackendUrl.TrimEnd('/')
-    REACT_APP_DESIGN_P4_DEFAULT = 'true'
 }
 $savedEnvironment = @{}
 foreach ($name in $pilotEnvironment.Keys) {

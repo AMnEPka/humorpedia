@@ -7,7 +7,7 @@ import { isQuizAnswerCorrect, quizResultForPoints, quizScore } from '../design-p
 import { publicApi } from '../utils/api';
 
 jest.mock('../utils/api', () => {
-  const publicApi = { getQuiz: jest.fn() };
+  const publicApi = { getQuiz: jest.fn(), getQuizzes: jest.fn() };
   return { __esModule: true, publicApi, default: publicApi };
 });
 
@@ -37,6 +37,7 @@ beforeEach(() => {
   document.body.appendChild(host);
   root = createRoot(host);
   publicApi.getQuiz.mockImplementation(slug => Promise.resolve({ data: slug === 'improkom' ? nextQuiz : currentQuiz }));
+  publicApi.getQuizzes.mockResolvedValue({ data: { items: [currentQuiz, nextQuiz] } });
 });
 
 afterEach(async () => {
@@ -93,7 +94,7 @@ test('P4 locks the first answer immediately, guards double advance, and starts f
   expect(details.map(item => item.querySelectorAll('li').length)).toEqual([2, 2]);
   await act(async () => page.querySelector('a[href="/quizzes/improkom"]').click());
   expect(host.textContent).toContain('Импровизация. Команды');
-  expect(host.querySelector('.hp-quiz-page')).toBeNull();
+  expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('start');
   await act(async () => button('Назад').click());
   expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('start');
 });
@@ -125,4 +126,37 @@ test('shared scoring still accepts multiple choices in any order and normalizes 
   const multiple = { type: 'multiple', options: [{ correct: true }, { correct: false }, { correct: true }] };
   expect(isQuizAnswerCorrect(multiple, [2, 0])).toBe(true);
   expect(isQuizAnswerCorrect(multiple, [0])).toBe(false);
+});
+
+test('P4 an ordinary quiz accepts multiple choices and retains the written answer for review', async () => {
+  const questions = [
+    { ...firstQuestion, type: 'multiple', question: 'Выберите два варианта', options: [
+      { text: 'А', correct: true }, { text: 'Б', correct: false }, { text: 'В', correct: true },
+    ] },
+    { type: 'text', question: 'Введите слово', correct_answer: 'Ответ' },
+  ];
+  publicApi.getQuiz.mockResolvedValue({ data: {
+    title: 'Смешанный квиз', slug: 'mixed', description: 'Описание квиза',
+    modules: [{ type: 'quiz_questions', data: { questions } }],
+  } });
+  await mount('/quizzes/mixed?design=p4');
+  const page = host.querySelector('.hp-quiz-page');
+  expect(page.querySelector('.hp-quiz-description').textContent).toBe('Описание квиза');
+  await act(async () => button('Начать квиз →').click());
+  const choices = [...page.querySelectorAll('[aria-pressed]')];
+  await act(async () => { choices[2].click(); choices[0].click(); });
+  expect(choices.map(choice => choice.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'true']);
+  await act(async () => button('Проверить ответ').click());
+  await act(async () => button('Далее').click());
+  const input = page.querySelector('input');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Мой ответ');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => button('Проверить ответ').click());
+  await act(async () => button('Показать результат').click());
+  expect(page.querySelector('.hp-quiz-ring').textContent).toBe('1из 250%');
+  expect(page.textContent).toContain('Мой ответ');
+  expect(page.textContent).toContain('Правильный ответ: Ответ');
+  expect(page.querySelector('a[aria-label="Следующий квиз — Лига Городов"]').getAttribute('href')).toBe('/quizzes/liga-gorodov');
 });

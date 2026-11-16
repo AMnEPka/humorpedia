@@ -21,6 +21,26 @@ def test_shell_has_one_root_and_preserves_assets():
     assert '<script>danger()' not in html and '&lt;/script&gt;' in html
     assert 'name="viewport"' in html and html.count('charset="utf-8"')==1
 
+
+def test_native_page_exposes_the_design_shell_and_works_without_react():
+    from services.html_react_shell import render_react_shell
+    html = render_react_shell(page(), TEMPLATE)
+    assert 'class="hp-p4 hp-native"' in html
+    assert 'src="/design-p4/logo.svg"' in html
+    assert 'action="/search"' in html and 'name="q"' in html
+    assert 'href="/news"' in html and 'href="/people"' in html
+    assert '<h1>Альфа</h1>' in html and 'href="/policy"' in html
+
+
+def test_native_error_retains_status_metadata_and_styles_without_running_react():
+    from services.html_react_shell import render_native_error
+    html = render_native_error(503, TEMPLATE)
+    assert 'class="hp-p4 hp-native"' in html
+    assert 'name="robots" content="noindex,follow"' in html
+    assert '<h1>Страница недоступна</h1>' in html
+    assert 'href="/assets/main.css"' in html
+    assert '<script type="module"' not in html
+
 @pytest.mark.parametrize("template",[TEMPLATE.replace('<div id="root"></div>',''),TEMPLATE.replace('<div id="root"></div>','<div id="root">old</div>'),TEMPLATE.replace('</body>','<div id="root"></div></body>')])
 def test_invalid_shell_is_rejected(template):
     from services.html_react_shell import render_react_shell

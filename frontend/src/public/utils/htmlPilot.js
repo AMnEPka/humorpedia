@@ -13,6 +13,7 @@ export const isHtmlPilotDetail = path => {
     || (pathname.startsWith('/kvn/') && pathname !== '/kvn/teams');
 };
 const fallback = () => document.getElementById('html-pilot-fallback');
+export const hasHtmlFallback = pathname => isHtmlPilotEnabled() && fallback()?.dataset.path === pathname;
 function showRoot() {
   const root = document.getElementById('root');
   if (root) { root.hidden = false; root.removeAttribute('aria-hidden'); }
@@ -31,7 +32,7 @@ function applyMetadata(data) {
   if (typeof data.title === 'string') document.title = data.title;
   meta('name', 'description', data.description); meta('name', 'robots', data.robots);
   for (const [key, value] of Object.entries({title:data.title, description:data.description, url:data.canonical_url,
-    type:data.og_type, image:data.image_url, 'image:alt':data.image_alt, locale:data.locale})) meta('property', 'og:' + key, value);
+    type:data.og_type, image:data.image_url, 'image:alt':data.image_alt, locale:data.locale, site_name:'Humorpedia'})) meta('property', 'og:' + key, value);
   if (typeof data.canonical_url === 'string') {
     const node = document.createElement('link'); node.rel = 'canonical'; node.href = data.canonical_url; document.head.appendChild(node);
   }
@@ -60,7 +61,9 @@ export function commitPage(token, {status, metadata = null}) {
     if (!document.getElementById('html-pilot-status')) {
       const node = document.createElement('p'); node.id = 'html-pilot-status'; node.setAttribute('role', 'status');
       node.textContent = 'Не удалось загрузить интерактивную страницу. Попробуйте обновить страницу.';
-      (fallback() || document.body).appendChild(node);
+      const source = fallback();
+      if (source) (source.querySelector('#hp-native-content') || source).prepend(node);
+      else document.body.appendChild(node);
     }
     return true;
   }
@@ -77,6 +80,15 @@ export function commitPage(token, {status, metadata = null}) {
     document.getElementById(id)?.scrollIntoView?.({block:'start'});
   }
   return true;
+}
+
+export function preserveHtmlOnRenderError(pathname, key) {
+  const token = beginPage(pathname, key);
+  if (!token) return false;
+  if (hasHtmlFallback(pathname)) return commitPage(token, {status: 'network_error'});
+  clearHead();
+  meta('name', 'robots', 'noindex,follow');
+  return false;
 }
 export function useHtmlPilotNavigation() {
   const {pathname, search, key} = useLocation();

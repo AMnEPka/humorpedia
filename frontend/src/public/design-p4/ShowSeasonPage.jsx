@@ -150,6 +150,12 @@ export default function ShowSeasonPage({ show, path, breadcrumbs, sidebarModules
           <SeasonProse html={previousSeasons} label="Предыдущие сезоны" />
         </section>}
         {extraModules.map((module, index) => <ModuleRenderer key={module.id || index} module={module} />)}
+        {show.children?.some(child => child.full_path || child.slug) && <section aria-labelledby="show-season-children">
+          <h2 id="show-season-children">Разделы</h2>
+          <ul>{show.children.filter(child => child.full_path || child.slug).map(child => <li key={child.full_path || child.slug}>
+            <Link to={`/shows/${child.full_path || child.slug}`}>{child.title || child.name || child.slug}</Link>
+          </li>)}</ul>
+        </section>}
         <ForeignAgentNotice visible={show.foreign_agent_notice} notices={show.foreign_agent_notices} />
         <div className="hp-team-supplements">
           <RelatedNews entityType="show" entityId={contentId} />

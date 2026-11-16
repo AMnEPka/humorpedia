@@ -14,6 +14,8 @@ export function buildPageTitle(pageTitle) {
 
 export function usePageTitle(pageTitle, { enabled = true } = {}) {
   useEffect(() => {
+    const nativePage = document.getElementById('html-pilot-fallback');
+    if (nativePage?.dataset.path === window.location.pathname + window.location.search) return;
     if (enabled) document.title = buildPageTitle(pageTitle);
   }, [pageTitle, enabled]);
 }

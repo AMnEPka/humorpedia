@@ -12,6 +12,9 @@ import { contentImageUrl, orderedFacts, personPhotoUrl, teamLogoUrl } from '@/ut
 import FittedImage from '@/components/FittedImage';
 import ForeignAgentNotice from '../components/ForeignAgentNotice';
 import RelatedArticles from '../components/RelatedArticles';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PageBreadcrumbs } from '../design-p4/PageFamily';
+import PilotTags from '../design-p4/PilotTags';
 
 function cityTeamSubtitle(team) {
   if (!team?.is_reference) return teamSubtitle(team);
@@ -23,6 +26,7 @@ function cityTeamSubtitle(team) {
 }
 
 export default function CityDetailPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const { slug } = useParams();
   const [city, setCity] = useState(null);
   const [relatedPeople, setRelatedPeople] = useState([]);
@@ -94,9 +98,10 @@ export default function CityDetailPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
       {/* Breadcrumbs */}
-      <nav className="mb-6">
+      {designPilot ? <PageBreadcrumbs current={city.name || city.title} ancestors={[{ path: '/city', label: 'География' }]} />
+        : <nav className="mb-6">
         <ol className="flex items-center gap-2 text-sm">
           <li>
             <Link to="/" className="text-gray-500 hover:text-gray-700">Главная</Link>
@@ -108,11 +113,11 @@ export default function CityDetailPage() {
           <li className="text-gray-300">/</li>
           <li className="text-gray-900 font-medium">{city.name || city.title}</li>
         </ol>
-      </nav>
+      </nav>}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main content */}
-        <div className="lg:col-span-2 space-y-8">
+        <div className="lg:col-span-2 min-w-0 space-y-8">
           {/* Header */}
           <div>
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
@@ -127,7 +132,7 @@ export default function CityDetailPage() {
           </div>
 
           {/* Tags */}
-          {city.tags?.length > 0 && (
+          {designPilot ? <PilotTags tags={city.tags} /> : city.tags?.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {city.tags.map((tag, idx) => (
                 <Link key={idx} to={`/tags/${encodeURIComponent(tag)}`}>

@@ -12,7 +12,7 @@ from services.foreign_agent_notices import decorate_document, NOTICE_TEXT
 from services.html_text import parse_text, normalize_person_rich_text, safe_url
 from services.link_resolver import LinkResolver
 from services.page_metadata import PageMetadata, build_page_metadata
-from services.html_projection import SafeHTML, project_html
+from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
 _TEXT_TYPES = {"text_block", "quote", "timeline"}
@@ -97,8 +97,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             links.extend(found)
         else:
             text = _text(content)
-        if heading or text or anchor:
-            blocks.append(TextBlock(_text(heading), text, anchor, body_html=project_html(content) if as_html else None))
+        projected = project_html(content) if as_html else None
+        if heading or text or anchor or projected:
+            blocks.append(TextBlock(_text(heading), text, anchor, body_html=projected))
 
     def normalize(value):
         return normalize_person_rich_text(value) if person else value
@@ -141,6 +142,12 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             text = _text(data.get("text"))
             author = _text(data.get("author"))
             blocks.append(TextBlock("", text + (" — " + author if author else "")))
+        elif kind_name == "video":
+            url = safe_url(data.get("url"), fragment=False)
+            if url:
+                links.append((_text(data.get("title")) or "Смотреть видео", url))
+            if data.get("caption"):
+                rich("", data["caption"], as_html=False)
         elif kind_name == "timeline":
             title = data.get("title") or ("Хронология" if person else "")
             period = _text(data.get("period")) if person else ""
@@ -203,7 +210,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
         elif kind_name == "text" and person:
             content = data.get("content_html") or normalize(data.get("content") or "")
             rich("", content, f"text-{index}", bool(data.get("content_html") or _HAS_HTML.search(content)))
-    if kind == "articles" and not basis and document.get("content"):
+    if kind in {"articles", "news"} and not basis and document.get("content"):
         rich("", document["content"])
     if kind not in {"people", "articles", "quizzes"} and not canonical_season:
         rich("", document.get("description") or document.get("intro_text") or "")
@@ -332,7 +339,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     heading = _text(document.get("title")) or _text(document.get("name")) or "Humorpedia"
     if person and document.get("foreign_agent"):
         heading += "*"
-    supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll"} | ({"text"} if person else set())
+    supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll", "video"} | ({"text"} if person else set())
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
                     tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)))
@@ -362,10 +369,10 @@ def render_html_page(page):
         elif block.body_text:
             head.append(f'<p>{escape(block.body_text)}</p>')
         if block.table:
-            head.append("<table><thead><tr>" + "".join(f"<th>{cell if isinstance(cell, SafeHTML) else escape(cell)}</th>" for cell in block.table[0]) + "</tr></thead><tbody>")
+            head.append(TABLE_SCROLL_START + "<table><thead><tr>" + "".join(f"<th>{cell if isinstance(cell, SafeHTML) else escape(cell)}</th>" for cell in block.table[0]) + "</tr></thead><tbody>")
             for row in block.table[1:]:
                 head.append("<tr>" + "".join(f"<td>{cell if isinstance(cell, SafeHTML) else escape(cell)}</td>" for cell in row) + "</tr>")
-            head.append("</tbody></table>")
+            head.append("</tbody></table></div>")
         head.append("</section>")
     head.extend(f'<p role="note">{escape(note)}</p>' for note in page.notices)
     head.append('</article>')

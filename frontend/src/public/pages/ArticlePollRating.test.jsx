@@ -49,6 +49,7 @@ test('a standalone poll with only a cover, a separator, and hidden text has no a
     { ...text, visible: false }, { id: 'divider', type: 'divider', order: 3 },
   ] });
   expect(host.textContent).toContain('Вопрос опроса?');
+  expect(host.querySelector('.hp-editorial-page')).not.toBeNull();
   expect(host.querySelector('[aria-label="Рейтинг статьи"]')).toBeNull();
 });
 
@@ -60,6 +61,26 @@ test('a migrated poll page retains no rating in classic when it has a supplement
 
 test('a regular article with an embedded poll still displays its article rating', async () => {
   await mount({ modules: [poll, text] });
+  expect(host.querySelector('.hp-editorial-page')).not.toBeNull();
   expect(host.textContent).toContain('Вопрос опроса?');
   expect(host.querySelector('[aria-label="Рейтинг статьи"]')).not.toBeNull();
+});
+
+test('P4 keeps source headings, anchored tables and author metadata for an ordinary article', async () => {
+  await mount({ author_name: 'Автор статьи', content: '<h2 id="history">История</h2><table><tr><td>Материал архива</td></tr></table>' });
+  expect(host.querySelector('.hp-editorial-page h1').textContent).toBe('Пример');
+  expect(host.querySelector('#history').textContent).toBe('История');
+  expect(host.querySelector('[role="region"][tabindex="0"] table').textContent).toBe('Материал архива');
+  expect(host.textContent).toContain('Автор статьи');
+});
+
+test('P4 builds an article contents from existing module titles and HTML headings in reading order', async () => {
+  await mount({ modules: [
+    { type: 'text_block', order: 2, data: { content: '<h2 id="legacy-heading">Итоги</h2><h3>Подробности</h3>' } },
+    { type: 'text_block', order: 1, data: { title: 'Предыстория', anchor_id: 'old-intro', content: '<p>Текст статьи</p>' } },
+  ] });
+  const links = [...host.querySelectorAll('nav[aria-label="Оглавление"] a')];
+  expect(links.map(a => a.textContent)).toEqual(['Предыстория', 'Итоги', 'Подробности']);
+  expect(links.slice(0, 2).map(a => a.getAttribute('href'))).toEqual(['#old-intro', '#legacy-heading']);
+  expect(document.getElementById(links[2].getAttribute('href').slice(1)).textContent).toBe('Подробности');
 });

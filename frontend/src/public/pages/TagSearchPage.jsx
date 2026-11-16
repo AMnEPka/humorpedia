@@ -1,4 +1,6 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PageBreadcrumbs } from '../design-p4/PageFamily';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Loader2, Tag as TagIcon } from 'lucide-react';
@@ -38,6 +40,7 @@ const getItemTitle = (item, type) => {
 };
 
 export default function TagSearchPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const { tag } = useParams();
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -78,11 +81,14 @@ export default function TagSearchPage() {
 
   if (!results || results.total === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12'}>
+        {designPilot && <PageBreadcrumbs current={`Тег: ${tag}`} />}
         <div className="text-center">
           <TagIcon className="h-12 w-12 mx-auto mb-4 text-gray-400" />
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Тег: {tag}</h1>
-          <p className="text-gray-500 mb-4">Контент с этим тегом не найден</p>
+          {metadataError
+            ? <p className="text-gray-500 mb-4" role="alert">Не удалось загрузить материалы. Обновите страницу.</p>
+            : <p className="text-gray-500 mb-4">Контент с этим тегом не найден</p>}
           <Button asChild>
             <Link to="/">Вернуться на главную</Link>
           </Button>
@@ -92,7 +98,8 @@ export default function TagSearchPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
+      {designPilot && <PageBreadcrumbs current={`Тег: ${tag}`} />}
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">

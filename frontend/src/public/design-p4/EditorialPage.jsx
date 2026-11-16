@@ -9,11 +9,13 @@ import { publicApi } from '../utils/api';
 import PilotTags from './PilotTags';
 import { TeamTitle } from './TeamProfile';
 import TeamProfileToc from './TeamProfileToc';
-import { buildEditorialArticle, buildEditorialNews, EDITORIAL_SLUGS } from './editorialContent';
+import { buildEditorialArticle, buildEditorialModules, buildEditorialNews, EDITORIAL_SLUGS } from './editorialContent';
+import RelatedArticles from '../components/RelatedArticles';
 import './TeamProfile.css';
 import './EditorialPage.css';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow' });
+const EMPTY_SECTIONS = [];
 const RELATED_MATERIAL = {
   article: { label: 'Статья', title: 'Открытый блог о финале «Звёзд»', href: `/articles/${EDITORIAL_SLUGS.article}` },
   news: { label: 'Новость', title: 'Итоги второго сезона «Звёзд»', href: `/news/${EDITORIAL_SLUGS.news}` },
@@ -83,6 +85,11 @@ function EditorialBlocks({ blocks }) {
     : <div className="hp-editorial-copy" key={index} dangerouslySetInnerHTML={{ __html: html }} />);
 }
 
+function EditorialModules({ blocks, isArticle }) {
+  if (blocks.length) return <div className="space-y-6"><EditorialBlocks blocks={blocks} /></div>;
+  return isArticle ? null : <p>Содержимое отсутствует</p>;
+}
+
 function FinalResults({ results }) {
   if (!results.length) return null;
   return <section className="hp-editorial-results" id="results" aria-labelledby="results-title">
@@ -98,13 +105,18 @@ function FinalResults({ results }) {
   </section>;
 }
 
-export default function EditorialPage({ kind, material, modules, cover }) {
+export default function EditorialPage({ kind, material, modules, cover, showRating = false }) {
   const page = useRef(null);
   const article = useRef(null);
   const authorLink = useRef(null);
   const isArticle = kind === 'article';
-  const content = useMemo(() => isArticle ? buildEditorialArticle(material, modules) : buildEditorialNews(material, modules),
-    [isArticle, material, modules]);
+  // These two articles have an approved editorial layout and a curated cross-link.
+  const featured = material.slug === EDITORIAL_SLUGS[kind];
+  const content = useMemo(() => {
+    if (!featured) return buildEditorialModules(material, modules, isArticle);
+    return isArticle ? buildEditorialArticle(material, modules) : buildEditorialNews(material, modules);
+  }, [featured, isArticle, material, modules]);
+  const hasToc = Boolean(content?.sections?.length);
   const sectionName = isArticle ? 'Статьи' : 'Новости';
   const sectionPath = isArticle ? '/articles' : '/news';
   const image = isPlaceholderMedia(cover) ? null : mediaUrl(cover);
@@ -118,14 +130,16 @@ export default function EditorialPage({ kind, material, modules, cover }) {
       </ol></nav>
       <PilotTags tags={material.tags} />
     </div>
-    <article ref={article} className="hp-editorial-layout hp-team-article" aria-labelledby="material-title">
+    <article ref={article} className="hp-editorial-layout hp-team-article" aria-labelledby="material-title"
+      data-toc={hasToc}>
       <header className="hp-editorial-masthead">
         <TeamTitle title={material.title} id="material-title" />
         <div className="hp-editorial-meta">
           <PublicationDate value={material.published_at || material.created_at} />
-          {content.author && <a ref={authorLink} href="#material-author">{content.author.name}</a>}
+          {content?.author ? <a ref={authorLink} href="#material-author">{content.author.name}</a>
+            : (material.author_name || material.author) && <span>{material.author_name || material.author}</span>}
         </div>
-        {content.lead ? <p className="hp-editorial-lead" dangerouslySetInnerHTML={{ __html: content.lead }} />
+        {content?.lead ? <p className="hp-editorial-lead" dangerouslySetInnerHTML={{ __html: content.lead }} />
           : material.excerpt && <p className="hp-editorial-lead">{material.excerpt}</p>}
         {image && <figure className="hp-editorial-cover">
           <img src={image} alt={cover.alt || material.title} fetchPriority="high"
@@ -133,11 +147,11 @@ export default function EditorialPage({ kind, material, modules, cover }) {
           {cover.caption && <figcaption>{cover.caption}</figcaption>}
         </figure>}
       </header>
-      {isArticle && <TeamProfileToc items={content.sections} article={article} page={page}
+      {isArticle && <TeamProfileToc items={content?.sections ?? EMPTY_SECTIONS} article={article} page={page}
         linkedAnchor={authorLink} manageFragmentScroll />}
       <div className="hp-editorial-reading">
         <div className="hp-editorial-prose" id="material-content">
-          {isArticle ? <>
+          {!featured ? <EditorialModules blocks={content.blocks} isArticle={isArticle} /> : isArticle ? <>
             <EditorialBlocks blocks={content.intro} />
             {content.sections.map(section => <section id={section.id} key={section.id} data-team-section aria-labelledby={`${section.id}-title`}>
               {section.alias && section.alias !== section.id && <span id={section.alias} className="hp-team-anchor" />}
@@ -150,17 +164,18 @@ export default function EditorialPage({ kind, material, modules, cover }) {
           </>}
         </div>
         <footer className="hp-editorial-end">
-          {content.author && <div id="material-author" className="hp-editorial-author">
+          {content?.author && <div id="material-author" className="hp-editorial-author">
             <div><span>Автор</span><strong>{content.author.name}</strong></div>
             <a href={content.author.href} target="_blank" rel="noopener noreferrer">Канал автора в Telegram</a>
           </div>}
-          {content.credit && <p className="hp-editorial-credit" dangerouslySetInnerHTML={{ __html: content.credit }} />}
-          {content.note && <p className="hp-editorial-note" dangerouslySetInnerHTML={{ __html: content.note }} />}
+          {content?.credit && <p className="hp-editorial-credit" dangerouslySetInnerHTML={{ __html: content.credit }} />}
+          {content?.note && <p className="hp-editorial-note" dangerouslySetInnerHTML={{ __html: content.note }} />}
           <ForeignAgentNotice visible={material.foreign_agent_notice} notices={material.foreign_agent_notices} />
-          {isArticle && <RatingCard entityType="article" entityId={material._id || material.id} illustrated
+          {showRating && <RatingCard entityType="article" entityId={material._id || material.id} illustrated
             className="hp-editorial-rating" title="Оценить статью" />}
         </footer>
-        <EditorialRelated kind={kind} />
+        {featured && <EditorialRelated kind={kind} />}
+        <RelatedArticles contentType={kind} contentId={material._id || material.id || material.slug} compact />
       </div>
       {!isArticle && <RecentNews slug={material.slug} />}
     </article>

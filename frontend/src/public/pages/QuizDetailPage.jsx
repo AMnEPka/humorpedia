@@ -17,7 +17,7 @@ import { ModuleList } from '../components/ModuleRenderer';
 import PageLoading from '../components/PageLoading';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import QuizPilot from '../design-p4/QuizPilot';
-import { isQuizAnswerCorrect, quizScore, supportsQuizPilot } from '../design-p4/quizAttempt';
+import { isQuizAnswerCorrect, quizResultForPoints, quizScore } from '../design-p4/quizAttempt';
 
 export function getQuizModuleData(modules = []) {
   const questionsModule = modules.find(module => module.type === 'quiz_questions' && module.visible !== false);
@@ -130,16 +130,6 @@ function QuizDetail({ slug }) {
     setShowResult(true);
   };
 
-  const getResultForScore = () => {
-    const percentage = (score / questions.length) * 100;
-    // Find matching result based on score percentage or raw score
-    return results.find(r => {
-      if (r.min_score <= score && r.max_score >= score) return true;
-      if (r.min_score <= percentage && r.max_score >= percentage) return true;
-      return false;
-    }) || results[results.length - 1];
-  };
-
   const restart = () => {
     setCurrentQuestion(0);
     setAnswers({});
@@ -179,7 +169,7 @@ function QuizDetail({ slug }) {
     );
   }
 
-  if (designPilot && slug === 'liga-gorodov' && quiz.slug === slug && supportsQuizPilot(questions)) {
+  if (designPilot) {
     return <QuizPilot quiz={quiz} questions={questions} results={results}
       additionalContent={<QuizAdditionalModules modules={quiz.modules || []} />} />;
   }
@@ -229,7 +219,7 @@ function QuizDetail({ slug }) {
 
   // Result screen
   if (showResult) {
-    const result = getResultForScore();
+    const result = quizResultForPoints(results, score, questions.length);
     const percentage = Math.round((score / questions.length) * 100);
     
     return (

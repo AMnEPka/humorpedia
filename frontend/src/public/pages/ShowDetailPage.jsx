@@ -24,8 +24,7 @@ import RelatedNews from '../components/RelatedNews';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import ShowProfilePage from '../design-p4/ShowProfilePage';
 import ShowSeasonPage from '../design-p4/ShowSeasonPage';
-
-const P4_SHOW_SEASON_PATHS = new Set(['zvezdy-ntv/season2', 'improv-teams/season4']);
+import { hasShowSeasonRounds } from '../design-p4/showSeasonContent';
 
 // Module renderer component
 export function ModuleRenderer({ module }) {
@@ -241,7 +240,7 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
 
   usePageTitle(show?.title || (loading ? 'Шоу' : (error ? 'Шоу не найдено' : 'Шоу')));
 
-  usePublicPageReady({loading, error: error});
+  usePublicPageReady({ loading, error, enabled: !preview });
 
   useEffect(() => {
     setShowAllTags(false);
@@ -307,10 +306,10 @@ function ShowPage({ fullPath, preview = false, previewDocument = null, previewRe
 
   const breadcrumbs = buildBreadcrumbs();
 
-  if (designPilot && !preview && P4_SHOW_SEASON_PATHS.has(fullPath)) return <ShowSeasonPage key={fullPath}
+  if (designPilot && !preview && hasShowSeasonRounds(fullPath, contentModules)) return <ShowSeasonPage key={fullPath}
     show={show} path={fullPath} breadcrumbs={breadcrumbs} sidebarModules={sidebarModules}
     contentModules={contentModules} ModuleRenderer={ModuleRenderer} />;
-  if (designPilot && !preview && !fullPath.includes('/')) return <ShowProfilePage key={fullPath} show={show} breadcrumbs={breadcrumbs}
+  if (designPilot && !preview) return <ShowProfilePage key={fullPath} show={show} breadcrumbs={breadcrumbs}
     sidebarModules={sidebarModules} contentModules={contentModules} ModuleRenderer={ModuleRenderer} />;
 
   return (

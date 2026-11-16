@@ -225,6 +225,23 @@ def test_actual_search_reader_is_reused_under_http_rate_limit_wrapper(monkeypatc
     assert result.get("total",0)==0
 
 
+def test_native_search_reads_the_flat_api_result_and_labels_equal_team_names(monkeypatch):
+    from services import public_pages
+    async def reader(db, kind, **kwargs):
+        assert kind == "search" and kwargs["q"] == "Союз"
+        return {"team": [
+            {"slug": "soyuz", "title": "Союз", "facts": {"Город": "Тюмень"}},
+            {"slug": "soyuz", "title": "Союз", "show_id": "zvezdy-ntv",
+             "full_path": "zvezdy-ntv/teams/soyuz", "show": {"title": "Звёзды"}},
+        ]}
+    monkeypatch.setattr(public_pages, "invoke_public_read", reader)
+    page = asyncio.run(public_pages.load_public_path(Database(), "/search", "q=Союз", options=OPTIONS))
+    assert len(page.links) == 2
+    assert page.links[0] == ("Союз · КВН · Тюмень", "/kvn/teams/soyuz")
+    assert page.links[1] == ("Союз · Звёзды", "/shows/zvezdy-ntv/teams/soyuz")
+    assert page.blocks[0].body_text == "Найдено материалов: 2"
+
+
 def test_city_legacy_search_query_matches_the_react_catalog(monkeypatch):
     from routes import cities
     from services.public_pages import load_public_path

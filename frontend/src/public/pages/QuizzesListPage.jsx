@@ -8,15 +8,18 @@ import { Badge } from '@/components/ui/badge';
 import FittedImage from '@/components/FittedImage';
 import { contentImageUrl } from '@/utils/media';
 import publicApi from '../utils/api';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { CatalogCoverCard, CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
 
 export default function QuizzesListPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const [quizzes, setQuizzes] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   
-  const page = parseInt(searchParams.get('page') || '1');
+  const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 12;
 
   usePublicPageReady({loading, error: metadataError});
@@ -44,6 +47,30 @@ export default function QuizzesListPage() {
   }, [page]);
 
   const totalPages = Math.ceil(total / limit);
+  const onPage = nextPage => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(nextPage));
+    setSearchParams(params);
+  };
+
+  if (designPilot) return <div className="hp-family-page">
+    <PageBreadcrumbs current="Квизы" />
+    <h1 className="hp-family-heading">Квизы и тесты</h1>
+    {loading ? <p className="hp-family-note" role="status">Загружаем квизы…</p>
+      : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить квизы. Обновите страницу.</p>
+        : !quizzes.length ? <p className="hp-family-note">Нет квизов</p>
+          : <>
+            <ul className="hp-family-grid">
+              {quizzes.map(quiz => <CatalogCoverCard key={quiz._id || quiz.id || quiz.slug}
+                title={quiz.title} to={`/quizzes/${quiz.slug}`} item={quiz} image={contentImageUrl(quiz, quiz.cover_image, quiz.image)}>
+                {quiz.description && <p>{quiz.description}</p>}
+                {quiz.questions_count > 0 && <p>Вопросов: {quiz.questions_count}</p>}
+                {quiz.attempts_count > 0 && <p>Пройдено: {quiz.attempts_count}</p>}
+              </CatalogCoverCard>)}
+            </ul>
+            <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
+          </>}
+  </div>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

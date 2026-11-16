@@ -14,14 +14,9 @@ export function quizScore(questions, answers) {
   return questions.reduce((total, question, index) => total + Number(isQuizAnswerCorrect(question, answers[index])), 0);
 }
 
-export function quizResultForPoints(results, score) {
-  return results.find(result => result.min_score <= score && result.max_score >= score) || results.at(-1);
-}
-
-export function supportsQuizPilot(questions) {
-  return Array.isArray(questions) && questions.length > 0 && questions.every(question =>
-    question?.type === 'single' && typeof question.question === 'string' &&
-    Array.isArray(question.options) && question.options.length > 1 &&
-    question.options.every(option => typeof option?.text === 'string') &&
-    question.options.filter(option => option.correct).length === 1);
+export function quizResultForPoints(results, score, questionCount) {
+  const percentage = questionCount > 0 ? (score / questionCount) * 100 : NaN;
+  return results.find(({ min_score, max_score }) =>
+    (min_score <= score && max_score >= score) ||
+    (min_score <= percentage && max_score >= percentage)) || results.at(-1);
 }

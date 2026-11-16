@@ -6,8 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PageBreadcrumbs } from '../design-p4/PageFamily';
 
 export default function ContactsPage() {
+  const { enabled: designPilot } = useDesignPilot();
   usePublicPageReady();
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -16,15 +19,15 @@ export default function ContactsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
       {/* Breadcrumb */}
-      <nav className="mb-6">
+      {designPilot ? <PageBreadcrumbs current="Контакты" /> : <nav className="mb-6">
         <ol className="flex items-center gap-2 text-sm text-gray-500">
           <li><Link to="/" className="hover:text-blue-600">Главная</Link></li>
           <li>/</li>
           <li className="text-gray-900">Контакты</li>
         </ol>
-      </nav>
+      </nav>}
 
       <h1 className="text-3xl font-bold text-gray-900 mb-8">Контакты</h1>
 

@@ -7,6 +7,14 @@ import { DesignPilotFrame, DesignPilotProvider, useDesignPilot } from '../design
 
 const CorrectionSuggestionButton = React.lazy(() => import('./CorrectionSuggestionButton'));
 
+function PublicOutlet() {
+  return (
+    <Suspense fallback={<p className="hp-public-loading" role="status">Загрузка страницы…</p>}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
 function PublicShell() {
   useHtmlPilotNavigation();
   const { enabled } = useDesignPilot();
@@ -15,7 +23,7 @@ function PublicShell() {
       header={<Header designPilot />}
       correction={<Suspense fallback={null}><CorrectionSuggestionButton /></Suspense>}
     >
-      <Outlet />
+      <PublicOutlet />
     </DesignPilotFrame>
   );
   return (
@@ -33,5 +41,5 @@ function PublicShell() {
 }
 
 export default function Layout() {
-  return <DesignPilotProvider><PublicShell /></DesignPilotProvider>;
+  return <DesignPilotProvider defaultEnabled><PublicShell /></DesignPilotProvider>;
 }

@@ -9,21 +9,23 @@ const noop = () => {};
 const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, railTarget: null, setRailTarget: noop });
 export const useDesignPilot = () => useContext(PilotContext);
 
-export function DesignPilotProvider({ children }) {
+export function DesignPilotProvider({ children, defaultEnabled = false }) {
   const location = useLocation();
   const pageKey = location.pathname + location.search;
-  const defaultEnabled = process.env.REACT_APP_DESIGN_P4_DEFAULT === 'true';
-  const enabled = designChoice(location.search, readStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY), defaultEnabled);
+  // Release pages follow the URL on both server and client. A past preview session cannot override them.
+  const storedDesign = defaultEnabled ? null : readStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY);
+  const enabled = designChoice(location.search, storedDesign, defaultEnabled);
   const [themeChoice, setChoice] = useState(() => validTheme(readStorage(browserStorage('localStorage'), THEME_STORAGE_KEY)));
   const [systemDark, setSystemDark] = useState(() => window.matchMedia?.('(prefers-color-scheme: dark)').matches || false);
   const [toc, setToc] = useState({ items: [], pageKey: '' });
   const [railTarget, setRailTarget] = useState(null);
 
   useEffect(() => {
+    if (defaultEnabled) return;
     const requested = new URLSearchParams(location.search).get('design');
     if (requested === 'p4') writeStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY, 'p4');
     if (requested === 'off' || requested === 'classic') {
-      writeStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY, defaultEnabled ? 'classic' : null);
+      writeStorage(browserStorage('sessionStorage'), DESIGN_SESSION_KEY, null);
     }
   }, [location.search, defaultEnabled]);
 

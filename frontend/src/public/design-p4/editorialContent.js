@@ -1,4 +1,5 @@
 import { sanitizeHTML } from '../utils/sanitize';
+import { showHtmlWithTables } from './showProfileContent';
 
 export const EDITORIAL_SLUGS = {
   article: 'otkrytyy-blog-abramov-ili-kazahi',
@@ -32,6 +33,50 @@ function nodeMarkup(nodes) {
   const output = document.createElement('template');
   output.content.append(...nodes.map(node => node.cloneNode(true)));
   return output.innerHTML.trim();
+}
+
+export function buildEditorialModules(material, modules, includeContents) {
+  const blocks = modules.length ? modules.map(module => ({ module }))
+    : material.content ? [{ html: material.content }] : [];
+  const reading = blocks.map(({ module, html }) => {
+    if (module && !['text_block', 'html'].includes(module.type)) return { module };
+    const markup = html ?? module.data?.content ?? module.data?.content_html ?? '';
+    const title = module?.type === 'text_block' ? module.data?.title : '';
+    const template = document.createElement('template');
+    template.innerHTML = showHtmlWithTables(markup, title || material.title);
+    const anchor = title ? module.data?.anchor_id || title.toLowerCase().replace(/\s+/g, '-') : '';
+    return { module, template, title, anchor };
+  });
+  const reserved = new Set(reading.flatMap(({ template, anchor }) => [
+    anchor, ...[...(template?.content.querySelectorAll('[id], a[name]') || [])].map(node => node.id || node.getAttribute('name')),
+  ]).filter(Boolean));
+  const sections = new Map();
+  let headingNumber = 0;
+  const addHeading = (id, title) => {
+    if (id && title && !/\s/u.test(id) && !sections.has(id)) sections.set(id, { id, title });
+  };
+  const result = reading.map(({ module, template, title, anchor }) => {
+    if (!template) return { module };
+    if (includeContents) {
+      addHeading(anchor, title);
+      if (!module?.data?.collapsed) {
+        for (const heading of template.content.querySelectorAll('h2, h3')) {
+          const headingTitle = text(heading);
+          if (!headingTitle || heading.closest('table, details')) continue;
+          if (!heading.id) {
+            let id;
+            do { id = `material-heading-${++headingNumber}`; } while (reserved.has(id));
+            heading.id = id;
+          }
+          heading.setAttribute('data-toc-event', '');
+          addHeading(heading.id, headingTitle);
+        }
+      }
+    }
+    const html = template.innerHTML;
+    return module ? { module: { ...module, data: { ...module.data, content: html } } } : { html };
+  });
+  return { blocks: result, sections: sections.size > 1 ? [...sections.values()] : [] };
 }
 
 function usesEditorialMarkup(module) {

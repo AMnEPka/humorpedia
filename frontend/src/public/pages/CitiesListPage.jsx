@@ -8,8 +8,14 @@ import FittedImage from '@/components/FittedImage';
 import { contentImageUrl } from '@/utils/media';
 import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PilotCatalogSearch } from '../design-p4/PilotSearch';
+import { CatalogCoverCard, CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
+
+const cityRating = city => typeof city.rating === 'object' ? city.rating?.average : city.rating;
 
 export default function CitiesListPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [cities, setCities] = useState([]);
   const [total, setTotal] = useState(0);
   const [availableLetters, setAvailableLetters] = useState(null);
@@ -17,7 +23,7 @@ export default function CitiesListPage() {
   const [metadataError, setMetadataError] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const page = parseInt(searchParams.get('page') || '1');
+  const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const query = searchParams.get('q') || searchParams.get('search') || '';
   const letter = searchParams.get('letter') || '';
   const [search, setSearch] = useState(query);
@@ -55,14 +61,21 @@ export default function CitiesListPage() {
 
   useEffect(() => setSearch(query), [query]);
 
-  const handleSearch = (event) => {
-    event.preventDefault();
+  const applySearch = value => {
     const params = new URLSearchParams(searchParams);
     params.delete('search');
-    if (search.trim()) params.set('q', search.trim());
+    if (value.trim()) params.set('q', value.trim());
     else params.delete('q');
     params.set('page', '1');
     setSearchParams(params);
+  };
+  const handleSearch = event => {
+    event.preventDefault();
+    applySearch(search);
+  };
+  const updatePilotSearch = value => {
+    setSearch(value);
+    if (!value && query) applySearch('');
   };
 
   const handleLetterClick = (nextLetter) => {
@@ -74,6 +87,42 @@ export default function CitiesListPage() {
   };
 
   const totalPages = Math.ceil(total / limit);
+  const onPage = nextPage => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(nextPage));
+    setSearchParams(params);
+  };
+  const alphabet = <AlphabetFilter
+    selectedLetter={letter}
+    onLetterClick={handleLetterClick}
+    availableLetters={availableLetters}
+  />;
+
+  if (designPilot) return <div className="hp-family-page">
+    <PageBreadcrumbs current="География" />
+    <ListPageHeader title="География"
+      searchControl={<PilotCatalogSearch id="cities-search" query={search} onChange={updatePilotSearch}
+        onSubmit={handleSearch} placeholder="Поиск города" clearLabel="Очистить поиск города" submitLabel="Найти город" />}>
+      {alphabet}
+    </ListPageHeader>
+    {loading ? <p className="hp-family-note" role="status">Загружаем города…</p>
+      : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить города. Обновите страницу.</p>
+        : !cities.length ? <p className="hp-family-note">Города не найдены</p>
+          : <>
+            <p className="mb-4" role="status">Найдено городов: {total}</p>
+            <ul className="hp-family-grid">
+              {cities.map(city => {
+                const rating = cityRating(city);
+                return <CatalogCoverCard key={city._id || city.id || city.slug}
+                  title={city.name || city.title} to={`/city/${city.slug}`} image={contentImageUrl(city, city.poster)} item={city}>
+                  {city.description && <p>{city.description}</p>}
+                  {typeof rating === 'number' && rating > 0 && <p>Оценка: {rating.toFixed(1)}</p>}
+                </CatalogCoverCard>;
+              })}
+            </ul>
+            <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
+          </>}
+  </div>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -94,11 +143,7 @@ export default function CitiesListPage() {
         placeholder="Поиск города..."
         searchId="cities-search"
       >
-        <AlphabetFilter
-          selectedLetter={letter}
-          onLetterClick={handleLetterClick}
-          availableLetters={availableLetters}
-        />
+        {alphabet}
       </ListPageHeader>
 
       {/* Results count */}
@@ -148,9 +193,7 @@ export default function CitiesListPage() {
                   )}
                   {(() => {
                     // Handle both rating formats: object with 'average' property or direct number
-                    const ratingValue = typeof city.rating === 'object' && city.rating !== null 
-                      ? city.rating.average 
-                      : city.rating;
+                    const ratingValue = cityRating(city);
                     const hasRating = typeof ratingValue === 'number' && ratingValue > 0;
                     
                     return hasRating && (

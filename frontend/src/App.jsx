@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { usePageTitle } from '@/utils/pageTitle';
-import { isHtmlPilotEnabled, isHtmlPilotDetail } from './public/utils/htmlPilot';
+import { hasHtmlFallback, isHtmlPilotEnabled, isHtmlPilotDetail } from './public/utils/htmlPilot';
 import { AuthProvider, useAuth } from './admin/hooks/useAuth';
 import ScrollRestoration from './components/ScrollRestoration';
 
@@ -20,6 +20,7 @@ function LazyFallback() {
 
 // ─── Public pages: синхронные (критический путь, грузятся сразу) ───────────────
 import PublicLayout from './public/components/Layout';
+import PublicRouteBoundary from './public/components/PublicRouteBoundary';
 import HomePage from './public/pages/HomePage';
 import SectionDetailPage from './public/pages/SectionDetailPage';
 
@@ -87,8 +88,8 @@ const MongoAdminPage = React.lazy(() => import('./admin/pages/MongoAdminPage'));
 
 
 function WithTitle({ title, children }) {
-  const { pathname } = useLocation();
-  usePageTitle(title, { enabled: !(isHtmlPilotEnabled() && isHtmlPilotDetail(pathname)) });
+  const { pathname, search } = useLocation();
+  usePageTitle(title, { enabled: !(hasHtmlFallback(pathname + search) || (isHtmlPilotEnabled() && isHtmlPilotDetail(pathname))) });
   return children;
 }
 
@@ -153,7 +154,7 @@ function AppRoutes() {
     <Suspense fallback={<LazyFallback />}>
       <Routes>
         {/* Public routes with Layout */}
-        <Route element={<PublicLayout />}>
+        <Route element={<PublicRouteBoundary><PublicLayout /></PublicRouteBoundary>}>
           <Route path="/" element={<WithTitle title="Главная"><HomePage /></WithTitle>} />
           
           {/* News */}

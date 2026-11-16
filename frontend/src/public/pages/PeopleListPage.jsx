@@ -30,7 +30,7 @@ export default function PeopleListPage() {
   const query = searchParams.get('q') || '';
   const letter = searchParams.get('letter') || '';
   const city = searchParams.get('city') || '';
-  const role = designPilot ? '' : searchParams.get('role') || '';
+  const role = searchParams.get('role') || '';
   const team = searchParams.get('team') || '';
   const show = searchParams.get('show') || '';
   const sort = searchParams.get('sort') || '';

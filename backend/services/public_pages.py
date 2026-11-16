@@ -101,7 +101,7 @@ async def directory_page(db, path, query, *, options):
             data = await invoke_public_read(db, "search", q=search[:200], types=parameters.get("type"), limit=100)
         else:
             data = {"total": 0, "results": {}}
-        groups = data.get("results") or {}
+        groups = (data.get("results") or {}) if tag is not None else data
         aliases = {"person":"people", "team":"teams", "show":"shows", "article":"articles", "quiz":"quizzes", "city":"cities", "section":"sections"}
         if isinstance(groups, dict):
             for group, result in groups.items():
@@ -110,7 +110,15 @@ async def directory_page(db, path, query, *, options):
                 for document in items:
                     try: link = public_link(collection, document)
                     except (ValueError, TypeError, KeyError): continue
-                    if link: links.append(link)
+                    if link:
+                        if collection == "teams":
+                            show = document.get("show")
+                            facts = document.get("facts")
+                            city = plain_text(facts.get("Город")) if isinstance(facts, dict) else ""
+                            project = show.get("title") if isinstance(show, dict) else None
+                            context = project or ("КВН · " + city if city else "КВН")
+                            link = (link[0] + " · " + plain_text(context), link[1])
+                        links.append(link)
         total = int(data.get("total") or data.get("total_count") or len(links))
         blocks.append(TextBlock("", f"Найдено материалов: {total}"))
     else:

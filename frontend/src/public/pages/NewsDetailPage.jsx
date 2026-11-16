@@ -14,7 +14,6 @@ import RelatedArticles from '../components/RelatedArticles';
 import { selectVisibleModules } from '../components/moduleSelection';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import EditorialPage from '../design-p4/EditorialPage';
-import { EDITORIAL_SLUGS } from '../design-p4/editorialContent';
 
 export default function NewsDetailPage() {
   const { slug } = useParams();
@@ -64,7 +63,7 @@ export default function NewsDetailPage() {
     );
   }
 
-  if (designPilot && slug === EDITORIAL_SLUGS.news && news.slug === slug) {
+  if (designPilot) {
     return <EditorialPage key={slug} kind="news" material={news} cover={news.cover_image}
       modules={selectVisibleModules(news.modules)} />;
   }

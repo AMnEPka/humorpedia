@@ -6,7 +6,7 @@ import legacy from '@vitejs/plugin-legacy';
 import devHealthPlugin from './plugins/health-check/vite-health-plugin.mjs';
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-export default defineConfig(({ mode, command, isPreview }) => {
+export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '');
   const docker = env.DOCKER_ENV === 'true';
   const backend = docker ? 'http://backend:8001' : (env.REACT_APP_BACKEND_URL || 'http://localhost:8001');
@@ -19,9 +19,6 @@ export default defineConfig(({ mode, command, isPreview }) => {
     define: {
       'process.env.REACT_APP_BACKEND_URL': JSON.stringify(env.REACT_APP_BACKEND_URL || ''),
       'process.env.REACT_APP_USE_API_PROXY': JSON.stringify(env.REACT_APP_USE_API_PROXY || ''),
-      'process.env.REACT_APP_DESIGN_P4_DEFAULT': JSON.stringify(
-        command === 'serve' && !isPreview && env.REACT_APP_DESIGN_P4_DEFAULT === 'true' ? 'true' : '',
-      ),
     },
     server: {
       host: docker ? '0.0.0.0' : 'localhost',

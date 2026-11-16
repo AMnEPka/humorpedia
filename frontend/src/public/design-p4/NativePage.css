@@ -1,0 +1,135 @@
+@import './tokens.css';
+
+.hp-p4.hp-native {
+  min-height: 100vh;
+  background: var(--hp-canvas);
+  line-height: 1.55;
+  color-scheme: light dark;
+}
+
+@supports (color: light-dark(white, black)) {
+  .hp-p4.hp-native {
+    --hp-canvas: light-dark(var(--hp-light-canvas), var(--hp-dark-canvas));
+    --hp-surface: light-dark(var(--hp-light-surface), var(--hp-dark-surface));
+    --hp-raised: light-dark(var(--hp-light-raised), var(--hp-dark-raised));
+    --hp-text: light-dark(var(--hp-light-text), var(--hp-dark-text));
+    --hp-muted: light-dark(var(--hp-light-muted), var(--hp-dark-muted));
+    --hp-link: light-dark(var(--hp-light-link), var(--hp-dark-link));
+    --hp-border: light-dark(var(--hp-light-border), var(--hp-dark-border));
+    --hp-focus: light-dark(var(--hp-light-focus), var(--hp-dark-focus));
+  }
+}
+
+html[data-hp-native-theme='light'] .hp-native { color-scheme: light; }
+html[data-hp-native-theme='dark'] .hp-native { color-scheme: dark; }
+.hp-native :focus-visible { outline: 3px solid var(--hp-focus); outline-offset: 3px; }
+.hp-native a { color: var(--hp-link); }
+.hp-native-retry { color: var(--hp-link); text-decoration: underline; cursor: pointer; }
+.hp-native-skip { position: fixed; top: -80px; padding: 8px 12px; background: var(--hp-canvas); z-index: 2; }
+.hp-native-skip:focus-visible { top: 8px; }
+
+.hp-native-frame {
+  max-width: calc(var(--hp-frame-width) + 2 * var(--hp-frame-gutter));
+  margin-inline: auto;
+  padding-inline: var(--hp-frame-gutter);
+}
+.hp-native-header { border-bottom: 1px solid var(--hp-border); }
+.hp-native-header-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 10px; padding-block: 10px 8px; }
+.hp-native-logo { display: block; width: min(100%, 307px); }
+.hp-native-logo img { display: block; width: 100%; height: 44px; object-fit: contain; }
+html[data-hp-native-theme='dark'] .hp-native-logo {
+  background: var(--hp-brand);
+  mask: url('/design-p4/logo.svg') center / contain no-repeat;
+}
+html[data-hp-native-theme='dark'] .hp-native-logo img { opacity: 0; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-hp-native-theme]) .hp-native-logo {
+    background: var(--hp-brand);
+    mask: url('/design-p4/logo.svg') center / contain no-repeat;
+  }
+  html:not([data-hp-native-theme]) .hp-native-logo img { opacity: 0; }
+}
+.hp-native-search {
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--hp-border);
+  border-radius: var(--radius);
+  background: var(--hp-surface);
+}
+.hp-native-search input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--hp-text);
+  font: inherit;
+}
+.hp-native-search input::placeholder { color: var(--hp-muted); }
+.hp-native-search button {
+  width: 44px;
+  min-height: 42px;
+  border-inline-start: 1px solid var(--hp-border);
+  background: url('/design-p4/search-mark.svg') center / 21px no-repeat;
+}
+.hp-native-search:focus-within { outline: 2px solid var(--hp-focus); outline-offset: 2px; }
+.hp-native-search :is(input, button):focus-visible { outline: none; }
+.hp-native-search button:is(:focus-visible, :hover) { background-color: var(--hp-raised); }
+.hp-native-nav { grid-column: 1 / -1; display: flex; justify-content: space-between; background: var(--hp-rail); border-radius: var(--radius); }
+.hp-native :is(.hp-native-nav, .hp-native-menu) a {
+  display: flex;
+  align-items: center;
+  min-height: 49px;
+  padding-inline: 12px;
+  color: #fff;
+  font-weight: 690;
+}
+.hp-native-nav a { border-bottom: 3px solid transparent; }
+.hp-native-nav a[aria-current='page'] { border-color: var(--hp-brand); }
+.hp-native-menu { display: none; }
+
+.hp-native-content { padding-block: 24px 48px; overflow-wrap: anywhere; min-height: 65vh; }
+.hp-native-content main > article { max-width: 1100px; }
+.hp-native-content h1 { font-size: clamp(1.9rem, 3vw, 2.65rem); line-height: 1.16; font-weight: 720; }
+.hp-native-content h2 { font-size: 1.4rem; line-height: 1.25; font-weight: 700; border-inline-start: 3px solid var(--hp-brand); padding-inline-start: 8px; }
+.hp-native-content :is(section, p, nav) { margin-block: 12px; }
+.hp-native-content :is(ul, ol) { padding-inline-start: 24px; }
+.hp-native-content ul { list-style: disc; }
+.hp-native-content ol { list-style: decimal; }
+.hp-native-content a, .hp-native-footer a { text-decoration: underline; text-underline-offset: 3px; }
+.hp-native-table { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.hp-native-content table { border-collapse: collapse; }
+.hp-native-content table:has(tr > :nth-child(6)) { min-inline-size: 36rem; }
+.hp-native-content :is(th, td) { border: 1px solid var(--hp-border); padding: 7px 10px; text-align: start; overflow-wrap: normal; }
+.hp-native-content :is(th, tr:nth-child(even) > td) { background: var(--hp-surface); }
+.hp-native-content img { max-width: 100%; height: auto; }
+.hp-native-footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: min(var(--hp-frame-width), calc(100% - 2 * var(--hp-frame-gutter)));
+  margin-inline: auto;
+  padding-block: 20px 36px;
+  border-top: 1px solid var(--hp-border);
+}
+.hp-native-footer nav { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+.hp-native #html-pilot-status { margin-block: 0 14px; padding: 10px; background: var(--hp-surface); border-inline-start: 3px solid var(--hp-brand); }
+
+@media (max-width: 1023px) {
+  .hp-native-header-row { grid-template-columns: minmax(0, 1fr) 44px; padding-block: 8px; }
+  .hp-native-search { grid-column: 1 / -1; }
+  .hp-native-nav { display: none; }
+  .hp-native-menu { display: block; grid-area: 1 / 2; position: relative; }
+  .hp-native-menu summary {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--hp-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .hp-native-menu nav { position: absolute; top: 100%; inset-inline-end: 0; min-width: 170px; background: var(--hp-rail); z-index: 1; }
+  .hp-native-logo img { object-position: left center; }
+  .hp-native-content { padding-block: 20px 36px; }
+}

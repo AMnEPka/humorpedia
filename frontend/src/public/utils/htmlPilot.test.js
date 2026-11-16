@@ -1,4 +1,4 @@
-import { beginPage, commitPage, isHtmlPilotEnabled } from './htmlPilot';
+import { beginPage, commitPage, isHtmlPilotEnabled, preserveHtmlOnRenderError } from './htmlPilot';
 
 beforeEach(() => {
   window.__HTML_PILOT__ = true;
@@ -36,6 +36,19 @@ test('network failure preserves fallback and head, confirmed 404 removes it and 
   expect(document.querySelector('link[rel="canonical"]')).toBeNull();
   expect(document.querySelector('meta[name="robots"]').content).toBe('noindex,follow');
   expect(document.getElementById('root').hidden).toBe(false);
+});
+
+test('a render failure keeps a matching native page and discards a fallback from another route', () => {
+  expect(preserveHtmlOnRenderError('/people/a', 'failed-initial-load')).toBe(true);
+  expect(document.getElementById('html-pilot-fallback')).not.toBeNull();
+  expect(document.getElementById('html-pilot-status')).not.toBeNull();
+  expect(document.getElementById('root').hidden).toBe(true);
+  expect(document.title).toBe('Сервер SEO');
+  expect(preserveHtmlOnRenderError('/people/b', 'failed-after-navigation')).toBe(false);
+  expect(document.getElementById('html-pilot-fallback')).toBeNull();
+  expect(document.getElementById('root').hidden).toBe(false);
+  expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+  expect(document.querySelector('meta[name="robots"]').content).toBe('noindex,follow');
 });
 test('catalog navigation and null metadata clear stale head', () => {
   commitPage(beginPage('/people/a'), {status:'ready', metadata});

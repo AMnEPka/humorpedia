@@ -13,6 +13,9 @@ import RelatedArticles from '../components/RelatedArticles';
 import { LeagueSeasonsNav } from '../components/LeagueSeasonsNav';
 import SeasonDetailPage from './SeasonDetailPage';
 import { usePageTitle } from '@/utils/pageTitle';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PageBreadcrumbs } from '../design-p4/PageFamily';
+import PilotTags from '../design-p4/PilotTags';
 
 function sectionPath(path) {
   return `/${String(path || '').replace(/^\/+/, '')}`;
@@ -36,6 +39,7 @@ function stripHtml(input) {
 }
 
 export default function SectionDetailPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const location = useLocation();
   const navigate = useNavigate();
   const [section, setSection] = useState(null);
@@ -381,9 +385,11 @@ export default function SectionDetailPage() {
 
   // Иначе - старый формат
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
       {/* Breadcrumbs */}
-      {section.breadcrumbs && section.breadcrumbs.length > 0 && (
+      {designPilot ? <PageBreadcrumbs current={section.name || section.title}
+        ancestors={(section.breadcrumbs || []).map(crumb => ({ path: sectionPath(crumb.full_path), label: crumb.title }))} />
+        : section.breadcrumbs?.length > 0 && (
         <nav className="mb-6">
           <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <li>
@@ -417,7 +423,7 @@ export default function SectionDetailPage() {
           <p className="text-lg text-gray-600 max-w-3xl">{section.description}</p>
         )}
 
-        {section.tags && section.tags.length > 0 && (
+        {designPilot ? <PilotTags tags={section.tags} /> : section.tags?.length > 0 && (
           <div className="flex flex-wrap gap-2 mt-4">
             {section.tags.map((tag) => (
               <Link key={tag} to={`/tags/${encodeURIComponent(tag)}`}>
@@ -615,7 +621,7 @@ function LeagueChampionsBlock({ normalizeSeasons, leagueSlug, title }) {
       <h2 className="text-2xl md:text-3xl font-bold text-gray-900">{heading}</h2>
       <Card>
         <CardContent className="pt-6">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Таблица сезонов" tabIndex={0}>
             <Table>
               <TableHeader>
                 <TableRow>

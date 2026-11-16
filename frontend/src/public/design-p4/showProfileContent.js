@@ -83,6 +83,7 @@ export function buildShowProfile(show, modules) {
     recordSeasonWinners(template, winners);
     const lead = index === 0 && (!title || cleanTitle(title) === cleanTitle(show.title));
     const baseId = `section-${module.id || index}`;
+    const authoredAnchor = module.data?.anchor_id;
     const titleSectionId = titleId(title);
     let segment = [];
     let segmentSection = null;
@@ -96,7 +97,10 @@ export function buildShowProfile(show, modules) {
       if (html) {
         if (segmentSection) segmentSection.blocks.push({ html });
         else if (lead) intro.push({ html });
-        else if (title) startSection(title, titleSectionId || baseId).blocks.push({ html });
+        else if (title) {
+          const section = startSection(title, authoredAnchor || titleSectionId || baseId);
+          section.blocks.push({ html });
+        }
         else if (current) current.blocks.push({ html });
         else intro.push({ html });
       }
@@ -150,7 +154,11 @@ export function buildShowProfile(show, modules) {
     else intro.push(block);
   });
 
-  if (!intro.length && show.description) intro.push({ html: show.description });
+  if (show.description) {
+    const description = cleanText(htmlTemplate(show.description).content);
+    const introText = intro.map(block => cleanText(htmlTemplate(block.html ?? block.module?.data?.content).content));
+    if (description && !introText.some(value => value.includes(description))) intro.unshift({ html: show.description });
+  }
   const seasonCards = [];
   const remainingChildren = [];
   for (const child of show.children || []) {
@@ -195,7 +203,8 @@ export function buildShowProfile(show, modules) {
 export function showHtmlWithTables(markup, title) {
   const template = htmlTemplate(markup);
   const tables = [...template.content.querySelectorAll('table')];
-  for (const table of tables) {
+  for (const [index, table] of tables.entries()) {
+    if (table.parentElement?.classList.contains('hp-show-table-scroll')) continue;
     const firstRow = table.rows[0];
     const episode = /^выпуск$/i.test(cleanText(firstRow?.cells[0])) ? cleanText(firstRow.cells[1]) : '';
     if (episode) {
@@ -209,7 +218,8 @@ export function showHtmlWithTables(markup, title) {
     const region = document.createElement('div');
     region.className = 'hp-show-table-scroll';
     region.setAttribute('role', 'region');
-    region.setAttribute('aria-label', episode ? `Выпуск ${episode}` : title);
+    const label = cleanText(table.caption) || (tables.length > 1 ? `${title}, таблица ${index + 1}` : title);
+    region.setAttribute('aria-label', episode ? `Выпуск ${episode}` : label);
     region.tabIndex = 0;
     table.before(region);
     region.append(table);

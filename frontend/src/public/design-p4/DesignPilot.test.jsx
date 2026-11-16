@@ -30,9 +30,9 @@ function Page({ toc = true }) {
   </>;
 }
 
-async function render(path, toc = true) {
+async function render(path, toc = true, defaultEnabled = false) {
   await act(async () => root.render(<MemoryRouter initialEntries={[path]}>
-    <DesignPilotProvider><DesignPilotFrame><Page toc={toc} /></DesignPilotFrame></DesignPilotProvider>
+    <DesignPilotProvider defaultEnabled={defaultEnabled}><DesignPilotFrame><Page toc={toc} /></DesignPilotFrame></DesignPilotProvider>
   </MemoryRouter>));
 }
 
@@ -84,6 +84,18 @@ test('default and explicit opt-out do not enable the public skin', async () => {
   await render('/?design=off');
   expect(host.querySelector('.hp-p4')).toBeNull();
   expect(sessionStorage.getItem(DESIGN_SESSION_KEY)).toBeNull();
+});
+
+test('release design follows bare public URLs independently of stored preview choices', async () => {
+  sessionStorage.setItem(DESIGN_SESSION_KEY, 'classic');
+  await render('/news', false, true);
+  expect(host.querySelector('.hp-p4')).not.toBeNull();
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render('/news?design=classic', false, true);
+  expect(host.querySelector('.hp-p4')).toBeNull();
+  await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
+  expect(host.querySelector('.hp-p4')).not.toBeNull();
 });
 
 test('real TOC links focus their target and do not leak into a new route', async () => {

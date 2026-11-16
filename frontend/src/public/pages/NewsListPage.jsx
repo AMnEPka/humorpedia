@@ -72,12 +72,22 @@ function RandomPages() {
       cards.forEach((card, index) => { card.hidden = !fits[index]; });
     };
 
+    let resizeFrame = 0;
+    const scheduleFit = () => {
+      cancelAnimationFrame(resizeFrame);
+      // A viewport-height change can reach the card's computed CSS after resize.
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = requestAnimationFrame(fit);
+      });
+    };
     fit();
-    window.addEventListener('resize', fit);
-    document.fonts?.addEventListener('loadingdone', fit);
+    scheduleFit();
+    window.addEventListener('resize', scheduleFit);
+    document.fonts?.addEventListener('loadingdone', scheduleFit);
     return () => {
-      window.removeEventListener('resize', fit);
-      document.fonts?.removeEventListener('loadingdone', fit);
+      cancelAnimationFrame(resizeFrame);
+      window.removeEventListener('resize', scheduleFit);
+      document.fonts?.removeEventListener('loadingdone', scheduleFit);
     };
   }, [pages]);
 
@@ -103,7 +113,7 @@ export default function NewsListPage() {
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   
-  const page = parseInt(searchParams.get('page') || '1');
+  const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 12;
 
   usePublicPageReady({loading, error: metadataError});

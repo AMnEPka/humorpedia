@@ -1,6 +1,8 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { PageBreadcrumbs } from '../design-p4/PageFamily';
 import { Loader2, ChevronRight, Users, Filter, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,6 +16,7 @@ import { usePageTitle } from '@/utils/pageTitle';
 import { normalizeSearchText } from '@/utils/search';
 
 export default function JuryStatsPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const location = useLocation();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -258,9 +261,11 @@ export default function JuryStatsPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className={designPilot ? 'hp-family-page' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'}>
       {/* Breadcrumbs */}
-      <nav className="mb-6">
+      {designPilot ? <PageBreadcrumbs current="Статистика жюри" ancestors={[
+        { path: '/kvn', label: 'КВН' }, { path: '/kvn/vl-kvn', label: 'Высшая лига' },
+      ]} /> : <nav className="mb-6">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
           <li>
             <Link to="/" className="hover:text-blue-600">
@@ -284,7 +289,7 @@ export default function JuryStatsPage() {
             <span className="text-gray-900">Статистика жюри</span>
           </li>
         </ol>
-      </nav>
+      </nav>}
 
       {/* Header */}
       <div className="mb-8">
@@ -310,6 +315,7 @@ export default function JuryStatsPage() {
           <div className="mb-6">
             <div className="flex gap-4 items-center">
               <Input
+                aria-label="Поиск по имени члена жюри"
                 placeholder="Поиск по имени..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

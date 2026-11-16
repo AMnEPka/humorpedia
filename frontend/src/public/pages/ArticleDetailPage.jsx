@@ -16,7 +16,6 @@ import RelatedArticles from '../components/RelatedArticles';
 import RatingCard from '../components/RatingCard';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import EditorialPage from '../design-p4/EditorialPage';
-import { EDITORIAL_SLUGS } from '../design-p4/editorialContent';
 
 function isStandalonePoll(article, modules) {
   if ((article.old_urls || []).some(url => typeof url === 'string' && /(?:^|\/)oprosy(?:\/|$)/i.test(url))) return true;
@@ -94,10 +93,11 @@ export default function ArticleDetailPage() {
   const contentModules = headerImageModule ? visibleContentModules : article.modules;
   const standalonePoll = isStandalonePoll(article, visibleContentModules);
 
-  if (designPilot && !standalonePoll && slug === EDITORIAL_SLUGS.article && article.slug === slug) {
-    const cover = headerImageModule?.data?.url ? headerImageModule.data : article.cover_image || article.image;
+  if (designPilot) {
+    const cover = headerImageModule?.data?.url ? headerImageModule.data
+      : article.cover_image?.url ? article.cover_image : article.image;
     return <EditorialPage key={slug} kind="article" material={article} cover={cover}
-      modules={visibleContentModules} />;
+      modules={visibleContentModules} showRating={!standalonePoll} />;
   }
 
   return (

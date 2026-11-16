@@ -5,15 +5,19 @@ import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import publicApi from '../utils/api';
 import ArticleCard from '../components/ArticleCard';
+import { contentImageUrl } from '@/utils/media';
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import { CatalogCoverCard, CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
 
 export default function ArticlesListPage() {
+  const { enabled: designPilot } = useDesignPilot();
   const [searchParams, setSearchParams] = useSearchParams();
   const [articles, setArticles] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   
-  const page = parseInt(searchParams.get('page') || '1');
+  const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 12;
 
   usePublicPageReady({loading, error: metadataError});
@@ -41,6 +45,33 @@ export default function ArticlesListPage() {
   }, [page]);
 
   const totalPages = Math.ceil(total / limit);
+  const onPage = nextPage => {
+    const params = new URLSearchParams(searchParams);
+    params.set('page', String(nextPage));
+    setSearchParams(params);
+  };
+
+  if (designPilot) return <div className="hp-family-page">
+    <PageBreadcrumbs current="Статьи" />
+    <h1 className="hp-family-heading">Статьи</h1>
+    {loading ? <p className="hp-family-note" role="status">Загружаем статьи…</p>
+      : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить статьи. Обновите страницу.</p>
+        : !articles.length ? <p className="hp-family-note">Нет статей</p>
+          : <>
+            <ul className="hp-family-grid">
+              {articles.map(article => <CatalogCoverCard key={article._id || article.id || article.slug}
+                title={article.title} to={`/articles/${article.slug}`} item={article}
+                image={contentImageUrl(article, article.image, article.cover_image, article.poster)}>
+                {article.excerpt && <p>{article.excerpt}</p>}
+                {article.published_at && <p><time dateTime={article.published_at}>
+                  {new Date(article.published_at).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' })}
+                </time></p>}
+                {typeof article.rating === 'number' && article.rating > 0 && <p>Оценка: {article.rating.toFixed(1)}</p>}
+              </CatalogCoverCard>)}
+            </ul>
+            <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
+          </>}
+  </div>;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -12,17 +12,24 @@ import { ModuleFrame, StructuredListModule, ContentWidget, VideoModule } from '.
 import { selectVisibleModules } from './moduleSelection';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import PollPilot from '../design-p4/PollPilot';
+import { showHtmlWithTables } from '../design-p4/showProfileContent';
+import './RichTextTable.css';
 
 /**
  * Renders a single content module based on its type
  */
 export default function ModuleRenderer({ module, personId }) {
+  const { enabled: designPilot } = useDesignPilot();
   if (!module || module.visible === false) return null;
 
   const { type, data } = module;
   // Эти модули принадлежат sidebar, квизу, лиге или специализированной странице.
   // Их отсутствие в общем потоке — явный контракт, а не неизвестный тип.
   if (!isGenericModule(type)) return null;
+  const isText = type === 'text_block' || type === 'html';
+  const rawHtml = data?.content || '';
+  const contentHtml = designPilot && isText && /<table\b/i.test(rawHtml)
+    ? showHtmlWithTables(rawHtml, data?.title || module.title || 'Таблица') : rawHtml;
 
   switch (type) {
     case 'card_collection':
@@ -58,7 +65,7 @@ export default function ModuleRenderer({ module, personId }) {
             <summary className="cursor-pointer select-none px-4 py-3 text-xl font-bold" id={anchorId}>
               {data.title || 'Подробнее'}
             </summary>
-            <div className="prose prose-lg max-w-none px-4 pb-4 overflow-x-auto" dangerouslySetInnerHTML={{ __html: data?.content || '' }} />
+            <div className="prose prose-lg max-w-none px-4 pb-4 overflow-x-auto" dangerouslySetInnerHTML={{ __html: contentHtml }} />
           </details>
         );
       }
@@ -69,7 +76,7 @@ export default function ModuleRenderer({ module, personId }) {
               {data.title}
             </h2>
           )}
-          <div dangerouslySetInnerHTML={{ __html: data?.content || '' }} />
+          <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
         </div>
       );
 
@@ -220,7 +227,7 @@ export default function ModuleRenderer({ module, personId }) {
       return (
         <div
           className="prose prose-lg max-w-none my-6"
-          dangerouslySetInnerHTML={{ __html: data?.content || '' }}
+          dangerouslySetInnerHTML={{ __html: contentHtml }}
         />
       );
 

@@ -1,14 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mediaUrl } from '@/utils/media';
+import { isPlaceholderMedia, mediaUrl } from '@/utils/media';
 import { sanitizeHTML } from '../utils/sanitize';
 import { sharePage } from '../utils/share';
+import { publicApi } from '../utils/api';
 import { TeamTags } from './TeamProfile';
 import { isQuizAnswerCorrect, quizResultForPoints, quizScore } from './quizAttempt';
 import './TeamProfile.css';
 import './QuizPilot.css';
 
-const NEXT_QUIZ = '/quizzes/improkom';
+const LEAGUE_QUIZ = 'liga-gorodov';
 const PLURAL = new Intl.PluralRules('ru');
 const QUESTION_LABELS = { one: 'вопрос', few: 'вопроса', many: 'вопросов' };
 const CORRECT_LABELS = { one: 'верный ответ', few: 'верных ответа', many: 'верных ответов' };
@@ -35,36 +36,52 @@ function QuizOptionContent({ text, outcome, label }) {
 
 function optionFeedback(option, optionIndex, answer, review = false) {
   if (answer === undefined) return {};
+  const selected = Array.isArray(answer) ? answer.includes(optionIndex) : optionIndex === answer;
   if (option.correct) return {
     outcome: 'correct',
-    label: optionIndex === answer ? (review ? 'Ваш ответ · верно' : 'Ваш ответ') : 'Правильный ответ',
+    label: selected ? (review ? 'Ваш ответ · верно' : 'Ваш ответ') : 'Правильный ответ',
   };
-  return optionIndex === answer ? { outcome: 'wrong', label: review ? 'Ваш ответ · неверно' : 'Ваш ответ' } : {};
+  return selected ? { outcome: 'wrong', label: review ? 'Ваш ответ · неверно' : 'Ваш ответ' } : {};
 }
 
-function QuizStart({ quiz, count, start, heading }) {
-  const cover = mediaUrl(quiz.cover_image, quiz.image);
+function QuizStart({ quiz, questions, start, heading }) {
+  const cover = [quiz.cover_image, quiz.image].find(media => mediaUrl(media) && !isPlaceholderMedia(media));
+  const description = quiz.slug === LEAGUE_QUIZ
+    ? 'Вспомните команды, наставников и события первых сезонов шоу.' : quiz.description;
+  const available = questions.length > 0 && questions.every(question =>
+    question && typeof question.question === 'string' &&
+    (question.type === 'text' ? typeof question.correct_answer === 'string'
+      : Array.isArray(question.options) && question.options.length && question.options.every(option => typeof option?.text === 'string')));
   return <section className="hp-quiz-start" aria-labelledby="quiz-title">
     <div className="hp-quiz-intro">
       <TeamTags tags={quiz.tags} label="Теги квиза" />
       <h1 id="quiz-title" tabIndex={-1} ref={heading}>{quiz.title}</h1>
-      <p className="hp-quiz-description">Вспомните команды, наставников и события первых сезонов шоу.</p>
-      <p className="hp-quiz-start-facts">{quantity(count, QUESTION_LABELS)} · один ответ на вопрос</p>
+      {description && <p className="hp-quiz-description">{description}</p>}
+      <p className="hp-quiz-start-facts">
+        {quantity(questions.length, QUESTION_LABELS)}
+        {questions.length > 0 && questions.every(question => question?.type === 'single') && ' · один ответ на вопрос'}
+        {quiz.attempts_count > 0 && ` · Пройдено: ${quiz.attempts_count}`}
+      </p>
     </div>
     {cover && <figure className="hp-quiz-cover">
-      <img src={cover} alt={quiz.cover_image?.alt || quiz.title}
+      <img src={mediaUrl(cover)} alt={cover.alt || quiz.title}
         onError={({ currentTarget }) => { currentTarget.parentElement.hidden = true; }} />
     </figure>}
     <div className="hp-quiz-start-actions">
-      <button type="button" className="hp-quiz-button hp-quiz-primary" onClick={start}>
+      <button type="button" className="hp-quiz-button hp-quiz-primary" onClick={start} disabled={!available}>
         Начать квиз <span aria-hidden="true">→</span>
       </button>
+      {!available && <p>Вопросы пока недоступны.</p>}
     </div>
   </section>;
 }
 
 function QuizQuestion({ title, question, index, count, answer, select, advance, heading, nextButton }) {
+  const [draft, setDraft] = useState(question.type === 'multiple' ? [] : '');
   const answered = answer !== undefined;
+  const isMultiple = question.type === 'multiple';
+  const isText = question.type === 'text';
+  const submittedAnswer = isText ? draft.trim() : draft;
   const correct = answered && isQuizAnswerCorrect(question, answer);
   const counter = `Вопрос ${index + 1} из ${count}`;
   const image = mediaUrl(question.image);
@@ -74,15 +91,33 @@ function QuizQuestion({ title, question, index, count, answer, select, advance, 
     <progress className="hp-quiz-progress" value={index + 1} max={count} aria-label={counter} />
     <h2 className="hp-quiz-question-title" id="quiz-question-title" tabIndex={-1} ref={heading}>{question.question}</h2>
     {image && <img className="hp-quiz-question-image" src={image} alt={question.image?.alt || ''} />}
-    <div className="hp-quiz-options" role="group" aria-labelledby="quiz-question-title">
+    <form onSubmit={event => {
+      event.preventDefault();
+      if (!answered && submittedAnswer.length) select(submittedAnswer);
+    }}>
+      {isText ? <label className="hp-quiz-text-answer">
+        <span>Ваш ответ</span>
+        <input type="text" value={draft} readOnly={answered} onChange={event => setDraft(event.target.value)} />
+      </label> : <div className="hp-quiz-options" role="group" aria-labelledby="quiz-question-title">
+      {isMultiple && <p>Выберите все правильные варианты</p>}
       {question.options.map((option, optionIndex) => {
         const feedback = optionFeedback(option, optionIndex, answer);
+        const selected = isMultiple && (answered ? answer : draft).includes(optionIndex);
         return <button type="button" key={option.id || optionIndex} className="hp-quiz-option hp-quiz-answer"
-          data-outcome={feedback.outcome} disabled={answered} onClick={() => select(optionIndex)}>
+          data-outcome={feedback.outcome} aria-pressed={isMultiple ? selected : undefined} disabled={answered} onClick={() => {
+            if (!isMultiple) select(optionIndex);
+            else setDraft(previous => previous.includes(optionIndex)
+              ? previous.filter(choice => choice !== optionIndex) : [...previous, optionIndex]);
+          }}>
           <QuizOptionContent text={option.text} {...feedback} />
         </button>;
       })}
-    </div>
+      </div>}
+      {(isMultiple || isText) && !answered &&
+        <button type="submit" className="hp-quiz-button hp-quiz-primary hp-quiz-check"
+          disabled={!submittedAnswer.length}>Проверить ответ</button>}
+    </form>
+    {isText && answered && !correct && <p>Правильный ответ: {question.correct_answer}</p>}
     <QuizExplanation live outcome={answered ? (correct ? 'correct' : 'wrong') : undefined}
       verdict={answered ? (correct ? 'Верно!' : 'Неверно') : undefined}
       explanation={answered ? explanationFor(question, correct) : undefined} />
@@ -113,6 +148,7 @@ function QuizReviewItem({ question, answer, index }) {
   const correct = isQuizAnswerCorrect(question, answer);
   const outcome = correct ? 'correct' : 'wrong';
   const explanation = explanationFor(question, correct);
+  const image = mediaUrl(question.image);
   return <details className="hp-quiz-review-item" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>
       <span className="hp-quiz-review-question">
@@ -121,14 +157,18 @@ function QuizReviewItem({ question, answer, index }) {
       <span className="hp-quiz-outcome" data-outcome={outcome}>{correct ? '✓ Верно' : '× Ошибка'}</span>
     </summary>
     <div className="hp-quiz-review-detail">
-      <ul className="hp-quiz-options hp-quiz-review-options">
+      {image && <img className="hp-quiz-question-image" src={image} alt={question.image?.alt || ''} loading="lazy" />}
+      {question.type === 'text' ? <div>
+        <p>Ваш ответ: {answer}</p>
+        {!correct && <p>Правильный ответ: {question.correct_answer}</p>}
+      </div> : <ul className="hp-quiz-options hp-quiz-review-options">
         {question.options.map((option, optionIndex) => {
           const feedback = optionFeedback(option, optionIndex, answer, true);
           return <li key={option.id || optionIndex} className="hp-quiz-option" data-outcome={feedback.outcome}>
             <QuizOptionContent text={option.text} {...feedback} />
           </li>;
         })}
-      </ul>
+      </ul>}
       {explanation && <QuizExplanation explanation={explanation} outcome={outcome} />}
     </div>
   </details>;
@@ -137,8 +177,28 @@ function QuizReviewItem({ question, answer, index }) {
 function QuizResult({ quiz, questions, results, answers, restart, heading }) {
   const [shareStatus, setShareStatus] = useState('');
   const score = quizScore(questions, answers);
-  const result = quizResultForPoints(results, score);
   const count = questions.length;
+  const featured = quiz.slug === LEAGUE_QUIZ;
+  const result = quizResultForPoints(results, score, featured ? undefined : count);
+  const [nextQuiz, setNextQuiz] = useState(null);
+
+  useEffect(() => {
+    if (featured) return undefined;
+    let active = true;
+    publicApi.getQuizzes({ status: 'published', limit: 100 })
+      .then(({ data }) => {
+        if (!active) return;
+        const items = (data.items || []).filter(item => item.slug && item.title);
+        const index = items.findIndex(item => item.slug === quiz.slug);
+        const next = items[index + 1] || items[0];
+        if (next && next.slug !== quiz.slug) setNextQuiz(next);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [featured, quiz.slug]);
+
+  const recommendation = featured ? { slug: 'improkom', title: 'Импровизация. Команды' } : nextQuiz;
+  const nextPath = recommendation ? `/quizzes/${encodeURIComponent(recommendation.slug)}` : '/quizzes';
 
   async function share() {
     setShareStatus('');
@@ -164,8 +224,9 @@ function QuizResult({ quiz, questions, results, answers, restart, heading }) {
     </div>
     <div className="hp-quiz-result-actions">
       <button type="button" className="hp-quiz-button hp-quiz-secondary" onClick={share}>Поделиться</button>
-      <Link className="hp-quiz-button hp-quiz-primary" to={NEXT_QUIZ} aria-label="Следующий квиз — Импровизация. Команды">
-        Следующий квиз <span aria-hidden="true">→</span>
+      <Link className="hp-quiz-button hp-quiz-primary" to={nextPath}
+        aria-label={recommendation ? `Следующий квиз — ${recommendation.title}` : undefined}>
+        {recommendation ? 'Следующий квиз' : 'Все квизы'} <span aria-hidden="true">→</span>
       </Link>
       <button type="button" className="hp-quiz-retry" onClick={restart}>Пройти ещё раз</button>
     </div>
@@ -235,11 +296,11 @@ export default function QuizPilot({ quiz, questions, results, additionalContent 
     </nav>
     <div className="hp-quiz-stage" ref={stage}>
       {screen === 'start' && <>
-        <QuizStart quiz={quiz} count={count} heading={heading}
+        <QuizStart quiz={quiz} questions={questions} heading={heading}
           start={() => setAttempt(current => current.screen === 'start' ? { ...current, screen: 'question' } : current)} />
         {additionalContent}
       </>}
-      {screen === 'question' && <QuizQuestion title={quiz.title} question={questions[index]} index={index} count={count}
+      {screen === 'question' && <QuizQuestion key={index} title={quiz.title} question={questions[index]} index={index} count={count}
         answer={currentAnswer} select={select} advance={advance} heading={heading} nextButton={nextButton} />}
       {screen === 'result' && <QuizResult quiz={quiz} questions={questions} results={results} answers={answers}
         restart={() => setAttempt(INITIAL_ATTEMPT)} heading={heading} />}

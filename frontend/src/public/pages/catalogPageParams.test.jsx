@@ -54,7 +54,7 @@ test('people deep link sends structured filters to the API', async () => {
   }));
 });
 
-test('the P4 people catalog uses the shared search and ignores the role filter', async () => {
+test('the P4 people catalog uses the shared search and respects role deep links', async () => {
   const withoutPhoto = { id: '2', slug: 'no-photo', title: 'Человек без фото' };
   publicApi.getPeople.mockResolvedValue({ data: { ...emptyList.data,
     items: [{ id: '1', slug: 'ekaterina-morgunova', title: 'Екатерина Моргунова', photo: '/media/morgunova.jpg' }, withoutPhoto],
@@ -75,7 +75,7 @@ test('the P4 people catalog uses the shared search and ignores the role filter',
   await act(async () => toggle.click());
   expect(filters.hidden).toBe(false);
   expect(filters.querySelector('#catalog-filter-team')).not.toBeNull();
-  expect(publicApi.getPeople).toHaveBeenCalledWith(expect.objectContaining({ search: 'Моргунова', role: undefined }));
+  expect(publicApi.getPeople).toHaveBeenCalledWith(expect.objectContaining({ search: 'Моргунова', role: 'Комик' }));
   const search = host.querySelector('.hp-p4-search-form');
   expect(search?.querySelector('[type=submit] img')?.getAttribute('src')).toBe('/design-p4/search-mark.svg');
   await act(async () => search.querySelector('button[type=button]').click());

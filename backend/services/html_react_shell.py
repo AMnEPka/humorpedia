@@ -1,6 +1,7 @@
 """Combine a trusted built React template with a safe, independently readable fallback."""
 from html import escape
 from html.parser import HTMLParser
+from services.public_design_shell import DESIGN_THEME_SCRIPT, render_native_design, uses_native_design
 from services.public_html import render_html_page
 
 class _Template(HTMLParser):
@@ -19,6 +20,7 @@ class _Template(HTMLParser):
         self.root_end = None
         self.title_start = None
         self.html = None
+        self.stylesheets = []
 
     def source_offset(self):
         line, column = self.getpos()
@@ -37,6 +39,8 @@ class _Template(HTMLParser):
         if self.in_head:
             if tag == "title":
                 self.title_start = start
+            elif tag == "link" and values.get("rel", "").lower() == "stylesheet":
+                self.stylesheets.append(self.get_starttag_text())
             elif (tag == "meta" and (values.get("name", "").lower() in {"description", "robots"} or values.get("property", "").lower().startswith("og:"))) or (tag == "link" and values.get("rel", "").lower() == "canonical"):
                 self.edits.append((start, end, ""))
         if values.get("id") == "root":
@@ -86,7 +90,13 @@ def render_react_shell(page, template_html):
     rendered = render_html_page(page)
     metadata = rendered.split("<head>", 1)[1].split("</head>", 1)[0].replace('<meta charset="utf-8">', "", 1)
     body = rendered.split("<body>", 1)[1].rsplit("</body>", 1)[0]
-    fallback = '<div id="html-pilot-fallback" data-path="' + escape(page.requested_path or page.canonical_path, quote=True) + '">' + body + "</div>"
+    requested = page.requested_path or page.canonical_path
+    design = uses_native_design(requested)
+    classes = ' class="hp-p4 hp-native"' if design else ""
+    if design:
+        body = render_native_design(body, requested)
+        metadata += DESIGN_THEME_SCRIPT
+    fallback = f'<div id="html-pilot-fallback"{classes} data-path="{escape(requested, quote=True)}">{body}</div>'
     root_attrs = [(key, value) for key, value in attrs if key not in {"hidden", "aria-hidden"}] + [("hidden", None), ("aria-hidden", "true")]
     html_start, html_end, html_attrs = parser.html
     edits = parser.edits + [
@@ -97,3 +107,16 @@ def render_react_shell(page, template_html):
     for start, end, replacement in sorted(edits, reverse=True):
         template_html = template_html[:start] + replacement + template_html[end:]
     return template_html
+
+
+def render_native_error(status, template_html=None):
+    heading = "Страница не найдена" if status == 404 else "Страница недоступна"
+    styles = "".join(validate_template(template_html).stylesheets) if template_html else ""
+    content = '<p><a href="/">На главную</a></p>' if status == 404 else '<p>Попробуйте обновить страницу позже.</p>'
+    body = render_native_design(f'<main><h1>{heading}</h1>{content}</main>')
+    return (
+        '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f'<meta name="robots" content="noindex,follow"><title>{heading}</title>'
+        f'{styles}{DESIGN_THEME_SCRIPT}</head><body><div class="hp-p4 hp-native">{body}</div></body></html>'
+    )

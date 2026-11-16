@@ -2,6 +2,7 @@
 from html import escape
 from html.parser import HTMLParser
 import re
+from urllib.parse import urlsplit
 
 from services.html_text import safe_url
 
@@ -13,6 +14,7 @@ class SafeHTML(str):
 _ALLOWED = set("p br div span ul ol li dl dt dd h2 h3 h4 h5 h6 blockquote pre code strong b em i u s sub sup a table caption colgroup col thead tbody tfoot tr th td img hr".split())
 _VOID = {"br", "hr", "col", "img"}
 _BLOCKED = {"script", "style", "iframe", "object", "embed", "svg", "math", "template", "form", "button", "input", "textarea", "select"}
+TABLE_SCROLL_START = '<div class="hp-native-table" role="region" aria-label="Таблица" tabindex="0">'
 
 
 def _link(value):
@@ -25,6 +27,19 @@ def _link(value):
     return None
 
 
+def _video_link(attrs):
+    safe = safe_url(dict(attrs).get("src"), fragment=False)
+    if not safe:
+        return None
+    parts = urlsplit(safe)
+    if parts.scheme != "https":
+        return None
+    if parts.hostname in {"youtube.com", "www.youtube.com", "www.youtube-nocookie.com"}:
+        video = re.fullmatch(r"/embed/([\w-]{11})", parts.path, flags=re.ASCII)
+        return f"https://www.youtube.com/watch?v={video[1]}" if video else None
+    return safe if parts.hostname in {"vk.com", "vkvideo.ru"} and parts.path == "/video_ext.php" else None
+
+
 class ProjectionParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -32,6 +47,8 @@ class ProjectionParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag in _BLOCKED:
+            if tag == "iframe" and not self.blocked and (url := _video_link(attrs)):
+                self.parts.append(f'<a href="{escape(url, quote=True)}">Смотреть видео</a>')
             if tag not in {"embed", "input"}: self.blocked.append(tag)
             return
         if self.blocked or tag not in _ALLOWED:
@@ -54,6 +71,7 @@ class ProjectionParser(HTMLParser):
             elif tag == "ol" and key == "start" and re.fullmatch(r"-?\d{1,6}", value):
                 cleaned.append((key, value))
         attributes = "".join(' ' + key + '="' + escape(value, quote=True) + '"' for key, value in cleaned)
+        if tag == "table": self.parts.append(TABLE_SCROLL_START)
         self.parts.append("<" + tag + attributes + ">")
         if tag not in _VOID: self.open.append(tag)
 
@@ -66,7 +84,7 @@ class ProjectionParser(HTMLParser):
         if tag in self.open:
             while self.open:
                 current = self.open.pop()
-                self.parts.append("</" + current + ">")
+                self._close(current)
                 if current == tag: break
 
     def handle_startendtag(self, tag, attrs):
@@ -76,8 +94,12 @@ class ProjectionParser(HTMLParser):
     def handle_data(self, data):
         if not self.blocked: self.parts.append(escape(data))
 
+    def _close(self, tag):
+        self.parts.append("</" + tag + ">")
+        if tag == "table": self.parts.append("</div>")
+
     def finish(self):
-        while self.open: self.parts.append("</" + self.open.pop() + ">")
+        while self.open: self._close(self.open.pop())
         return SafeHTML("".join(self.parts))
 
 

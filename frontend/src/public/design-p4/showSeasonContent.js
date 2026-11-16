@@ -20,6 +20,21 @@ const SCORE = /^\d+(?:[.,]\d+)?$/;
 const text = node => node?.textContent.trim().replace(/\s+/g, ' ') || '';
 const nameKey = value => value.toLowerCase().replace(/[«»„“"]/g, '').replaceAll('ё', 'е').trim();
 
+function hasMatchTitle(title, html) {
+  return /\s+vs\s+/iu.test(title) && [...markupTemplate(html).content.querySelectorAll('li')]
+    .some(item => /^эфир баттла:/iu.test(text(item)));
+}
+
+export function hasShowSeasonRounds(path, modules) {
+  if (!path.includes('/') || !showSeasonNumber(path)) return false;
+  return modules.some(module => {
+    if (module.type !== 'text_block' || module.data?.collapsed) return false;
+    const title = (module.data?.title || module.title || '').trim();
+    return /^1\/[248]\s+финала$/iu.test(title) ||
+      hasMatchTitle(title, module.data?.content ?? module.data?.content_html);
+  });
+}
+
 function markupTemplate(html = '') {
   const template = document.createElement('template');
   template.innerHTML = html;
@@ -149,17 +164,20 @@ export function buildShowSeason(show, modules) {
     const teams = headings.find(node => /^команды$/iu.test(text(node)));
     const previous = headings.find(node => /^предыдущие сезоны$/iu.test(text(node)));
     if (teams) {
-      section('teams', 'Участники').html += rangeHtml(content, teams);
+      section('teams', 'Участники').html += rangeHtml(content, teams,
+        previous && (teams.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING) ? previous : null);
       if (teams.id && teams.id !== 'teams') section('teams', 'Участники').alias = teams.id;
     }
     if (previous) {
-      previousSeasons = rangeHtml(content, previous, teams);
+      previousSeasons = rangeHtml(content, previous,
+        teams && (previous.compareDocumentPosition(teams) & Node.DOCUMENT_POSITION_FOLLOWING) ? teams : null);
       if (previous.id) section('overview', 'О сезоне').alias = previous.id;
     }
     for (const heading of headings) {
       if (/^(?:первый|второй|третий|четв[её]ртый|пятый) сезон$/iu.test(text(heading)) && !heading.id) heading.remove();
     }
-    section('overview', 'О сезоне').html += rangeHtml(content, null, previous || teams);
+    const firstSection = headings.find(heading => heading === previous || heading === teams);
+    section('overview', 'О сезоне').html += rangeHtml(content, null, firstSection);
   }
 
   modules.forEach((module, index) => {
@@ -175,7 +193,7 @@ export function buildShowSeason(show, modules) {
       overview(template);
       return;
     }
-    if (/\s+vs\s+/i.test(title)) {
+    if (hasMatchTitle(title, html)) {
       current = section('battles', 'Баттлы');
       const items = [...template.content.querySelectorAll('li')].map(text);
       const date = items.find(item => /^эфир баттла:/iu.test(item))?.split(':').slice(1).join(':').trim();
@@ -205,7 +223,13 @@ export function buildShowSeason(show, modules) {
       }
     }
   });
-  if (!sections.get('overview')?.html && show.description) section('overview', 'О сезоне').html = show.description;
+  const description = text(markupTemplate(show.description).content);
+  if (description) {
+    const overviewSection = section('overview', 'О сезоне');
+    if (!text(markupTemplate(overviewSection.html).content).includes(description)) {
+      overviewSection.html = show.description + overviewSection.html;
+    }
+  }
 
   const winner = seasonWinner(show, sections);
   const facts = editorialFacts(show, sections).filter(({ label }) => !winner || label !== 'Победители');
@@ -254,7 +278,7 @@ export function showSeasonMarkup(html, label) {
 }
 
 export function showSeasonNumber(path) {
-  return Number(/(?:^|\/)season(\d+)$/i.exec(path || '')?.[1]) || null;
+  return Number(/(?:^|\/)season[-_]?(\d+)$/i.exec(path || '')?.[1]) || null;
 }
 
 export function showSeasonNeighbors(children, path) {

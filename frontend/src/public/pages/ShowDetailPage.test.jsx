@@ -120,14 +120,29 @@ test('P4 lazily mounts archive disclosures and sorts numbers and the displayed n
   expect(participants.querySelector('tbody a').getAttribute('href')).toBe('/people/a');
 });
 
-test.each(['/shows/example?design=classic', '/shows/example/season1?design=p4'])(
-  'preserves existing template for %s',
-  async path => {
-    await mount(path);
-    expect(host.querySelector('.hp-show-profile-page')).toBeNull();
-    expect(host.querySelector('h1').textContent).toBe('Шоу');
-  },
-);
+test('classic preserves the existing show renderer', async () => {
+  await mount('/shows/example?design=classic');
+  expect(host.querySelector('.hp-show-profile-page')).toBeNull();
+  expect(host.querySelector('h1').textContent).toBe('Шоу');
+});
+
+test('P4 renders source content and navigation for a nested show section', async () => {
+  await mount('/shows/example/rounds?design=p4');
+  const page = host.querySelector('.hp-show-profile-page');
+  expect(page.querySelector('h1').textContent).toBe('Шоу');
+  expect(page.querySelector('#show-content').textContent).toContain('Вступление');
+  expect(page.querySelector('a[href="/shows/example/season1"]')).not.toBeNull();
+});
+
+test('a season overview with “vs” in its title stays visible as editorial content', async () => {
+  publicApi.getShowByPath.mockResolvedValue({ data: {
+    title: 'Comedy Баттл', slug: 'season7',
+    modules: [{ type: 'text_block', data: { title: 'Опыт vs Молодость', content: '<p>Описание всего сезона.</p>' } }],
+  } });
+  await mount('/shows/comedy-battle/season7?design=p4');
+  expect(host.querySelector('.hp-show-season-page')).toBeNull();
+  expect(host.querySelector('#show-content').textContent).toContain('Описание всего сезона.');
+});
 
 test('nested show-team route still uses the team renderer', async () => {
   await mount('/shows/example/teams/example-team?design=p4');

@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from fastapi import APIRouter, FastAPI, HTTPException, Request
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from services.public_html import load_html_page
-from services.html_react_shell import render_react_shell
+from services.html_react_shell import render_native_error, render_react_shell
 from services.public_html_dispatch import metadata_options, resolve_legacy_html, resolve_public_html
 from services.public_html_release import load_html_release, ReleaseError
 from routes.html_pilot import error_response
@@ -31,6 +31,14 @@ def register_public_html(app: FastAPI, settings) -> None:
         release = app.state.public_html_release
         return release is not None and request.headers.get("X-Humorpedia-Release") == release.release_id
 
+    def public_error(status):
+        release = app.state.public_html_release
+        return HTMLResponse(
+            render_native_error(status, release.template_html if release else None),
+            status_code=status,
+            headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex,follow"},
+        )
+
     def response(page, *, redirect=False):
         headers = {"Cache-Control":"no-store", "X-Robots-Tag":page.metadata.robots}
         if redirect:
@@ -39,7 +47,7 @@ def register_public_html(app: FastAPI, settings) -> None:
 
     async def detail(kind, slug, request):
         if not matching(request):
-            return error_response(503)
+            return public_error(503)
         try:
             try:
                 page = await load_html_page(kind, slug, **options)
@@ -49,14 +57,14 @@ def register_public_html(app: FastAPI, settings) -> None:
                 # ASGI request.path is already decoded; resolver takes the original URI.
                 raw = request.scope.get("raw_path", request.url.path.encode()).decode("ascii")
                 legacy = await resolve_legacy_html(raw, settings=settings)
-                return response(legacy.page, redirect=True) if legacy.kind == "redirect" else error_response(
+                return response(legacy.page, redirect=True) if legacy.kind == "redirect" else public_error(
                     503 if legacy.kind == "unavailable" else 404)
             raw_path = request.scope.get("raw_path", request.url.path.encode()).decode("ascii")
             requested = raw_path + ("?" + request.url.query if request.url.query else "")
             return response(replace(page, requested_path=requested), redirect=request.url.path != unquote(page.canonical_path))
         except Exception:
             logger.exception("Public HTML read failed")
-            return error_response(503)
+            return public_error(503)
 
     @router.api_route("/people/{slug}", methods=["GET", "HEAD"])
     @router.api_route("/people/{slug}/", methods=["GET", "HEAD"], include_in_schema=False)
@@ -87,9 +95,9 @@ def register_public_html(app: FastAPI, settings) -> None:
         if result.kind in {"page", "redirect"}:
             result_response = response(result.page, redirect=result.kind == "redirect")
         elif result.kind == "no_match":
-            result_response = error_response(404)
+            result_response = public_error(404)
         else:
-            result_response = error_response(404 if result.kind == "known_unavailable" else 503)
+            result_response = public_error(404 if result.kind == "known_unavailable" else 503)
         if request.method == "HEAD":
             result_response.body = b""
         return result_response
@@ -129,12 +137,12 @@ def register_public_html(app: FastAPI, settings) -> None:
     @router.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def public_route(path: str, request: Request):
         if not matching(request):
-            result = error_response(503)
+            result = public_error(503)
         else:
             raw = request.scope.get("raw_path", request.url.path.encode()).decode("ascii")
             uri = raw + ("?" + request.url.query if request.url.query else "")
             resolved = await resolve_public_html(uri, settings=settings)
-            result = response(resolved.page, redirect=resolved.kind == "redirect") if resolved.kind in {"page", "redirect"} else error_response(503 if resolved.kind == "unavailable" else 404)
+            result = response(resolved.page, redirect=resolved.kind == "redirect") if resolved.kind in {"page", "redirect"} else public_error(503 if resolved.kind == "unavailable" else 404)
         if request.method == "HEAD": result.body = b""
         return result
 
