@@ -283,7 +283,6 @@
 }
 
 @media (max-width: 359px) {
-  .hp-p4 .hp-p4-body:has(.hp-p4-home) { padding-inline: 12px; }
   .hp-p4 .hp-p4-home .hp-p4-home-quick-links { gap: 0 14px; }
   .hp-p4 .hp-p4-home .hp-p4-article-links .hp-p4-home-cover { aspect-ratio: 2; }
   .hp-home-poll-heading { padding-inline-end: 0; }

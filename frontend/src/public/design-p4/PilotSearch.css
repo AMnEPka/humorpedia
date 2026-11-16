@@ -1,5 +1,6 @@
 .hp-p4 main > .hp-p4-search-page {
   max-width: 880px;
+  margin-inline: 0 auto;
 }
 
 .hp-p4 .hp-p4-search-page .hp-p4-result-form {

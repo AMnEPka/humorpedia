@@ -7,10 +7,14 @@ import postcss from 'postcss';
 // A shared stylesheet must never style those classes without the opt-in owner.
 test.each(['DesignPilot.css', 'tokens.css'])('%s scopes every product rule to the public pilot or its owned portal', filename => {
   const stylesheet = postcss.parse(fs.readFileSync(path.join(__dirname, filename), 'utf8'));
+  // Only the two scrollbar rules need to reach above the pilot's own element.
+  const scrollbarSelectors = ['html:has(.hp-p4)', 'html:has(.hp-p4) body[data-scroll-locked]'];
   const leakingSelectors = [];
   stylesheet.walkRules(rule => {
     for (const selector of rule.selectors) {
-      if (!/^\.hp-p4(?:-portal)?(?=[\s[.:#>]|$)/.test(selector.trim())) leakingSelectors.push(selector);
+      const value = selector.trim();
+      if (filename === 'DesignPilot.css' && scrollbarSelectors.includes(value)) continue;
+      if (!/^\.hp-p4(?:-portal)?(?=[\s[.:#>]|$)/.test(value)) leakingSelectors.push(selector);
     }
   });
   expect(leakingSelectors).toEqual([]);
