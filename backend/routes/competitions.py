@@ -1,7 +1,7 @@
 """Турниры, сезоны и перекрёстные ссылки участников. Модель — services/competitions.py."""
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from models.competition import SeasonUpdate
 from models.content import KVNUpdate
@@ -9,13 +9,14 @@ from pydantic import ValidationError
 from services.season_editor import season_editor_data, apply_editor_update
 from services.season_projection import retry_season_projection, public_season
 from services.cache import cache_service
+from services.content_visibility import editor_can_view_archived, visible_query
 from models.season_import import SeasonImportRequest
 from services.season_import import apply_import, preview_import
 from services.competitions import (
     SHOW_KVN, apply_season_update, load_team_lookup, save_season, sync_kvn_pages, unresolved_participants, page_filter,
 )
 from services.show_teams import team_id_or_kvn_slug_query
-from utils.auth import require_admin, require_editor_on_write
+from utils.auth import get_current_user, require_admin, require_editor_on_write
 from utils.database import get_db
 
 router = APIRouter(prefix="/competitions", tags=["competitions"], dependencies=[Depends(require_editor_on_write)])
@@ -200,13 +201,17 @@ async def sync_from_pages():
 # ─── Перекрёстные ссылки ───────────────────────────────────────────────────────
 
 @router.get("/teams/{id_or_slug}/participations")
-async def team_participations(id_or_slug: str, games: bool = Query(False, description="Добавить результаты по играм")):
+async def team_participations(id_or_slug: str, request: Request, games: bool = Query(False, description="Добавить результаты по играм")):
     """
     Участие команды в сезонах всех турниров: итог в сезоне (kind=season),
     при games=true — ещё и результаты по играм.
     """
     db = await get_db()
-    team = await db.teams.find_one(team_id_or_kvn_slug_query(id_or_slug), {"_id": 1, "slug": 1, "name": 1, "title": 1})
+    editor = await editor_can_view_archived(request, get_current_user)
+    team = await db.teams.find_one(
+        visible_query(team_id_or_kvn_slug_query(id_or_slug), editor),
+        {"_id": 1, "slug": 1, "name": 1, "title": 1},
+    )
     if not team:
         raise HTTPException(status_code=404, detail="Команда не найдена")
 

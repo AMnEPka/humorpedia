@@ -6,9 +6,11 @@ API ищет по всем коллекциям и возвращает новы
 
 import re
 from fastapi import APIRouter, Query, Depends
+from models.base import ContentStatus
 from utils.auth import require_editor_on_write
 from services.cache import cache_service
-from services.show_teams import team_url
+from services.link_resolver import direct_query
+from services.show_teams import KVN_ONLY, team_url
 from utils.database import get_db
 
 router = APIRouter(prefix="/redirects", tags=["redirects"], dependencies=[Depends(require_editor_on_write)])
@@ -48,27 +50,37 @@ async def lookup_redirect(path: str = Query(..., description="Old URL path (e.g.
         ("quizzes",  lambda doc: "/quizzes/" + doc.get("slug", "")),
     ]
 
+    not_found = {"found": False}
     for coll_name, path_builder in search_targets:
         doc = await db[coll_name].find_one(
             {"old_urls": clean},
-            {"slug": 1, "full_path": 1, "show_id": 1}
+            {"slug": 1, "full_path": 1, "show_id": 1, "status": 1}
         )
         if doc:
-            new_path = path_builder(doc)
-            result = {"found": True, "new_path": new_path, "collection": coll_name}
+            result = not_found if doc.get("status") == ContentStatus.ARCHIVED else {
+                "found": True, "new_path": path_builder(doc), "collection": coll_name,
+            }
             cache_service.set_redirect(clean, result)
             return result
 
-    # Фоллбэк: попробуем известные паттерны без обращения к БД
+    # Сохраняем подсказки по старым шаблонам URL, учитывая статус известных целей.
     fallback = _try_pattern_redirect(clean)
     if fallback:
         result = {"found": True, "new_path": fallback, "collection": "pattern"}
-        cache_service.set_redirect(clean, result)
-        return result
+        target = direct_query(fallback.strip("/"))
+        if target:
+            kind, field, value = target
+            query = {field: value}
+            if kind == "teams" and field == "slug":
+                query.update(KVN_ONLY)
+            document = await db[kind].find_one(query, {"status": 1})
+            if document and document.get("status") == ContentStatus.ARCHIVED:
+                result = not_found
+    else:
+        result = not_found
 
-    not_found = {"found": False}
-    cache_service.set_redirect(clean, not_found)
-    return not_found
+    cache_service.set_redirect(clean, result)
+    return result
 
 
 def _try_pattern_redirect(path: str) -> str | None:

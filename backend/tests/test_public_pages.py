@@ -75,6 +75,55 @@ def test_homepage_manual_settings_are_ordered_and_hide_unpublished_items():
     assert any('/about' in (block.body_html or '') for block in page.blocks)
 
 
+def test_public_redirect_lookup_hides_archived_destinations(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routes import redirects
+    from services.cache import CacheService
+
+    database = Database(
+        teams=Collection([
+            {"_id": "team", "slug": "hidden", "status": "archived"},
+            {"_id": "team-visible", "slug": "visible", "status": "draft"},
+        ]),
+        shows=Collection([{"_id": "show", "slug": "hidden", "full_path": "show/hidden", "status": "archived",
+                           "old_urls": ["/show/hidden.html"]}]),
+    )
+    monkeypatch.setattr(redirects, "get_db", AsyncMock(return_value=database))
+    monkeypatch.setattr(redirects, "cache_service", CacheService())
+    app = FastAPI()
+    app.include_router(redirects.router)
+    with TestClient(app) as client:
+        for path in ("/show/hidden.html", "/kvn/team/hidden.html"):
+            response = client.get("/redirects/lookup", params={"path": path})
+            assert response.status_code == 200 and response.json() == {"found": False}
+        response = client.get("/redirects/lookup", params={"path": "/kvn/team/visible.html"})
+        assert response.json() == {"found": True, "new_path": "/kvn/teams/visible", "collection": "pattern"}
+
+
+def test_public_team_history_hides_archived_team(monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from routes import competitions
+
+    database = Database(teams=Collection([
+        {"_id": "team-archived", "slug": "hidden", "name": "Hidden", "status": "archived"},
+        {"_id": "team-draft", "slug": "visible", "name": "Visible", "status": "draft"},
+    ]))
+    monkeypatch.setattr(competitions, "get_db", AsyncMock(return_value=database))
+    monkeypatch.setattr(competitions, "get_current_user", AsyncMock(
+        side_effect=lambda request: {"role": "editor"} if request.headers.get("authorization") else None,
+    ))
+    app = FastAPI()
+    app.include_router(competitions.router)
+    with TestClient(app) as client:
+        assert client.get("/competitions/teams/hidden/participations").status_code == 404
+        response = client.get("/competitions/teams/visible/participations")
+        assert response.status_code == 200 and response.json()["team"]["id"] == "team-draft"
+        response = client.get("/competitions/teams/hidden/participations", headers={"Authorization": "Bearer editor"})
+        assert response.status_code == 200 and response.json()["team"]["id"] == "team-archived"
+
+
 @pytest.fixture(autouse=True)
 def anonymous_enrichment(monkeypatch):
     from services import public_html
