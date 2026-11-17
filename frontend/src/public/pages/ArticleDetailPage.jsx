@@ -1,7 +1,7 @@
 import { isHtmlPilotEnabled, useHtmlPilotReady, beginPage, isHtmlPilotResultCurrent } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
-import { Loader2, Clock, MessageCircle, Share2, User } from 'lucide-react';
+import { Loader2, Clock, Share2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -129,10 +129,6 @@ export default function ArticleDetailPage() {
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4" />
             <span>{formattedDate}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <MessageCircle className="h-4 w-4" />
-            <span>{article.comments_count || 0} комментариев</span>
           </div>
         </div>
 

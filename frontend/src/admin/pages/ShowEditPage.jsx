@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,11 +15,13 @@ import TagSelector from '../components/TagSelector';
 import PersonSelector from '../components/PersonSelector';
 import MediaSelector from '../components/MediaSelector';
 import FactsEditor from '../components/FactsEditor';
+import ContentRelationSelector from '../components/ContentRelationSelector';
 
 const emptyShow = {
   title: '', slug: '', name: '', status: 'draft',
   aliases: [],
   poster: null, description: '',
+  parent_id: null,
   facts: {},  // Произвольные факты key-value
   facts_order: [],  // Порядок фактов
   social_links: {},  // Социальные ссылки
@@ -31,6 +33,8 @@ const emptyShow = {
 export default function ShowEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialParent = searchParams.get('parent');
   const isNew = id === 'new';
 
   const [show, setShow] = useState(emptyShow);
@@ -93,10 +97,22 @@ export default function ShowEditPage() {
       // Для новой страницы устанавливаем случайный паттерн
       setShow({
         ...emptyShow,
+        parent_id: initialParent,
         poster: getRandomPattern()
       });
     }
-  }, [id, isNew]);
+  }, [id, isNew, initialParent]);
+
+  const addSeasonModules = () => {
+    const titles = ['Участники', '1/4 финала', 'Финал'];
+    setShow(current => {
+      const additional = titles.filter(title => !current.modules.some(module => (module.data?.title || module.title) === title));
+      return { ...current, modules: [...current.modules, ...additional.map((title, index) => ({
+        id: crypto.randomUUID(), type: 'text_block', visible: true, order: current.modules.length + index,
+        data: { title, content: '' },
+      }))] };
+    });
+  };
 
   const generateSlug = (t) => t.toLowerCase().replace(/[а-яё]/g, c => ({ 'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya' }[c] || '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -215,24 +231,30 @@ export default function ShowEditPage() {
               <CardHeader><CardTitle>Основная информация</CardTitle></CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Название шоу</Label>
-                  <Input value={show.name} onChange={(e) => setShow(p => ({ ...p, name: e.target.value, title: p.title || e.target.value, slug: p.slug || generateSlug(e.target.value) }))} placeholder="Comedy Club" />
+                  <Label htmlFor="show-name">Название шоу</Label>
+                  <Input id="show-name" value={show.name} onChange={(e) => setShow(p => ({ ...p, name: e.target.value, title: p.title || e.target.value, slug: p.slug || generateSlug(e.target.value) }))} placeholder="Comedy Club" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Заголовок страницы</Label>
-                  <Input value={show.title} onChange={(e) => setShow(p => ({ ...p, title: e.target.value }))} />
+                  <Label htmlFor="show-title">Заголовок страницы</Label>
+                  <Input id="show-title" value={show.title} onChange={(e) => setShow(p => ({ ...p, title: e.target.value }))} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="show-aliases">Алиасы для поиска</Label>
                   <Textarea id="show-aliases" value={aliasesText} onChange={(e) => setAliasesText(e.target.value)} rows={3} placeholder="Каждый вариант названия с новой строки" />
                 </div>
                 <div className="space-y-2">
-                  <Label>URL (slug)</Label>
-                  <Input value={show.slug} onChange={(e) => setShow(p => ({ ...p, slug: e.target.value }))} />
+                  <Label htmlFor="show-slug">URL (slug)</Label>
+                  <Input id="show-slug" value={show.slug} onChange={(e) => setShow(p => ({ ...p, slug: e.target.value }))} />
                   {show.full_path && (
                     <p className="text-xs text-muted-foreground">Адрес: /shows/{show.full_path}</p>
                   )}
                 </div>
+                {isNew && <fieldset className="space-y-2">
+                  <legend className="text-sm font-medium">Родительское шоу</legend>
+                  <ContentRelationSelector type="show" single value={show.parent_id ? [show.parent_id] : []}
+                    onChange={([parent_id]) => setShow(p => ({ ...p, parent_id: parent_id || null }))} />
+                  <p className="text-sm text-muted-foreground">Для сезона выберите его шоу и укажите адрес вида season2.</p>
+                </fieldset>}
                 {show.parent_id && (
                   <div className="space-y-2">
                     <Label>Порядок среди разделов родительского шоу</Label>
@@ -336,7 +358,11 @@ export default function ShowEditPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="modules">
+        <TabsContent value="modules" className="space-y-3">
+          {show.parent_id && <div className="space-y-2">
+            <Button type="button" variant="outline" onClick={addSeasonModules}>Добавить структуру сезона</Button>
+            <p className="text-sm text-muted-foreground">Заполните этапы текстом и таблицами. В финальной таблице назовите столбцы «Команда» и «Итого», чтобы сайт показал лидера сезона.</p>
+          </div>}
           <ModuleEditor modules={show.modules} onChange={(m) => setShow(p => ({ ...p, modules: m }))} contentType="show" />
         </TabsContent>
 

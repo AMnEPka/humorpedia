@@ -11,6 +11,8 @@ from services.page_metadata import build_page_metadata, validate_origin
 from services.public_html import HtmlPage, TextBlock, load_html_page
 from services.show_teams import KVN_ONLY
 from services.html_projection import project_html
+from services.homepage import public_homepage
+from services.polls import home_poll
 from services.public_reads import read_directory, invoke_public_read
 from services.public_static_pages import STATIC_CONTENT_PATHS, read_static_pages
 
@@ -146,14 +148,42 @@ async def static_page(db, path, query, *, options):
         blocks = [TextBlock("", description)]
     links = []
     if path == "/":
-        links.extend((label, route) for route, (_, label) in DIRECTORIES.items() if route != "/kvn/teams")
-        for kind, label, parameters in [("news", "Новости", {"limit":10}), ("articles", "Популярные статьи", {"limit":5, "sort":"-rating"})]:
-            data = await invoke_public_read(db, kind, skip=0, **parameters)
-            blocks.append(TextBlock(label, ""))
-            for document in data.get("items") or []:
+        homepage = await public_homepage(db)
+        heading = homepage["title"]
+        quick_links = homepage["links"]
+        if quick_links:
+            markup = '<ul>' + ''.join(f'<li><a href="{escape(link["path"], quote=True)}">{escape(link["label"])}</a></li>' for link in quick_links) + '</ul>'
+            blocks.append(TextBlock("", "", body_html=project_html(markup)))
+        for kind, limit in (("news", 10), ("articles", 4)):
+            feed = homepage[kind]
+            if not feed["enabled"]:
+                continue
+            documents = feed.get("items", []) if feed["mode"] == "manual" else (
+                await invoke_public_read(db, kind, skip=0, limit=limit, status="published", sort="-published_at")
+            ).get("items", [])
+            blocks.append(TextBlock(feed["title"], "", body_html=project_html(
+                f'<p><a href="/{kind}">{escape(feed["more_label"])}</a></p>')))
+            for document in documents:
                 link = public_link(kind, document)
                 if link: links.append(link)
                 blocks.append(TextBlock(plain_text(document.get("title")), plain_text(document.get("excerpt") or "")))
+        if homepage["random_enabled"]:
+            cards = []
+            kinds = {"team": "teams", "person": "people", "show": "shows", "quiz": "quizzes"}
+            for card in homepage["cards"]:
+                if not card["enabled"]:
+                    continue
+                if card["kind"] == "poll":
+                    poll = await home_poll(db, None)
+                    if poll:
+                        cards.append(TextBlock(card.get("label") or "Опрос", plain_text(poll["question"])))
+                elif card.get("item") and (link := public_link(kinds[card["kind"]], card["item"])):
+                    label, target = link
+                    cards.append(TextBlock(card.get("label") or label, "", body_html=project_html(
+                        f'<p><a href="{escape(target, quote=True)}">{escape(label)}</a></p>')))
+            if cards:
+                blocks.append(TextBlock(homepage["random_title"], ""))
+                blocks.extend(cards)
     elif path == "/kvn/vl-kvn/vl-jury":
         data = await invoke_public_read(db, "jury", league_slug="vl-kvn", min_year=None, max_year=None)
         rows = []

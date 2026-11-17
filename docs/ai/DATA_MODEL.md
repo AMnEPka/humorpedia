@@ -29,7 +29,7 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `media` | — | media | `url`, `uploaded_at`, `status` (soft delete) |
 | `templates` | `PageTemplate` | templates | `name` уникально, `content_type`, `modules[]`, `is_default` |
 | `cache_meta` | — | server.py middleware | `{_id: "version", v: int}` — поколение in-memory кэша для синхронизации воркеров |
-| `site_settings` | `RelatedNewsSettings` | related_news | глобальные настройки; документ `_id="related_news"` |
+| `site_settings` | `RelatedNewsSettings`, `HomepageSettings` | related_news, homepage | настройки связанных новостей и главной. `_id="homepage"` хранит заголовки, ссылки и режим выбора опубликованных материалов |
 | `tournaments` | `competition.py` | competitions | турнир/лига/проект: `show`, `slug`, `participant_type` (team/person), ссылка на страницу — см. COMPETITIONS.md |
 | `seasons` | `SeasonUpdate` | competitions | сезон: список участников, победители, этапы → игры → результаты (ссылки на `teams._id`) — источник истины вместо `kvn.season_data` |
 | `participations` | — | competitions | производная: участие в сезоне (`kind=season`), в игре (`kind=game`), роли жюри/ведущего/редактора (`kind=role`) |

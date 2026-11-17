@@ -69,7 +69,7 @@ export default function TeamEditPage() {
 
   // Шоу для привязки команды (корневые)
   useEffect(() => {
-    contentApi.listShows({ limit: 100 })
+    contentApi.listShowsHierarchy()
       .then(res => setShows(res.data?.items || []))
       .catch(() => setShows([]));
   }, []);

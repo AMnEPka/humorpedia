@@ -21,7 +21,7 @@ FastAPI (backend/server.py) :8001
 Единственный действующий стенд: локальный Compose с MongoDB 8.0.32 (база humorpedia). Cloud Compose — неиспользуемый шаблон с MongoDB 8.0.32. Один native PyMongo AsyncMongoClient из utils/database.py на worker/event loop; прежний pool50/min10, async close. Смена драйвера не мигрирует коллекции.
 ```
 
-Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGINS`; для точного списка origins разрешены credentials, при `*` — нет) → `SlowAPIMiddleware` (default 1000/мин на IP; `/auth/login` 20/мин, `/auth/register` 10/час, рейтинг 10/мин) → `CacheSyncMiddleware` (сверка поколения кэша перед GET, сброс кэша во всех воркерах после успешной записи; ratings — cache-neutral) → `CacheControlMiddleware` (обычные GET 200 → `public, max-age=60, stale-while-revalidate=300`; персонализированный рейтинг принудительно `private, no-store`).
+Middleware обрабатывает CORS, лимиты запросов и кэш. `SlowAPIMiddleware` применяет общий лимит 1000/мин на IP, служебный `/auth/login` 20/мин и оценку 10/мин. `CacheSyncMiddleware` сверяет поколение кэша перед чтением и сбрасывает кэш после записи контента. `CacheControlMiddleware` устанавливает кэширование публичных GET. Персонализированные рейтинги и опросы используют `private, no-store`.
 Обработчики ошибок: `RequestValidationError` → 422 с `detail` без входных данных (тело не логируется); любое `Exception` → 500 (в `ENVIRONMENT=production` без деталей) с CORS-заголовком.
 
 ### Жизненный цикл бэкенда (lifespan)
@@ -69,7 +69,7 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │   │   ├── user.py               User, UserRole, AuthProvider, OAuthData, TokenResponse…
 │   │   └── media_browser.py      модели ответа /media/browse
 │   ├── routes/
-│   │   ├── auth.py               email login/register (лимиты), refresh (grace 30 дней), VK и Yandex OAuth; JWT-хелперы — в utils/auth.py
+│   │   ├── auth.py               служебный email login и refresh; JWT-хелперы — в utils/auth.py
 │   │   ├── users.py              управление пользователями (admin)
 │   │   ├── content_people.py     люди + /people/search
 │   │   ├── content_teams.py      команды (1682 строки): bulk-check/create, restore-logos, refresh (self-healing), переименование slug во всех сезонах
@@ -81,7 +81,7 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │   │   ├── sections.py           иерархические разделы (full_path, дерево, каскадное удаление)
 │   │   ├── cities.py             города; люди — редакционная подборка, команды — точное связывание по городу
 │   │   ├── tags.py               теги, популярные, пересчёт usage_count
-│   │   ├── comments.py           комментарии, лайки, модерация
+│   │   ├── comments.py           архивный код API комментариев, роутер снят с маршрутизации в П6
 │   │   ├── correction_suggestions.py  анонимная отправка предложений и очередь admin/editor
 │   │   ├── ratings.py            анонимные оценки 1–10 для article/person/team/show
 │   │   ├── media.py              загрузка файлов, браузер volume-папок, rename/delete в источнике
@@ -209,7 +209,7 @@ Canonical CAS фиксирует журнал; season_projection обновля�
 При ошибке тело сезона уже сохранено, UI предлагает безопасный retry проекций.
 Детали протокола — [COMPETITIONS.md](COMPETITIONS.md#запись-и-восстановление-r8-21102026).
 
-**Авторизация админки**: `POST /api/auth/login` (только роли admin/editor/moderator пускаются в админку; `ProtectedRoute` проверяет `isStaff`) → `access_token` в `localStorage.admin_token`, пользователь в `admin_user` → axios-интерсептор добавляет `Bearer`; на 401 один раз пробует `POST /api/auth/refresh` (принимает токены, просроченные до 30 дней) → `useAuth` ещё и тихо обновляет токен каждые 6 ч. Токен удаляется только при подтверждённом 401/403, не при сетевых ошибках.
+`POST /api/auth/login` выдаёт токен только активным `admin/editor/moderator`. Сервер проверяет роль исходного JWT и текущий статус пользователя на защищённых маршрутах и при обновлении. `ProtectedRoute` применяет те же границы в интерфейсе. Админский Axios добавляет `Bearer` из `localStorage.admin_token` и один раз пробует refresh при 401. `useAuth` также обновляет токен каждые 6 часов.
 
 ## 6. История проекта (важно для понимания кода)
 

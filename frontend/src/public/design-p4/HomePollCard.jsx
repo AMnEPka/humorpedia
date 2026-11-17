@@ -6,13 +6,13 @@ const percentFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const cancelLabel = 'Отменить голос';
 
 export function isActiveHomePoll(poll) {
-  return Boolean(poll && poll.status === 'published' && !poll.archive_mode &&
+  return Boolean(poll && poll.status === 'published' && !poll.archive_mode && !poll.voting_closed &&
     typeof poll.id === 'string' && poll.id && typeof poll.question === 'string' && poll.question.trim() &&
     Array.isArray(poll.options) && poll.options.length >= 2 && poll.options.length <= 5 &&
     poll.options.every(option => typeof option?.id === 'string' && option.id && typeof option.text === 'string'));
 }
 
-export default function HomePollCard({ poll, onChange }) {
+export default function HomePollCard({ poll, onChange, label = 'Опрос' }) {
   const titleId = useId();
   const choices = useRef(null);
   const undo = useRef(null);
@@ -84,7 +84,7 @@ export default function HomePollCard({ poll, onChange }) {
   return <article className="hp-p4-home-card hp-home-poll" data-poll-id={poll.id} aria-labelledby={titleId} aria-busy={Boolean(pending)}>
     <div>
       <div className="hp-home-poll-heading">
-        <small>Опрос</small>
+        <small>{label}</small>
         <h3 id={titleId}>{poll.question}</h3>
         {personal && <button className="hp-home-poll-undo" ref={undo} type="button" aria-label={cancelLabel} title={cancelLabel}
           aria-disabled={Boolean(pending)} onClick={event => changeVote(null, event.currentTarget)}>

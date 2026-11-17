@@ -13,7 +13,7 @@ const LABELS = {
   show: { plural: 'шоу', search: 'Поиск шоу...' },
 };
 
-export default function ContentRelationSelector({ type, value = [], onChange }) {
+export default function ContentRelationSelector({ type, value = [], onChange, single = false }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -84,7 +84,7 @@ export default function ContentRelationSelector({ type, value = [], onChange }) 
                 {available.map(item => <CommandItem
                   key={item.id}
                   onSelect={() => {
-                    onChange([...value, item.id]);
+                    onChange(single ? [item.id] : [...value, item.id]);
                     setQuery('');
                     setOpen(false);
                   }}

@@ -41,7 +41,7 @@ class Cursor:
 
 class Collection:
     def __init__(self, documents=()): self.documents = list(documents)
-    async def find_one(self, query, *args):
+    async def find_one(self, query, *args, **kwargs):
         return next((deepcopy(doc) for doc in self.documents if matches(doc, query)), None)
     def find(self, query, *args): return Cursor([doc for doc in self.documents if matches(doc, query)])
     async def count_documents(self, query): return sum(matches(doc, query) for doc in self.documents)
@@ -52,6 +52,27 @@ class Collection:
 class Database(dict):
     def __getitem__(self, key): return super().get(key, Collection())
     def __getattr__(self, key): return self[key]
+
+
+def test_homepage_manual_settings_are_ordered_and_hide_unpublished_items():
+    from services.homepage import public_homepage
+    from services.public_pages import load_public_path
+    db = Database(
+        site_settings=Collection([{"_id": "homepage", "title": "Редакторская главная",
+            "links": [{"label": "О проекте", "path": "/about"}], "random_enabled": False,
+            "articles": {"title": "Выбор редакции", "more_label": "Каталог статей", "mode": "manual", "ids": ["b", "draft", "a"]},
+            "news": {"title": "Новости", "more_label": "Все новости", "enabled": False}}]),
+        articles=Collection([{"_id": "a", "slug": "one", "title": "Первая", "status": "published"},
+                             {"_id": "b", "slug": "two", "title": "Вторая", "status": "published"},
+                             {"_id": "draft", "slug": "draft", "title": "Скрыта", "status": "draft"}]),
+    )
+    payload = asyncio.run(public_homepage(db))
+    assert "ids" not in payload["articles"]
+    assert [item["_id"] for item in payload["articles"]["items"]] == ["b", "a"]
+    page = asyncio.run(load_public_path(db, "/", options=OPTIONS))
+    assert page.heading == "Редакторская главная"
+    assert [block.heading for block in page.blocks if block.heading] == ["Выбор редакции", "Вторая", "Первая"]
+    assert any('/about' in (block.body_html or '') for block in page.blocks)
 
 
 @pytest.fixture(autouse=True)

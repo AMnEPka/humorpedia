@@ -113,9 +113,13 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
   // These two articles have an approved editorial layout and a curated cross-link.
   const featured = material.slug === EDITORIAL_SLUGS[kind];
   const content = useMemo(() => {
-    if (!featured) return buildEditorialModules(material, modules, isArticle);
-    return isArticle ? buildEditorialArticle(material, modules) : buildEditorialNews(material, modules);
+    if (isArticle) return featured ? buildEditorialArticle(material, modules) : buildEditorialModules(material, modules, true);
+    const news = buildEditorialNews(material, modules);
+    return featured || news.results.length ? news : buildEditorialModules(material, modules, false);
   }, [featured, isArticle, material, modules]);
+  const author = material.author_name && /^https:\/\/[\w.-]+(?::\d+)?(?:[/?#]|$)/iu.test(material.author_url || '')
+    ? { name: material.author_name, href: material.author_url, label: 'Страница автора' } : content.author;
+  const hasResults = !isArticle && (featured || content.results?.length > 0);
   const hasToc = Boolean(content?.sections?.length);
   const sectionName = isArticle ? 'Статьи' : 'Новости';
   const sectionPath = isArticle ? '/articles' : '/news';
@@ -136,7 +140,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
         <TeamTitle title={material.title} id="material-title" />
         <div className="hp-editorial-meta">
           <PublicationDate value={material.published_at || material.created_at} />
-          {content?.author ? <a ref={authorLink} href="#material-author">{content.author.name}</a>
+          {author ? <a ref={authorLink} href="#material-author">{author.name}</a>
             : (material.author_name || material.author) && <span>{material.author_name || material.author}</span>}
         </div>
         {content?.lead ? <p className="hp-editorial-lead" dangerouslySetInnerHTML={{ __html: content.lead }} />
@@ -151,7 +155,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
         linkedAnchor={authorLink} manageFragmentScroll />}
       <div className="hp-editorial-reading">
         <div className="hp-editorial-prose" id="material-content">
-          {!featured ? <EditorialModules blocks={content.blocks} isArticle={isArticle} /> : isArticle ? <>
+          {!featured && !hasResults ? <EditorialModules blocks={content.blocks} isArticle={isArticle} /> : isArticle ? <>
             <EditorialBlocks blocks={content.intro} />
             {content.sections.map(section => <section id={section.id} key={section.id} data-team-section aria-labelledby={`${section.id}-title`}>
               {section.alias && section.alias !== section.id && <span id={section.alias} className="hp-team-anchor" />}
@@ -164,9 +168,9 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
           </>}
         </div>
         <footer className="hp-editorial-end">
-          {content?.author && <div id="material-author" className="hp-editorial-author">
-            <div><span>Автор</span><strong>{content.author.name}</strong></div>
-            <a href={content.author.href} target="_blank" rel="noopener noreferrer">Канал автора в Telegram</a>
+          {author && <div id="material-author" className="hp-editorial-author">
+            <div><span>Автор</span><strong>{author.name}</strong></div>
+            <a href={author.href} target="_blank" rel="noopener noreferrer">{author.label || 'Канал автора в Telegram'}</a>
           </div>}
           {content?.credit && <p className="hp-editorial-credit" dangerouslySetInnerHTML={{ __html: content.credit }} />}
           {content?.note && <p className="hp-editorial-note" dangerouslySetInnerHTML={{ __html: content.note }} />}

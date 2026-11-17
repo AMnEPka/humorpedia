@@ -2,7 +2,7 @@
 import copy
 from fastapi import APIRouter, HTTPException, Query, Request, Depends
 from utils.auth import EDITOR_ROLES, get_current_user, require_editor_on_write
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from typing import Optional, List, Dict, Literal
 from datetime import datetime, timezone
 import re
@@ -40,6 +40,7 @@ from services.show_teams import (
 from utils.auth import require_admin
 
 logger = logging.getLogger(__name__)
+ROSTER_REFRESH_PENDING = "_roster_refresh_pending"
 
 router = APIRouter(prefix="/content", tags=["teams"], dependencies=[Depends(require_editor_on_write)])
 
@@ -625,6 +626,7 @@ async def _find_team(db, id_or_slug: str) -> dict:
     team = await db.teams.find_one(team_id_or_kvn_slug_query(id_or_slug))
     if not team:
         raise HTTPException(status_code=404, detail="Team not found")
+    team.pop(ROSTER_REFRESH_PENDING, None)
     return team
 
 
@@ -946,6 +948,23 @@ async def detach_team_from_seasons(team_id: str, db) -> int:
             detached_seasons += 1
     return detached_seasons
 
+def _team_modules_changed(stored, submitted: list[PageModule] | None) -> bool:
+    if submitted is None:
+        return False
+    if len(stored) != len(submitted):
+        return True
+    for old, new in zip(stored, submitted):
+        try:
+            previous = PageModule.model_validate(old)
+        except ValidationError:
+            return True
+        # A generated ID is not an edit to an existing module.
+        exclude = {"id"} if "id" not in new.model_fields_set else None
+        if previous.model_dump(exclude=exclude) != new.model_dump(exclude=exclude):
+            return True
+    return False
+
+
 @router.put("/teams/{id}", response_model=dict)
 async def update_team(id: str, data: TeamUpdate):
     """Update team"""
@@ -958,6 +977,7 @@ async def update_team(id: str, data: TeamUpdate):
     
     old_slug = current_team.get("slug")
     was_kvn = not current_team.get("show_id")
+    modules_changed = _team_modules_changed(current_team.get("modules") or [], data.modules)
 
     # Привязка к шоу и адрес: slug уникален в пределах шоу (у КВН — среди команд КВН)
     new_show_id = (data.show_id or None) if data.show_id is not None else current_team.get("show_id")
@@ -975,10 +995,13 @@ async def update_team(id: str, data: TeamUpdate):
     if data.related_team_ids is not None:
         changes["related_team_ids"] = await sync_related_teams(
             db, id, data.related_team_ids, current_team.get("related_team_ids") or [])
+    if not modules_changed:
+        changes["modules"] = None
     data = data.model_copy(update=changes)
 
     # Выполняем обновление
-    result = await update_content("teams", id, data, "Team not found")
+    extra_updates = {"extra_updates": {ROSTER_REFRESH_PENDING: str(uuid.uuid4())}} if modules_changed else {}
+    result = await update_content("teams", id, data, "Team not found", **extra_updates)
 
     # Получаем обновленную команду, чтобы узнать финальные значения
     updated_team = await db.teams.find_one({"_id": id})
@@ -987,9 +1010,14 @@ async def update_team(id: str, data: TeamUpdate):
     
     new_slug = updated_team.get("slug")
     
-    # Составы: текстовый блок «Состав команды» мог измениться — переразобрать
-    if data.modules is not None:
+    # Если импорт не завершился, повтор сохранения восстанавливает проекцию.
+    roster_refresh = updated_team.get(ROSTER_REFRESH_PENDING)
+    if roster_refresh:
         await import_team_rosters(db, updated_team)
+        await db.teams.update_one(
+            {"_id": id, ROSTER_REFRESH_PENDING: roster_refresh},
+            {"$unset": {ROSTER_REFRESH_PENDING: ""}},
+        )
 
     # The canonical writer is safe to repeat when a prior season CAS failed
     # after the team itself had already moved to its requested slug.
@@ -997,14 +1025,14 @@ async def update_team(id: str, data: TeamUpdate):
         team_id = updated_team.get("_id") or updated_team.get("id")
         await update_team_slug_in_seasons(old_slug, new_slug, team_id, db)
 
-    # ─── Self-healing при сохранении ─────────────────────────────────
-    # Пересчитываем scaffold и «Список игр» только при сохранении из админки
-    try:
-        refreshed_team = await db.teams.find_one({"_id": id})
-        if refreshed_team:
-            await _run_team_self_healing(refreshed_team, db)
-    except Exception as e:
-        logger.warning(f"Self-healing after update failed for {id}: {e}")
+    placement_changed = was_kvn != (not updated_team.get("show_id"))
+    if roster_refresh or placement_changed:
+        try:
+            refreshed_team = await db.teams.find_one({"_id": id})
+            if refreshed_team:
+                await _run_team_self_healing(refreshed_team, db)
+        except Exception as e:
+            logger.warning(f"Self-healing after update failed for {id}: {e}")
 
     # ─── Инвалидация кэша ─────────────────────────────────────────────
     cache_service.invalidate_team()

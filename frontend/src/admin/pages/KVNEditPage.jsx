@@ -335,35 +335,18 @@ export default function KVNEditPage() {
     setSuccess('');
 
     try {
-      // Ищем предыдущий сезон: ищем по season_data.year и season_data.league_slug
       let prevSeason = null;
-      
-      // Сначала попробуем найти через parent_id (если сезоны - дочерние страницы лиги)
-      if (kvn.parent_id) {
-        // Получаем все сезоны с include_children=true, чтобы получить дочерние страницы
-        const allSeasons = await contentApi.listKvn({ include_children: true, limit: 1000 });
-        if (allSeasons.data?.items) {
-          // Фильтруем сезоны с тем же parent_id
-          const seasonsWithSameParent = allSeasons.data.items.filter(s => s.parent_id === kvn.parent_id);
-          prevSeason = seasonsWithSameParent.find(s => {
-            const sYear = s.season_data?.year;
-            const sLeagueSlug = s.season_data?.league_slug;
-            return sYear === prevYear && sLeagueSlug === leagueSlug;
-          });
-        }
+      let fallback = null;
+      const limit = 100;
+      for (let skip = 0; ; skip += limit) {
+        const { data } = await contentApi.listKvn({ include_children: true, limit, skip });
+        const items = data.items || [];
+        const matches = items.filter(item => Number(item.season_data?.year) === prevYear && item.season_data?.league_slug === leagueSlug);
+        prevSeason = matches.find(item => item.parent_id === kvn.parent_id);
+        fallback ||= matches[0];
+        if (prevSeason || items.length < limit || skip + items.length >= data.total) break;
       }
-
-      // Если не нашли через parent_id, ищем по league_slug и year напрямую во всех сезонах
-      if (!prevSeason) {
-        const allSeasons = await contentApi.listKvn({ include_children: true, limit: 1000 });
-        if (allSeasons.data?.items) {
-          prevSeason = allSeasons.data.items.find(s => {
-            const sYear = s.season_data?.year;
-            const sLeagueSlug = s.season_data?.league_slug;
-            return sYear === prevYear && sLeagueSlug === leagueSlug;
-          });
-        }
-      }
+      prevSeason ||= fallback;
 
       if (!prevSeason) {
         setError(`Предыдущий сезон (${leagueSlug}, ${prevYear}) не найден`);

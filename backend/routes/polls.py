@@ -34,6 +34,8 @@ async def create_poll(data: PollCreate):
     _validate_home_settings(data.model_dump())
     db = await get_db()
     poll = Poll(**data.model_dump()).model_dump(by_alias=True)
+    if poll.get("old_id") is None:
+        poll.pop("old_id", None)
     poll["created_at"] = poll["created_at"].isoformat()
     poll["updated_at"] = poll["updated_at"].isoformat()
     await db.polls.insert_one(poll)
@@ -141,6 +143,8 @@ def _validate_home_settings(poll: dict) -> None:
         return
     if poll.get("archive_mode") or not supports_home_poll(poll):
         raise HTTPException(status_code=422, detail="На главной можно разместить опрос с 2–5 вариантами без архивного статуса")
+    if poll.get("voting_closed"):
+        raise HTTPException(status_code=422, detail="На главной можно разместить только открытый опрос")
     if poll.get("show_results_before_vote"):
         raise HTTPException(status_code=422, detail="В опросе на главной результаты доступны после голосования")
 

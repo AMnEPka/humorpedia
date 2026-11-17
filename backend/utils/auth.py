@@ -104,19 +104,24 @@ def extract_bearer_token(request: Request) -> Optional[str]:
 
 # ─── Зависимости ───────────────────────────────────────────────────────────────
 
+def is_active_staff(user: dict | None) -> bool:
+    return bool(
+        user and user.get("role") in STAFF_ROLES
+        and not user.get("banned") and user.get("active") is not False
+    )
+
+
 async def get_current_user(request: Request) -> Optional[dict]:
-    """Текущий пользователь по Bearer-токену или None. Заблокированные считаются неавторизованными."""
+    """Выбрать действующую учётную запись редакции по служебному Bearer-токену."""
     token = extract_bearer_token(request)
     if not token:
         return None
     payload = verify_token(token)
-    if not payload or not payload.get("sub"):
+    if not payload or not payload.get("sub") or payload.get("role") not in STAFF_ROLES:
         return None
     db = await get_db()
     user = await db.users.find_one({"_id": payload["sub"]})
-    if not user or user.get("banned") or user.get("active") is False:
-        return None
-    return user
+    return user if is_active_staff(user) else None
 
 
 async def require_user(request: Request) -> dict:

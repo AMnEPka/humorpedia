@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pymongo.errors import DuplicateKeyError
 
 from models.module_contract import MODULE_CONTRACT
 from models.modules import ModuleType
@@ -199,7 +200,8 @@ def test_article_api_rejects_unsupported_sort_fields(article_client, sort):
 
 @pytest.mark.parametrize("content_type,collection_name", [("team", "teams"), ("show", "shows"), ("city", "cities")])
 @pytest.mark.parametrize("exclude_slug", [None, "current"])
-def test_random_page_api_retains_navigation_fields(monkeypatch, tmp_path, content_type, collection_name, exclude_slug):
+@pytest.mark.parametrize("published_only", [False, True])
+def test_random_page_api_retains_navigation_fields(monkeypatch, tmp_path, content_type, collection_name, exclude_slug, published_only):
     # Register the actual endpoint without the production app lifespan or its database startup.
     monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
     import server
@@ -236,11 +238,14 @@ def test_random_page_api_retains_navigation_fields(monkeypatch, tmp_path, conten
     monkeypatch.setattr(server, "get_db", fake_db)
     application = FastAPI()
     application.add_api_route("/api/random/{content_type}", server.get_random_content, methods=["GET"])
+    params = {"exclude_slug": exclude_slug} if exclude_slug else {}
+    if published_only:
+        params["published_only"] = "true"
     with TestClient(application) as client:
-        response = client.get(f"/api/random/{content_type}", params={"exclude_slug": exclude_slug} if exclude_slug else {})
+        response = client.get(f"/api/random/{content_type}", params=params)
     assert response.status_code == 200, response.text
     assert set(pipelines) == {collection_name}
-    match = {"status": {"$ne": "archived"}}
+    match = {"status": "published" if published_only else {"$ne": "archived"}}
     if exclude_slug:
         match['slug'] = {'$ne': exclude_slug}
     assert pipelines[collection_name][0] == {"$match": match}
@@ -248,6 +253,51 @@ def test_random_page_api_retains_navigation_fields(monkeypatch, tmp_path, conten
     for field in ["_id", "slug", "full_path", "show_id", "url"]:
         assert response.json()[field] == document[field]
     assert "private_field" not in response.json()
+
+
+@pytest.mark.parametrize("kind", ["articles", "news", "quizzes", "polls"])
+def test_ordinary_create_omits_null_legacy_id_in_sparse_unique_collections(monkeypatch, kind):
+    from routes import content_news, content_quizzes, polls
+    from services import crud
+    from utils.auth import require_editor, require_editor_on_write
+
+    original = {"_id": "imported", "slug": "original", "old_id": 1734}
+    old_editor_record = {"_id": "existing", "slug": "previously-created", "old_id": None}
+    documents = [original.copy(), old_editor_record.copy()]
+
+    class Collection:
+        async def find_one(self, query):
+            return next((doc for doc in documents if all(doc.get(key) == value for key, value in query.items())), None)
+
+        async def insert_one(self, document):
+            if "old_id" in document and any("old_id" in row and row["old_id"] == document["old_id"] for row in documents):
+                raise DuplicateKeyError("duplicate sparse old_id")
+            documents.append(document)
+
+    async def get_db():
+        return SimpleNamespace(**{kind: Collection()})
+
+    monkeypatch.setattr(crud, "get_db", get_db)
+    monkeypatch.setattr(polls, "get_db", get_db)
+    router = {"articles": content_articles, "news": content_news, "quizzes": content_quizzes, "polls": polls}[kind].router
+    application = FastAPI()
+    application.include_router(router, prefix="/api")
+    application.dependency_overrides[require_editor_on_write] = lambda: None
+    application.dependency_overrides[require_editor] = lambda: {"role": "editor"}
+    path = "/api/polls" if kind == "polls" else f"/api/content/{kind}"
+
+    with TestClient(application) as client:
+        for number in range(2):
+            if kind == "polls":
+                payload = {"question": f"Вопрос {number}", "options": [{"text": "Да"}, {"text": "Нет"}]}
+            else:
+                payload = {"title": f"Материал {number}", "slug": f"new-{number}"}
+            response = client.post(path, json=payload)
+            assert response.status_code == 200
+            assert response.json()["id"] == documents[-1]["_id"]
+    assert documents[:2] == [original, old_editor_record]
+    assert len(documents) == 4
+    assert all("old_id" not in doc for doc in documents[2:])
 
 
 def test_registry_declares_stable_rendering_ownership_and_placement():

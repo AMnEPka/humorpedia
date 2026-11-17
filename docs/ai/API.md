@@ -35,8 +35,8 @@
 | GET | `/` | версия API (лимит 100/мин) |
 | GET | `/health` | liveness: `200 {"status":"healthy"}`; не обращается к MongoDB/контентному кэшу |
 | GET | `/ready` | readiness: 200 `ready` или 503 `not_ready`; MongoDB, обязательные индексы и private storage; `Cache-Control: no-store` |
-| GET | `/stats` | счётчики опубликованного контента, пользователей, комментариев, тегов |
-| GET | `/random/{content_type}` | случайный документ: person/team/show/article/news/quiz/wiki/city; `exclude_slug` исключает текущий slug до выборки; сохраняет full_path/show_id/url для навигации |
+| GET | `/stats` | счётчики опубликованного контента, пользователей и тегов |
+| GET | `/random/{content_type}` | случайный документ из каталога. `exclude_slug` исключает текущий slug, `published_only=true` оставляет опубликованные материалы, например для главной |
 | GET | `/cache/stats` 🛡 | статистика кэшей и views_counter |
 | POST | `/cache/flush` 🛡 | сбросить все in-memory кэши |
 | POST | `/views/flush` 🛡 | принудительно записать просмотры в БД |
@@ -46,16 +46,15 @@
 ## auth.py — `/auth`
 | Метод | Путь | Описание |
 |---|---|---|
-| POST | `/register` | email-регистрация → TokenResponse; пароль ≥8, лимит 10/час с IP |
-| POST | `/login` | `{email, password}` → `{access_token, token_type, expires_in, user}` (JWT HS256, 7 дней); лимит 20/мин с IP |
-| GET | `/me` 👤 | текущий пользователь |
-| POST | `/refresh` | новый токен по старому (допускается просрочка до 30 дней); забаненным — 403 |
-| GET | `/vk`, `/vk/callback` | VK OAuth |
-| GET | `/yandex`, `/yandex/callback` | Yandex OAuth |
-| POST | `/logout` | — |
+| POST | `/login` | вход активных `admin/editor/moderator` по email и паролю, лимит 20/мин с IP |
+| GET | `/me` 🗂 | данные текущей служебной сессии |
+| POST | `/refresh` 🗂 | обновление служебного токена, допускается просрочка до 30 дней |
+| POST | `/logout` 🗂 | ответ для совместимости с прежними служебными клиентами |
+
+При каждом запросе с Bearer проверяется служебная роль токена и актуальный статус учётной записи. Регистрация, VK/Yandex OAuth и публичные профили сняты с маршрутизации.
 
 ## users.py — `/users`
-| GET `` 🛡 (фильтры role/search/banned) · GET `/{user_id}` 🛡 · PUT `/me` 👤 · PUT `/{user_id}` 🛡 · POST `/{user_id}/ban` 🛡 · POST `/{user_id}/unban` 🛡 · DELETE `/{user_id}` 🛡 |
+| GET `` 🛡 (фильтры role/search/banned) · GET `/{user_id}` 🛡 · PUT `/{user_id}` 🛡 · POST `/{user_id}/ban` 🛡 · POST `/{user_id}/unban` 🛡 · DELETE `/{user_id}` 🛡 |
 |---|
 
 ## Контент — `/content`
@@ -181,9 +180,15 @@ POST `/` ✏️ · GET `/` · GET `/{id_or_slug}` · PUT `/{id}` ✏️ · DELET
 ## tags.py — `/tags`
 POST `` ✏️ · GET `` · GET `/popular` · GET `/{id_or_slug}` · PUT `/{id}` ✏️ · DELETE `/{id}` ✏️ · POST `/update-counts` ✏️
 
-## comments.py — `/comments`
-| POST `` 👤 (не забанен) · GET `?resource_type&resource_id` · GET `/recent` · PUT `/{id}` 👤 автор или admin · DELETE `/{id}` 👤 автор или admin · POST `/{id}/like` 👤 · GET `/pending` 🧑‍⚖️ · POST `/{id}/approve` 🧑‍⚖️ · POST `/{id}/reject` 🧑‍⚖️ |
-|---|
+## homepage.py — `/homepage`
+
+| Метод | Путь | Описание |
+|---|---|---|
+| GET | `` 🔓 | настройки главной и опубликованные материалы ручных подборок |
+| GET / PUT | `/settings` ✏️ | заголовок, быстрые ссылки, два блока материалов и карточки «Наугад» с ручным или автоматическим выбором |
+| GET | `/options` ✏️ | поиск опубликованных материалов указанного типа для ручной подборки |
+
+Редактор доступен по `/admin/homepage`. Публичный React и исходный HTML используют одну конфигурацию. Устаревшая ручная ссылка на скрытый материал пропускается. Закрытая или скрытая карточка опроса исключается из выбора на главной.
 
 ## correction_suggestions.py — `/correction-suggestions`
 | Метод | Путь | Описание |
@@ -216,7 +221,7 @@ GET не создаёт `rating_baselines`: при отсутствии запи
 | POST | `` / `/` ✏️ | создать определение опроса |
 | GET | `/home` 🔓 | опубликованный открытый опрос для главной |
 | GET | `/home/session` 🔓 | инициализирует общую браузерную сессию, переносит прежнюю cookie главной на `/api/polls`; 204 |
-| GET | `/{poll_id}` 🔓 | опубликованный опрос; возвращает свой выбор и итоги только после голоса; `archive_mode=true` возвращает исторические результаты и `can_vote=false` |
+| GET | `/{poll_id}` 🔓 | открытый опрос показывает итоги после голоса. `voting_closed=true` показывает текущий итог без приёма или отмены голосов. `archive_mode=true` показывает исторический итог |
 | GET | `/{poll_id}/edit` ✏️ | полное определение для редактора |
 | PUT | `/{poll_id}` ✏️ | изменить; нельзя удалить вариант с историческими или новыми голосами |
 | DELETE | `/{poll_id}` ✏️ | перевести в `archived` |

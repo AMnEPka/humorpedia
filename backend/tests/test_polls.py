@@ -5,7 +5,7 @@ from pymongo.errors import DuplicateKeyError
 
 from models.poll import PollCreate
 from models.modules import PageModule
-from services.polls import record_vote, retract_vote, serialize_poll
+from services.polls import home_poll, poll_for_public, record_vote, retract_vote, serialize_poll
 
 
 POLL = {
@@ -89,19 +89,36 @@ class _PollVotes:
 
 class _Polls:
     def __init__(self, poll):
-        self.poll = poll
+        self.documents = poll if isinstance(poll, list) else [poll]
+        self.poll = self.documents[0]
 
     async def find_one(self, query, sort=None):
-        if sort is not None:
-            return self.poll if (self.poll.get("show_on_home") and self.poll["status"] == "published"
-                                 and not self.poll.get("archive_mode") and 2 <= len(self.poll["options"]) <= 5) else None
-        return self.poll if query.get("_id") == self.poll.get("_id") else None
+        for poll in sorted(self.documents, key=lambda row: (row.get("created_at", ""), row["_id"]), reverse=True):
+            def matches(key, expected):
+                if key.startswith("options."):
+                    return (len(poll["options"]) > int(key.split(".")[1])) == expected["$exists"]
+                if isinstance(expected, dict):
+                    return poll.get(key) != expected["$ne"]
+                return poll.get(key) == expected
+            if all(matches(key, expected) for key, expected in query.items()):
+                return poll
+        return None
+
+
+class _SiteSettings:
+    def __init__(self, settings):
+        self.settings = settings
+
+    async def find_one(self, query):
+        assert query == {"_id": "homepage"}
+        return self.settings
 
 
 class _Db:
-    def __init__(self, poll=POLL):
+    def __init__(self, poll=POLL, settings=None):
         self.polls = _Polls(poll)
         self.poll_votes = _PollVotes()
+        self.site_settings = _SiteSettings(settings)
 
 
 def test_vote_is_inserted_once_and_repeat_is_rejected():
@@ -181,6 +198,61 @@ def test_retract_vote_rejects_closed_polls_without_deleting(changes, status):
         asyncio.run(retract_vote(db, "p1", "u1"))
     assert error.value.status_code == status
     assert db.poll_votes.delete_queries == []
+
+
+def test_published_closed_poll_exposes_live_and_historic_votes_without_writes():
+    db = _Db({**POLL, "voting_closed": True})
+    db.poll_votes.docs = {"p1:u1": {"_id": "p1:u1", "poll_id": "p1", "user_id": "u1", "option_id": "b"}}
+    result = asyncio.run(poll_for_public(db, "p1"))
+    assert result["voting_closed"] is True and result["archive_mode"] is False
+    assert result["results_visible"] is True and result["can_vote"] is False
+    assert result["total_votes"] == 5
+    assert [option["votes"] for option in result["options"]] == [3, 2]
+    assert result["selected_option_id"] is None
+    assert asyncio.run(poll_for_public(db, "p1", "u1"))["selected_option_id"] == "b"
+
+    for operation in [record_vote(db, "p1", "u2", "a"), retract_vote(db, "p1", "u1")]:
+        with pytest.raises(HTTPException) as error:
+            asyncio.run(operation)
+        assert error.value.status_code == 409
+    assert set(db.poll_votes.docs) == {"p1:u1"} and db.poll_votes.delete_queries == []
+
+
+@pytest.mark.parametrize(("settings", "expected"), [
+    (None, "p2"),
+    ({"cards": [{"kind": "poll", "mode": "manual", "selected_id": "p1"}]}, "p1"),
+    ({"cards": [{"kind": "poll", "mode": "manual", "selected_id": "missing"}]}, None),
+    ({"cards": [{"kind": "poll", "mode": "manual", "selected_id": "p3"}]}, None),
+    ({"cards": [{"kind": "poll", "enabled": False}]}, None),
+    ({"cards": []}, None),
+    ({"random_enabled": False}, None),
+])
+def test_home_poll_follows_current_card_settings_without_falling_back_from_manual_selection(settings, expected):
+    polls = [{**POLL, "show_on_home": True, "created_at": f"2026-01-0{day}", "_id": f"p{day}"}
+             for day in range(1, 4)]
+    polls[-1]["voting_closed"] = True
+    dto = asyncio.run(home_poll(_Db(polls, settings), None))
+    assert (dto["id"] if dto else None) == expected
+
+
+def test_home_writes_require_the_selected_poll_but_other_open_polls_still_work_directly():
+    first = {**POLL, "show_on_home": True}
+    second = {**first, "_id": "p2"}
+    settings = {"cards": [{"kind": "poll", "mode": "manual", "selected_id": "p1"}]}
+    db = _Db([first, second], settings)
+    assert asyncio.run(record_vote(db, "p1", "visitor", "a", home=True))["id"] == "p1"
+    for operation in [record_vote(db, "p2", "visitor", "a", home=True), retract_vote(db, "p2", "visitor", home=True)]:
+        with pytest.raises(HTTPException) as error:
+            asyncio.run(operation)
+        assert error.value.status_code == 404
+    assert db.poll_votes.delete_queries == []
+    assert asyncio.run(record_vote(db, "p2", "visitor", "b"))["selected_option_id"] == "b"
+
+    settings["random_enabled"] = False
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(retract_vote(db, "p1", "visitor", home=True))
+    assert error.value.status_code == 404
+    assert set(db.poll_votes.docs) == {"p1:visitor", "p2:visitor"}
 
 
 def test_legacy_vote_routes_require_voting_permission_and_use_current_user(monkeypatch):
@@ -406,7 +478,7 @@ def test_home_poll_settings_reject_archives_extra_options_and_early_results():
     from routes.polls import _validate_home_settings
 
     _validate_home_settings({**POLL, "show_on_home": True})
-    for changes in [{"archive_mode": True}, {"options": [{}] * 6}, {"show_results_before_vote": True}]:
+    for changes in [{"archive_mode": True}, {"voting_closed": True}, {"options": [{}] * 6}, {"show_results_before_vote": True}]:
         with pytest.raises(HTTPException) as error:
             _validate_home_settings({**POLL, "show_on_home": True, **changes})
         assert error.value.status_code == 422

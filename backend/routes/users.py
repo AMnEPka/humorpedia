@@ -1,11 +1,11 @@
 """User management routes"""
 from fastapi import APIRouter, HTTPException, Query, Request, Depends
-from typing import List, Optional
+from typing import Optional
 from datetime import datetime, timezone
 
-from models.user import User, UserUpdate, UserAdminUpdate, UserRole
+from models.user import UserAdminUpdate
 from utils.database import get_db
-from utils.auth import get_current_user, require_user, require_admin
+from utils.auth import require_admin
 from utils.search import literal_search_pattern
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -62,42 +62,6 @@ async def get_user(user_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Пользователь не найден")
     
     return user
-
-
-@router.put("/me", response_model=dict, dependencies=[Depends(require_user)])
-async def update_me(data: UserUpdate, request: Request):
-    """Update current user profile"""
-    current_user = await get_current_user(request)
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Не авторизован")
-    
-    db = await get_db()
-    
-    update_data = {k: v for k, v in data.model_dump().items() if v is not None}
-    
-    # Check username uniqueness
-    if "username" in update_data:
-        existing = await db.users.find_one({
-            "username": update_data["username"],
-            "_id": {"$ne": current_user["_id"]}
-        })
-        if existing:
-            raise HTTPException(status_code=400, detail="Имя пользователя занято")
-    
-    # Check email uniqueness
-    if "email" in update_data:
-        existing = await db.users.find_one({
-            "email": update_data["email"],
-            "_id": {"$ne": current_user["_id"]}
-        })
-        if existing:
-            raise HTTPException(status_code=400, detail="Email уже используется")
-    
-    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
-    
-    await db.users.update_one({"_id": current_user["_id"]}, {"$set": update_data})
-    
-    return {"id": current_user["_id"], "updated": True}
 
 
 @router.put("/{user_id}", response_model=dict, dependencies=[Depends(require_admin)])

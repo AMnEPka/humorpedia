@@ -336,6 +336,67 @@ def test_update_retries_slug_projection_when_team_already_has_requested_slug(mon
     assert sync_calls == [("new-slug", "new-slug", "team-1")]
 
 
+@pytest.mark.parametrize("edit_modules", [None, False, True, "retry"])
+def test_team_metadata_save_preserves_raw_modules_and_roster_unless_blocks_change(monkeypatch, edit_modules):
+    from services import crud
+
+    raw_modules = [
+        {"id": "intro", "type": "text_block", "data": {"content": "<p>Архивный текст</p>"}, "imported": True},
+        {"type": "text_block", "data": {"content": "<p>Без ID</p>"}},
+    ]
+    roster = [{"module_id": "roster", "complete": True, "count": 3}]
+    original = {
+        "_id": "team-1", "title": "Команда", "slug": "team", "show_id": None,
+        "primary_tag": "Команда", "modules": raw_modules, "roster_import": roster,
+    }
+    db = _db(team=original)
+
+    async def update_one(query, update):
+        stored = db.teams.documents[0]
+        if not _matches(stored, query):
+            return SimpleNamespace(matched_count=0)
+        stored.update(copy.deepcopy(update.get("$set", {})))
+        for key in update.get("$unset", {}):
+            stored.pop(key, None)
+        return SimpleNamespace(matched_count=1)
+
+    db.teams.update_one = update_one
+    fake_db = AsyncMock(return_value=db)
+    monkeypatch.setattr(content_teams, "get_db", fake_db)
+    monkeypatch.setattr(crud, "get_db", fake_db)
+    retry = edit_modules == "retry"
+    import_roster = AsyncMock(side_effect=[RuntimeError("roster temporarily unavailable"), None] if retry else None)
+    refresh = AsyncMock()
+    monkeypatch.setattr(content_teams, "import_team_rosters", import_roster)
+    monkeypatch.setattr(content_teams, "_run_team_self_healing", refresh)
+    monkeypatch.setattr(content_teams.cache_service, "invalidate_team", lambda: None)
+    monkeypatch.setattr(content_teams.cache_service, "invalidate_team_lists", lambda: None)
+
+    payload = {"title": "Новое название", "facts": {"Город": "Казань"}}
+    if edit_modules is not None:
+        payload["modules"] = copy.deepcopy(raw_modules)
+        if edit_modules:
+            payload["modules"][0]["data"]["content"] = "<p>Исправленный текст</p>"
+    if retry:
+        with pytest.raises(RuntimeError, match="roster temporarily unavailable"):
+            run(content_teams.update_team("team-1", TeamUpdate(**payload)))
+        assert db.teams.documents[0][content_teams.ROSTER_REFRESH_PENDING]
+    run(content_teams.update_team("team-1", TeamUpdate(**payload)))
+
+    saved = db.teams.documents[0]
+    assert saved["title"] == "Новое название" and saved["facts"] == {"Город": "Казань"}
+    assert saved["roster_import"] == roster
+    assert content_teams.ROSTER_REFRESH_PENDING not in saved
+    if edit_modules:
+        assert saved["modules"][0]["data"]["content"] == "<p>Исправленный текст</p>"
+        assert import_roster.await_count == (2 if retry else 1)
+        refresh.assert_awaited_once()
+    else:
+        assert saved["modules"] == raw_modules
+        import_roster.assert_not_awaited()
+        refresh.assert_not_awaited()
+
+
 _ARCHIVED_GAMES_HTML = '<table><thead><tr><th>Год</th><th>Лига</th><th>Стадия</th><th>Результат</th></tr></thead><tbody><tr><td>2018</td><td>Высшая лига</td><td>Финал</td><td>2</td></tr></tbody></table>'
 
 

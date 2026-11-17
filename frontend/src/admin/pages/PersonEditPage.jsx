@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { contentApi } from '../utils/api';
+import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -339,7 +339,7 @@ export default function PersonEditPage() {
         }
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Ошибка сохранения');
+      setError(getErrorMessage(err, 'Ошибка сохранения'));
     } finally {
       setSaving(false);
     }

@@ -25,6 +25,7 @@ class PollBase(BaseModel):
     status: Literal["draft", "published", "archived"] = "draft"
     show_results_before_vote: bool = False
     show_on_home: bool = False
+    voting_closed: bool = False
 
     @model_validator(mode="after")
     def unique_options(self):
@@ -49,6 +50,7 @@ class PollUpdate(BaseModel):
     status: Optional[Literal["draft", "published", "archived"]] = None
     show_results_before_vote: Optional[bool] = None
     show_on_home: Optional[bool] = None
+    voting_closed: bool = False
 
     @model_validator(mode="after")
     def unique_options(self):
@@ -72,6 +74,7 @@ class Poll(BaseModel):
     status: Literal["draft", "published", "archived"] = "draft"
     show_results_before_vote: bool = False
     show_on_home: bool = False
+    voting_closed: bool = False
     # Imported archives are read-only; this flag is not exposed in create/update payloads.
     archive_mode: bool = False
     old_id: Optional[int] = None

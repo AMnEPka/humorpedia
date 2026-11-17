@@ -40,8 +40,8 @@ test('pilot opening shows separate news and article feeds and links to real rand
   const news = host.querySelector('[aria-labelledby="p4-home-news"]');
   const articles = host.querySelector('[aria-labelledby="p4-home-articles"]');
   const random = host.querySelector('[aria-labelledby="p4-home-random"]');
-  expect(publicApi.getNews).toHaveBeenCalledWith({ limit: 12, sort: '-published_at' });
-  expect(publicApi.getArticles).toHaveBeenCalledWith({ limit: 6, sort: '-published_at' });
+  expect(publicApi.getNews).toHaveBeenCalledWith({ limit: 12, sort: '-published_at', status: 'published' });
+  expect(publicApi.getArticles).toHaveBeenCalledWith({ limit: 6, sort: '-published_at', status: 'published' });
   expect(articles.querySelector('a[href="/articles/fresh-article"]')?.textContent).toContain('Свежая статья');
   expect(news.querySelector('a[href="/news/fresh-news"]')?.textContent).toContain('Свежая новость');
   expect(news.querySelector('time')?.dateTime).toBe('2026-11-01T10:00:00Z');

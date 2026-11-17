@@ -83,9 +83,9 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Skip refresh for login/register/refresh endpoints themselves
+    // Skip refresh for login and refresh endpoints themselves
     const url = originalRequest?.url || '';
-    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh');
+    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/refresh');
 
     if (error.response.status === 401 && !isAuthEndpoint && originalRequest && !originalRequest._retry) {
       // Mark every original request before waiting, so a retry 401 cannot refresh again.
@@ -122,7 +122,6 @@ export const getErrorMessage = (err, defaultMsg = 'Ошибка') => {
 // Auth API
 export const authApi = {
   login: (data) => api.post('/auth/login', data),
-  register: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   refresh: () => api.post('/auth/refresh'),
 };
@@ -264,18 +263,15 @@ export const tagsApi = {
   delete: (id) => api.delete(`/tags/${id}`),
 };
 
-// Comments API
-export const commentsApi = {
-  list: (params) => api.get('/comments', { params }),
-  listPending: (params) => api.get('/comments/pending', { params }),
-  approve: (id) => api.post(`/comments/${id}/approve`),
-  reject: (id) => api.post(`/comments/${id}/reject`),
-  delete: (id) => api.delete(`/comments/${id}`),
-};
-
 export const correctionSuggestionsApi = {
   list: (params) => api.get('/correction-suggestions', { params }),
   review: (id, data) => api.patch(`/correction-suggestions/${id}`, data),
+};
+
+export const homepageApi = {
+  get: () => api.get('/homepage/settings'),
+  save: data => api.put('/homepage/settings', data),
+  options: (kind, q) => api.get('/homepage/options', { params: { kind, q } }),
 };
 
 export const editorialProposalsApi = {

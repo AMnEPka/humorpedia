@@ -1,7 +1,8 @@
 """Content models for all page types"""
-from pydantic import BaseModel, Field, model_serializer
+from pydantic import BaseModel, Field, model_serializer, field_validator
 from typing import Optional, List, Dict, Any, Literal
 from datetime import datetime
+from urllib.parse import urlsplit
 from .base import BaseContent, ContentType, TeamType, MediaFile, SocialLinks, SEOData, ContentStatus, generate_uuid, utc_now
 from .modules import PageModule
 
@@ -239,7 +240,22 @@ class ShowUpdate(BaseModel):
 
 # === ARTICLE ===
 
-class Article(BaseContent):
+class ArticleAuthorLink(BaseModel):
+    author_url: Optional[str] = Field(default=None, max_length=400)
+
+    @field_validator("author_url")
+    @classmethod
+    def validate_author_url(cls, value):
+        if not value or not value.strip():
+            return None
+        value = value.strip()
+        parts = urlsplit(value)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or "\\" in value or any(ord(char) < 32 for char in value):
+            raise ValueError("Укажите HTTPS-ссылку на страницу автора")
+        return value
+
+
+class Article(BaseContent, ArticleAuthorLink):
     """Article page"""
     content_type: ContentType = ContentType.ARTICLE
     
@@ -258,7 +274,7 @@ class Article(BaseContent):
     related_article_ids: List[str] = Field(default_factory=list)
 
 
-class ArticleCreate(BaseModel):
+class ArticleCreate(ArticleAuthorLink):
     """Create article request"""
     title: str
     slug: str
@@ -276,7 +292,7 @@ class ArticleCreate(BaseModel):
     related_article_ids: Optional[List[str]] = None
 
 
-class ArticleUpdate(BaseModel):
+class ArticleUpdate(ArticleAuthorLink):
     """Update article request"""
     title: Optional[str] = None
     slug: Optional[str] = None

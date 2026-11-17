@@ -50,6 +50,7 @@ const JuryStatsPage = React.lazy(() => import('./public/pages/JuryStatsPage'));
 const AdminLayout = React.lazy(() => import('./admin/components/AdminLayout'));
 const LoginPage = React.lazy(() => import('./admin/pages/LoginPage'));
 const DashboardPage = React.lazy(() => import('./admin/pages/DashboardPage'));
+const HomepageEditPage = React.lazy(() => import('./admin/pages/HomepageEditPage'));
 const AdminPeopleListPage = React.lazy(() => import('./admin/pages/PeopleListPage'));
 const PersonEditPage = React.lazy(() => import('./admin/pages/PersonEditPage'));
 const AdminTeamsListPage = React.lazy(() => import('./admin/pages/TeamsListPage'));
@@ -75,7 +76,6 @@ const SectionsListPage = React.lazy(() => import('./admin/pages/SectionsListPage
 const SectionEditPage = React.lazy(() => import('./admin/pages/SectionEditPage'));
 const MediaPage = React.lazy(() => import('./admin/pages/MediaPage'));
 const TagsPage = React.lazy(() => import('./admin/pages/TagsPage'));
-const CommentsPage = React.lazy(() => import('./admin/pages/CommentsPage'));
 const CorrectionSuggestionsPage = React.lazy(() => import('./admin/pages/CorrectionSuggestionsPage'));
 const EditorialProposalsPage = React.lazy(() => import('./admin/pages/EditorialProposalsPage'));
 const PageBuilderPage = React.lazy(() => import('./admin/pages/PageBuilderPage'));
@@ -212,6 +212,7 @@ function AppRoutes() {
         <Route path="/admin/login" element={<WithTitle title="Вход в админку"><LoginPage /></WithTitle>} />
         
         <Route path="/admin" element={<WithTitle title="Админка"><ProtectedRoute><DashboardPage /></ProtectedRoute></WithTitle>} />
+        <Route path="/admin/homepage" element={<WithTitle title="Главная сайта"><ProtectedRoute editorOnly><HomepageEditPage /></ProtectedRoute></WithTitle>} />
         
         {/* Admin - People */}
         <Route path="/admin/people" element={<WithTitle title="Админка: Люди"><ProtectedRoute><AdminPeopleListPage /></ProtectedRoute></WithTitle>} />
@@ -262,15 +263,13 @@ function AppRoutes() {
         {/* Admin - Tags */}
         <Route path="/admin/tags" element={<WithTitle title="Админка: Теги"><ProtectedRoute><TagsPage /></ProtectedRoute></WithTitle>} />
         
-        {/* Admin - Comments */}
-        <Route path="/admin/comments" element={<WithTitle title="Админка: Комментарии"><ProtectedRoute><CommentsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/correction-suggestions" element={<WithTitle title="Обращения и правки"><ProtectedRoute editorOnly><CorrectionSuggestionsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/editorial-proposals" element={<WithTitle title="Админка: Редакционные находки"><ProtectedRoute editorOnly><EditorialProposalsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/page-builder/:id?" element={<WithTitle title="Админка: Конструктор страниц"><ProtectedRoute editorOnly><PageBuilderPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/page-import" element={<WithTitle title="Админка: Импорт страницы"><ProtectedRoute editorOnly><PageImportPage /></ProtectedRoute></WithTitle>} />
         
         {/* Admin - Users */}
-        <Route path="/admin/users" element={<WithTitle title="Админка: Пользователи"><ProtectedRoute><UsersPage /></ProtectedRoute></WithTitle>} />
+        <Route path="/admin/users" element={<WithTitle title="Админка: Пользователи"><ProtectedRoute adminOnly><UsersPage /></ProtectedRoute></WithTitle>} />
         
         {/* Admin - Templates */}
         <Route path="/admin/templates" element={<WithTitle title="Админка: Шаблоны"><ProtectedRoute><TemplatesPage /></ProtectedRoute></WithTitle>} />

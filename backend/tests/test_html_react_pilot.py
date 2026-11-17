@@ -99,8 +99,11 @@ def test_native_html_zero_views_json_one_and_cleanup(monkeypatch,react_env):
                 shows=await client.get("/api/show-appearances/people/person-alpha")
                 assert shows.status_code==200 and shows.json()["items"],shows.text
                 login=await client.post("/api/auth/login",json={"email":"pilot@example.invalid","password":"Pilot-only-2026"})
-                assert login.status_code==200,login.text
-                vote=await client.post("/api/polls/poll-demo/vote",json={"option_id":"yes"},headers={"Authorization":"Bearer "+login.json()["access_token"]})
+                assert login.status_code==401,login.text
+                poll_headers = {"X-Humorpedia-Poll": "standalone"}
+                initial_poll = await client.get("/api/polls/poll-demo", headers=poll_headers)
+                assert initial_poll.status_code == 200 and not initial_poll.json()["results_visible"]
+                vote=await client.post("/api/polls/poll-demo/vote",json={"option_id":"yes"},headers=poll_headers)
                 assert vote.status_code==200,vote.text
         db=await database.get_db()
         assert db.name not in await db.client.list_database_names()

@@ -286,7 +286,7 @@ function PollResponse({ pollId }) {
   }, [pollId, loadAttempt]);
 
   const mutateVote = async (action) => {
-    if (voteRequest.current || !poll || poll.archive_mode) return;
+    if (voteRequest.current || !poll || poll.archive_mode || poll.voting_closed) return;
     const cancelling = action === 'cancel';
     if (cancelling ? !poll.selected_option_id :
       (!selected || poll.can_vote === false || poll.selected_option_id)) return;
@@ -320,8 +320,8 @@ function PollResponse({ pollId }) {
         if (voteRequest.current !== token) return;
         if (current?.id === pollId) {
           setPoll(current);
-          if (current.archive_mode) {
-            setSelected('');
+          if (current.archive_mode || current.voting_closed) {
+            setSelected(current.selected_option_id || '');
             return;
           }
           if (cancelling && status !== 401 && !current.selected_option_id) {
@@ -359,7 +359,8 @@ function PollResponse({ pollId }) {
     onRetry={() => setLoadAttempt(value => value + 1)} loading={loading} pending={pending} cancelled={cancelled} error={error} />;
   if (loading) return <div className="my-6 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>;
   const submitting = pending === 'vote';
-  const resultsVisible = poll?.results_visible && (poll.archive_mode || Boolean(poll.selected_option_id));
+  const closed = poll?.archive_mode || poll?.voting_closed;
+  const resultsVisible = poll?.results_visible && (closed || Boolean(poll.selected_option_id));
 
   return (
     <Card className="my-8">
@@ -368,12 +369,13 @@ function PollResponse({ pollId }) {
           <fieldset>
             <legend className="text-xl font-bold text-gray-900">{poll.question}</legend>
             {poll.archive_mode && <p className="mt-2 text-sm text-gray-600">Архив опроса. Голосование завершено.</p>}
+            {poll.voting_closed && !poll.archive_mode && <p className="mt-2 text-sm text-gray-600">Голосование завершено.</p>}
             <div className="mt-4 space-y-3">
               {poll.options.map((option) => {
                 const checked = selected === option.id;
                 return (
                   <label key={option.id} className={`block rounded-lg border p-3 ${checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200'}`}>
-                    {!poll.archive_mode && poll.can_vote !== false && !poll.selected_option_id && (
+                    {!closed && poll.can_vote !== false && !poll.selected_option_id && (
                       <input
                         type="radio"
                         name={`poll-${poll.id}`}
@@ -396,13 +398,13 @@ function PollResponse({ pollId }) {
                 );
               })}
             </div>
-            {!poll.archive_mode && poll.can_vote !== false && !poll.selected_option_id && (
+            {!closed && poll.can_vote !== false && !poll.selected_option_id && (
               <Button type="button" className="mt-4" disabled={!selected || submitting} onClick={submit}>
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Проголосовать
               </Button>
             )}
             {resultsVisible && <p className="mt-4 text-sm text-gray-600">Всего голосов: {poll.total_votes}</p>}
-            {!poll.archive_mode && poll.selected_option_id && <Button type="button" variant="outline" size="icon"
+            {!closed && poll.selected_option_id && <Button type="button" variant="outline" size="icon"
               className="mt-4" title="Отменить голос" aria-label="Отменить голос" disabled={Boolean(pending)} onClick={cancel}>
               {pending === 'cancel' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
             </Button>}

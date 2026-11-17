@@ -286,6 +286,9 @@ async def create_content(
     collection = getattr(db, collection_name)
 
     doc = model_instance.model_dump(by_alias=True)
+    if collection_name in {"articles", "news", "quizzes"} and doc.get("old_id") is None:
+        # Sparse unique indexes include explicit nulls, unlike absent fields.
+        doc.pop("old_id", None)
     doc["created_at"] = doc["created_at"].isoformat()
     doc["updated_at"] = doc["updated_at"].isoformat()
     if page_package_id:
@@ -333,11 +336,13 @@ async def update_content(
     *,
     published_status=None,
     expected_updated_at=_NO_EXPECTED_VERSION,
+    extra_updates: dict | None = None,
 ):
     """Universal update handler.
 
     Args:
         published_status: If data.status matches this value and published_at is not set, set it now.
+        extra_updates: Server-owned fields to write atomically with the validated change.
     """
     db = await get_db()
     collection = getattr(db, collection_name)
@@ -351,6 +356,8 @@ async def update_content(
     old_primary_tag = current_item.get("primary_tag")
 
     update_data = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
+    if extra_updates:
+        update_data.update(extra_updates)
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     # Auto-set published_at when status changes to published

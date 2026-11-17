@@ -49,9 +49,10 @@ export default function PollPilot({ pollId, poll, selected, onSelect, onVote, on
   const options = Array.isArray(poll?.options)
     ? poll.options.filter(option => typeof option?.id === 'string' && option.id && typeof option.text === 'string') : [];
   const archived = poll?.archive_mode === true;
+  const closed = archived || poll?.voting_closed === true;
   const personalOptionId = archived ? null : options.find(option => option.id === poll?.selected_option_id)?.id;
-  const canVote = Boolean(poll && !archived && !poll.selected_option_id && poll.can_vote !== false && options.length > 0);
-  const showResults = (archived || Boolean(personalOptionId)) && poll?.results_visible === true;
+  const canVote = Boolean(poll && !closed && !poll.selected_option_id && poll.can_vote !== false && options.length > 0);
+  const showResults = (closed || Boolean(personalOptionId)) && poll?.results_visible === true;
   const hasQuestion = typeof poll?.question === 'string' && Boolean(poll.question);
 
   useLayoutEffect(() => {
@@ -86,11 +87,11 @@ export default function PollPilot({ pollId, poll, selected, onSelect, onVote, on
     aria-labelledby={hasQuestion ? questionId : undefined} aria-label={hasQuestion ? undefined : 'Опрос'}>
     {loading && <p className="hp-poll-status" role="status"><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Загрузка опроса…</p>}
     {hasQuestion && <h2 id={questionId} className="hp-poll-question">{poll.question}</h2>}
-    {archived && <div className="hp-poll-state">
+    {closed && <div className="hp-poll-state">
       <p className="hp-poll-status"><LockKeyhole size={15} aria-hidden="true" /><strong>Опрос закрыт</strong></p>
       <p>Голосование завершено</p>
     </div>}
-    {!archived && poll && <div className="hp-poll-state-row">
+    {!closed && poll && <div className="hp-poll-state-row">
       <p className="hp-poll-status" role="status" ref={status} tabIndex={-1}>
         {pending === 'cancel' && 'Отменяем голос…'}
         {personalOptionId && pending !== 'cancel' && <><Check size={17} aria-hidden="true" /> Голос учтён</>}

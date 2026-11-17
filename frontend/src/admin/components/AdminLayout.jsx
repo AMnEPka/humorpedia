@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
   Users, FileText, Newspaper, HelpCircle, BookOpen, Tv, 
-  UsersRound, Tags, MessageSquare, Image, LayoutTemplate,
+  UsersRound, Tags, Image, LayoutTemplate,
   Home, Menu, X, LogOut, ChevronDown, Settings, FolderTree, Database, MapPin, PencilLine, ClipboardCheck, WandSparkles, Archive
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,7 @@ import { pageBuilderApi } from '../utils/api';
 
 const menuItems = [
   { path: '/admin', icon: Home, label: 'Главная', exact: true },
+  { path: '/admin/homepage', icon: Home, label: 'Главная сайта', editorOnly: true },
   { path: '/admin/sections', icon: FolderTree, label: 'Разделы' },
   { path: '/admin/people', icon: Users, label: 'Люди' },
   { path: '/admin/teams', icon: UsersRound, label: 'Команды' },
@@ -25,7 +26,6 @@ const menuItems = [
   { divider: true },
   { path: '/admin/media', icon: Image, label: 'Медиа' },
   { path: '/admin/tags', icon: Tags, label: 'Теги' },
-  { path: '/admin/comments', icon: MessageSquare, label: 'Комментарии' },
   { path: '/admin/correction-suggestions', icon: PencilLine, label: 'Обращения и правки', editorOnly: true },
   { path: '/admin/editorial-proposals', icon: ClipboardCheck, label: 'Редакционные находки', editorOnly: true },
   { path: '/admin/page-import', icon: Archive, label: 'Импорт страницы', editorOnly: true },

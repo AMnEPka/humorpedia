@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Star, MessageCircle, Clock } from 'lucide-react';
+import { Star, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import FittedImage from '@/components/FittedImage';
@@ -43,10 +43,6 @@ export default function ArticleCard({ article, featured = false }) {
                   {article.rating.toFixed(1)}
                 </span>
               )}
-              <span className="flex items-center gap-1">
-                <MessageCircle className="h-4 w-4" />
-                {article.comments_count || 0}
-              </span>
             </div>
           </div>
         </div>

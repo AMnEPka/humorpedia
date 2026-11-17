@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MessageCircle, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import FittedImage from '@/components/FittedImage';
@@ -25,12 +25,6 @@ export default function NewsCard({ news, compact = false }) {
               <Clock className="h-3 w-3" />
               {formattedDate}
             </span>
-            {news.comments_count > 0 && (
-              <span className="flex items-center gap-1">
-                <MessageCircle className="h-3 w-3" />
-                {news.comments_count}
-              </span>
-            )}
           </div>
         </div>
       </Link>
@@ -60,10 +54,6 @@ export default function NewsCard({ news, compact = false }) {
           <span className="flex items-center gap-1">
             <Clock className="h-4 w-4" />
             {formattedDate}
-          </span>
-          <span className="flex items-center gap-1">
-            <MessageCircle className="h-4 w-4" />
-            {news.comments_count || 0}
           </span>
         </div>
       </div>

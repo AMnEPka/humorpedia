@@ -19,6 +19,14 @@ const questionPlural = new Intl.PluralRules('ru');
 const questionLabels = { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' };
 const articleCover = item => contentImageUrl(item, item.cover_image, item.image, item.poster);
 const minimumNews = 10;
+const defaultHomepage = {
+  title: 'Энциклопедия юмора',
+  links: [{ label: 'Люди', path: '/people' }, { label: 'Команды', path: '/teams' }, { label: 'Шоу', path: '/shows' }, { label: 'КВН', path: '/kvn' }],
+  news: { title: 'Новости', more_label: 'Все новости', enabled: true, mode: 'auto' },
+  articles: { title: 'Статьи', more_label: 'Все статьи', enabled: true, mode: 'auto' },
+  random_title: 'Наугад', random_enabled: true,
+  cards: ['team', 'person', 'show', 'poll', 'quiz'].map(kind => ({ kind, enabled: true, mode: 'auto' })),
+};
 
 const randomKinds = {
   team: {
@@ -101,12 +109,12 @@ function fitNewsToArticles(editorial, newsList, articleGrid) {
 
 async function randomHomeItem(type) {
   if (type === 'team') {
-    const { data } = await publicApi.getTeamsByCategory('kvn', { limit: 1 });
+    const { data } = await publicApi.getTeamsByCategory('kvn', { limit: 1, status: 'published' });
     const skip = Math.floor(Math.random() * (data.total || 0));
-    const page = skip ? (await publicApi.getTeamsByCategory('kvn', { limit: 1, skip })).data : data;
+    const page = skip ? (await publicApi.getTeamsByCategory('kvn', { limit: 1, skip, status: 'published' })).data : data;
     return page.items?.[0] ? [type, page.items[0]] : null;
   }
-  const { data } = await publicApi.getRandomContent(type);
+  const { data } = await publicApi.getRandomContent(type, { published_only: true });
   if (!data?.slug) return null;
   try {
     const { data: details } = await randomKinds[type].detail(data);
@@ -132,6 +140,7 @@ export default function HomePage() {
   const [metadataError, setMetadataError] = useState(null);
   const [pilotRandom, setPilotRandom] = useState([]);
   const [homePoll, setHomePoll] = useState(null);
+  const [homepage, setHomepage] = useState(null);
   const editorialRef = useRef(null);
   const newsRef = useRef(null);
   const articleRef = useRef(null);
@@ -139,39 +148,53 @@ export default function HomePage() {
   usePublicPageReady({loading, error: metadataError});
 
   useLayoutEffect(() => {
-    if (!editorialRef.current || !newsRef.current || !articleRef.current || !window.matchMedia) return undefined;
+    if (homepage?.news.mode === 'manual' || !editorialRef.current || !newsRef.current || !articleRef.current || !window.matchMedia) return undefined;
     return fitNewsToArticles(editorialRef.current, newsRef.current, articleRef.current);
-  }, [designPilot, loading, metadataError, news, articles]);
+  }, [designPilot, loading, metadataError, news, articles, homepage]);
 
   useEffect(() => {
     if (!designPilot) return undefined;
     let active = true;
-    const pollRequest = publicApi.getHomePoll().then(({ data }) => isActiveHomePoll(data) ? data : null, () => null);
-    const randomRequest = Promise.allSettled(Object.keys(randomKinds).map(randomHomeItem));
+    const request = publicApi.getHomepage?.();
+    Promise.resolve(request).then(response => response?.data || defaultHomepage, () => defaultHomepage)
+      .then(settings => { if (active) setHomepage(settings); });
+    return () => { active = false; };
+  }, [designPilot]);
+
+  useEffect(() => {
+    if (!designPilot || !homepage?.random_enabled) return undefined;
+    let active = true;
+    const enabledCards = homepage.cards.filter(card => card.enabled);
+    const pollRequest = enabledCards.some(card => card.kind === 'poll')
+      ? publicApi.getHomePoll().then(({ data }) => isActiveHomePoll(data) ? data : null, () => null) : null;
+    const randomRequest = Promise.allSettled(enabledCards.filter(card => card.kind !== 'poll').map(card =>
+      card.mode === 'manual' ? (card.item ? [card.kind, card.item] : null) : randomHomeItem(card.kind)));
     Promise.all([pollRequest, randomRequest]).then(([poll, results]) => {
       if (!active) return;
       setHomePoll(poll);
       setPilotRandom(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
     });
     return () => { active = false; };
-  }, [designPilot]);
+  }, [designPilot, homepage]);
 
   useEffect(() => {
+    if (designPilot && !homepage) return undefined;
     let active = true;
     const fetchData = async () => {
       setLoading(true);
       setMetadataError(null);
       try {
-        const [newsRes, articlesRes] = await Promise.all([
-          publicApi.getNews({ limit: designPilot ? 12 : 10, sort: '-published_at' }),
-          designPilot ? publicApi.getArticles({ limit: 6, sort: '-published_at' }) : publicApi.getPopularArticles(5),
-        ]);
+        const [newsItems, articleItems] = await Promise.all(designPilot ? [
+          !homepage.news.enabled || homepage.news.mode === 'manual'
+            ? (homepage.news.items || []) : publicApi.getNews({ limit: 12, sort: '-published_at', status: 'published' }).then(({ data }) => data.items || []),
+          !homepage.articles.enabled || homepage.articles.mode === 'manual'
+            ? (homepage.articles.items || []) : publicApi.getArticles({ limit: 6, sort: '-published_at', status: 'published' }).then(({ data }) => selectPilotArticles(data.items || [])),
+        ] : [publicApi.getNews({ limit: 10, sort: '-published_at' }).then(({ data }) => data.items || []),
+          publicApi.getPopularArticles(5).then(({ data }) => data.items || [])]);
         if (!active) return;
-        const newsItems = newsRes.data.items || [];
-        setNews(designPilot ? [...newsItems].sort((left, right) =>
+        setNews(designPilot && homepage.news.mode !== 'manual' ? [...newsItems].sort((left, right) =>
           (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)) : newsItems);
-        const articleItems = articlesRes.data.items || [];
-        setArticles(designPilot ? selectPilotArticles(articleItems) : articleItems);
+        setArticles(articleItems);
         if (!designPilot) publicApi.getRandomArticle().then(({ data }) => {
           if (active) setRandomArticle(data);
         }).catch(() => {});
@@ -183,9 +206,9 @@ export default function HomePage() {
     };
     fetchData();
     return () => { active = false; };
-  }, [designPilot]);
+  }, [designPilot, homepage]);
 
-  if (loading) {
+  if (loading || (designPilot && !homepage)) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
@@ -194,23 +217,23 @@ export default function HomePage() {
   }
 
   if (designPilot) return <div className="hp-p4-home">
-    <h1 className="sr-only">Энциклопедия юмора</h1>
-    <nav className="hp-p4-home-quick-links" aria-label="Каталоги">
-      <Link to="/people">Люди</Link><Link to="/teams">Команды</Link><Link to="/shows">Шоу</Link><Link to="/kvn">КВН</Link>
-    </nav>
+    <h1 className="sr-only">{homepage.title}</h1>
+    {homepage.links.length > 0 && <nav className="hp-p4-home-quick-links" aria-label="Каталоги">
+      {homepage.links.map(({ path, label }, index) => <Link to={path} key={`${path}-${index}`}>{label}</Link>)}
+    </nav>}
     {metadataError && <p role="alert">Не удалось загрузить новости и статьи.</p>}
-    {!metadataError && <div className="hp-p4-home-grid" ref={editorialRef}>
-      <section aria-labelledby="p4-home-news">
-        <HomeSectionHeading id="p4-home-news" title="Новости" to="/news" linkLabel="Все новости" />
-        {news.length > 0 ? <ul className="hp-p4-news-list" ref={newsRef}>{news.map(item => <li key={item.id || item.slug}>
+    {!metadataError && (homepage.news.enabled || homepage.articles.enabled) && <div className={`hp-p4-home-grid${homepage.news.enabled && homepage.articles.enabled ? '' : ' hp-p4-home-grid--single'}`} ref={editorialRef}>
+      {homepage.news.enabled && <section aria-labelledby="p4-home-news">
+        <HomeSectionHeading id="p4-home-news" title={homepage.news.title} to="/news" linkLabel={homepage.news.more_label} />
+        {news.length > 0 ? <ul className="hp-p4-news-list" data-mode={homepage.news.mode} ref={newsRef}>{news.map(item => <li key={item.id || item.slug}>
           <Link to={`/news/${item.slug}`}>
             <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
             <strong>{item.title}</strong>
           </Link>
         </li>)}</ul> : <p>Нет новостей</p>}
-      </section>
-      <section aria-labelledby="p4-home-articles">
-        <HomeSectionHeading id="p4-home-articles" title="Статьи" to="/articles" linkLabel="Все статьи" />
+      </section>}
+      {homepage.articles.enabled && <section aria-labelledby="p4-home-articles">
+        <HomeSectionHeading id="p4-home-articles" title={homepage.articles.title} to="/articles" linkLabel={homepage.articles.more_label} />
         {articles.length > 0 ? <div className="hp-p4-article-links" ref={articleRef}>
           {articles.map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
             <FittedImage src={articleCover(article)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
@@ -220,19 +243,19 @@ export default function HomePage() {
             </div>
           </Link>)}
         </div> : <p>Нет статей</p>}
-      </section>
+      </section>}
     </div>}
-    {(pilotRandom.length > 0 || homePoll) && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
-      <HomeSectionHeading id="p4-home-random" title="Наугад" />
+    {homepage.random_enabled && (pilotRandom.length > 0 || homePoll) && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
+      <HomeSectionHeading id="p4-home-random" title={homepage.random_title} />
       <div className="hp-p4-home-random">
-        {['team', 'person', 'show', 'poll', 'quiz'].map(type => {
-          if (type === 'poll') return homePoll && <HomePollCard key={homePoll.id} poll={homePoll} onChange={setHomePoll} />;
+        {homepage.cards.filter(card => card.enabled).map(({ kind: type, label }) => {
+          if (type === 'poll') return homePoll && <HomePollCard key={homePoll.id} poll={homePoll} label={label || undefined} onChange={setHomePoll} />;
           const item = pilotRandom.find(([kind]) => kind === type)?.[1];
           if (!item) return null;
           const kind = randomKinds[type];
           return <Link key={type} className={`hp-p4-home-card hp-p4-home-card--${type}`} to={kind.path(item)}>
             <FittedImage src={kind.image(item)} fallbackKey={item} className="hp-p4-home-cover" fit={type === 'quiz' ? 'contain' : 'cover'} />
-            <div><small>{kind.title(item)}</small><h3>{item.title || item.name}</h3></div>
+            <div><small>{label || kind.title(item)}</small><h3>{item.title || item.name}</h3></div>
           </Link>;
         })}
       </div>

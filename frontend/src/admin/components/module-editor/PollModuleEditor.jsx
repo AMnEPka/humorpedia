@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useId, useState, useEffect } from 'react';
-import { contentApi } from '../../utils/api';
+import { contentApi, getErrorMessage } from '../../utils/api';
 export default function PollModuleEditor({ data, updateData }) {
   const [poll, setPoll] = useState({
     question: '',
@@ -22,7 +22,9 @@ export default function PollModuleEditor({ data, updateData }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const showOnHomeId = useId();
-  const canShowOnHome = !poll.archive_mode && poll.status !== 'archived' && poll.options.length <= 5;
+  const closedId = useId();
+  const questionId = useId();
+  const canShowOnHome = !poll.archive_mode && !poll.voting_closed && poll.status !== 'archived' && poll.options.length <= 5;
   const showOnHome = canShowOnHome && Boolean(poll.show_on_home);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function PollModuleEditor({ data, updateData }) {
         status: poll.status,
         show_results_before_vote: false,
         show_on_home: showOnHome,
+        voting_closed: Boolean(poll.voting_closed),
         options: poll.options.map(({ id, text, historical_votes = 0 }) => ({ id, text, historical_votes }))
       };
       let pollId = data.poll_id;
@@ -61,7 +64,7 @@ export default function PollModuleEditor({ data, updateData }) {
       }
       setMessage('Опрос сохранён');
     } catch (error) {
-      setMessage(error.response?.data?.detail || 'Не удалось сохранить опрос');
+      setMessage(getErrorMessage(error, 'Не удалось сохранить опрос'));
     } finally {
       setSaving(false);
     }
@@ -72,8 +75,8 @@ export default function PollModuleEditor({ data, updateData }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label>Вопрос</Label>
-        <Textarea value={poll.question} onChange={(event) => setPoll((current) => ({ ...current, question: event.target.value }))} rows={2} />
+        <Label htmlFor={questionId}>Вопрос</Label>
+        <Textarea id={questionId} value={poll.question} onChange={(event) => setPoll((current) => ({ ...current, question: event.target.value }))} rows={2} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -90,9 +93,14 @@ export default function PollModuleEditor({ data, updateData }) {
           </Select>
         </div>
         <p className="self-end text-sm text-muted-foreground">
-          {poll.archive_mode ? 'У архивного опроса видны исторические результаты.' : 'Результаты открытого опроса видны после голосования.'}
+          {poll.archive_mode ? 'У архивного опроса видны исторические результаты.' : poll.voting_closed ? 'Посетители видят результаты. Приём и отмена голосов закрыты.' : 'Результаты открытого опроса видны после голосования.'}
         </p>
       </div>
+      {!poll.archive_mode && <div className="flex items-center gap-2">
+        <Switch id={closedId} checked={Boolean(poll.voting_closed)}
+          onCheckedChange={value => setPoll(current => ({ ...current, voting_closed: value, show_on_home: !value && current.show_on_home }))} />
+        <Label htmlFor={closedId}>Закрыть голосование и показывать итоги</Label>
+      </div>}
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Switch id={showOnHomeId} checked={showOnHome} disabled={!canShowOnHome}
@@ -120,7 +128,7 @@ export default function PollModuleEditor({ data, updateData }) {
             </Button>
           </div>
         ))}
-        <Button type="button" variant="outline" disabled={showOnHome && poll.options.length >= 5}
+        <Button type="button" variant="outline" disabled={poll.options.length >= (showOnHome ? 5 : 20)}
           onClick={() => setPoll((current) => ({ ...current, options: [...current.options, { id: crypto.randomUUID(), text: '', historical_votes: 0 }] }))}>
           <Plus className="mr-2 h-4 w-4" />Добавить вариант
         </Button>

@@ -1,7 +1,7 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Loader2, Clock, MessageCircle, Share2 } from 'lucide-react';
+import { Loader2, Clock, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
@@ -100,10 +100,6 @@ export default function NewsDetailPage() {
               <span>{formattedDate}</span>
             </div>
           )}
-          <div className="flex items-center gap-2">
-            <MessageCircle className="h-4 w-4" />
-            <span>{news.comments_count || 0} комментариев</span>
-          </div>
         </div>
 
         {news.tags?.length > 0 && (

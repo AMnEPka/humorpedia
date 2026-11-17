@@ -387,7 +387,6 @@ from routes.content_search import router as content_search_router
 from routes.auth import router as auth_router
 from routes.users import router as users_router
 from routes.tags import router as tags_router
-from routes.comments import router as comments_router
 from routes.media import router as media_router
 from routes.templates import router as templates_router
 from routes.sections import router as sections_router
@@ -400,6 +399,7 @@ from routes.show_appearances import router as show_appearances_router
 from routes.show_episodes import router as show_episodes_router
 from routes.recommendations import router as recommendations_router
 from routes.polls import router as polls_router
+from routes.homepage import router as homepage_router
 from routes.ratings import router as ratings_router
 from routes.related_news import router as related_news_router
 from routes.correction_suggestions import router as correction_suggestions_router
@@ -422,7 +422,6 @@ api_router.include_router(content_search_router)
 api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(tags_router)
-api_router.include_router(comments_router)
 api_router.include_router(media_router)
 api_router.include_router(templates_router)
 api_router.include_router(sections_router)
@@ -435,6 +434,7 @@ api_router.include_router(show_appearances_router)
 api_router.include_router(show_episodes_router)
 api_router.include_router(recommendations_router)
 api_router.include_router(polls_router)
+api_router.include_router(homepage_router)
 api_router.include_router(ratings_router)
 api_router.include_router(related_news_router)
 api_router.include_router(correction_suggestions_router)
@@ -489,7 +489,6 @@ async def get_stats(request: Request):
         "sections": await db.sections.count_documents({"status": {"$ne": "archived"}}),
         "cities": await db.cities.count_documents({"status": {"$ne": "archived"}}),
         "users": await db.users.count_documents({"active": True}),
-        "comments": await db.comments.count_documents({"deleted": False}),
         "tags": await db.tags.count_documents({})
     }
     
@@ -498,7 +497,9 @@ async def get_stats(request: Request):
 
 # Random content endpoint
 @api_router.get("/random/{content_type}")
-async def get_random_content(content_type: str, request: Request, exclude_slug: str | None = None):
+async def get_random_content(
+    content_type: str, request: Request, exclude_slug: str | None = None, published_only: bool = False,
+):
     """Get random content item"""
     db = await get_db()
     
@@ -519,7 +520,7 @@ async def get_random_content(content_type: str, request: Request, exclude_slug: 
     collection = collection_map[content_type]
     
     # Get random document
-    match = {"status": {"$ne": "archived"}}
+    match = {"status": "published" if published_only else {"$ne": "archived"}}
     if exclude_slug:
         match["slug"] = {"$ne": exclude_slug}
     pipeline = [
@@ -598,7 +599,7 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
 
 # Записи, после которых не нужно сбрасывать кэш контента
 _CACHE_NEUTRAL_PREFIXES = (
-    "/api/auth/", "/api/views/", "/api/cache/", "/api/comments", "/api/polls", "/api/ratings/",
+    "/api/auth/", "/api/views/", "/api/cache/", "/api/polls", "/api/ratings/",
     "/api/correction-suggestions",
 )
 

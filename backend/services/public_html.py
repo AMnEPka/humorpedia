@@ -191,6 +191,8 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
                 rich(poll.get("question"), "")
                 if poll.get("archive_mode"):
                     rich("", "Опрос находится в архиве. Голосование завершено.", as_html=False)
+                elif poll.get("voting_closed"):
+                    rich("", "Голосование завершено.", as_html=False)
                 if poll.get("results_visible"):
                     rows = [[option.get("text") or "", option.get("votes", 0), str(option.get("percent", 0)) + "%"] for option in poll.get("options") or []]
                     table("Исторические результаты" if poll.get("archive_mode") else "Результаты", ["Вариант", "Голоса", "Процент"], rows)
