@@ -1,10 +1,15 @@
 """Live, bounded discovery of canonical published pages across public families."""
 from xml.sax.saxutils import escape
 from services.page_metadata import canonical_document_url
+from services.public_static_pages import STATIC_CONTENT_PATHS
 from fastapi import HTTPException
 
 PUBLIC_KINDS = ("people", "articles", "news", "teams", "shows", "quizzes", "cities", "kvn", "sections")
-PUBLISHED_STATIC_PATHS = ("/", "/people", "/articles", "/news", "/teams", "/shows", "/quizzes", "/city", "/contacts", "/policy", "/kvn/vl-kvn/vl-jury", "/teams/zvezdy-ntv", "/teams/igra", "/teams/liga-gorodov", "/teams/improv-teams")
+PUBLISHED_STATIC_PATHS = (
+    "/", "/people", "/articles", "/news", "/teams", "/shows", "/quizzes", "/city",
+    *STATIC_CONTENT_PATHS, "/kvn/vl-kvn/vl-jury",
+    "/teams/zvezdy-ntv", "/teams/igra", "/teams/liga-gorodov", "/teams/improv-teams",
+)
 SITEMAP_FIELDS = {"_id":1, "slug":1, "status":1, "full_path":1, "show_id":1, "page_format":1, "season_data":1}
 MAX_URLS = 50000
 MAX_BYTES = 52428800

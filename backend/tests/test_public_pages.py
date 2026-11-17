@@ -168,12 +168,51 @@ def test_structured_team_filters_are_forwarded_to_the_existing_reader(monkeypatc
 @pytest.mark.parametrize("legacy,canonical", [("/index.html","/"),("/contacts.html","/contacts"),("/policy.html","/policy")])
 def test_legacy_static_targets_keep_main_content(legacy,canonical):
     from services.public_pages import load_public_path
+    from services.html_text import parse_text
     from services.public_html import render_html_page
     page=asyncio.run(load_public_path(Database(),legacy,options=OPTIONS))
     assert page.canonical_path==canonical
     body=render_html_page(page)
     if canonical=="/contacts": assert "info@humorpedia.ru" in body and "vk.com/humorpedia" in body
-    if canonical=="/policy": assert "5. Контактная информация" in body and "январь 2025" in body
+    if canonical=="/policy":
+        assert "Обращения в редакцию" in body and "Голоса и оценки" in body
+        assert ("форму обратной связи", "/contacts") in parse_text(body)[1]
+
+
+def test_about_uses_registry_content_and_has_a_link_in_the_native_footer():
+    import json
+    from pathlib import Path
+
+    from services.html_react_shell import render_react_shell
+    from services.html_text import plain_text
+    from services.public_pages import load_public_path
+
+    page = asyncio.run(load_public_path(Database(), "/about", options=OPTIONS))
+    data_file = Path(__file__).resolve().parents[1] / "data" / "public_static_pages.json"
+    data = json.loads(data_file.read_text(encoding="utf-8"))["/about"]
+    template = '<!doctype html><html><head></head><body><div id="root"></div></body></html>'
+    body = render_react_shell(page, template)
+    assert page.canonical_path == "/about"
+    assert page.metadata.canonical_url == "https://humorpedia.ru/about"
+    assert page.metadata.description == data["description"]
+    assert page.metadata.robots == "index,follow"
+    assert page.blocks[0].body_text == plain_text(data["html"])
+    assert "<h1>О проекте</h1>" in body
+    footer = body.split('<footer class="hp-native-footer">', 1)[1].split("</footer>", 1)[0]
+    assert '<a href="/about">О проекте</a>' in footer
+    assert '<a href="/articles/support">Поддержать проект</a>' in footer
+
+
+def test_legacy_support_path_resolves_to_the_existing_article():
+    from services.public_pages import load_public_path
+
+    article = {
+        "_id": "support-import", "old_id": 3749, "slug": "support", "status": "published",
+        "old_urls": ["/support.html"], "title": "Поддержать проект",
+    }
+    page = asyncio.run(load_public_path(Database(articles=Collection([article])), "/support.html", options=OPTIONS))
+    assert page.canonical_path == "/articles/support"
+    assert page.heading == "Поддержать проект"
 
 
 def test_jury_page_reuses_the_actual_statistics_dto(monkeypatch):

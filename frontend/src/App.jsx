@@ -38,6 +38,7 @@ const ShowDetailPage = React.lazy(() => import('./public/pages/ShowDetailPage'))
 const QuizzesListPage = React.lazy(() => import('./public/pages/QuizzesListPage'));
 const QuizDetailPage = React.lazy(() => import('./public/pages/QuizDetailPage'));
 const ContactsPage = React.lazy(() => import('./public/pages/ContactsPage'));
+const AboutPage = React.lazy(() => import('./public/pages/AboutPage'));
 const PolicyPage = React.lazy(() => import('./public/pages/PolicyPage'));
 const SearchPage = React.lazy(() => import('./public/pages/SearchPage'));
 const TagSearchPage = React.lazy(() => import('./public/pages/TagSearchPage'));
@@ -192,6 +193,7 @@ function AppRoutes() {
           
           {/* Static pages */}
           <Route path="/contacts" element={<WithTitle title="Контакты"><ContactsPage /></WithTitle>} />
+          <Route path="/about" element={<WithTitle title="О проекте"><AboutPage /></WithTitle>} />
           <Route path="/policy" element={<WithTitle title="Политика конфиденциальности"><PolicyPage /></WithTitle>} />
           
           {/* Search */}

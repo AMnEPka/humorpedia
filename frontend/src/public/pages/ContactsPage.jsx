@@ -75,7 +75,7 @@ export default function ContactsPage() {
         </ol>
       </nav>}
 
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Контакты</h1>
+      <h1 className="text-3xl font-bold mb-8">Контакты</h1>
 
       <div className="grid md:grid-cols-2 gap-8">
         {/* Contact Info */}
@@ -113,8 +113,8 @@ export default function ContactsPage() {
                 </svg>
                 <div>
                   <div className="font-medium">Telegram</div>
-                  <a href="https://t.me/humorpedia" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                    t.me/humorpedia
+                  <a href="https://t.me/humorpedia_ru" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                    t.me/humorpedia_ru
                   </a>
                 </div>
               </div>
@@ -126,11 +126,8 @@ export default function ContactsPage() {
               <CardTitle>О проекте</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-600">
-                Humorpedia — это энциклопедия юмора, посвящённая миру КВН, комедийным шоу и людям, 
-                которые дарят нам смех. Мы собираем информацию о командах, участниках, 
-                истории и достижениях юмористического движения России и СНГ.
-              </p>
+              <p>Humorpedia — авторская энциклопедия российского юмора и КВН.</p>
+              <Link to="/about" className="underline">Подробнее о проекте</Link>
             </CardContent>
           </Card>
         </div>
@@ -141,6 +138,10 @@ export default function ContactsPage() {
             <CardTitle>Напишите нам</CardTitle>
           </CardHeader>
           <CardContent>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Сообщение поступит в редакцию, а после отправки вы получите номер обращения.
+              {' '}<Link to="/policy" className="underline">Как мы используем данные</Link>
+            </p>
             <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
               <div className="space-y-2">
                 <Label htmlFor="name">Ваше имя</Label>

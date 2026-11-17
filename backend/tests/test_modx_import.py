@@ -363,7 +363,7 @@ def test_link_key_and_direct_query():
     assert link_key("people/x.html") == "people/x.html"
     assert link_key("https://humorpedia.ru/kvn/teams/dals#a") == "kvn/teams/dals"
     assert link_key("[[~116]]") == "~116"
-    for skipped in ("https://vk.com/x", "#top", "/people", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
+    for skipped in ("https://vk.com/x", "#top", "/people", "/about#top", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
         assert link_key(skipped) is None
     assert direct_query("people/anton-shastun") == ("people", "slug", "anton-shastun")
     assert direct_query("kvn/teams/dals") == ("teams", "slug", "dals")

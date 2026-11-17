@@ -1,8 +1,6 @@
 """Anonymous public route resolution for HTML and React metadata. No writers."""
 from dataclasses import replace
 from html import escape
-import json
-from pathlib import Path
 import re
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
@@ -14,6 +12,7 @@ from services.public_html import HtmlPage, TextBlock, load_html_page
 from services.show_teams import KVN_ONLY
 from services.html_projection import project_html
 from services.public_reads import read_directory, invoke_public_read
+from services.public_static_pages import STATIC_CONTENT_PATHS, read_static_pages
 
 PUBLIC_STATUSES = {None, "", "published", "draft"}
 DIRECTORIES = {
@@ -25,8 +24,6 @@ DIRECTORIES = {
 TEAM_CATEGORIES = {"kvn", "zvezdy-ntv", "igra", "liga-gorodov", "improv-teams"}
 STATIC_PAGES = {
     "/": ("Humorpedia — энциклопедия юмора и КВН", "Люди, команды КВН, шоу, новости, статьи и квизы."),
-    "/contacts": ("Контакты", "Связаться с редакцией Humorpedia. Предложения, вопросы и исправления материалов сайта."),
-    "/policy": ("Политика конфиденциальности", "Политика обработки персональных данных и конфиденциальности Humorpedia."),
     "/kvn/vl-kvn/vl-jury": ("Статистика жюри Высшей лиги КВН", "Составы жюри и результаты игр Высшей лиги КВН."),
 }
 
@@ -140,13 +137,15 @@ async def directory_page(db, path, query, *, options):
 
 
 async def static_page(db, path, query, *, options):
-    heading, description = STATIC_PAGES[path]
-    blocks, links = [TextBlock("", description)], []
-    if path in {"/contacts", "/policy"}:
-        data = json.loads((Path(__file__).resolve().parents[1] / "data" / "public_static_pages.json").read_text(encoding="utf-8"))[path]
-        heading = data["title"]
+    if path in STATIC_CONTENT_PATHS:
+        data = read_static_pages()[path]
+        heading, description = data["title"], data["description"]
         blocks = [TextBlock("", plain_text(data["html"]), body_html=project_html(data["html"]))]
-    elif path == "/":
+    else:
+        heading, description = STATIC_PAGES[path]
+        blocks = [TextBlock("", description)]
+    links = []
+    if path == "/":
         links.extend((label, route) for route, (_, label) in DIRECTORIES.items() if route != "/kvn/teams")
         for kind, label, parameters in [("news", "Новости", {"limit":10}), ("articles", "Популярные статьи", {"limit":5, "sort":"-rating"})]:
             data = await invoke_public_read(db, kind, skip=0, **parameters)
@@ -197,7 +196,7 @@ async def load_public_path(db, path, query="", *, options, allow_legacy=True):
         if path.startswith("/tags/") and (not path[6:] or "/" in path[6:]):
             raise HTTPException(404, "Unknown tag route")
         return await directory_page(db, path, query, options=options)
-    if path in STATIC_PAGES:
+    if path in STATIC_PAGES or path in STATIC_CONTENT_PATHS:
         return await static_page(db, path, query, options=options)
     direct = direct_query(path.strip("/"))
     document = None

@@ -5,6 +5,9 @@
 .hp-family-page :is(iframe, video) { max-inline-size: 100%; }
 .hp-family-page .prose { min-width: 0; overflow-wrap: anywhere; }
 .hp-family-page--reading { max-inline-size: 760px; }
+.hp-service-copy h2 { margin-block: 1.45em .45em; font-size: 1.3em; font-weight: 720; }
+.hp-service-copy p + p { margin-block-start: .7em; }
+.hp-service-copy a { color: var(--hp-link); text-decoration: underline var(--hp-brand); }
 .hp-family-heading { margin-bottom: 20px; }
 .hp-family-grid {
   display: grid;

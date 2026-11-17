@@ -20,6 +20,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 from urllib.parse import urlsplit
 
 from services.cache import cache_service
+from services.public_static_pages import STATIC_CONTENT_PATHS
 from services.show_teams import KVN_ONLY, split_team_path, team_url
 from utils.database import get_db
 
@@ -30,8 +31,8 @@ _SITE_HOSTS = {"humorpedia.ru", "www.humorpedia.ru", "dev.humorpedia.ru"}
 
 # Разделы нового сайта без документа в БД (списки, служебные страницы) — ссылки на них всегда живые
 STATIC_PATHS = {
-    "", "news", "articles", "people", "kvn/teams", "shows", "quizzes", "city", "contacts", "policy",
-    "search", "kvn/vl-kvn/vl-jury",
+    "", "news", "articles", "people", "kvn/teams", "shows", "quizzes", "city",
+    "search", "kvn/vl-kvn/vl-jury", *(path.strip("/") for path in STATIC_CONTENT_PATHS),
 }
 PASS_PREFIXES = ("tags/", "admin", "media/", "images/", "uploads/", "api/", "static/", "assets/")
 

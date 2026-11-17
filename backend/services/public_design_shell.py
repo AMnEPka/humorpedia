@@ -12,7 +12,7 @@ _NAVIGATION = (
 )
 
 _FOOTER = (
-    ("Поддержать проект", "/articles/support"), ("Контакты", "/contacts"),
+    ("О проекте", "/about"), ("Поддержать проект", "/articles/support"), ("Контакты", "/contacts"),
     ("Конфиденциальность", "/policy"),
 )
 
