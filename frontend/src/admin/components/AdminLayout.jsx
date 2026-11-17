@@ -26,7 +26,7 @@ const menuItems = [
   { path: '/admin/media', icon: Image, label: 'Медиа' },
   { path: '/admin/tags', icon: Tags, label: 'Теги' },
   { path: '/admin/comments', icon: MessageSquare, label: 'Комментарии' },
-  { path: '/admin/correction-suggestions', icon: PencilLine, label: 'Предложения правок', editorOnly: true },
+  { path: '/admin/correction-suggestions', icon: PencilLine, label: 'Обращения и правки', editorOnly: true },
   { path: '/admin/editorial-proposals', icon: ClipboardCheck, label: 'Редакционные находки', editorOnly: true },
   { path: '/admin/page-import', icon: Archive, label: 'Импорт страницы', editorOnly: true },
   { path: '/admin/page-builder', icon: WandSparkles, label: 'Конструктор страниц', editorOnly: true, builderOnly: true },

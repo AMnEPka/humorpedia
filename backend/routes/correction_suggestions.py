@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 
 from models.correction_suggestion import (
     CorrectionSuggestionCreate,
@@ -34,12 +34,14 @@ async def create_correction_suggestion(data: CorrectionSuggestionCreate, request
 
 @router.get("", response_model=dict, dependencies=[Depends(require_editor)])
 async def list_correction_suggestions(
+    response: Response,
     status_filter: Optional[Literal["new", "in_review", "fixed", "rejected"]] = Query(
         default=None, alias="status"
     ),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
 ):
+    response.headers["Cache-Control"] = "private, no-store"
     db = await get_db()
     query = {"status": status_filter} if status_filter else {}
     total = await db.correction_suggestions.count_documents(query)

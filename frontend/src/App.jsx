@@ -262,7 +262,7 @@ function AppRoutes() {
         
         {/* Admin - Comments */}
         <Route path="/admin/comments" element={<WithTitle title="Админка: Комментарии"><ProtectedRoute><CommentsPage /></ProtectedRoute></WithTitle>} />
-        <Route path="/admin/correction-suggestions" element={<WithTitle title="Админка: Предложения правок"><ProtectedRoute editorOnly><CorrectionSuggestionsPage /></ProtectedRoute></WithTitle>} />
+        <Route path="/admin/correction-suggestions" element={<WithTitle title="Обращения и правки"><ProtectedRoute editorOnly><CorrectionSuggestionsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/editorial-proposals" element={<WithTitle title="Админка: Редакционные находки"><ProtectedRoute editorOnly><EditorialProposalsPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/page-builder/:id?" element={<WithTitle title="Админка: Конструктор страниц"><ProtectedRoute editorOnly><PageBuilderPage /></ProtectedRoute></WithTitle>} />
         <Route path="/admin/page-import" element={<WithTitle title="Админка: Импорт страницы"><ProtectedRoute editorOnly><PageImportPage /></ProtectedRoute></WithTitle>} />

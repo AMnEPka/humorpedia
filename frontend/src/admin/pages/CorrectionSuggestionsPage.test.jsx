@@ -81,3 +81,24 @@ test('renders a terminal decision without impossible review actions', async () =
   expect(labels).not.toContain('Исправлено');
   expect(labels).not.toContain('Отклонить');
 });
+
+test('shows the contact subject, sender, receipt and reply address to the editor', async () => {
+  await renderItem({
+    _id: 'contact-1',
+    page_title: 'Контакты',
+    page_path: '/contacts',
+    section: 'Вопрос редакции',
+    sender_name: 'Тестовый читатель',
+    email: 'reader+test@example.com',
+    message: 'Сообщение с формы контактов',
+    status: 'new',
+    created_at: '2026-11-17T09:00:00+00:00',
+  });
+
+  expect(host.querySelector('h2').textContent).toBe('Вопрос редакции');
+  expect(host.textContent).toContain('Тестовый читатель');
+  expect(host.textContent).toContain('contact-1');
+  expect(host.querySelector('a[href^="mailto:"]').getAttribute('href'))
+    .toBe(`mailto:reader%2Btest@example.com?subject=${encodeURIComponent('Re: Вопрос редакции')}`);
+  expect(host.querySelector('[href="/contacts"]')).toBeNull();
+});

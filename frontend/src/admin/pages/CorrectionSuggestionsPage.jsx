@@ -11,7 +11,7 @@ import { correctionSuggestionsApi } from '../utils/api';
 const FILTERS = [
   ['new', 'Новые'],
   ['in_review', 'В работе'],
-  ['fixed', 'Исправленные'],
+  ['fixed', 'Обработанные'],
   ['rejected', 'Отклонённые'],
   ['', 'Все'],
 ];
@@ -25,7 +25,11 @@ const STATUS_LABELS = {
 
 function SuggestionCard({ item, busy, onReview }) {
   const [comment, setComment] = useState(item.admin_comment || '');
-  const emailSubject = encodeURIComponent(`Предложение исправления на Humorpedia: ${item.page_title}`);
+  const isContact = item.page_path === '/contacts' && Boolean(item.sender_name);
+  const emailSubject = encodeURIComponent(isContact ? `Re: ${item.section}` : `Предложение исправления на Humorpedia: ${item.page_title}`);
+  const emailAddress = item.email && encodeURIComponent(item.email).replace('%40', '@');
+  const pageHref = isContact ? null : getSameSitePath(item.page_path);
+  const completedLabel = isContact ? 'Обработано' : STATUS_LABELS.fixed;
   const isOpen = item.status === 'new' || item.status === 'in_review';
 
   return (
@@ -34,20 +38,21 @@ function SuggestionCard({ item, busy, onReview }) {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold">{item.page_title}</h2>
+              <h2 className="text-lg font-semibold">{isContact ? item.section : item.page_title}</h2>
               <Badge variant={item.status === 'new' ? 'default' : 'secondary'}>
-                {STATUS_LABELS[item.status] || item.status}
+                {item.status === 'fixed' ? completedLabel : STATUS_LABELS[item.status] || item.status}
               </Badge>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              {item.section} · {new Date(item.created_at).toLocaleString('ru-RU')}
+              {isContact ? `Со страницы «Контакты» · ${item.sender_name}` : item.section} · {new Date(item.created_at).toLocaleString('ru-RU')}
             </p>
+            <p className="mt-1 break-all text-xs text-muted-foreground">Номер обращения <code>{item._id}</code></p>
           </div>
-          <Button variant="outline" size="sm" asChild>
-            <a href={item.page_path} target="_blank" rel="noopener noreferrer">
+          {pageHref && <Button variant="outline" size="sm" asChild>
+            <a href={pageHref} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" />Открыть страницу
             </a>
-          </Button>
+          </Button>}
         </div>
 
         <div className="rounded-md bg-muted p-4 whitespace-pre-wrap text-sm">{item.message}</div>
@@ -89,7 +94,7 @@ function SuggestionCard({ item, busy, onReview }) {
           )}
           {isOpen && (
             <Button size="sm" disabled={busy} onClick={() => onReview(item._id, 'fixed', comment)}>
-              <Check className="mr-2 h-4 w-4" />Исправлено
+              <Check className="mr-2 h-4 w-4" />{completedLabel}
             </Button>
           )}
           {isOpen && (
@@ -97,9 +102,9 @@ function SuggestionCard({ item, busy, onReview }) {
               <X className="mr-2 h-4 w-4" />Отклонить
             </Button>
           )}
-          {item.email && (
+          {emailAddress && (
             <Button size="sm" variant="outline" asChild>
-              <a href={`mailto:${item.email}?subject=${emailSubject}`}>
+              <a href={`mailto:${emailAddress}?subject=${emailSubject}`}>
                 <Mail className="mr-2 h-4 w-4" />Ответить: {item.email}
               </a>
             </Button>
@@ -108,6 +113,15 @@ function SuggestionCard({ item, busy, onReview }) {
       </CardContent>
     </Card>
   );
+}
+
+function getSameSitePath(path) {
+  if (!path?.startsWith('/') || path.startsWith('//')) return null;
+  try {
+    return new URL(path, window.location.origin).origin === window.location.origin ? path : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function CorrectionSuggestionsPage() {
@@ -124,7 +138,7 @@ export default function CorrectionSuggestionsPage() {
       const response = await correctionSuggestionsApi.list({ status: status || undefined, limit: 100 });
       setData(response.data);
     } catch {
-      setError('Не удалось загрузить предложения');
+      setError('Не удалось загрузить обращения');
     } finally {
       setLoading(false);
     }
@@ -139,7 +153,7 @@ export default function CorrectionSuggestionsPage() {
       await correctionSuggestionsApi.review(id, { status: nextStatus, admin_comment: adminComment || null });
       await load();
     } catch {
-      setError('Не удалось обновить предложение');
+      setError('Не удалось обновить обращение');
     } finally {
       setBusyId('');
     }
@@ -148,8 +162,8 @@ export default function CorrectionSuggestionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Предложения правок</h1>
-        <p className="mt-1 text-muted-foreground">Обращения читателей, привязанные к страницам сайта</p>
+        <h1 className="text-3xl font-bold">Обращения и правки</h1>
+        <p className="mt-1 text-muted-foreground">Сообщения с формы «Контакты» и предложения исправлений на страницах сайта</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -173,7 +187,7 @@ export default function CorrectionSuggestionsPage() {
       ) : (
         <div className="rounded-lg border bg-white py-12 text-center text-muted-foreground">
           <PencilLine className="mx-auto mb-3 h-10 w-10 opacity-40" />
-          Предложений с таким статусом нет
+          Обращений с таким статусом нет
         </div>
       )}
     </div>

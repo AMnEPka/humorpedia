@@ -121,7 +121,7 @@ export default function DashboardPage() {
               <div className="flex items-center gap-3">
                 <PencilLine className="h-5 w-5 text-blue-600" />
                 <span className="font-medium text-blue-800">
-                  Новых предложений правок: {pendingSuggestions}
+                  Новые обращения и правки: {pendingSuggestions}
                 </span>
               </div>
               <Button variant="outline" size="sm" asChild>

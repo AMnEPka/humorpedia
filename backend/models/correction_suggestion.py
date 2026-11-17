@@ -27,9 +27,10 @@ class CorrectionSuggestionCreate(BaseModel):
     message: str = Field(min_length=3, max_length=5000)
     source: Optional[str] = Field(default=None, max_length=1000)
     email: Optional[EmailStr] = None
+    sender_name: Optional[str] = Field(default=None, max_length=120)
     website: str = Field(default="", max_length=200)  # honeypot
 
-    @field_validator("page_title", "section", "message", "source", "website", mode="before")
+    @field_validator("page_title", "section", "message", "source", "sender_name", "website", mode="before")
     @classmethod
     def strip_text(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -39,7 +40,12 @@ class CorrectionSuggestionCreate(BaseModel):
     def validate_page_path(cls, value: str) -> str:
         value = value.strip()
         parsed = urlsplit(value)
-        if not value.startswith("/") or value.startswith("//") or parsed.scheme or parsed.netloc:
+        # Browsers treat a backslash in a URL path as a slash.
+        if (
+            not value.startswith("/") or value.startswith("//")
+            or parsed.scheme or parsed.netloc or "\\" in parsed.path
+            or any(ord(char) < 32 or ord(char) == 127 for char in value)
+        ):
             raise ValueError("Укажите путь страницы Humorpedia")
         return value
 
@@ -56,7 +62,7 @@ class CorrectionSuggestionReview(BaseModel):
 
 def build_suggestion(data: CorrectionSuggestionCreate) -> dict:
     created_at = now_iso()
-    return {
+    document = {
         "_id": str(uuid4()),
         "page_title": data.page_title,
         "page_path": data.page_path,
@@ -71,3 +77,6 @@ def build_suggestion(data: CorrectionSuggestionCreate) -> dict:
         "created_at": created_at,
         "updated_at": created_at,
     }
+    if data.sender_name:
+        document["sender_name"] = data.sender_name
+    return document

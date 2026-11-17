@@ -1,5 +1,6 @@
+import { useRef, useState } from 'react';
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { Mail, MapPin, Send } from 'lucide-react';
+import { Mail, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,14 +9,59 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import { PageBreadcrumbs } from '../design-p4/PageFamily';
+import { publicApi } from '../utils/api';
 
 export default function ContactsPage() {
   const { enabled: designPilot } = useDesignPilot();
+  const [submitting, setSubmitting] = useState(false);
+  const pending = useRef(false);
+  const [error, setError] = useState('');
+  const [receipt, setReceipt] = useState('');
   usePublicPageReady();
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Handle form submission
-    alert('Спасибо за сообщение! Мы свяжемся с вами в ближайшее время.');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (pending.current) return;
+    setError('');
+    setReceipt('');
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const senderName = fields.get('name').trim();
+    const subject = fields.get('subject').trim();
+    const message = fields.get('message').trim();
+    if (!senderName || !subject || message.length < 3) {
+      setError('Укажите имя, тему и сообщение из трёх или более символов.');
+      return;
+    }
+
+    pending.current = true;
+    setSubmitting(true);
+    try {
+      const response = await publicApi.createCorrectionSuggestion({
+        page_path: '/contacts',
+        page_title: 'Контакты',
+        section: subject,
+        sender_name: senderName,
+        email: fields.get('email').trim(),
+        message,
+        website: fields.get('website'),
+      });
+      const id = response.data?.id;
+      if (response.status !== 202 || response.data?.accepted !== true || typeof id !== 'string' || !id.trim()) {
+        setError('Не удалось подтвердить приём обращения. Попробуйте ещё раз.');
+        return;
+      }
+      form.reset();
+      setReceipt(id);
+    } catch (requestError) {
+      const status = requestError.response?.status;
+      if (status === 429) setError('Слишком много сообщений. Попробуйте отправить обращение позже.');
+      else if (status === 422) setError('Проверьте имя, адрес email, тему и сообщение.');
+      else if (!status) setError('Не удалось подтвердить приём обращения. Попробуйте ещё раз.');
+      else setError('Не удалось отправить обращение. Попробуйте ещё раз.');
+    } finally {
+      pending.current = false;
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -95,29 +141,40 @@ export default function ContactsPage() {
             <CardTitle>Напишите нам</CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
               <div className="space-y-2">
                 <Label htmlFor="name">Ваше имя</Label>
-                <Input id="name" placeholder="Иван Иванов" required />
+                <Input id="name" name="name" autoComplete="name" placeholder="Иван Иванов" maxLength={120} disabled={submitting} required />
               </div>
               
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="ivan@example.com" required />
+                <Input id="email" name="email" type="email" autoComplete="email" placeholder="ivan@example.com" aria-describedby="contact-email-note" disabled={submitting} required />
+                <p id="contact-email-note" className="text-xs text-muted-foreground">Редакция использует адрес для ответа по этому обращению.</p>
               </div>
               
               <div className="space-y-2">
                 <Label htmlFor="subject">Тема</Label>
-                <Input id="subject" placeholder="Тема сообщения" required />
+                <Input id="subject" name="subject" placeholder="Тема сообщения" maxLength={120} disabled={submitting} required />
               </div>
               
               <div className="space-y-2">
                 <Label htmlFor="message">Сообщение</Label>
-                <Textarea id="message" placeholder="Ваше сообщение..." rows={5} required />
+                <Textarea id="message" name="message" placeholder="Ваше сообщение..." rows={5} minLength={3} maxLength={5000} disabled={submitting} required />
               </div>
-              
-              <Button type="submit" className="w-full">
-                <Send className="mr-2 h-4 w-4" /> Отправить
+              <div hidden>
+                <Label htmlFor="contact-website">Сайт</Label>
+                <Input id="contact-website" name="website" autoComplete="off" tabIndex={-1} />
+              </div>
+
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              {receipt && <div role="status" className="space-y-1 text-sm">
+                <p className="font-medium">Обращение принято редакцией.</p>
+                <p>Номер обращения <code className="break-all">{receipt}</code></p>
+              </div>}
+
+              <Button type="submit" className="w-full" disabled={submitting}>
+                <Send className="mr-2 h-4 w-4" />{submitting ? 'Отправляем…' : 'Отправить'}
               </Button>
             </form>
           </CardContent>

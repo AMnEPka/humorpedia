@@ -109,13 +109,19 @@ export default function CorrectionSuggestionButton() {
         email: form.email.trim() || null,
         website: form.website,
       });
-      setTicketId(response.data.id || '');
+      if (!response.data?.id) {
+        setError('Не удалось подтвердить приём предложения. Попробуйте ещё раз.');
+        return;
+      }
+      setTicketId(response.data.id);
     } catch (requestError) {
       const detail = requestError.response?.data?.detail;
       setError(
-        typeof detail === 'string'
-          ? detail
-          : 'Не удалось отправить предложение. Попробуйте ещё раз.'
+        requestError.response?.status === 429
+          ? 'Слишком много сообщений. Попробуйте отправить предложение позже.'
+          : typeof detail === 'string'
+            ? detail
+            : 'Не удалось отправить предложение. Попробуйте ещё раз.'
       );
     } finally {
       setSubmitting(false);
