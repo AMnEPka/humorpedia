@@ -23,6 +23,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { publicApi } from '../utils/api';
 import { useDesignPilot } from '../design-p4/DesignPilot';
+import FeedbackConsentField, {
+  FEEDBACK_CONSENT_REQUIRED, FEEDBACK_CONSENT_VERSION, FEEDBACK_VALIDATION_ERROR,
+} from './FeedbackConsentField';
 
 const SECTIONS = [
   'Заголовок / название',
@@ -96,6 +99,10 @@ export default function CorrectionSuggestionButton() {
       setError('Опишите исправление подробнее');
       return;
     }
+    if (!new FormData(event.currentTarget).has('consent_accepted')) {
+      setError(FEEDBACK_CONSENT_REQUIRED);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -108,6 +115,8 @@ export default function CorrectionSuggestionButton() {
         source: form.source.trim() || null,
         email: form.email.trim() || null,
         website: form.website,
+        consent_accepted: true,
+        consent_version: FEEDBACK_CONSENT_VERSION,
       });
       if (!response.data?.id) {
         setError('Не удалось подтвердить приём предложения. Попробуйте ещё раз.');
@@ -115,14 +124,10 @@ export default function CorrectionSuggestionButton() {
       }
       setTicketId(response.data.id);
     } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
-      setError(
-        requestError.response?.status === 429
-          ? 'Слишком много сообщений. Попробуйте отправить предложение позже.'
-          : typeof detail === 'string'
-            ? detail
-            : 'Не удалось отправить предложение. Попробуйте ещё раз.'
-      );
+      const status = requestError.response?.status;
+      if (status === 429) setError('Слишком много сообщений. Попробуйте отправить предложение позже.');
+      else if (status === 422) setError(FEEDBACK_VALIDATION_ERROR);
+      else setError('Не удалось отправить предложение. Попробуйте ещё раз.');
     } finally {
       setSubmitting(false);
     }
@@ -233,6 +238,8 @@ export default function CorrectionSuggestionButton() {
                   onChange={(event) => setField('website', event.target.value)}
                 />
               </div>
+
+              <FeedbackConsentField disabled={submitting} />
 
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 

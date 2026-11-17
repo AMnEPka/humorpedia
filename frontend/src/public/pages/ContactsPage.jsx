@@ -9,6 +9,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useDesignPilot } from '../design-p4/DesignPilot';
 import { PageBreadcrumbs } from '../design-p4/PageFamily';
+import FeedbackConsentField, {
+  FEEDBACK_CONSENT_REQUIRED, FEEDBACK_CONSENT_VERSION, FEEDBACK_VALIDATION_ERROR,
+} from '../components/FeedbackConsentField';
 import { publicApi } from '../utils/api';
 
 export default function ContactsPage() {
@@ -32,6 +35,10 @@ export default function ContactsPage() {
       setError('Укажите имя, тему и сообщение из трёх или более символов.');
       return;
     }
+    if (!fields.has('consent_accepted')) {
+      setError(FEEDBACK_CONSENT_REQUIRED);
+      return;
+    }
 
     pending.current = true;
     setSubmitting(true);
@@ -44,6 +51,8 @@ export default function ContactsPage() {
         email: fields.get('email').trim(),
         message,
         website: fields.get('website'),
+        consent_accepted: true,
+        consent_version: FEEDBACK_CONSENT_VERSION,
       });
       const id = response.data?.id;
       if (response.status !== 202 || response.data?.accepted !== true || typeof id !== 'string' || !id.trim()) {
@@ -55,7 +64,7 @@ export default function ContactsPage() {
     } catch (requestError) {
       const status = requestError.response?.status;
       if (status === 429) setError('Слишком много сообщений. Попробуйте отправить обращение позже.');
-      else if (status === 422) setError('Проверьте имя, адрес email, тему и сообщение.');
+      else if (status === 422) setError(FEEDBACK_VALIDATION_ERROR);
       else if (!status) setError('Не удалось подтвердить приём обращения. Попробуйте ещё раз.');
       else setError('Не удалось отправить обращение. Попробуйте ещё раз.');
     } finally {
@@ -167,6 +176,8 @@ export default function ContactsPage() {
                 <Label htmlFor="contact-website">Сайт</Label>
                 <Input id="contact-website" name="website" autoComplete="off" tabIndex={-1} />
               </div>
+
+              <FeedbackConsentField contactForm disabled={submitting} />
 
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               {receipt && <div role="status" className="space-y-1 text-sm">

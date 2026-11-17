@@ -11,7 +11,8 @@ def _same_constraint(actual: dict, required: dict) -> bool:
     for flag in ("unique", "sparse"):
         if bool(actual.get(flag, False)) != bool(options.get(flag, False)):
             return False
-    return all(actual.get(key) == options.get(key) for key in ("partialFilterExpression", "collation"))
+    return all(actual.get(key) == options.get(key)
+               for key in ("partialFilterExpression", "collation", "expireAfterSeconds"))
 
 
 async def _indexes_available(db, requirements) -> bool:

@@ -38,6 +38,7 @@ from utils.rate_limit import limiter
 # Use the single DB connection from utils.database (no duplication)
 from utils.database import get_db, close_db
 from utils.auth import require_admin, SAFE_METHODS
+from models.correction_suggestion import CLOSED_SUGGESTION_STATUSES
 from services.admin_bootstrap import ensure_admin_from_env
 from services.competitions import ensure_competitions_synced, create_competition_indexes
 from services.recommendations import create_recommendation_indexes
@@ -115,7 +116,7 @@ _required_indexes: list[dict] = []
 
 async def _ensure_index(collection, keys, **kwargs):
     """Создать индекс; ошибка одного индекса (например, дубликаты в данных) не мешает остальным."""
-    if kwargs.get("unique"):
+    if kwargs.get("unique") or "expireAfterSeconds" in kwargs:
         _required_indexes.append({"collection": collection.name,
                                   "keys": [(keys, 1)] if isinstance(keys, str) else list(keys),
                                   "options": dict(kwargs)})
@@ -242,6 +243,10 @@ async def create_indexes(db):
         await _ensure_index(db.correction_suggestions, [("status", 1), ("created_at", -1)])
         await _ensure_index(db.correction_suggestions, "page_path")
         await _ensure_index(db.correction_suggestions, "created_at")
+        await _ensure_index(
+            db.correction_suggestions, "expires_at", expireAfterSeconds=0,
+            partialFilterExpression={"status": {"$in": CLOSED_SUGGESTION_STATUSES}},
+        )
 
         # Editor-reviewed research proposals; fingerprint makes repeated imports idempotent.
         await _ensure_index(db.editorial_proposals, "fingerprint", unique=True)

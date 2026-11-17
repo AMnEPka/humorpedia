@@ -74,6 +74,20 @@ def test_required_sparse_and_partial_index_options_are_preserved(tmp_path):
     assert result["checks"]["indexes"] == "ok"
 
 
+@pytest.mark.parametrize(("expiry_options", "expected"), [({}, "error"), ({"expireAfterSeconds": 60}, "error"), ({"expireAfterSeconds": 0}, "ok")])
+def test_readiness_requires_the_configured_ttl(tmp_path, expiry_options, expected):
+    partial = {"status": {"$in": ["fixed", "rejected"]}}
+    index = {"collection": "correction_suggestions", "keys": [("expires_at", 1)],
+             "options": {"expireAfterSeconds": 0, "partialFilterExpression": partial}}
+    db = FakeDB(indexes={"expires_at_1": {"key": [("expires_at", 1)], "partialFilterExpression": partial,
+                                         **expiry_options}})
+
+    result = asyncio.run(check_readiness(db, indexes_initialized=True, required_indexes=[index],
+                                        package_dir=tmp_path, public_dirs=[]))
+
+    assert result["checks"]["indexes"] == expected
+
+
 def test_missing_or_public_package_directory_is_not_ready(tmp_path):
     absent = tmp_path / "absent"
     assert run(FakeDB(), absent)["checks"]["package_storage"] == "error"

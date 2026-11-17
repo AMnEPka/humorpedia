@@ -34,28 +34,46 @@ async function submit() {
   await act(async () => host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
 }
 
+test('requires a separate, initially unchecked consent before contacting the editors', async () => {
+  const consent = host.querySelector('input[type="checkbox"]');
+  expect(consent.checked).toBe(false);
+  expect(consent.required).toBe(true);
+  expect(consent.labels[0].textContent).toContain('Даю согласие на обработку персональных данных');
+  expect(host.querySelector('details summary').textContent).toBe('Текст согласия');
+
+  await submit();
+
+  expect(publicApi.createCorrectionSuggestion).not.toHaveBeenCalled();
+  expect(host.querySelector('#message').value).toBe('Содержимое обращения.');
+});
+
 test('sends the form to the editorial queue and displays its receipt', async () => {
   publicApi.createCorrectionSuggestion.mockResolvedValue({ status: 202, data: { accepted: true, id: 'contact-1' } });
+  host.querySelector('input[type="checkbox"]').checked = true;
 
   await submit();
 
   expect(publicApi.createCorrectionSuggestion).toHaveBeenCalledWith({
     page_path: '/contacts', page_title: 'Контакты', section: 'Тестовое обращение',
     sender_name: 'Тестовый читатель', email: 'reader@example.com', message: 'Содержимое обращения.', website: '',
+    consent_accepted: true, consent_version: '2026-11-17-local',
   });
   expect(host.querySelector('[role="status"]').textContent).toContain('contact-1');
   expect(host.querySelector('#message').value).toBe('');
+  expect(host.querySelector('input[type="checkbox"]').checked).toBe(false);
 });
 
 test('retains the draft when storage fails or the response has no receipt', async () => {
   publicApi.createCorrectionSuggestion
     .mockRejectedValueOnce({ response: { status: 503 } })
     .mockResolvedValueOnce({ status: 202, data: { accepted: true } });
+  host.querySelector('input[type="checkbox"]').checked = true;
 
   await submit();
   expect(host.querySelector('[role="alert"]').textContent).toMatch(/не удалось отправить/i);
   await submit();
   expect(host.querySelector('[role="alert"]').textContent).toMatch(/не удалось подтвердить/i);
   expect(host.querySelector('#message').value).toBe('Содержимое обращения.');
+  expect(host.querySelector('input[type="checkbox"]').checked).toBe(true);
   expect(host.querySelector('[role="status"]')).toBeNull();
 });

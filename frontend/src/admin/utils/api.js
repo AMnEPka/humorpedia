@@ -266,6 +266,7 @@ export const tagsApi = {
 export const correctionSuggestionsApi = {
   list: (params) => api.get('/correction-suggestions', { params }),
   review: (id, data) => api.patch(`/correction-suggestions/${id}`, data),
+  markRetentionChecked: (id) => api.patch(`/correction-suggestions/${id}/retention-check`),
 };
 
 export const homepageApi = {

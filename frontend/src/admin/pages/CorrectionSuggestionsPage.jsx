@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Check, ExternalLink, Loader2, Mail, PencilLine, Search, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Clock, ExternalLink, Loader2, Mail, PencilLine, Search, X } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,10 @@ const FILTERS = [
   ['fixed', 'Обработанные'],
   ['rejected', 'Отклонённые'],
   ['', 'Все'],
+  ['retention', 'Проверка хранения'],
 ];
+
+const PAGE_SIZE = 100;
 
 const STATUS_LABELS = {
   new: 'Новое',
@@ -23,7 +26,7 @@ const STATUS_LABELS = {
   rejected: 'Отклонено',
 };
 
-function SuggestionCard({ item, busy, onReview }) {
+function SuggestionCard({ item, busy, onReview, onRetentionCheck }) {
   const [comment, setComment] = useState(item.admin_comment || '');
   const isContact = item.page_path === '/contacts' && Boolean(item.sender_name);
   const emailSubject = encodeURIComponent(isContact ? `Re: ${item.section}` : `Предложение исправления на Humorpedia: ${item.page_title}`);
@@ -42,6 +45,7 @@ function SuggestionCard({ item, busy, onReview }) {
               <Badge variant={item.status === 'new' ? 'default' : 'secondary'}>
                 {item.status === 'fixed' ? completedLabel : STATUS_LABELS[item.status] || item.status}
               </Badge>
+              {item.retention_due && <Badge variant="outline">Пора проверить хранение</Badge>}
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               {isContact ? `Со страницы «Контакты» · ${item.sender_name}` : item.section} · {new Date(item.created_at).toLocaleString('ru-RU')}
@@ -87,6 +91,11 @@ function SuggestionCard({ item, busy, onReview }) {
         ) : null}
 
         <div className="flex flex-wrap gap-2">
+          {item.retention_due && (
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => onRetentionCheck(item._id)}>
+              <Clock className="mr-2 h-4 w-4" />Отметить проверку хранения
+            </Button>
+          )}
           {isOpen && item.status === 'new' && (
             <Button size="sm" variant="outline" disabled={busy} onClick={() => onReview(item._id, 'in_review', comment)}>
               <Search className="mr-2 h-4 w-4" />Взять в работу
@@ -125,39 +134,59 @@ function getSameSitePath(path) {
 }
 
 export default function CorrectionSuggestionsPage() {
-  const [status, setStatus] = useState('new');
-  const [data, setData] = useState({ items: [], total: 0 });
+  const [filter, setFilter] = useState('new');
+  const [page, setPage] = useState(0);
+  const [refresh, setRefresh] = useState(0);
+  const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const isRetentionQueue = filter === 'retention';
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  useEffect(() => {
+    let current = true;
+    const load = async () => {
+      setLoading(true);
+      setData(null);
+      setError('');
+      try {
+        const params = isRetentionQueue
+          ? { retention_due: true, limit: PAGE_SIZE, skip: page * PAGE_SIZE }
+          : { status: filter || undefined, limit: PAGE_SIZE };
+        const response = await correctionSuggestionsApi.list(params);
+        if (!current) return;
+
+        const lastPage = Math.max(0, Math.ceil(response.data.total / PAGE_SIZE) - 1);
+        if (page > lastPage) setPage(lastPage);
+        else setData(response.data);
+      } catch {
+        if (current) setError('Не удалось загрузить обращения');
+      } finally {
+        if (current) setLoading(false);
+      }
+    };
+    load();
+    return () => { current = false; };
+  }, [filter, isRetentionQueue, page, refresh]);
+
+  const save = async (request) => {
+    setBusy(true);
     setError('');
     try {
-      const response = await correctionSuggestionsApi.list({ status: status || undefined, limit: 100 });
-      setData(response.data);
-    } catch {
-      setError('Не удалось загрузить обращения');
-    } finally {
-      setLoading(false);
-    }
-  }, [status]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const review = async (id, nextStatus, adminComment) => {
-    setBusyId(id);
-    setError('');
-    try {
-      await correctionSuggestionsApi.review(id, { status: nextStatus, admin_comment: adminComment || null });
-      await load();
+      await request();
+      setLoading(true);
+      setRefresh((value) => value + 1);
     } catch {
       setError('Не удалось обновить обращение');
     } finally {
-      setBusyId('');
+      setBusy(false);
     }
   };
+
+  const review = (id, status, comment) => save(() => correctionSuggestionsApi.review(id, {
+    status, admin_comment: comment || null,
+  }));
+  const markRetentionChecked = (id) => save(() => correctionSuggestionsApi.markRetentionChecked(id));
 
   return (
     <div className="space-y-6">
@@ -168,26 +197,40 @@ export default function CorrectionSuggestionsPage() {
 
       <div className="flex flex-wrap gap-2">
         {FILTERS.map(([value, label]) => (
-          <Button key={label} variant={status === value ? 'default' : 'outline'} size="sm" onClick={() => setStatus(value)}>
+          <Button
+            key={label}
+            variant={filter === value ? 'default' : 'outline'}
+            aria-pressed={filter === value}
+            size="sm"
+            onClick={() => { setFilter(value); setPage(0); }}
+          >
             {label}
           </Button>
         ))}
       </div>
 
+      {isRetentionQueue && <p className="text-sm text-muted-foreground">
+        Открытые обращения, полученные 90 дней назад или раньше. Отметка снимает обращение с проверки хранения.
+      </p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       {loading ? (
         <div className="flex h-48 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
-      ) : data.items?.length ? (
+      ) : !data ? null : data.items.length ? (
         <div className="space-y-4">
           {data.items.map((item) => (
-            <SuggestionCard key={item._id} item={item} busy={busyId === item._id} onReview={review} />
+            <SuggestionCard key={item._id} item={item} busy={busy} onReview={review} onRetentionCheck={markRetentionChecked} />
           ))}
+          {isRetentionQueue && data.total > PAGE_SIZE && <nav aria-label="Страницы проверки хранения" className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Назад</Button>
+            <span className="text-sm text-muted-foreground">Страница {page + 1} из {Math.ceil(data.total / PAGE_SIZE)}</span>
+            <Button size="sm" variant="outline" disabled={(page + 1) * PAGE_SIZE >= data.total} onClick={() => setPage(page + 1)}>Далее</Button>
+          </nav>}
         </div>
       ) : (
         <div className="rounded-lg border bg-white py-12 text-center text-muted-foreground">
           <PencilLine className="mx-auto mb-3 h-10 w-10 opacity-40" />
-          Обращений с таким статусом нет
+          {isRetentionQueue ? 'Обращений для проверки хранения нет' : 'Обращений с таким статусом нет'}
         </div>
       )}
     </div>

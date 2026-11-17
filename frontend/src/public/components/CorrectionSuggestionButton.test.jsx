@@ -54,6 +54,10 @@ test('opens a plain-text correction form for the current page', async () => {
   expect(document.body.querySelector('textarea')).not.toBeNull();
   expect(document.body.querySelector('input[type="email"]')).not.toBeNull();
   expect(document.body.querySelector('[contenteditable="true"]')).toBeNull();
+  const consent = document.body.querySelector('input[type="checkbox"]');
+  expect(consent.checked).toBe(false);
+  expect(consent.required).toBe(true);
+  expect(consent.labels[0].textContent).toContain('Даю согласие на обработку персональных данных');
 });
 
 test('reveals the label on the first mobile tap and opens the form on the second', async () => {

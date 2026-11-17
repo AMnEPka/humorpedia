@@ -9,6 +9,7 @@ jest.mock('../utils/api', () => ({
   correctionSuggestionsApi: {
     list: jest.fn(),
     review: jest.fn(),
+    markRetentionChecked: jest.fn(),
   },
 }));
 
@@ -101,4 +102,51 @@ test('shows the contact subject, sender, receipt and reply address to the editor
   expect(host.querySelector('a[href^="mailto:"]').getAttribute('href'))
     .toBe(`mailto:reader%2Btest@example.com?subject=${encodeURIComponent('Re: Вопрос редакции')}`);
   expect(host.querySelector('[href="/contacts"]')).toBeNull();
+});
+
+test('acknowledges an overdue retention check without closing the appeal', async () => {
+  await renderItem({
+    _id: 'due-1',
+    page_title: 'Давно открытая правка',
+    page_path: '/people/test-person',
+    section: 'Биография',
+    message: 'Уточнить старые сведения',
+    status: 'in_review',
+    retention_due: true,
+    created_at: '2026-08-15T09:00:00+00:00',
+  });
+
+  const button = (label) => Array.from(host.querySelectorAll('button')).find((item) => item.textContent === label);
+  await act(async () => button('Проверка хранения').click());
+
+  expect(correctionSuggestionsApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ retention_due: true }));
+  expect(host.textContent).toContain('Пора проверить хранение');
+
+  correctionSuggestionsApi.list.mockResolvedValue({ data: { items: [], total: 0 } });
+  await act(async () => button('Отметить проверку хранения').click());
+
+  expect(correctionSuggestionsApi.markRetentionChecked).toHaveBeenCalledWith('due-1');
+  expect(correctionSuggestionsApi.review).not.toHaveBeenCalled();
+  expect(host.textContent).not.toContain('Давно открытая правка');
+});
+
+test('does not show previous appeals when the retention queue fails to load', async () => {
+  await renderItem({
+    _id: 'new-1',
+    page_title: 'Новая правка вне проверки хранения',
+    page_path: '/people/test-person',
+    section: 'Биография',
+    message: 'Правка из общей очереди',
+    status: 'new',
+    created_at: '2026-11-17T09:00:00+00:00',
+  });
+  expect(host.textContent).toContain('Правка из общей очереди');
+  correctionSuggestionsApi.list.mockRejectedValueOnce(new Error('Request failed'));
+
+  const retentionQueue = Array.from(host.querySelectorAll('button')).find((button) => button.textContent === 'Проверка хранения');
+  await act(async () => retentionQueue.click());
+
+  expect(host.querySelector('[role="alert"]').textContent).toBe('Не удалось загрузить обращения');
+  expect(host.textContent).not.toContain('Правка из общей очереди');
+  expect(host.textContent).not.toContain('Обращений для проверки хранения нет');
 });

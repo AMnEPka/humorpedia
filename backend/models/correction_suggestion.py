@@ -6,7 +6,10 @@ from typing import Optional
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, StrictBool, field_validator
+
+
+CONSENT_VERSION = "2026-11-17-local"
 
 
 def now_iso() -> str:
@@ -20,6 +23,10 @@ class CorrectionSuggestionStatus(str, Enum):
     REJECTED = "rejected"
 
 
+OPEN_SUGGESTION_STATUSES = [CorrectionSuggestionStatus.NEW.value, CorrectionSuggestionStatus.IN_REVIEW.value]
+CLOSED_SUGGESTION_STATUSES = [CorrectionSuggestionStatus.FIXED.value, CorrectionSuggestionStatus.REJECTED.value]
+
+
 class CorrectionSuggestionCreate(BaseModel):
     page_title: str = Field(min_length=1, max_length=300)
     page_path: str = Field(min_length=1, max_length=500)
@@ -29,6 +36,22 @@ class CorrectionSuggestionCreate(BaseModel):
     email: Optional[EmailStr] = None
     sender_name: Optional[str] = Field(default=None, max_length=120)
     website: str = Field(default="", max_length=200)  # honeypot
+    consent_accepted: StrictBool
+    consent_version: str = Field(max_length=64)
+
+    @field_validator("consent_accepted")
+    @classmethod
+    def require_consent(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("Необходимо согласие на обработку персональных данных")
+        return value
+
+    @field_validator("consent_version")
+    @classmethod
+    def validate_consent_version(cls, value: str) -> str:
+        if value != CONSENT_VERSION:
+            raise ValueError("Текст согласия обновился")
+        return value
 
     @field_validator("page_title", "section", "message", "source", "sender_name", "website", mode="before")
     @classmethod
@@ -74,6 +97,8 @@ def build_suggestion(data: CorrectionSuggestionCreate) -> dict:
         "admin_comment": None,
         "reviewed_by": None,
         "reviewed_at": None,
+        "consent_version": data.consent_version,
+        "consent_accepted_at": created_at,
         "created_at": created_at,
         "updated_at": created_at,
     }
