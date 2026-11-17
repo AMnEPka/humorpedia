@@ -12,7 +12,6 @@ export default function PollModuleEditor({ data, updateData }) {
   const [poll, setPoll] = useState({
     question: '',
     status: 'draft',
-    show_results_before_vote: false,
     show_on_home: false,
     options: [
       { id: crypto.randomUUID(), text: '', historical_votes: 0 },
@@ -48,7 +47,7 @@ export default function PollModuleEditor({ data, updateData }) {
       const payload = {
         question: poll.question,
         status: poll.status,
-        show_results_before_vote: !showOnHome && Boolean(poll.show_results_before_vote),
+        show_results_before_vote: false,
         show_on_home: showOnHome,
         options: poll.options.map(({ id, text, historical_votes = 0 }) => ({ id, text, historical_votes }))
       };
@@ -90,18 +89,14 @@ export default function PollModuleEditor({ data, updateData }) {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-end gap-2 pb-2">
-          <Switch id={`${showOnHomeId}-results`} checked={!showOnHome && Boolean(poll.show_results_before_vote)} disabled={showOnHome}
-            onCheckedChange={(value) => setPoll((current) => ({ ...current, show_results_before_vote: value }))} />
-          <Label htmlFor={`${showOnHomeId}-results`}>Показывать результаты до голосования</Label>
-        </div>
+        <p className="self-end text-sm text-muted-foreground">
+          {poll.archive_mode ? 'У архивного опроса видны исторические результаты.' : 'Результаты открытого опроса видны после голосования.'}
+        </p>
       </div>
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Switch id={showOnHomeId} checked={showOnHome} disabled={!canShowOnHome}
-            onCheckedChange={(value) => setPoll((current) => ({
-              ...current, show_on_home: value, show_results_before_vote: !value && current.show_results_before_vote,
-            }))} />
+            onCheckedChange={(value) => setPoll((current) => ({ ...current, show_on_home: value }))} />
           <Label htmlFor={showOnHomeId}>Показывать на главной</Label>
         </div>
         <p className="text-sm text-muted-foreground">

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Loader2, RotateCcw } from 'lucide-react';
 import { publicApi } from '../utils/api';
 import ContentTable from './ContentTable';
 import CardCollection from './CardCollection';
@@ -247,8 +247,8 @@ export default function ModuleRenderer({ module, personId }) {
 }
 
 function PollModule({ module }) {
-  const pollId = module?.data?.poll_id;
-  return pollId ? <PollResponse key={pollId} pollId={pollId} /> : null;
+  const pollId = module?.data?.poll_id || module?.data?.id;
+  return pollId ? <PollResponse key={pollId} pollId={String(pollId)} /> : null;
 }
 
 function PollResponse({ pollId }) {
@@ -267,6 +267,7 @@ function PollResponse({ pollId }) {
     setLoading(true);
     setPoll(null);
     setSelected('');
+    setCancelled(false);
     setError('');
     publicApi.getPoll(pollId)
       .then((response) => {
@@ -287,7 +288,7 @@ function PollResponse({ pollId }) {
   const mutateVote = async (action) => {
     if (voteRequest.current || !poll || poll.archive_mode) return;
     const cancelling = action === 'cancel';
-    if (cancelling ? (!designPilot || !poll.selected_option_id) :
+    if (cancelling ? !poll.selected_option_id :
       (!selected || poll.can_vote === false || poll.selected_option_id)) return;
     const token = Symbol();
     voteRequest.current = token;
@@ -303,28 +304,45 @@ function PollResponse({ pollId }) {
     try {
       const response = cancelling ? await publicApi.cancelPollVote(pollId) : await publicApi.votePoll(pollId, selected);
       if (voteRequest.current !== token) return;
-      if (cancelling && response.data?.id !== pollId) throw new Error('Не удалось подтвердить отмену голоса');
-      setPoll(response.data);
-      if (cancelling) applyCancellation(response.data);
+      const data = response.data;
+      if (data?.id !== pollId || (cancelling ? Boolean(data.selected_option_id) : !data.selected_option_id)) {
+        throw new Error('Не удалось подтвердить изменение голоса');
+      }
+      setPoll(data);
+      if (cancelling) applyCancellation(data);
+      else setSelected(data.selected_option_id);
     } catch (requestError) {
       if (voteRequest.current !== token) return;
       const status = requestError?.response?.status;
-      if (designPilot && status === 409) {
-        // The poll may have changed or a previous request may already have saved the vote.
+      if (!status || status >= 500 || [401, 409, 422].includes(status)) {
+        // Refresh browser identity or reconcile a vote already changed in another request.
         const current = await publicApi.getPoll(pollId).then(response => response.data, () => null);
         if (voteRequest.current !== token) return;
-        if (current?.archive_mode || (cancelling ? current && !current.selected_option_id : current?.selected_option_id)) {
+        if (current?.id === pollId) {
           setPoll(current);
-          if (cancelling) applyCancellation(current);
-          else setSelected(current.selected_option_id || '');
-          return;
+          if (current.archive_mode) {
+            setSelected('');
+            return;
+          }
+          if (cancelling && status !== 401 && !current.selected_option_id) {
+            applyCancellation(current);
+            return;
+          }
+          if (!cancelling && current.selected_option_id) {
+            setSelected(current.selected_option_id);
+            return;
+          }
+          if (cancelling || !current.options?.some(option => option.id === selected)) setSelected(current.selected_option_id || '');
+          if (status === 401) {
+            setError(cancelling ? 'Не удалось подтвердить отмену голоса.' : 'Сессия опроса обновилась. Попробуйте ещё раз.');
+            return;
+          }
         }
       }
       const detail = requestError?.response?.data?.detail;
-      if (designPilot && (status === 401 || status === 403)) {
+      if (status === 401 || status === 403) {
         setError(cancelling ? 'Отмена голоса сейчас недоступна.' : 'Голосование сейчас недоступно.');
-      } else if (status === 401) setError('Чтобы проголосовать, войдите в личный кабинет.');
-      else setError(typeof detail === 'string' && detail.trim() ? detail :
+      } else setError(typeof detail === 'string' && detail.trim() ? detail :
         (cancelling ? 'Не удалось отменить голос' : 'Не удалось сохранить голос'));
     } finally {
       if (voteRequest.current === token) {
@@ -341,6 +359,7 @@ function PollResponse({ pollId }) {
     onRetry={() => setLoadAttempt(value => value + 1)} loading={loading} pending={pending} cancelled={cancelled} error={error} />;
   if (loading) return <div className="my-6 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-gray-400" /></div>;
   const submitting = pending === 'vote';
+  const resultsVisible = poll?.results_visible && (poll.archive_mode || Boolean(poll.selected_option_id));
 
   return (
     <Card className="my-8">
@@ -365,7 +384,7 @@ function PollResponse({ pollId }) {
                       />
                     )}
                     <span className="font-medium">{option.text}</span>
-                    {poll.results_visible && (
+                    {resultsVisible && (
                       <div className="mt-2" aria-live="polite" aria-label={`${option.percent}% (${option.votes} голосов)`}>
                         <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                           <div className="h-full rounded-full bg-blue-600" style={{ width: `${option.percent}%` }} />
@@ -382,7 +401,12 @@ function PollResponse({ pollId }) {
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Проголосовать
               </Button>
             )}
-            {poll.results_visible && <p className="mt-4 text-sm text-gray-600">Всего голосов: {poll.total_votes}</p>}
+            {resultsVisible && <p className="mt-4 text-sm text-gray-600">Всего голосов: {poll.total_votes}</p>}
+            {!poll.archive_mode && poll.selected_option_id && <Button type="button" variant="outline" size="icon"
+              className="mt-4" title="Отменить голос" aria-label="Отменить голос" disabled={Boolean(pending)} onClick={cancel}>
+              {pending === 'cancel' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <RotateCcw aria-hidden="true" />}
+            </Button>}
+            {cancelled && <p role="status">Голос отменён</p>}
           </fieldset>
         )}
         {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}

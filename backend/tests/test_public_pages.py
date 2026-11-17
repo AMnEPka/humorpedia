@@ -206,6 +206,31 @@ def test_archived_poll_html_is_historical_anonymous_and_has_no_vote_controls():
     assert "Historic question" not in hidden
 
 
+def test_open_poll_html_hides_historical_counts_even_with_legacy_early_results_flag():
+    from services.public_pages import load_public_path
+    from services.public_html import render_html_page
+
+    article = {
+        "_id": "open", "slug": "open", "title": "Опрос", "status": "published",
+        "modules": [{"type": "poll", "data": {"poll_id": "poll"}}],
+    }
+    poll = {
+        "_id": "poll", "question": "Кто победит?", "status": "published",
+        "show_results_before_vote": True,
+        "options": [{"id": "a", "text": "Первый", "historical_votes": 23}],
+    }
+
+    class ForbiddenVotes:
+        def __getattr__(self, name):
+            raise AssertionError("Публичный HTML открытого опроса запросил сведения о голосах")
+
+    db = Database(articles=Collection([article]), polls=Collection([poll]), poll_votes=ForbiddenVotes())
+    page = asyncio.run(load_public_path(db, "/articles/open", options=OPTIONS))
+    body = render_html_page(page)
+    assert "Кто победит?" in body and "Первый" in body
+    assert "Всего голосов" not in body and "100.0%" not in body
+
+
 def test_actual_people_reader_receives_anonymous_request_and_no_writers():
     from services.public_reads import invoke_public_read
     result=asyncio.run(invoke_public_read(Database(),"people",skip=0,limit=24))

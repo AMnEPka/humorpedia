@@ -41,6 +41,9 @@ def test_api_assets_precede_legacy_catchall(monkeypatch,react_env):
             assert (await client.get("/people")).status_code==200
             assert (await client.get("/api/content/people")).status_code==404
             assert (await client.post("/api/content/people",json={})).status_code in {404,405}
+            session = await client.get("/api/polls/home/session", headers={"X-Humorpedia-Poll": "home"})
+            assert session.status_code == 204 and "hp_poll_voter=" in session.headers["set-cookie"]
+            assert (await client.delete("/api/polls/alpha/vote")).status_code == 401
             assert (await client.get("/unknown")).status_code==404
         forbidden=("/source-import","/page-packages","/seasons/import","/admin","/auth/register","/auth/vk")
         assert not any(any(part in getattr(route,"path","") for part in forbidden) for route in app.routes)

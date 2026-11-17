@@ -28,7 +28,12 @@ _PUBLIC = {
     "recommendations": {("/recommendations", "GET")},
     "related_news": {("/related-news/{entity_type}/{entity_id}", "GET")},
     "ratings": {("/ratings/{entity_type}/{entity_id}", "GET"), ("/ratings/{entity_type}/{entity_id}", "PUT")},
-    "polls": {("/polls/{poll_id}", "GET"), ("/polls/{poll_id}/vote", "POST")},
+    "polls": {
+        ("/polls/home/session", "GET"),
+        ("/polls/{poll_id}", "GET"),
+        ("/polls/{poll_id}/vote", "POST"),
+        ("/polls/{poll_id}/vote", "DELETE"),
+    },
     "correction_suggestions": {("/correction-suggestions", "POST")},
     "auth": {("/auth/login", "POST"), ("/auth/me", "GET")},
 }

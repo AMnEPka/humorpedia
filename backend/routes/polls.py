@@ -5,9 +5,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from models.poll import Poll, PollCreate, PollUpdate, PollVoteCreate
 from services.polls import home_poll, poll_for_public, record_vote, retract_vote, supports_home_poll
-from utils.auth import get_current_user, require_editor, require_user
+from utils.auth import get_current_user, require_editor
 from utils.database import get_db
-from utils.poll_visitor import home_poll_voter
+from utils.poll_visitor import POLL_HEADER, browser_poll_voter, set_poll_cache_headers
 from utils.rate_limit import limiter
 
 router = APIRouter(prefix="/polls", tags=["polls"])
@@ -42,29 +42,43 @@ async def create_poll(data: PollCreate):
 
 @router.get("/home")
 async def get_home_poll(request: Request, response: Response):
-    voter = home_poll_voter(request, response)
+    set_poll_cache_headers(response)
+    voter = browser_poll_voter(request, response, surface="home")
     return await home_poll(await get_db(), voter)
+
+
+@router.get("/home/session", status_code=204)
+async def initialize_poll_session(request: Request, response: Response):
+    set_poll_cache_headers(response)
+    browser_poll_voter(request, response, surface="home")
 
 
 @router.post("/home/{poll_id}/vote")
 @limiter.limit("10/minute")
 async def vote_on_home(poll_id: str, data: PollVoteCreate, request: Request, response: Response):
-    voter = home_poll_voter(request, response)
+    set_poll_cache_headers(response)
+    voter = browser_poll_voter(request, response, surface="home")
     return await record_vote(await get_db(), poll_id, voter, data.option_id, home=True)
 
 
 @router.delete("/home/{poll_id}/vote")
 @limiter.limit("10/minute")
 async def cancel_vote_on_home(poll_id: str, request: Request, response: Response):
-    voter = home_poll_voter(request, response)
+    set_poll_cache_headers(response)
+    voter = browser_poll_voter(request, response, surface="home")
     return await retract_vote(await get_db(), poll_id, voter, home=True)
 
 
 @router.get("/{poll_id}")
-async def get_poll(poll_id: str, request: Request, response: Response):
-    response.headers["Cache-Control"] = "private, no-store"
-    response.headers["Vary"] = "Authorization"
-    return await poll_for_public(await get_db(), poll_id, await get_current_user(request))
+async def get_poll(
+    poll_id: str, request: Request, response: Response, user: dict | None = Depends(get_current_user),
+):
+    set_poll_cache_headers(response, authorization=True)
+    if request.headers.get(POLL_HEADER) == "standalone":
+        voter = browser_poll_voter(request, response, surface="standalone")
+    else:
+        voter = str(user["_id"]) if user else None
+    return await poll_for_public(await get_db(), poll_id, voter)
 
 
 @router.get("/{poll_id}/edit", dependencies=[Depends(require_editor)])
@@ -109,9 +123,17 @@ async def archive_poll(poll_id: str):
     return {"id": poll_id, "archived": True}
 
 
-def _require_vote_permission(user: dict) -> None:
+async def _standalone_vote_identity(
+    request: Request, response: Response, user: dict | None = Depends(get_current_user),
+) -> str:
+    set_poll_cache_headers(response, authorization=True)
+    if request.headers.get(POLL_HEADER) == "standalone":
+        return browser_poll_voter(request, response, surface="standalone")
+    if not user:
+        raise HTTPException(status_code=401, detail="Необходима авторизация")
     if "vote" not in (user.get("permissions") or []):
         raise HTTPException(status_code=403, detail="Голосование недоступно для этого аккаунта")
+    return str(user["_id"])
 
 
 def _validate_home_settings(poll: dict) -> None:
@@ -124,14 +146,17 @@ def _validate_home_settings(poll: dict) -> None:
 
 
 @router.post("/{poll_id}/vote")
-async def vote(poll_id: str, data: PollVoteCreate, user: dict = Depends(require_user)):
-    _require_vote_permission(user)
-    return await record_vote(await get_db(), poll_id, str(user["_id"]), data.option_id)
+@limiter.limit("10/minute")
+async def vote(
+    poll_id: str, data: PollVoteCreate, request: Request, response: Response,
+    voter: str = Depends(_standalone_vote_identity),
+):
+    return await record_vote(await get_db(), poll_id, voter, data.option_id)
 
 
 @router.delete("/{poll_id}/vote")
-async def cancel_vote(poll_id: str, response: Response, user: dict = Depends(require_user)):
-    _require_vote_permission(user)
-    response.headers["Cache-Control"] = "private, no-store"
-    response.headers["Vary"] = "Authorization"
-    return await retract_vote(await get_db(), poll_id, str(user["_id"]))
+@limiter.limit("10/minute")
+async def cancel_vote(
+    poll_id: str, request: Request, response: Response, voter: str = Depends(_standalone_vote_identity),
+):
+    return await retract_vote(await get_db(), poll_id, voter)

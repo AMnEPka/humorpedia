@@ -124,7 +124,7 @@ def test_draft_poll_does_not_accept_vote():
 def test_archive_poll_reveals_only_historical_results_without_identity_reads():
     from services.polls import poll_for_public
     db = _Db({**POLL, 'archive_mode': True})
-    result = asyncio.run(poll_for_public(db, 'p1', {'_id': 'u1'}))
+    result = asyncio.run(poll_for_public(db, 'p1', 'u1'))
     assert result['archive_mode'] is True
     assert result['can_vote'] is False
     assert result['results_visible'] is True
@@ -183,11 +183,11 @@ def test_retract_vote_rejects_closed_polls_without_deleting(changes, status):
     assert db.poll_votes.delete_queries == []
 
 
-def test_retract_route_requires_voting_permission_and_uses_current_user(monkeypatch):
+def test_legacy_vote_routes_require_voting_permission_and_use_current_user(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
     from routes import polls
-    from utils.auth import require_user
+    from utils.auth import get_current_user
 
     db = _Db()
 
@@ -198,12 +198,19 @@ def test_retract_route_requires_voting_permission_and_uses_current_user(monkeypa
     app = FastAPI()
     app.include_router(polls.router)
     client = TestClient(app)
+    assert client.post("/polls/p1/vote", json={"option_id": "a"}).status_code == 401
     assert client.delete("/polls/p1/vote").status_code == 401
-    app.dependency_overrides[require_user] = lambda: {"_id": "u1", "permissions": []}
+    app.dependency_overrides[get_current_user] = lambda: {"_id": "u1", "permissions": []}
+    assert client.post("/polls/p1/vote", json={"option_id": "a"}).status_code == 403
     assert client.delete("/polls/p1/vote").status_code == 403
+    assert db.poll_votes.docs == {}
     assert db.poll_votes.delete_queries == []
 
-    app.dependency_overrides[require_user] = lambda: {"_id": "u1", "permissions": ["vote"]}
+    app.dependency_overrides[get_current_user] = lambda: {"_id": "u1", "permissions": ["vote"]}
+    vote = client.post("/polls/p1/vote", json={"option_id": "a"})
+    assert vote.status_code == 200
+    assert db.poll_votes.docs["p1:u1"]["option_id"] == "a"
+    assert client.get("/polls/p1").json()["selected_option_id"] == "a"
     response = client.delete("/polls/p1/vote")
     assert response.status_code == 200
     assert response.json()["selected_option_id"] is None
@@ -250,6 +257,138 @@ def test_home_poll_browser_session_can_only_see_and_change_its_own_vote(monkeypa
     assert alice.get("/api/polls/home", headers=headers).json()["selected_option_id"] == "a"
     assert alice.delete(target, headers=headers).json()["results_visible"] is False
     assert alice.post(target, json={"option_id": "b"}, headers=headers).json()["selected_option_id"] == "b"
+
+
+STANDALONE_HEADERS = {"X-Humorpedia-Poll": "standalone", "Sec-Fetch-Site": "same-origin"}
+HOME_HEADERS = {"X-Humorpedia-Poll": "home", "Sec-Fetch-Site": "same-origin"}
+STANDALONE_POLL = "/api/polls/p1"
+STANDALONE_VOTE = STANDALONE_POLL + "/vote"
+
+
+def _poll_app(monkeypatch, poll):
+    from fastapi import FastAPI
+    from routes import polls
+
+    db = _Db(poll)
+
+    async def get_db():
+        return db
+
+    monkeypatch.setattr(polls, "get_db", get_db)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    polls.limiter.reset()
+    app = FastAPI()
+    app.include_router(polls.router, prefix="/api")
+    return app, db
+
+
+def test_standalone_browser_sees_results_only_while_its_vote_is_recorded(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    app, db = _poll_app(monkeypatch, {**POLL, "show_results_before_vote": True})
+    alice, bob = TestClient(app, headers=STANDALONE_HEADERS), TestClient(app, headers=STANDALONE_HEADERS)
+    initial = alice.get(STANDALONE_POLL)
+    assert initial.headers["cache-control"] == "private, no-store"
+    assert {"cookie", "authorization", "x-humorpedia-poll", "sec-fetch-site"} <= {
+        value.strip().lower() for value in initial.headers["vary"].split(",")
+    }
+    cookie = initial.headers["set-cookie"]
+    assert all(attribute in cookie for attribute in ("HttpOnly", "SameSite=strict", "Path=/api/polls"))
+    hidden = initial.json()
+    assert hidden["results_visible"] is False and hidden["total_votes"] is None
+    assert hidden["options"] == [{"id": "a", "text": "Первый"}, {"id": "b", "text": "Второй"}]
+    assert TestClient(app).get(STANDALONE_POLL).json() == hidden
+
+    assert alice.post(STANDALONE_VOTE, json={"option_id": "missing"}).status_code == 422
+    vote = alice.post(STANDALONE_VOTE, json={"option_id": "a"})
+    assert vote.status_code == 200 and vote.headers["cache-control"] == "private, no-store"
+    assert vote.json()["total_votes"] == 5 and vote.json()["selected_option_id"] == "a"
+    assert alice.get(STANDALONE_POLL).json() == vote.json()
+    assert alice.post(STANDALONE_VOTE, json={"option_id": "b"}).status_code == 409
+    assert bob.get(STANDALONE_POLL).json() == hidden
+    assert bob.delete(STANDALONE_VOTE).json() == hidden
+    assert alice.get(STANDALONE_POLL).json() == vote.json()
+
+    assert alice.delete(STANDALONE_VOTE).json() == hidden
+    assert alice.get(STANDALONE_POLL).json() == hidden
+    assert alice.delete(STANDALONE_VOTE).json() == hidden
+    assert not db.poll_votes.docs
+    again = alice.post(STANDALONE_VOTE, json={"option_id": "b"}).json()
+    assert again["selected_option_id"] == "b" and again["total_votes"] == 5
+
+
+def test_standalone_rejects_cross_site_requests_and_missing_or_forged_cookies(monkeypatch):
+    from fastapi.testclient import TestClient
+    from utils.poll_visitor import COOKIE_NAME
+
+    app, db = _poll_app(monkeypatch, POLL)
+    client = TestClient(app, headers=STANDALONE_HEADERS)
+    assert client.post(STANDALONE_VOTE, json={"option_id": "a"}).status_code == 401
+    assert client.get(STANDALONE_POLL).status_code == 200
+    cross_site = {"Sec-Fetch-Site": "cross-site"}
+    assert "set-cookie" not in client.get(STANDALONE_POLL, headers=cross_site).headers
+    assert client.post(STANDALONE_VOTE, json={"option_id": "a"}, headers=cross_site).status_code == 403
+    assert client.delete(STANDALONE_VOTE, headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+    assert client.post(STANDALONE_VOTE, json={"option_id": "a"}, headers=HOME_HEADERS).status_code == 401
+    forged = TestClient(app, headers=STANDALONE_HEADERS, cookies={COOKIE_NAME: "a" * 43 + "." + "0" * 64})
+    assert forged.post(STANDALONE_VOTE, json={"option_id": "a"}).status_code == 401
+    assert db.poll_votes.docs == {} and db.poll_votes.delete_queries == []
+    assert client.post(STANDALONE_VOTE, json={"option_id": "a"}).status_code == 200
+    hidden = client.get(STANDALONE_POLL, headers=cross_site)
+    assert hidden.json()["results_visible"] is False and hidden.json()["selected_option_id"] is None
+
+
+def test_standalone_archive_keeps_historical_votes_and_rejects_writes(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    poll = {**POLL, "archive_mode": True, "options": [
+        {"id": "a", "text": "Первый", "historical_votes": 17},
+        {"id": "b", "text": "Второй", "historical_votes": 6},
+    ]}
+    app, db = _poll_app(monkeypatch, poll)
+    client = TestClient(app, headers=STANDALONE_HEADERS)
+    client.get("/api/polls/home", headers=HOME_HEADERS)
+    response = client.get(STANDALONE_POLL)
+    assert response.json()["total_votes"] == 23
+    assert response.json()["results_visible"] is True and response.json()["can_vote"] is False
+    assert client.post(STANDALONE_VOTE, json={"option_id": "a"}).status_code == 409
+    assert client.delete(STANDALONE_VOTE).status_code == 409
+    assert db.poll_votes.docs == {} and db.poll_votes.delete_queries == []
+
+
+@pytest.mark.parametrize("has_wide_cookie", [False, True])
+def test_home_cookie_migration_shares_the_same_vote_with_standalone(monkeypatch, has_wide_cookie):
+    from fastapi.testclient import TestClient
+    from utils.poll_visitor import COOKIE_NAME
+
+    app, db = _poll_app(monkeypatch, {**POLL, "show_on_home": True})
+    client = TestClient(app)
+    previous = TestClient(app)
+    previous.get(STANDALONE_POLL, headers=STANDALONE_HEADERS)
+    legacy = previous.cookies.get(COOKIE_NAME)
+    assert previous.post("/api/polls/home/p1/vote", json={"option_id": "a"}, headers=HOME_HEADERS).status_code == 200
+
+    client.get(STANDALONE_POLL, headers=STANDALONE_HEADERS)
+    if has_wide_cookie:
+        wide = client.cookies.get(COOKIE_NAME)
+        assert client.post(STANDALONE_VOTE, json={"option_id": "b"}, headers=STANDALONE_HEADERS).status_code == 200
+    else:
+        wide = legacy
+        client.cookies.clear()
+    client.cookies.set(COOKIE_NAME, legacy, domain="testserver.local", path="/api/polls/home")
+
+    session = client.get("/api/polls/home/session", headers=HOME_HEADERS)
+    assert session.status_code == 204 and not session.content
+    assert session.headers["cache-control"] == "private, no-store"
+    assert client.cookies.get(COOKIE_NAME) == wide
+    current = client.get(STANDALONE_POLL, headers=STANDALONE_HEADERS).json()
+    assert current["selected_option_id"] == ("b" if has_wide_cookie else "a")
+    assert current["total_votes"] == (6 if has_wide_cookie else 5)
+    assert client.get("/api/polls/home", headers=HOME_HEADERS).json() == current
+    assert client.post(STANDALONE_VOTE, json={"option_id": "b"}, headers=STANDALONE_HEADERS).status_code == 409
+    assert client.delete(STANDALONE_VOTE, headers=STANDALONE_HEADERS).status_code == 200
+    assert client.get("/api/polls/home", headers=HOME_HEADERS).json()["results_visible"] is False
+    assert len(db.poll_votes.docs) == int(has_wide_cookie)
 
 
 @pytest.mark.parametrize("changes,status", [({"show_on_home": False}, 404), ({"status": "draft"}, 404),

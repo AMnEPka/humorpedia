@@ -12,12 +12,30 @@ const api = axios.create({
   },
 });
 
-const pollAuthConfig = () => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
-  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-};
+const standalonePollConfig = { withCredentials: true, timeout: 10000, headers: { 'X-Humorpedia-Poll': 'standalone' } };
+const homePollConfig = { withCredentials: true, timeout: 10000, headers: { 'X-Humorpedia-Poll': 'home' } };
+let pollRead = Promise.resolve();
+let pollSessionInitialized = false;
 
-const homePollConfig = { withCredentials: true, headers: { 'X-Humorpedia-Poll': 'home' } };
+function readPoll(path, config) {
+  const request = async () => {
+    if (!pollSessionInitialized && config === standalonePollConfig) {
+      // The old home-only cookie is sent only to endpoints under /polls/home.
+      await api.get('/polls/home/session', homePollConfig);
+      pollSessionInitialized = true;
+    }
+    const response = await api.get(path, config);
+    pollSessionInitialized = true;
+    return response;
+  };
+  // Concurrent initial reads must not replace one another's new browser cookie.
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request('humorpedia-poll-identity', request);
+  }
+  const next = pollRead.then(request);
+  pollRead = next.catch(() => {});
+  return next;
+}
 
 // Public API - no auth required
 export const publicApi = {
@@ -123,11 +141,11 @@ export const publicApi = {
     { withCredentials: true }
   ),
 
-  // Polls use the existing JWT contract. Public login/registration UI is a separate backlog item.
-  getPoll: (id) => api.get(`/polls/${id}`, pollAuthConfig()),
-  votePoll: (id, optionId) => api.post(`/polls/${id}/vote`, { option_id: optionId }, pollAuthConfig()),
-  cancelPollVote: (id) => api.delete(`/polls/${id}/vote`, pollAuthConfig()),
-  getHomePoll: () => api.get('/polls/home', homePollConfig),
+  // Public voting uses the same browser session on polls embedded in a page and on the homepage.
+  getPoll: (id) => readPoll(`/polls/${encodeURIComponent(id)}`, standalonePollConfig),
+  votePoll: (id, optionId) => api.post(`/polls/${encodeURIComponent(id)}/vote`, { option_id: optionId }, standalonePollConfig),
+  cancelPollVote: (id) => api.delete(`/polls/${encodeURIComponent(id)}/vote`, standalonePollConfig),
+  getHomePoll: () => readPoll('/polls/home', homePollConfig),
   voteHomePoll: (id, optionId) => api.post(`/polls/home/${encodeURIComponent(id)}/vote`, { option_id: optionId }, homePollConfig),
   cancelHomePollVote: (id) => api.delete(`/polls/home/${encodeURIComponent(id)}/vote`, homePollConfig),
 };

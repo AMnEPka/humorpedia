@@ -1,4 +1,4 @@
-"""Poll result aggregation and atomic one-user-one-vote writes."""
+"""Poll result aggregation and atomic one-vote-per-voter writes."""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -53,19 +53,21 @@ async def live_vote_counts(db, poll_id: str) -> dict[str, int]:
     return {str(row["_id"]): int(row["count"]) for row in rows}
 
 
-async def poll_for_public(db, poll_id: str, user: dict | None = None) -> dict:
+async def poll_for_public(db, poll_id: str, voter_id: str | None = None) -> dict:
     poll = await db.polls.find_one({"_id": poll_id})
     if not poll or poll.get("status") != "published":
         raise HTTPException(status_code=404, detail="Опрос не найден")
+    return await _public_poll_state(db, poll, voter_id)
+
+
+async def _public_poll_state(db, poll: dict, voter_id: str | None) -> dict:
     if poll.get("archive_mode"):
         return serialize_poll(poll, {}, reveal_results=True)
-    selected = None
-    if user:
-        vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": str(user["_id"])})
-        selected = str(vote["option_id"]) if vote else None
-    reveal = selected is not None or (not poll.get("show_on_home") and bool(poll.get("show_results_before_vote")))
-    counts = await live_vote_counts(db, poll_id) if reveal else {}
-    return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=reveal)
+    poll_id = str(poll["_id"])
+    vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": voter_id}) if voter_id else None
+    selected = str(vote["option_id"]) if vote else None
+    counts = await live_vote_counts(db, poll_id) if selected is not None else {}
+    return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=selected is not None)
 
 
 async def home_poll(db, voter_id: str | None) -> dict | None:
@@ -73,13 +75,7 @@ async def home_poll(db, voter_id: str | None) -> dict | None:
         "status": "published", "archive_mode": {"$ne": True}, "show_on_home": True,
         "options.1": {"$exists": True}, "options.5": {"$exists": False},
     }, sort=[("created_at", -1), ("_id", -1)])
-    if not poll:
-        return None
-    poll_id = str(poll["_id"])
-    vote = await db.poll_votes.find_one({"poll_id": poll_id, "user_id": voter_id}) if voter_id else None
-    selected = str(vote["option_id"]) if vote else None
-    counts = await live_vote_counts(db, poll_id) if selected is not None else {}
-    return serialize_poll(poll, counts, selected_option_id=selected, reveal_results=selected is not None)
+    return await _public_poll_state(db, poll, voter_id) if poll else None
 
 
 async def _votable_poll(db, poll_id: str, *, home: bool = False) -> dict:

@@ -82,11 +82,25 @@ test.each([401, 403])('P4 vote errors %i show the currently unavailable state wi
   publicApi.getPoll.mockResolvedValue({ data: poll });
   publicApi.votePoll.mockRejectedValueOnce({ response: { status: code, data: { detail: 'Войдите в аккаунт.' } } });
   const section = await mount();
+  if (code === 401) publicApi.getPoll.mockRejectedValueOnce(new Error('Connection unavailable'));
   const radio = section.querySelector('input[value="a"]');
   await act(async () => radio.click());
   await act(async () => section.querySelector('button[type="submit"]').click());
   expect(section.querySelector('[role="alert"]').textContent).toBe('Голосование сейчас недоступно.');
   expect(radio.checked).toBe(true);
+  expect(section.querySelector('.hp-poll-result')).toBeNull();
+});
+
+test('an expired browser session is refreshed before the visitor retries their chosen answer', async () => {
+  publicApi.getPoll.mockResolvedValue({ data: poll });
+  publicApi.votePoll.mockRejectedValueOnce({ response: { status: 401 } });
+  const section = await mount();
+  await act(async () => section.querySelector('input[value="a"]').click());
+  await act(async () => section.querySelector('button[type="submit"]').click());
+  expect(publicApi.getPoll).toHaveBeenCalledTimes(2);
+  expect(publicApi.votePoll).toHaveBeenCalledTimes(1);
+  expect(section.querySelector('[role="alert"]').textContent).toContain('Попробуйте ещё раз');
+  expect(section.querySelector('input[value="a"]').checked).toBe(true);
   expect(section.querySelector('.hp-poll-result')).toBeNull();
 });
 
@@ -116,6 +130,18 @@ test('retrying a vote that was already recorded refreshes the confirmed server s
   expect(publicApi.getPoll).toHaveBeenCalledTimes(2);
   expect(section.textContent).toContain('Голос учтён');
   expect(section.querySelector('[role="alert"], input')).toBeNull();
+});
+
+test('a lost cancellation response is reconciled against the saved state without repeating the write', async () => {
+  publicApi.getPoll.mockResolvedValueOnce({ data: { ...poll, can_vote: false, selected_option_id: 'b' } })
+    .mockResolvedValueOnce({ data: poll });
+  publicApi.cancelPollVote.mockRejectedValueOnce(new Error('Connection lost'));
+  const section = await mount();
+  await act(async () => section.querySelector('[aria-label="Отменить голос"]').click());
+  expect(publicApi.cancelPollVote).toHaveBeenCalledTimes(1);
+  expect(publicApi.getPoll).toHaveBeenCalledTimes(2);
+  expect(section.textContent).toContain('Голос отменён');
+  expect(section.querySelector('.hp-poll-result, [role="alert"]')).toBeNull();
 });
 
 test('P4 offers a retry after a failed load and preserves a hidden 404', async () => {

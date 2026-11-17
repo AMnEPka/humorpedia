@@ -23,8 +23,8 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `correction_suggestions` | `CorrectionSuggestionCreate` | correction_suggestions | анонимные предложения правок: `page_title/page_path`, выбранный `section`, plain-text `message`, необязательные `source/email`, статус `new/in_review/fixed/rejected`, решение редактора |
 | `rating_baselines` | — | ratings | неизменяемая взвешенная база старого рейтинга: `entity_type/entity_id`, `sum`, `count`, `legacy_average`; один документ на страницу |
 | `rating_votes` | — | ratings | новые оценки 1–10; один документ на `(entity_type, entity_id, voter_hash)`, повторная оценка заменяет `score` |
-| `polls` | `Poll` | polls | вопрос, 2–20 вариантов, `draft/published/archived`, анонимные `historical_votes`, политика показа результата; `archive_mode=true` — read-only архив без нового голосования |
-| `poll_votes` | — | polls | один новый голос на `(poll_id, user_id)`; детерминированный `_id`, индекс пары unique, результаты агрегируются при чтении |
+| `polls` | `Poll` | polls | вопрос, 2–20 вариантов, `draft/published/archived`, анонимные `historical_votes`. При `archive_mode=true` опубликованный опрос показывает исторический результат в режиме чтения. Открытый опрос показывает итоги после голоса |
+| `poll_votes` | — | polls | один текущий голос на `(poll_id, user_id)`, детерминированный `_id`, уникальный индекс пары. Для гостя `user_id` содержит `anon-poll:` и HMAC идентификатора из подписанной cookie. У прежних голосов сохраняется ID аккаунта |
 | `tags` | — | tags | `name` и `slug` уникальны, `usage_count`, `type` |
 | `media` | — | media | `url`, `uploaded_at`, `status` (soft delete) |
 | `templates` | `PageTemplate` | templates | `name` уникально, `content_type`, `modules[]`, `is_default` |
