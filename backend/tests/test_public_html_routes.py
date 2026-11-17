@@ -6,6 +6,7 @@ import pytest
 from fastapi import FastAPI, HTTPException
 from services.public_html_config import load_public_html_settings
 from tests.test_public_html_release import make_release
+from tests.test_public_pages import Collection, Database
 
 def config(tmp_path):
     make_release(tmp_path)
@@ -47,6 +48,7 @@ def test_detail_statuses_and_zero_html_views(monkeypatch, tmp_path):
         return await load(kind, slug, **options)
     monkeypatch.setattr(public_pages, "load_html_page", project)
     monkeypatch.setattr(dispatch, "get_db", AsyncMock(return_value=db))
+    monkeypatch.setattr(routes, "get_db", AsyncMock(return_value=Database()))
     app=FastAPI()
     routes.register_public_html(app,cfg)
     assert set(app.state.html_page_metadata)=={"site_origin","indexing_enabled","default_image_url"}
@@ -112,9 +114,9 @@ def test_optional_html_readiness_is_conditional(monkeypatch, tmp_path):
 def test_all_family_http_and_metadata_use_anonymous_visibility_and_head_headers(monkeypatch, tmp_path):
     from routes import public_html as routes
     from services import public_html_dispatch as dispatch, public_html
-    from tests.test_public_pages import Database, Collection
     database = Database(news=Collection([{"_id": "one", "slug": "one", "title": "Public news", "status": "published", "old_urls": ["/novosti/one.html"], "modules": [{"type": "text_block", "data": {"content": "Visible news"}}]}]))
     monkeypatch.setattr(dispatch, "get_db", AsyncMock(return_value=database))
+    monkeypatch.setattr(routes, "get_db", AsyncMock(return_value=database))
     monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=lambda doc: doc))
     monkeypatch.setattr(public_html, "decorate_document", AsyncMock(side_effect=lambda doc: doc))
     app=FastAPI(); routes.register_public_html(app, config(tmp_path))
@@ -144,10 +146,10 @@ def test_dispatch_shell_preserves_requested_identity_for_tracking_and_unsorted_q
     import html
     from routes import public_html as routes
     from services import public_html_dispatch as dispatch, public_html
-    from tests.test_public_pages import Database,Collection
     docs=[{"_id":"one", "slug":"one", "title":"One", "status":"published", "modules":[]}]
     database=Database(news=Collection(docs),articles=Collection(docs))
     monkeypatch.setattr(dispatch,"get_db",AsyncMock(return_value=database))
+    monkeypatch.setattr(routes,"get_db",AsyncMock(return_value=database))
     monkeypatch.setattr(public_html.LinkResolver,"resolve_document",AsyncMock(side_effect=lambda doc:doc))
     monkeypatch.setattr(public_html,"decorate_document",AsyncMock(side_effect=lambda doc:doc))
     app=FastAPI();routes.register_public_html(app,config(tmp_path))
@@ -160,6 +162,34 @@ def test_dispatch_shell_preserves_requested_identity_for_tracking_and_unsorted_q
                 assert 'data-path="'+html.escape(uri,quote=True)+'"' in result.text
                 assert 'rel="canonical" href="'+html.escape(canonical,quote=True)+'"' in result.text
     asyncio.run(check())
+
+
+def test_published_section_toggle_updates_json_and_native_menu(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    from routes import public_html, sections
+    from services import public_html_dispatch
+
+    section = {"full_path": "/editorial", "title": "Редакция", "menu_title": "О редакции", "status": "published", "in_main_menu": False}
+    database = Database(sections=Collection([
+        section,
+        {**section, "full_path": "/secret", "status": "draft", "in_main_menu": True},
+        {**section, "full_path": "/kvn/teams", "in_main_menu": True},
+    ]))
+    for module in (public_html, public_html_dispatch, sections):
+        monkeypatch.setattr(module, "get_db", AsyncMock(return_value=database))
+    app = FastAPI()
+    app.include_router(sections.router, prefix="/api")
+    public_html.register_public_html(app, config(tmp_path))
+    release = app.state.public_html_release.release_id
+    with TestClient(app, headers={"X-Humorpedia-Release": release}) as client:
+        for enabled in (False, True, False):
+            section["in_main_menu"] = enabled
+            api = client.get("/api/sections/navigation/main")
+            assert api.status_code == 200 and api.headers["cache-control"] == "no-store"
+            assert api.json() == {"items": [{"name": "О редакции", "href": "/editorial"}] if enabled else []}
+            page = client.get("/")
+            assert page.status_code == 200
+            assert page.text.count('<a href="/editorial">О редакции</a>') == (2 if enabled else 0)
 
 
 def test_enabled_dispatch_reserved_unknowns_are_404_without_database_reads(monkeypatch,tmp_path):

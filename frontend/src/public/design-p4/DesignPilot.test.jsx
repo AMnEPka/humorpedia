@@ -8,7 +8,7 @@ import publicApi from '../utils/api';
 import { tocIcon } from './PageToc';
 import { HeartHandshake } from 'lucide-react';
 
-jest.mock('../utils/api', () => ({ __esModule: true, default: { getSections: jest.fn(), searchAutocomplete: jest.fn() } }));
+jest.mock('../utils/api', () => ({ __esModule: true, default: { getSectionNavigation: jest.fn(), searchAutocomplete: jest.fn() } }));
 
 let host;
 let root;
@@ -37,7 +37,7 @@ async function render(path, toc = true, defaultEnabled = false) {
 }
 
 beforeEach(() => {
-  publicApi.getSections.mockResolvedValue({ data: { items: [] } });
+  publicApi.getSectionNavigation.mockResolvedValue({ data: { items: [] } });
   publicApi.searchAutocomplete.mockResolvedValue({ data: [] });
   localStorage.clear();
   sessionStorage.clear();

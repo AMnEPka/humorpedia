@@ -84,7 +84,7 @@ def validate_template(template_html):
         raise ValueError("Expected empty root and complete head")
     return parser
 
-def render_react_shell(page, template_html):
+def render_react_shell(page, template_html, *, section_links=()):
     parser = validate_template(template_html)
     start, end, attrs = parser.root
     rendered = render_html_page(page)
@@ -94,7 +94,7 @@ def render_react_shell(page, template_html):
     design = uses_native_design(requested)
     classes = ' class="hp-p4 hp-native"' if design else ""
     if design:
-        body = render_native_design(body, requested)
+        body = render_native_design(body, requested, section_links=section_links)
         metadata += DESIGN_THEME_SCRIPT
     fallback = f'<div id="html-pilot-fallback"{classes} data-path="{escape(requested, quote=True)}">{body}</div>'
     root_attrs = [(key, value) for key, value in attrs if key not in {"hidden", "aria-hidden"}] + [("hidden", None), ("aria-hidden", "true")]

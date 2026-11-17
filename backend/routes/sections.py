@@ -1,5 +1,5 @@
 """Sections/Projects API routes - hierarchical content structure"""
-from fastapi import APIRouter, HTTPException, Query, Request, Depends
+from fastapi import APIRouter, HTTPException, Query, Request, Response, Depends
 from utils.auth import get_current_user, require_editor_on_write
 from services.content_visibility import editor_can_view_archived, require_visible, visible_query
 from typing import Optional, List
@@ -10,6 +10,7 @@ from models.base import ContentStatus
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
+from services.public_design_shell import load_section_navigation
 
 router = APIRouter(prefix="/sections", tags=["sections"], dependencies=[Depends(require_editor_on_write)])
 
@@ -247,6 +248,13 @@ async def get_sections_tree(request: Request, status: Optional[ContentStatus] = 
             sections_map[parent_id].children.append(sections_map[section["_id"]])
     
     return root_sections
+
+
+@router.get("/navigation/main")
+async def get_main_menu_sections(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    links = await load_section_navigation(await get_db())
+    return {"items": [{"name": label, "href": path} for label, path in links]}
 
 
 @router.get("/{id_or_slug}", response_model=dict)

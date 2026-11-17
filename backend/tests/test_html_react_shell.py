@@ -32,6 +32,14 @@ def test_native_page_exposes_the_design_shell_and_works_without_react():
     assert '<h1>Альфа</h1>' in html and 'href="/policy"' in html
 
 
+def test_native_menu_renders_the_section_once_for_each_viewport_and_escapes_label():
+    from services.html_react_shell import render_react_shell
+
+    html = render_react_shell(page(), TEMPLATE, section_links=(("Афиша <КВН> & новости", "/afisha"),))
+    assert html.count('<a href="/afisha">Афиша &lt;КВН&gt; &amp; новости</a>') == 2
+    assert 'href="/news"' in html
+
+
 def test_native_error_retains_status_metadata_and_styles_without_running_react():
     from services.html_react_shell import render_native_error
     html = render_native_error(503, TEMPLATE)

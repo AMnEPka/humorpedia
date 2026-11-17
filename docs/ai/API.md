@@ -169,6 +169,8 @@ POST `/shows` ✏️ (учитывает `parent_id`, считает `full_path`
 POST `/` ✏️ · GET `/` · GET `/tree` · GET `/{id_or_slug}` · GET `/{section_id}/children` · PUT `/{id}` ✏️ (пересчёт путей детей, защита от циклов) · DELETE `/{id}?cascade=` ✏️ · GET `/path/{path}`
 Корневые маршруты доступны и со слэшем, и без (`/api/sections`, `/api/sections/`).
 
+`GET /navigation/main` возвращает `items` с `name` и `href` для дополнительных опубликованных разделов, включённых в главное меню. Ответ использует `Cache-Control: no-store`.
+
 ## cities.py — `/cities` (коллекция `cities`)
 POST `/` ✏️ · GET `/` · GET `/{id_or_slug}` · PUT `/{id}` ✏️ · DELETE `/{id}` ✏️ · GET `/{city_id}/related-people` · GET `/{city_id}/related-teams` · POST `/link-all` ✏️ · POST `/{city_id}/link` ✏️
 (Корень — со слэшем и без.)

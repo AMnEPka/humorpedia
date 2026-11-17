@@ -51,9 +51,9 @@
 .hp-p4 .hp-p4-logo--orange img { visibility: hidden; }
 .hp-p4 .hp-p4-header-actions { flex: 1; justify-content: flex-end; gap: 18px; }
 .hp-p4 .hp-p4-header-search { flex: 1; max-width: 420px; min-width: 0; }
-.hp-p4 .hp-p4-global-nav { display: flex; order: 3; flex: 0 0 100%; border-radius: .35rem; background: var(--hp-rail); overflow: hidden; }
+.hp-p4 .hp-p4-global-nav { display: flex; flex-wrap: wrap; order: 3; flex: 0 0 100%; border-radius: .35rem; background: var(--hp-rail); overflow: hidden; }
 .hp-p4[data-theme='dark'] .hp-p4-global-nav { background: var(--hp-raised); }
-.hp-p4 .hp-p4-global-nav a { display: flex; flex: 1 0 auto; justify-content: center; align-items: center; border-radius: 0; white-space: nowrap; color: white; padding: 0 8px; min-height: 52px; border-bottom: 3px solid transparent; font-size: clamp(1rem, 1.4vw, 1.125rem); font-weight: 690; }
+.hp-p4 .hp-p4-global-nav a { display: flex; flex: 1 1 auto; justify-content: center; align-items: center; border-radius: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; color: white; padding: 0 8px; min-height: 52px; border-bottom: 3px solid transparent; font-size: clamp(1rem, 1.4vw, 1.125rem); font-weight: 690; }
 .hp-p4 .hp-p4-global-nav a:hover, .hp-p4 .hp-p4-global-nav a[aria-current='page'] { background: #ffffff13; }
 .hp-p4 .hp-p4-global-nav a[aria-current='page'] { border-color: var(--hp-brand); }
 .hp-p4 .hp-p4-global-nav a:focus-visible { outline-color: #ffaf46; outline-offset: -4px; }
@@ -218,8 +218,8 @@
   .hp-p4 .hp-p4-header-search { grid-row: 2; grid-column: 1 / -1; max-width: none; }
   .hp-p4 .hp-p4-mobile-menu { display: grid; place-items: center; border: 1px solid var(--hp-border); }
   .hp-p4 .hp-p4-global-nav { display: none; }
-  .hp-p4 .hp-p4-global-nav--open { position: absolute; top: 100%; right: 16px; z-index: 51; display: flex; flex-direction: column; min-width: 180px; max-height: min(70vh, 480px); overflow-y: auto; }
-  .hp-p4 .hp-p4-global-nav a { justify-content: flex-start; padding: 0 16px; min-height: 44px; }
+  .hp-p4 .hp-p4-global-nav--open { position: absolute; top: 100%; right: 16px; z-index: 51; display: flex; flex-flow: column nowrap; min-width: 180px; max-width: calc(100vw - 32px); max-height: min(70vh, 480px); overflow-y: auto; }
+  .hp-p4 .hp-p4-global-nav a { flex: 0 0 auto; justify-content: flex-start; text-align: start; padding: 0 16px; min-height: 44px; }
   .hp-p4 .hp-p4-catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hp-p4 .hp-p4-body { padding-block: 20px 36px; }
   .hp-p4 .hp-p4-body--with-toc { display: block; }

@@ -14,7 +14,7 @@ jest.mock('react-router-dom', () => ({
 jest.mock('../utils/api', () => ({
   __esModule: true,
   default: {
-    getSections: jest.fn(),
+    getSectionNavigation: jest.fn(),
     searchAutocomplete: jest.fn(),
   },
 }));
@@ -25,7 +25,7 @@ let root;
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
-  publicApi.getSections.mockResolvedValue({ data: { items: [] } });
+  publicApi.getSectionNavigation.mockResolvedValue({ data: { items: [] } });
   publicApi.searchAutocomplete.mockResolvedValue({
     data: [
       { id: 'person-1', title: 'Александр Гудков', type: 'person', path: '/people/aleksandr-gudkov' },

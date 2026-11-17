@@ -94,6 +94,7 @@ export const publicApi = {
   
   // Sections
   getSections: (params) => api.get('/sections', { params }),
+  getSectionNavigation: (config) => api.get('/sections/navigation/main', config),
   getSectionsTree: (params) => api.get('/sections/tree', { params }),
   getSection: (idOrSlug) => api.get(`/sections/${idOrSlug}`),
   getSectionByPath: (path) => {

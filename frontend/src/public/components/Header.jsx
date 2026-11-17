@@ -89,32 +89,24 @@ export default function Header({ designPilot = false }) {
   }, [designPilot, searchFormFocused, searchQuery]);
 
   useEffect(() => {
-    let cancelled = false;
-    // Load sections that should appear in main menu
-    publicApi.getSections({ in_main_menu: true, status: 'published' })
-      .then(res => {
-        if (cancelled) {
-          return;
-        }
-        const sections = res.data.items || [];
-        const sectionLinks = sections.map(s => ({
-          name: s.menu_title || s.title,
-          href: s.full_path,
-          order: s.order || 0
-        }));
-        console.log('Loaded menu sections:', sectionLinks);
-        setMenuSections(sectionLinks.sort((a, b) => a.order - b.order));
-      })
-      .catch(err => {
-        if (!cancelled) {
-          console.error('Error loading menu sections:', err);
-          setMenuSections([]);
-        }
-      });
-    return () => {
-      cancelled = true;
+    const controller = new AbortController();
+    let revision = 0;
+    const refresh = async () => {
+      const request = ++revision;
+      try {
+        const { data } = await publicApi.getSectionNavigation({ signal: controller.signal });
+        if (!controller.signal.aborted && request === revision) setMenuSections(data.items);
+      } catch {
+        // Keep the last loaded menu through a transient failure.
+      }
     };
-  }, []);
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', refresh);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     // Load autocomplete suggestions
@@ -170,7 +162,12 @@ export default function Header({ designPilot = false }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navigation = designPilot ? staticNavigation : [...menuSections, ...staticNavigation];
+  const navigation = designPilot ? [...staticNavigation, ...menuSections] : [...menuSections, ...staticNavigation];
+  const activePath = navigation.reduce((active, { href }) => {
+    const matches = location.pathname === href || location.pathname.startsWith(`${href}/`)
+      || (href === '/teams' && (location.pathname === '/kvn/teams' || location.pathname.startsWith('/kvn/teams/')));
+    return matches && href.length > active.length ? href : active;
+  }, '');
 
   const openSearchResults = () => {
     const query = searchQuery.trim();
@@ -239,13 +236,13 @@ export default function Header({ designPilot = false }) {
           <nav aria-label="Разделы сайта" className={designPilot ? `hp-p4-global-nav${mobileMenuOpen ? ' hp-p4-global-nav--open' : ''}` : 'hidden lg:flex items-center gap-1'}>
             {navigation.map((item) => (
               <Link
-                key={item.name}
+                key={item.href}
                 to={item.href}
                 onClick={() => { if (designPilot) setMobileMenuOpen(false); }}
-                aria-current={(location.pathname.startsWith(item.href) || (item.href === '/teams' && location.pathname === '/kvn/teams')) ? 'page' : undefined}
+                aria-current={activePath === item.href ? 'page' : undefined}
                 className={cn(
                   'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                  (location.pathname.startsWith(item.href) || (item.href === '/teams' && location.pathname === '/kvn/teams'))
+                  activePath === item.href
                     ? 'bg-blue-50 text-blue-700'
                     : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                 )}
@@ -403,12 +400,13 @@ export default function Header({ designPilot = false }) {
             <nav className="flex flex-col gap-1">
               {navigation.map((item) => (
                 <Link
-                  key={item.name}
+                  key={item.href}
                   to={item.href}
                   onClick={() => setMobileMenuOpen(false)}
+                  aria-current={activePath === item.href ? 'page' : undefined}
                   className={cn(
                     'min-h-11 flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                    (location.pathname.startsWith(item.href) || (item.href === '/teams' && location.pathname === '/kvn/teams'))
+                    activePath === item.href
                       ? 'bg-blue-50 text-blue-700'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   )}
