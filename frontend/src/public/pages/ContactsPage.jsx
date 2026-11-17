@@ -97,9 +97,19 @@ export default function ContactsPage() {
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-blue-600 mt-0.5" />
                 <div>
-                  <div className="font-medium">Электронная почта</div>
-                  <a href="mailto:info@humorpedia.ru" className="text-blue-600 hover:underline">
-                    info@humorpedia.ru
+                  <div className="font-medium">Редакция</div>
+                  <a href="mailto:admin@humorpedia.ru" className="text-blue-600 hover:underline">
+                    admin@humorpedia.ru
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Mail className="h-5 w-5 text-blue-600 mt-0.5" />
+                <div>
+                  <div className="font-medium">Реклама и сотрудничество</div>
+                  <a href="mailto:marketing@humorpedia.ru" className="text-blue-600 hover:underline">
+                    marketing@humorpedia.ru
                   </a>
                 </div>
               </div>

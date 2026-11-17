@@ -243,7 +243,10 @@ def test_legacy_static_targets_keep_main_content(legacy,canonical):
     page=asyncio.run(load_public_path(Database(),legacy,options=OPTIONS))
     assert page.canonical_path==canonical
     body=render_html_page(page)
-    if canonical=="/contacts": assert "info@humorpedia.ru" in body and "vk.com/humorpedia" in body
+    if canonical=="/contacts":
+        assert 'href="mailto:admin@humorpedia.ru"' in body
+        assert 'href="mailto:marketing@humorpedia.ru"' in body
+        assert "vk.com/humorpedia" in body
     if canonical=="/policy":
         assert "Обращения в редакцию" in body and "Голоса и оценки" in body
         assert ("форму обратной связи", "/contacts") in parse_text(body)[1]

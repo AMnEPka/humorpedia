@@ -1,9 +1,9 @@
 {
   "/contacts": {
     "title": "Контакты",
-    "html": "<h2>Свяжитесь с нами</h2>\n<ul><li>Электронная почта <a href=\"mailto:info@humorpedia.ru\">info@humorpedia.ru</a></li>\n<li>ВКонтакте <a href=\"https://vk.com/humorpedia\">vk.com/humorpedia</a></li>\n<li>Telegram <a href=\"https://t.me/humorpedia_ru\">t.me/humorpedia_ru</a></li></ul>\n<h2>О проекте</h2><p>Humorpedia — авторская энциклопедия российского юмора и КВН. <a href=\"/about\">Подробнее о проекте</a></p>\n<h2>Напишите нам</h2><p>Для отправки через форму включите JavaScript. Контактные ссылки доступны выше. <a href=\"/policy\">Как мы используем данные</a></p>",
+    "html": "<h2>Свяжитесь с нами</h2>\n<ul><li>Редакция <a href=\"mailto:admin@humorpedia.ru\">admin@humorpedia.ru</a></li>\n<li>Реклама и сотрудничество <a href=\"mailto:marketing@humorpedia.ru\">marketing@humorpedia.ru</a></li>\n<li>ВКонтакте <a href=\"https://vk.com/humorpedia\">vk.com/humorpedia</a></li>\n<li>Telegram <a href=\"https://t.me/humorpedia_ru\">t.me/humorpedia_ru</a></li></ul>\n<h2>О проекте</h2><p>Humorpedia — авторская энциклопедия российского юмора и КВН. <a href=\"/about\">Подробнее о проекте</a></p>\n<h2>Напишите нам</h2><p>Для отправки через форму включите JavaScript. Контактные ссылки доступны выше. <a href=\"/policy\">Как мы используем данные</a></p>",
     "source": "frontend/src/public/pages/ContactsPage.jsx",
-    "source_sha256": "4f06c1874a5e79c9d2d77a58aa09075ff68c1ba36c1a21cfe4d9e5c4770e1460",
+    "source_sha256": "cc828feb4d472710c9be72d3d33f7743d41d2142ff31af3f3d6549c6b24dc80b",
     "description": "Связаться с редакцией Humorpedia. Предложения, вопросы и исправления материалов сайта."
   },
   "/policy": {
