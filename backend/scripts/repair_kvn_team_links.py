@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from services.competitions import (  # noqa: E402
     TeamLookup, build_participations, load_team_lookup, now_iso, plan_kvn_team_link_repairs,
 )
+from scripts.repair_kvn_team_names import confirmed_spellings, load_decisions
 
 
 def build_repair_plan(lookup: TeamLookup, seasons: list, pages: list, rows: list,
@@ -31,11 +32,21 @@ def build_repair_plan(lookup: TeamLookup, seasons: list, pages: list, rows: list
     fixed_seasons = {str(s["_id"]): s for s in seasons}
     by_page = {str(s.get("page_id")): str(s["_id"]) for s in seasons if s.get("page_collection") == "kvn"}
     hidden_legacy = 0
+    approved = confirmed_spellings(load_decisions())
+    confirmed_count = 0
     for collection, documents, legacy in (("seasons", seasons, False), ("kvn", pages, True)):
         for document in documents:
             fixed, changes, issues = plan_kvn_team_link_repairs(document, lookup, legacy=legacy)
             context = {"collection": collection, "document_id": str(document["_id"])}
-            report["unresolved"].extend({**context, **issue} for issue in issues)
+            path = (document.get("full_path") if legacy else document.get("page_path")) or ""
+            for issue in issues:
+                ids = set((issue.get("ids") or {}).values())
+                if (issue.get("conflict_type") == "aligned_id_name_unconfirmed" and len(ids) == 1
+                        and issue["slug_candidates"] == [str(next(iter(ids)))]
+                        and (path.strip("/"), issue["slug"], str(next(iter(ids))), issue["name"]) in approved):
+                    confirmed_count += 1
+                else:
+                    report["unresolved"].append({**context, **issue})
             if not changes:
                 continue
             report["source_changes"].append({**context, "changes": changes})
@@ -91,6 +102,7 @@ def build_repair_plan(lookup: TeamLookup, seasons: list, pages: list, rows: list
 
     report["summary"] = {
         "scanned_seasons": len(seasons), "scanned_pages": len(pages),
+        "editor_confirmed_name_refs": confirmed_count,
         "visible_game_discrepancies": visible_discrepancies,
         "source_documents": len(sources), "source_id_fields": sum(len(s["changes"]) for s in sources),
         "hidden_legacy_id_fields": hidden_legacy, "derived_seasons": len(derived),
