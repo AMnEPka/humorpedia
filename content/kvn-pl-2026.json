@@ -20,7 +20,7 @@
     {"key":"moskvichi","name":"Москвичи","city":"Москва","aliases":[]},
     {"key":"tomskaya-sbornaya","name":"Томская сборная","city":"Томск","aliases":[]},
     {"key":"mify-drevney-gretsii","name":"Мифы Древней Греции","city":"Санкт-Петербург","aliases":[]},
-    {"key":"profkom-samarskogo-politeha","name":"Профком Самарского политеха","city":"Самара","aliases":["Сборная Самарского политеха"]},
+    {"key":"profkom-samarskogo-politeha","name":"Профком Самарского политеха","city":"Самара","aliases":[]},
     {"key":"poslednyaya-fantaziya","name":"Последняя фантазия","city":"Хабаровский край","aliases":[]},
     {"key":"kambalamba","name":"Камбаламба","city":"Псков","aliases":[]},
     {"key":"kventin-taranbekov","name":"Квентин Таранбеков","city":"Екатеринбург","aliases":[]},
