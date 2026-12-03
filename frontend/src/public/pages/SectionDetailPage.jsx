@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { Loader2, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,6 @@ import RelatedArticles from '../components/RelatedArticles';
 import { LeagueSeasonsNav } from '../components/LeagueSeasonsNav';
 import SeasonDetailPage from './SeasonDetailPage';
 import { usePageTitle } from '@/utils/pageTitle';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 function stripHtml(input) {
   if (typeof input !== 'string') return '';
@@ -34,6 +32,7 @@ function stripHtml(input) {
 export default function SectionDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const latestLocation = useRef(location);
   const [section, setSection] = useState(null);
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,13 +61,16 @@ export default function SectionDetailPage() {
     return null;
   })();
 
+  useEffect(() => { latestLocation.current = location; }, [location]);
+
   useEffect(() => {
+    let cancelled = false;
     const fetchSection = async () => {
       setLoading(true);
       setError('');
       try {
         // Get current path
-        const path = location.pathname;
+        const path = latestLocation.current.pathname;
         const cleanPath = path.startsWith('/') ? path.substring(1) : path;
         let res;
         
@@ -78,6 +80,7 @@ export default function SectionDetailPage() {
           try {
             res = await publicApi.getKvnByPath(cleanPath);
           } catch (kvnErr) {
+            if (cancelled) return;
             // Fall back to sections API
             res = await publicApi.getSectionByPath(path);
           }
@@ -86,6 +89,7 @@ export default function SectionDetailPage() {
           res = await publicApi.getSectionByPath(path);
         }
         
+        if (cancelled) return;
         const data = res.data;
         setSection(data);
 
@@ -97,7 +101,7 @@ export default function SectionDetailPage() {
           // Fetch children if show_children_list is true
           if (data.show_children_list) {
             const childrenRes = await publicApi.getSectionChildren(data._id);
-            setChildren(childrenRes.data.items || []);
+            if (!cancelled) setChildren(childrenRes.data.items || []);
           } else if (data.children && data.children.length > 0) {
             // For KVN pages, children are already in the response
             setChildren(data.children || []);
@@ -105,36 +109,34 @@ export default function SectionDetailPage() {
             // For KVN pages (identified by presence of 'id' field), try to fetch children if not included
             try {
               const childrenRes = await publicApi.getKvnChildren(data.slug);
-              setChildren(childrenRes.data.items || []);
+              if (!cancelled) setChildren(childrenRes.data.items || []);
             } catch (err) {
               console.log('No children or error fetching children');
             }
           }
         }
       } catch (err) {
+        if (cancelled) return;
         console.error('Error fetching section:', err);
         // Пробуем найти редирект для старых URL
         try {
-          const redirectRes = await fetch(
-            `${BACKEND_URL}/api/redirects/lookup?path=${encodeURIComponent(location.pathname)}`
-          );
-          if (redirectRes.ok) {
-            const redirectData = await redirectRes.json();
-            if (redirectData.found && redirectData.new_path) {
-              navigate(redirectData.new_path, { replace: true });
-              return;
-            }
+          const { data: redirectData } = await publicApi.getRedirectLookup(latestLocation.current.pathname);
+          if (!cancelled && redirectData.found && redirectData.new_path && redirectData.new_path !== latestLocation.current.pathname) {
+            const { search, hash } = latestLocation.current;
+            navigate({ pathname: redirectData.new_path, search, hash }, { replace: true });
+            return;
           }
         } catch (redirectErr) {
           console.warn('Redirect lookup failed:', redirectErr);
         }
-        setError('Раздел не найден');
+        if (!cancelled) setError('Раздел не найден');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchSection();
-  }, [location.pathname]);
+    return () => { cancelled = true; };
+  }, [location.pathname, navigate]);
 
   // Страницы лиг с сезонами (все телевизионные лиги)
   const isLeaguePage = section && (

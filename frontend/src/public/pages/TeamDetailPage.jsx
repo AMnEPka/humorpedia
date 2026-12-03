@@ -1,5 +1,5 @@
-import { Fragment, useState, useEffect, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
+import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { Loader2, Users, MapPin, Trophy, Share2, Calendar, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -115,6 +115,9 @@ function TableOfContents({ modules, mode = 'auto', projectsVisible = false }) {
 // Команда КВН (/kvn/teams/:slug) или команда шоу (/shows/{шоу}/teams/{slug} — showTeamPath из ShowDetailPage)
 export default function TeamDetailPage({ showTeamPath = null }) {
   const { slug } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const latestLocation = useRef(location);
   const [team, setTeam] = useState(null);
   const [members, setMembers] = useState(null);
   const [teamProjects, setTeamProjects] = useState([]);
@@ -124,23 +127,43 @@ export default function TeamDetailPage({ showTeamPath = null }) {
 
   usePageTitle(teamPageTitle(team) || (loading ? 'Команда' : (error ? 'Команда не найдена' : 'Команда')));
 
+  useEffect(() => { latestLocation.current = location; }, [location]);
+
   useEffect(() => {
+    let cancelled = false;
     const fetchTeam = async () => {
       setLoading(true);
       setError('');
       setShareMessage('');
       try {
         const res = showTeamPath ? await publicApi.getTeamByPath(showTeamPath) : await publicApi.getTeam(slug);
-        setTeam(res.data);
+        if (!cancelled) setTeam(res.data);
       } catch (err) {
+        if (cancelled) return;
         setTeam(null);
+        if (!showTeamPath && err.response?.status === 404) {
+          try {
+            const currentLocation = latestLocation.current;
+            const { data } = await publicApi.getRedirectLookup(currentLocation.pathname);
+            const target = data?.new_path;
+            if (!cancelled && data?.found && target?.startsWith('/kvn/teams/') && target !== currentLocation.pathname) {
+              const { search, hash } = latestLocation.current;
+              navigate({ pathname: target, search, hash }, { replace: true });
+              return;
+            }
+          } catch {
+            // An unavailable lookup keeps the ordinary missing-team screen.
+          }
+        }
+        if (cancelled) return;
         setError('Команда не найдена');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchTeam();
-  }, [slug, showTeamPath]);
+    return () => { cancelled = true; };
+  }, [slug, showTeamPath, navigate]);
 
   // Составы и турниры — по _id: slug команды шоу уникален только внутри шоу
   const teamKey = team?._id;

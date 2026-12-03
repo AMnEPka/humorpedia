@@ -55,6 +55,7 @@ export const publicApi = {
   getTeams: (params) => api.get('/content/teams', { params }),
   getTeam: (slug) => api.get(`/content/teams/${slug}`),
   getTeamByPath: (path) => api.get(`/content/teams/by-path/${path}`),
+  getRedirectLookup: (path) => api.get('/redirects/lookup', { params: { path } }),
   getTeamsByCategory: (category, params) => api.get('/content/teams', { params: { ...params, team_type: category } }),
   
   // Shows

@@ -11,7 +11,8 @@ from services.competitions import TeamLookup, build_participations, legacy_to_se
 
 
 TEAMS = [{"_id": "a", "slug": "alpha", "title": "Альфа", "facts": {"Город": "Москва"}},
-         {"_id": "b", "slug": "beta", "title": "Бета", "facts": {"Город": "Казань"}}]
+         {"_id": "b", "slug": "beta", "title": "Бета", "facts": {"Город": "Казань"}},
+         {"_id": "c", "slug": "chicago", "title": "Чикаго", "facts": {"Город": "Воронеж"}}]
 
 
 def fixture():
@@ -188,3 +189,159 @@ def test_cache_recovery_for_a_completed_batch_does_not_create_another_backup(tmp
     asyncio.run(repair.apply_archive_plan(object(), plan, tmp_path / "report.json"))
     assert called == ["writer", "flush"]
     assert not list(tmp_path.glob("kvn-archive-facts-before-*.json"))
+
+
+def protocol_fixture():
+    previous_package, season, page, rows = fixture()
+    first = plan_for(previous_package, season, page, rows)
+    season, page, rows = final_documents(first, season, page, rows)
+    canonical = season["stages"][0]["games"][0]
+    raw = page["season_data"]["stages"][0]["games"][0]
+    canonical["contests"] = raw["contests"] = ["Приветствие"]
+    before, before_raw = copy.deepcopy(canonical["results"]), copy.deepcopy(raw["teams"])
+    after, after_raw = copy.deepcopy(before), copy.deepcopy(before_raw)
+    extra, extra_raw = copy.deepcopy(after[1]), copy.deepcopy(after_raw[1])
+    extra.update(team_id="c", slug="chicago", name="Чикаго", city="Воронеж")
+    extra_raw.update(team_slug="chicago", team_name="Чикаго", city="Воронеж")
+    after.append(extra)
+    after_raw.append(extra_raw)
+    for index, (place, total, scores, passed) in enumerate([
+        (2, 6, {"Приветствие": 5, "Биатлон": 1}, True),
+        (1, 7, {"Приветствие": 6, "Биатлон": 1}, True),
+        (3, 4, {"Приветствие": 4, "Биатлон": 0}, False),
+    ]):
+        for records in (after, after_raw):
+            records[index].update(place=place, total=total, scores=scores, passed=passed)
+    package = copy.deepcopy(previous_package)
+    package["seasons"][0]["key"] = "new-quarterfinal-package"
+    package["seasons"][0]["games"][0]["updates"] = [
+        {"field": "protocol_results", "before": {"canonical": before, "raw": before_raw}, "after": {"canonical": after, "raw": after_raw}},
+        {"field": "contests", "before": {"canonical": ["Приветствие"], "raw": ["Приветствие"]}, "after": {"canonical": ["Приветствие", "Биатлон"], "raw": ["Приветствие", "Биатлон"]}},
+    ]
+    return package, previous_package, season, page, rows
+
+
+def test_confirmed_protocol_adds_missing_team_and_facts_without_moving_metadata_or_other_games():
+    package, _, season, page, rows = protocol_fixture()
+    old = copy.deepcopy((package, season, page, rows))
+    plan = plan_for(package, season, page, rows)
+    assert not plan["report"]["unresolved"]
+    fixed, raw, after = final_documents(plan, season, page, rows)
+    game, raw_game = fixed["stages"][0]["games"][0], raw["season_data"]["stages"][0]["games"][0]
+    assert [r["team_id"] for r in game["results"]] == ["a", "b", "c"]
+    assert [r["place"] for r in raw_game["teams"]] == [2, 1, 3]
+    assert game["contests"] == raw_game["contests"] == ["Приветствие", "Биатлон"]
+    assert game["results"][0]["scores"] == {"Приветствие": 5, "Биатлон": 1}
+    assert fixed["stages"][0]["games"][1] == season["stages"][0]["games"][1]
+    assert raw["modules"] == page["modules"]
+    by_id = {r["_id"]: r for r in after}
+    for old_row in rows:
+        assert by_id[old_row["_id"]]["review_metadata"] == old_row["review_metadata"]
+    assert (package, season, page, rows) == old
+
+
+def test_new_package_repeats_and_resumes_after_previous_package_but_old_package_cannot_revert_it():
+    package, previous, season, page, rows = protocol_fixture()
+    plan = plan_for(package, season, page, rows)
+    fixed, raw, after = final_documents(plan, season, page, rows)
+    repeated = plan_for(package, fixed, raw, after)
+    assert not repeated["report"]["unresolved"] and not repeated["sources"] and not repeated["derived"]
+    resumed = plan_for(package, fixed, page, rows)
+    assert not resumed["report"]["unresolved"] and resumed["derived"]
+    assert [s["collection"] for s in resumed["sources"]] == ["kvn"]
+    blocked = plan_for(previous, fixed, raw, after)
+    assert blocked["report"]["unresolved"] and not blocked["sources"] and not blocked["derived"]
+
+
+@pytest.mark.parametrize("mode", ["raw_score", "unknown_team", "reorder", "extra_metadata", "contest", "source_drift", "row_mix"])
+def test_full_protocol_refuses_unguarded_or_inconsistent_facts(mode):
+    package, _, season, page, rows = protocol_fixture()
+    updates = package["seasons"][0]["games"][0]["updates"]
+    after = updates[0]["after"]
+    if mode == "raw_score": after["raw"][0]["total"] = 999
+    elif mode == "unknown_team": after["canonical"][2]["team_id"] = "missing"
+    elif mode == "reorder":
+        for records in after.values(): records[0], records[1] = records[1], records[0]
+    elif mode == "extra_metadata": after["canonical"][0]["extra"] = {"replaced": True}
+    elif mode == "contest": updates[1]["after"]["raw"] = ["Другая номинация"]
+    elif mode == "source_drift": season["stages"][0]["games"][0]["results"][0]["total"] = 999
+    else: updates.append(copy.deepcopy(fixture()[0]["seasons"][0]["games"][0]["updates"][1]))
+    plan = plan_for(package, season, page, rows)
+    assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
+
+
+@pytest.mark.parametrize("mode", ["shortened", "before_copies", "duplicate_target", "after_name", "after_city"])
+def test_protocol_restoration_cannot_drop_rows_duplicate_teams_or_diverge_between_layers(mode):
+    package, _, season, page, rows = protocol_fixture()
+    update = package["seasons"][0]["games"][0]["updates"][0]
+    if mode == "shortened":
+        for records in update["after"].values(): del records[1:]
+    elif mode == "before_copies":
+        update["before"]["raw"].pop()
+        page["season_data"]["stages"][0]["games"][0]["teams"].pop()
+    elif mode == "duplicate_target":
+        for records in update["after"].values(): records.append(copy.deepcopy(records[-1]))
+    elif mode == "after_name": update["after"]["raw"][0]["team_name"] = "Другое имя"
+    else: update["after"]["raw"][0]["city"] = "Другой город"
+    plan = plan_for(package, season, page, rows)
+    assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
+
+
+def test_roster_reference_merges_only_guarded_identity_fields_and_preserves_the_rest():
+    package, season, page, rows = fixture()
+    first = plan_for(package, season, page, rows)
+    season, page, rows = final_documents(first, season, page, rows)
+    package["seasons"][0]["games"] = []
+    season["teams"][1]["extra"] = {"editorial": "keep"}
+    page["season_data"]["all_teams"][1]["editorial"] = "keep"
+    package["seasons"][0]["updates"] = [{
+        "field": "roster_reference", "row_index": 1, "sources": ["https://example.org/confirmed-reference"],
+        "before": {"canonical": {"team_id": "b", "slug": "beta", "name": "Бета"}, "raw": {"slug": "beta", "name": "Бета"}},
+        "after": {"canonical": {"team_id": "c", "slug": "chicago", "name": "Чикаго"}, "raw": {"slug": "chicago", "name": "Чикаго"}},
+    }]
+    original = copy.deepcopy((season, page))
+    plan = plan_for(package, season, page, rows)
+    assert not plan["report"]["unresolved"]
+    fixed, raw, after = final_documents(plan, season, page, rows)
+    assert fixed["teams"][1]["team_id"] == "c"
+    assert fixed["teams"][1]["extra"] == {"editorial": "keep"}
+    assert fixed["teams"][1]["had_city"] == season["teams"][1]["had_city"]
+    assert raw["season_data"]["all_teams"][1]["editorial"] == "keep"
+    assert fixed["stages"] == season["stages"]
+    repeated = plan_for(package, fixed, raw, after)
+    assert not repeated["report"]["unresolved"] and not repeated["sources"] and not repeated["derived"]
+    assert (season, page) == original
+
+
+@pytest.mark.parametrize("mode", ["unknown_field", "missing_field", "wrong_current", "wrong_target"])
+def test_roster_reference_rejects_unapproved_or_ambiguous_subsets(mode):
+    package, season, page, rows = fixture()
+    package["seasons"][0]["games"] = []
+    update = {"field": "roster_reference", "row_index": 1, "sources": ["https://example.org/source"],
+              "before": {"canonical": {"team_id": "b", "slug": "beta"}, "raw": {"slug": "beta"}},
+              "after": {"canonical": {"team_id": "c", "slug": "chicago"}, "raw": {"slug": "chicago"}}}
+    package["seasons"][0]["updates"] = [update]
+    if mode == "unknown_field":
+        for state in ("before", "after"): update[state]["canonical"]["had_city"] = True
+    elif mode == "missing_field":
+        for state in ("before", "after"): update[state]["raw"]["team_id"] = None
+    elif mode == "wrong_current": update["before"]["raw"]["slug"] = "wrong"
+    else: update["after"]["canonical"]["team_id"] = "missing"
+    plan = plan_for(package, season, page, rows)
+    assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
+
+
+def test_replay_after_empty_duplicate_card_is_removed_requires_only_the_after_card():
+    package, season, page, rows = fixture()
+    package["seasons"][0]["games"] = []
+    package["seasons"][0]["updates"] = [{
+        "field": "roster_reference", "row_index": 1, "sources": ["https://example.org/confirmed-duplicate"],
+        "before": {"canonical": {"team_id": "b", "slug": "beta", "name": "Бета"}, "raw": {"slug": "beta", "name": "Бета"}},
+        "after": {"canonical": {"team_id": "c", "slug": "chicago", "name": "Чикаго"}, "raw": {"slug": "chicago", "name": "Чикаго"}},
+    }]
+    plan = plan_for(package, season, page, rows)
+    assert not plan["report"]["unresolved"]
+    fixed, raw, after = final_documents(plan, season, page, rows)
+    after_merge = [team for team in TEAMS if team["_id"] != "b"]
+    repeated = plan_for(package, fixed, raw, after, teams=after_merge)
+    assert not repeated["report"]["unresolved"] and not repeated["sources"] and not repeated["derived"]

@@ -12,6 +12,7 @@ import copy
 import gzip
 import hashlib
 import json
+import math
 import os
 import sys
 import uuid
@@ -27,6 +28,7 @@ from services.competitions import TeamLookup, build_participations, now_iso  # n
 DEFAULT_PACKAGE = Path(__file__).resolve().parents[1] / "data" / "kvn_archive_facts.json"
 IDENTITY_FIELDS = {"name", "slug", "city", "team_id", "legacy_team_id"}
 RAW_IDENTITY_FIELDS = {"team_name", "team_slug", "city", "team_id"}
+RESULT_FACT_FIELDS = {"place", "total", "scores", "passed", "is_winner", "is_additional"}
 
 
 class ArchiveFactsError(ValueError):
@@ -59,6 +61,115 @@ def _result_guards(update, lookup, teams_by_id):
             or target.get("legacy_team_id") not in (None, "", team_id)):
         raise ArchiveFactsError("Не подтверждена целевая карточка КВН в исправленной строке")
     targets.add(team_id)
+    return targets
+
+
+def _logical_result(row):
+    if row.get("team_id"): return ("team", row["team_id"])
+    if row.get("slug"): return ("slug", row["slug"])
+    return ("name", row.get("name"), row.get("city"))
+
+
+def _protocol_guards(update, lookup, teams_by_id):
+    before, after = update["before"], update["after"]
+    for state in (before, after):
+        if any(not isinstance(state[layer], list) or any(not isinstance(row, dict) for row in state[layer]) for layer in ("canonical", "raw")):
+            raise ArchiveFactsError("Протокол должен содержать полные массивы объектов canonical/raw")
+        if len(state["canonical"]) != len(state["raw"]):
+            raise ArchiveFactsError("Число строк копий протокола canonical/raw должно совпадать в before и after")
+    if not after["canonical"]:
+        raise ArchiveFactsError("Исправленный протокол должен содержать одинаковое непустое число строк canonical/raw")
+    if len(after["canonical"]) < len(before["canonical"]):
+        raise ArchiveFactsError("Восстановление протокола не может удалять строки; требуется отдельное подтверждённое исправление")
+    for layer, allowed in (("canonical", IDENTITY_FIELDS | RESULT_FACT_FIELDS), ("raw", RAW_IDENTITY_FIELDS | RESULT_FACT_FIELDS)):
+        for left, right in zip(before[layer], after[layer]):
+            if {k: v for k, v in left.items() if k not in allowed} != {k: v for k, v in right.items() if k not in allowed}:
+                raise ArchiveFactsError("Полный протокол не может менять дополнительные метаданные существующих строк")
+    positions = {}
+    for index, row in enumerate(before["canonical"]): positions.setdefault(_logical_result(row), set()).add(index)
+    for index, row in enumerate(after["canonical"]):
+        if _logical_result(row) in positions and index not in positions[_logical_result(row)]:
+            raise ArchiveFactsError("Перестановка существующих участников запрещена: сохраните физические позиции и добавьте новую строку в конец")
+    targets = set()
+    for target, raw in zip(after["canonical"], after["raw"]):
+        team_id, slug = target.get("team_id"), target.get("slug") or ""
+        if target.get("person_id") or raw.get("team_slug", "") != slug or not target.get("name") or not raw.get("team_name"):
+            raise ArchiveFactsError("Идентичность команды canonical/raw в протоколе не согласована")
+        if target["name"] != raw["team_name"] or target.get("city", "") != raw.get("city", ""):
+            raise ArchiveFactsError("Имя и город команды after должны совпадать в canonical/raw")
+        if team_id:
+            team = teams_by_id.get(team_id)
+            if (not team or team.get("show_id") or not slug or lookup.by_slug.get(slug) != team_id
+                    or raw.get("team_id") not in (None, "", team_id) or target.get("legacy_team_id") not in (None, "", team_id)):
+                raise ArchiveFactsError("Не подтверждена ссылка команды полного протокола")
+            if team_id in targets:
+                raise ArchiveFactsError("Целевой team_id повторяется в исправленном протоколе")
+            targets.add(team_id)
+        elif lookup.by_slug.get(slug) or raw.get("team_id") or target.get("legacy_team_id"):
+            raise ArchiveFactsError("Полный протокол не может удалять подтверждённую связь команды")
+        for row in (target, raw):
+            place = row.get("place")
+            if place is not None and (isinstance(place, bool) or not isinstance(place, (int, float)) or not math.isfinite(place) or place < 1 or int(place) != place):
+                raise ArchiveFactsError("Место должно быть положительным целым числом или null")
+            scores = row.get("scores") or {}
+            if not isinstance(scores, dict) or any(not isinstance(key, str) or not key.strip() for key in scores):
+                raise ArchiveFactsError("Оценки должны быть словарём названий конкурсов")
+            for value in [row.get("total"), *scores.values()]:
+                if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)):
+                    raise ArchiveFactsError("Итог и оценки должны быть конечными числами или null")
+            if any(not isinstance(row.get(field, False), bool) for field in ("passed", "is_winner", "is_additional")):
+                raise ArchiveFactsError("Отметки прохода и победы должны быть логическими значениями")
+        for field in RESULT_FACT_FIELDS:
+            default = {} if field == "scores" else False if field in ("passed", "is_winner", "is_additional") else None
+            if target.get(field, default) != raw.get(field, default):
+                raise ArchiveFactsError(f"Подтверждённое поле {field} отличается в canonical/raw")
+    return targets
+
+
+def _contests_guards(update):
+    for state in ("before", "after"):
+        for layer in ("canonical", "raw"):
+            value = update[state][layer]
+            if not isinstance(value, list) or any(not isinstance(item, str) or not item.strip() for item in value) or len(set(value)) != len(value):
+                raise ArchiveFactsError("Конкурсы должны быть списком уникальных непустых названий")
+    if update["after"]["canonical"] != update["after"]["raw"]:
+        raise ArchiveFactsError("Списки конкурсов canonical/raw не совпали")
+
+
+def _roster_references(spec, fixed, baseline, page, changes, lookup, teams_by_id):
+    targets, seen = set(), set()
+    for update in spec.get("updates") or []:
+        index = update["row_index"]
+        if update.get("field") != "roster_reference" or index in seen or not (update.get("sources") or spec.get("sources")):
+            raise ArchiveFactsError("Нужна неповторяющаяся roster_reference с подтверждающим источником")
+        seen.add(index)
+        merged = {}
+        for layer, collection, refs, prefix, allowed in (
+            ("canonical", "seasons", fixed.get("teams") or [], "teams", {"team_id", "slug", "name", "city"}),
+            ("raw", "kvn", (page.get("season_data") or {}).get("all_teams") or [], "season_data.all_teams", {"team_id", "slug", "name", "city"}),
+        ):
+            row = _slot(refs, index, "сезонная строка")
+            before, after = update["before"][layer], update["after"][layer]
+            required = {"slug", "team_id"} if layer == "canonical" else {"slug"}
+            if (not isinstance(row, dict) or not isinstance(before, dict) or not isinstance(after, dict)
+                    or set(before) != set(after) or not required.issubset(before) or not set(before).issubset(allowed)
+                    or not set(before).issubset(row)):
+                raise ArchiveFactsError("roster_reference должна задавать существующее подмножество полей идентичности")
+            actual = {key: row[key] for key in before}
+            if actual != before and actual != after:
+                raise ArchiveFactsError("Изменилось ожидаемое подмножество сезонной строки")
+            if layer == "canonical": baseline["teams"][index].update(copy.deepcopy(before))
+            merged[layer] = {**row, **after}
+            for field, value in after.items():
+                if row[field] != value:
+                    changes[collection].append({"field": f"{prefix}.{index}.{field}", "before": copy.deepcopy(row[field]), "after": copy.deepcopy(value), "existed_before": True, "rule": spec["key"]})
+                    row[field] = copy.deepcopy(value)
+        target, raw = merged["canonical"], merged["raw"]
+        team_id, slug = target.get("team_id"), target.get("slug")
+        team = teams_by_id.get(team_id)
+        if not team or team.get("show_id") or lookup.by_slug.get(slug) != team_id or raw.get("slug") != slug or raw.get("team_id") not in (None, "", team_id):
+            raise ArchiveFactsError("Не подтверждена целевая ссылка сезонной строки")
+        targets.add(team_id)
     return targets
 
 
@@ -161,12 +272,14 @@ def build_repair_plan(package, teams, seasons, pages, rows):
                     raise ArchiveFactsError("Изменились ID, имя или порядок игры")
                 target_games.add(game["id"])
                 seen_fields = set()
+                if any(u.get("field") == "protocol_results" for u in game_spec["updates"]) and any(u.get("field") == "results" for u in game_spec["updates"]):
+                    raise ArchiveFactsError("В одной игре нельзя смешивать results и protocol_results")
                 for update in game_spec["updates"]:
                     field = update["field"]
                     update_key = (field, game_spec["game_id"], update.get("row_index"))
-                    if field not in ("date", "results") or update_key in seen_fields:
-                        raise ArchiveFactsError("Допустимы только неповторяющиеся date и results")
-                    if field == "date" and "row_index" in update:
+                    if field not in ("date", "results", "protocol_results", "contests") or update_key in seen_fields:
+                        raise ArchiveFactsError("Допустимы только неповторяющиеся date, contests, results и protocol_results")
+                    if field != "results" and "row_index" in update:
                         raise ArchiveFactsError("row_index допустим только для results")
                     seen_fields.add(update_key)
                     if any(set(update[state]) != {"canonical", "raw"} for state in ("before", "after")):
@@ -175,11 +288,15 @@ def build_repair_plan(package, teams, seasons, pages, rows):
                         after_date = update["after"]["canonical"]
                         if not isinstance(after_date, str) or update["after"]["raw"] != after_date or date.fromisoformat(after_date).isoformat() != after_date:
                             raise ArchiveFactsError("Подтверждённая дата должна быть одинаковой и иметь формат YYYY-MM-DD")
-                    else:
+                    elif field == "results":
                         targets.update(_result_guards(update, lookup, teams_by_id))
+                    elif field == "protocol_results":
+                        targets.update(_protocol_guards(update, lookup, teams_by_id))
+                    else:
+                        _contests_guards(update)
                     for layer, collection, document, prefix in (("canonical", "seasons", game, f"stages.{si}.games.{gi}"),
                                                                   ("raw", "kvn", raw, f"season_data.stages.{si}.games.{gi}")):
-                        actual_field = "teams" if field == "results" and layer == "raw" else field
+                        actual_field = ("teams" if layer == "raw" else "results") if field in ("results", "protocol_results") else field
                         if actual_field not in document:
                             raise ArchiveFactsError(f"Отсутствует исходное поле {layer}/{actual_field}")
                         before, after = update["before"][layer], update["after"][layer]
@@ -193,8 +310,15 @@ def build_repair_plan(package, teams, seasons, pages, rows):
                             changes[collection].append({"field": f"{prefix}.{actual_field}" + (f".{index}" if field == "results" else ""), "before": copy.deepcopy(current),
                                                         "after": copy.deepcopy(after), "existed_before": True, "rule": spec["key"]})
                     if field == "results": baseline["stages"][si]["games"][gi][field][update["row_index"]] = copy.deepcopy(update["before"]["canonical"])
-                    else: baseline["stages"][si]["games"][gi][field] = copy.deepcopy(update["before"]["canonical"])
+                    else: baseline["stages"][si]["games"][gi]["results" if field == "protocol_results" else field] = copy.deepcopy(update["before"]["canonical"])
+                if any(u.get("field") in ("contests", "protocol_results") for u in game_spec["updates"]):
+                    contests = game.get("contests") or []
+                    if contests != (raw.get("contests") or []):
+                        raise ArchiveFactsError("Итоговые конкурсы canonical/raw не совпали")
+                    if any(set(row.get("scores") or {}) - set(contests) for row in game.get("results") or []):
+                        raise ArchiveFactsError("Оценка относится к конкурсу, отсутствующему в протоколе")
             targets.update(_roster_city(spec, fixed, baseline, page, changes, lookup, teams_by_id))
+            targets.update(_roster_references(spec, fixed, baseline, page, changes, lookup, teams_by_id))
             local_sources = []
             for collection, old, new in (("seasons", original, fixed), ("kvn", original_page, page)):
                 if changes[collection]:
