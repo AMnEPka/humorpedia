@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""«Ещё» (Симферополь) и удаление чужой сезонной связи в ВУЛ-2007.
+"""Ссылки участников и подтверждённые четвертьфинальные исправления ВУЛ-2007.
 
 По умолчанию dry-run; --apply записывает проверенный план. --snapshot-dir читает
-только *-after.bson.gz. Карточки команд и данные других сезонов не изменяются.
+*-final, затем *-after или *-before.bson.gz. Другие сезоны и карточки не меняются.
 """
 from __future__ import annotations
 
@@ -10,7 +10,9 @@ import argparse
 import asyncio
 import copy
 import gzip
+import html
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -29,6 +31,17 @@ SEASON_ID = "014aad52-c142-53fe-b696-32008de24220"
 PAGE_ID = "18205d28-2efb-48ad-a4af-5d930d9fc555"
 PAGE_PATH = "kvn/vul/vul-2007"
 ARCHIVE_MODULE_ID = "167c43ab-4924-4b27-9ce1-1ffb3692efda"
+QUARTER_ARCHIVE_ID = "a3b5e300-aeaf-4445-a0d2-223dec81fb9b"
+QUARTER_GAME_ID = "8a979191-bc78-5593-b8f3-305f982627c7"
+QUARTER_TEAMS = (
+    ("c8200b72-3017-4f71-af18-bf61d1caa6de", "nabla", "Набла (Львов)", "Львов"),
+    ("55b761fc-a894-4dbe-a47a-ad40e77918e8", "goloseevo", "Голосеево (Киев)", "Киев"),
+    ("d38e382d-31c7-4e5f-8754-95ee4e102b54", "prichem-zdes-my", "Причем здесь мы", "Мариуполь"),
+    ("39b0ba18-eb69-48aa-994f-20f4e2bbebf8", "uletchiki-tsi", "Улетчики ТСИ", "Рига"),
+    ("52b59208-7be7-485b-b081-1dfee5fde97d", "mymry", "Мымры (Москва)", "Москва"),
+    ("e4ddfdab-4713-4b64-b70d-0f974a7b4743", "dinamo-tbilisi", "«Динамо» Тбилиси", "Тбилиси"),
+)
+DYNAMO_SOURCE = "https://dspace.nplg.gov.ge/bitstream/1234/217609/1/Svobodnaia_Gruzia_2007_N171-712.pdf#page=12"
 GAMES = (
     (0, 0, 3, "903ca291-4a4b-5312-a331-89111a246a98", "Первая 1/8 финала", "Ещё Симферополь", 8, 4, True),
     (1, 1, 2, "ba21c0aa-25ba-507f-bb33-800fcdabe3c8", "Вторая 1/4 финала", "Ещё, Симферополь 12,8", 12.8, 3, True),
@@ -106,6 +119,87 @@ def _check_ref(ref, legacy, allowed_names, *, result=False, total=None, place=No
         "total": total, "place": place, "passed": passed, "is_additional": passed, "is_winner": False,
     }.items()):
         raise RepairError("Изменились места, суммы или статусы целевого результата")
+
+
+def _repair_quarters(season, page, existing, lookup, put):
+    """Неизвестные суммы не равны нулю; разделённое третье место не означает проход."""
+    modules = [m for m in page.get("modules") or [] if m.get("id") == QUARTER_ARCHIVE_ID]
+    if len(modules) != 1:
+        raise RepairError("Не найден архивный протокол четвертьфиналов")
+    source = (modules[0].get("data") or {}).get("content") or ""
+
+    def archive_lines(heading):
+        parts = re.findall(r"<h3\b[^>]*>\s*" + heading + r"\s*</h3>\s*<p\b[^>]*>(.*?)</p>", source, re.I | re.S)
+        if len(parts) != 1:
+            raise RepairError("Изменилась структура архивной четвертьфинальной игры")
+        return [TeamLookup.name_key(html.unescape(re.sub(r"<[^>]*>", " ", line)))
+                for line in re.split(r"<br\s*/?>", parts[0], flags=re.I) if re.sub(r"<[^>]*>", "", line).strip()]
+
+    expected = ("1. Набла, Львов 15", "2. Голосеево, Киев", "3. При чем здесь мы, Мариуполь",
+                "4. Улётчики ТСИ, Рига", "5. Мымры, Москва")
+    if archive_lines("Третья игра") != [TeamLookup.name_key(line) for line in expected]:
+        raise RepairError("Архив содержит новые оценки или другой состав третьего четвертьфинала")
+    second = archive_lines("Вторая игра")
+    if len(second) != 5 or any(second.count(TeamLookup.name_key(line)) != 1 for line in (
+            "3. Ещё, Симферополь 12,8", "3. Динамо Тбилиси, Тбилиси 12,8")):
+        raise RepairError("Не подтверждено разделённое третье место во втором четвертьфинале")
+    if any(lookup.by_slug.get(row[1]) != row[0] for row in QUARTER_TEAMS):
+        raise RepairError("Не подтверждены карточки четвертьфинальных участников")
+
+    def validate(ref, identity, legacy, place, passed, total, *, unknown=False):
+        tid, slug, name, city = identity
+        sf, nf = ("team_slug", "team_name") if legacy else ("slug", "name")
+        if (ref.get(sf) != slug or TeamLookup.name_key(ref.get(nf)) != TeamLookup.name_key(name)
+                or ref.get("city") != city or ref.get("person_id") or ref.get("place") not in place
+                or ref.get("passed", False) != passed or ref.get("is_additional", False)
+                or ref.get("is_winner", False)):
+            raise RepairError("Изменилась идентичность, место или статус четвертьфинального участника")
+        if not legacy and ref.get("team_id") != tid:
+            raise RepairError("Изменилась четвертьфинальная ссылка команды")
+        if any(ref.get(key) not in (None, "", tid) for key in ("team_id", "legacy_team_id")):
+            raise RepairError("Найден чужой ID четвертьфинального участника")
+        value = ref.get("total")
+        valid_total = (value is None or (not isinstance(value, bool) and value == 0)) if unknown else value == total
+        if not valid_total:
+            raise RepairError("Обнаружено ручное уточнение суммы; требуется сверка")
+
+    patches = {}
+    for gi, ri, identity, places, passed, total, patch in [
+            *[(2, i, row, (i + 1,), i < 2, 15 if i == 0 else None, {} if i == 0 else {"total": None})
+              for i, row in enumerate(QUARTER_TEAMS[:5])],
+            (1, 3, QUARTER_TEAMS[5], (4, 3), False, 12.8, {"place": 3})]:
+        game_id, name = (QUARTER_GAME_ID, "Третья 1/4 финала") if gi == 2 else (GAMES[1][3], "Вторая 1/4 финала")
+        checked = []
+        for document, legacy, collection in ((season, False, "seasons"), (page, True, "kvn")):
+            root = document["season_data"] if legacy else document
+            try:
+                game = root["stages"][1]["games"][gi]
+                ref = game["teams" if legacy else "results"][ri]
+            except (KeyError, IndexError, TypeError):
+                raise RepairError("Изменилась структура целевого четвертьфинала")
+            if (game.get("name") != name or len(game.get("teams" if legacy else "results") or []) != 5
+                    or (game.get("id") not in (None, game_id) if legacy else game.get("id") != game_id)):
+                raise RepairError("Изменились ID или имя целевого четвертьфинала")
+            validate(ref, identity, legacy, places, passed, total, unknown="total" in patch)
+            checked.append(ref)
+            prefix = "season_data." if legacy else ""
+            path = f"{prefix}stages.1.games.{gi}.{'teams' if legacy else 'results'}.{ri}"
+            for field, value in patch.items():
+                put(collection, ref, path, field, value)
+        if (checked[0].get("scores") or {}) != (checked[1].get("scores") or {}):
+            raise RepairError("Поконкурсные оценки четвертьфинала расходятся между моделями")
+        row_id = stable_id(SEASON_ID, "game", game_id, ri)
+        old = existing.get(row_id)
+        if old is not None:
+            if (old.get("kind") != "game" or old.get("game_id") != game_id
+                    or old.get("participant_key") != f"team:{identity[0]}"):
+                raise RepairError("Изменилась производная строка четвертьфинального результата")
+            validate(old, identity, False, places, passed, total, unknown="total" in patch)
+            if (old.get("scores") or {}) != (checked[0].get("scores") or {}):
+                raise RepairError("Есть ручное уточнение оценок в производном результате")
+        if patch:
+            patches[row_id] = patch
+    return patches
 
 
 def build_repair_plan(teams, seasons, pages, rows):
@@ -203,6 +297,7 @@ def build_repair_plan(teams, seasons, pages, rows):
         if page.get("team_ids") and FOREIGN_ID in page["team_ids"]:
             put("kvn", page, "", "team_ids", [value for value in page["team_ids"] if value != FOREIGN_ID])
         existing = {r["_id"]: r for r in rows if str(r.get("season_id")) == SEASON_ID}
+        quarter_patches = _repair_quarters(season, page, existing, lookup, put)
         foreign_rows = [r for r in existing.values() if r.get("team_id") == FOREIGN_ID or r.get("participant_key") == f"team:{FOREIGN_ID}"]
         foreign_summary_id = stable_id(SEASON_ID, "season", f"team:{FOREIGN_ID}")
         if len(foreign_rows) > 1 or any(r["_id"] != foreign_summary_id or r.get("kind") != "season" or r.get("games_played") != 0 for r in foreign_rows):
@@ -216,9 +311,22 @@ def build_repair_plan(teams, seasons, pages, rows):
         summary_id = stable_id(SEASON_ID, "season", f"team:{TARGET_ID}")
         target_row_ids.add(summary_id)
         generated = {r["_id"]: r for r in build_participations(season)}
-        if not target_row_ids.issubset(generated):
+        if not (target_row_ids | set(quarter_patches)).issubset(generated):
             raise RepairError("Не сформированы три игры и единый сезонный итог «Ещё»")
-        expected = {key: {**existing.get(key, {}), **generated[key]} for key in sorted(target_row_ids)}
+        expected = {}
+        for key in sorted(target_row_ids):
+            old = existing.get(key)
+            fresh = generated[key]
+            if old is None or key == summary_id:
+                expected[key] = {**(old or {}), **fresh}
+                continue
+            if (old.get("kind") != "game" or old.get("game_id") != fresh["game_id"]
+                    or old.get("team_id") not in (None, "", TARGET_ID) or old.get("person_id")):
+                raise RepairError("Игровая строка «Ещё» относится к другому участнику или игре")
+            identity = {field: fresh[field] for field in ("team_id", "participant_key", "name", "city", "slug")}
+            expected[key] = {**old, **identity}
+        for key, patch in quarter_patches.items():
+            expected[key] = {**existing.get(key, generated[key]), **patch}
         placeholder_keys = {f"name:{name.strip().lower()}" for name in (GAMES[1][5], GAMES[2][5], "Ещё", "Еще")}
         placeholder_ids = {stable_id(SEASON_ID, "season", key): key for key in placeholder_keys}
         remove = list(foreign_rows)
@@ -245,8 +353,10 @@ def build_repair_plan(teams, seasons, pages, rows):
             report["derived_changes"].append({"season_id": SEASON_ID, "upsert_ids": [r["_id"] for r in upserts], "remove_ids": [r["_id"] for r in remove]})
         report["removed_participations"] = copy.deepcopy(remove)
         report["summary"] = {"source_documents": len(sources), "source_fields": sum(len(s["changes"]) for s in sources),
-                              "derived_upserts": len(upserts), "derived_removals": len(remove), "participants": 25, "games": 3}
-        targets = [target] + ([by_id[FOREIGN_ID]] if had_foreign or foreign_rows else [])
+                              "derived_upserts": len(upserts), "derived_removals": len(remove), "participants": 25,
+                              "games": 3, "unknown_quarter_totals": 4, "dinamo_shared_place": 3}
+        report["evidence"] = {"quarter_archive_module": QUARTER_ARCHIVE_ID, "dinamo_shared_place_source": DYNAMO_SOURCE}
+        targets = [target] + ([by_id[FOREIGN_ID]] if had_foreign or foreign_rows else []) + [by_id[row[0]] for row in QUARTER_TEAMS]
         return {"report": report, "sources": sources, "derived": derived, "targets": targets}
     except RepairError as exc:
         report["unresolved"].append({"path": PAGE_PATH, "reason": str(exc)})
@@ -260,14 +370,18 @@ async def main(args):
             raise ValueError("BSON-снимок доступен только для dry-run")
         import bson
         def load(collection):
-            return bson.decode_all(gzip.decompress((args.snapshot_dir / f"{collection}-after.bson.gz").read_bytes()))
+            path = next((args.snapshot_dir / f"{collection}-{suffix}.bson.gz" for suffix in ("final", "after", "before")
+                         if (args.snapshot_dir / f"{collection}-{suffix}.bson.gz").exists()), None)
+            if path is None:
+                raise FileNotFoundError(collection)
+            return bson.decode_all(gzip.decompress(path.read_bytes()))
         teams, seasons, pages, rows = [load(c) for c in ("teams", "seasons", "kvn", "participations")]
     else:
         from dotenv import load_dotenv
         from utils.database import get_db
         load_dotenv()
         db = await get_db()
-        teams = await db.teams.find({"$or": [{"_id": {"$in": [TARGET_ID, FOREIGN_ID]}}, {"slug": {"$in": [TARGET_SLUG, "eshchyo"]}}]}).to_list(None)
+        teams = await db.teams.find({"$or": [{"_id": {"$in": [TARGET_ID, FOREIGN_ID, *[row[0] for row in QUARTER_TEAMS]]}}, {"slug": {"$in": [TARGET_SLUG, "eshchyo"]}}]}).to_list(None)
         seasons = await db.seasons.find({"_id": SEASON_ID}).to_list(None)
         pages = await db.kvn.find({"_id": PAGE_ID}).to_list(None)
         rows = await db.participations.find({"season_id": SEASON_ID, "kind": {"$in": ["season", "game"]}}).to_list(None)

@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "league_slug": "vul",
+  "teams": [
+    {
+      "key": "universitet-kharkov",
+      "slug": "universitet",
+      "name": "Университет",
+      "city": "Харьков",
+      "description": "Команда КВН Харьковского национального университета имени В. Н. Каразина. В Высшей украинской лиге дошла до полуфинала в 2006 году и до четвертьфинала в 2007-м. В составе «Университета» начинал дуэт будущей «Сборной блондинок Украины».",
+      "aliases": [],
+      "sources": [
+        "https://www.sq.com.ua/ukr/news/suspilstvo/03.05.2006/komanda_kvn_harkovskogo_nacionalnogo_universiteta_imvkarazina_proshla_v_polufinal_vysshej",
+        "https://kvn.ru/news/4008",
+        "https://sbu.at.ua/index/0-4"
+      ],
+      "seasons": [
+        {
+          "path": "kvn/vul/vul-2006",
+          "names": [
+            "Университет",
+            "Университет (Харьков)"
+          ],
+          "slugs": [
+            "universitet"
+          ],
+          "cities": [
+            "Харьков"
+          ],
+          "expected_refs": 3
+        },
+        {
+          "path": "kvn/vul/vul-2007",
+          "names": [
+            "Университет",
+            "Университет (Харьков)"
+          ],
+          "slugs": [
+            "universitet"
+          ],
+          "cities": [
+            "Харьков"
+          ],
+          "expected_refs": 3
+        }
+      ]
+    },
+    {
+      "key": "vse-svoi-tambov",
+      "slug": "vse-svoi-tambov",
+      "name": "Все свои",
+      "city": "Тамбов",
+      "description": "Тамбовская команда КВН. В 2010 году выступила в третьем четвертьфинале Высшей украинской лиги и набрала 7 баллов.",
+      "aliases": [],
+      "sources": [
+        "https://kvn.ru/news/7633",
+        "https://humorpedia.ru/kvn/vul/2010.html"
+      ],
+      "seasons": [
+        {
+          "path": "kvn/vul/vul-2010",
+          "names": [
+            "Все свои"
+          ],
+          "slugs": [
+            "vse-svoi"
+          ],
+          "cities": [
+            "Краснодон"
+          ],
+          "expected_refs": 1,
+          "previous_id": "2906cd18-4358-4374-b317-f0d41941bb84",
+          "selector": {
+            "kind": "roster"
+          },
+          "display_name": "Все свои",
+          "reference_city": "Тамбов"
+        },
+        {
+          "path": "kvn/vul/vul-2010",
+          "names": [
+            "Все свои (Краснодон)"
+          ],
+          "slugs": [
+            "vse-svoi"
+          ],
+          "cities": [
+            "Краснодон"
+          ],
+          "expected_refs": 1,
+          "previous_id": "2906cd18-4358-4374-b317-f0d41941bb84",
+          "selector": {
+            "game_id": "8a961303-8bca-5c61-a515-4404a8407c7d",
+            "result_index": 6
+          },
+          "display_name": "Все свои (Тамбов)",
+          "reference_city": "Тамбов"
+        }
+      ]
+    },
+    {
+      "key": "prospekt-metallurgov",
+      "slug": "prospekt-metallurgov",
+      "name": "Проспект Металлургов",
+      "city": "Запорожье",
+      "description": "Запорожская команда КВН. В 2012 году сыграла во втором полуфинале Кубка Президента Украины в Харькове.",
+      "aliases": [],
+      "sources": [
+        "https://www.youtube.com/watch?v=af056wJMeAY",
+        "https://kvn.ru/news/10988"
+      ],
+      "seasons": []
+    },
+    {
+      "key": "sbornaya-mfua-moskva-2009",
+      "slug": "sbornaya-mfua-moskva-2009",
+      "name": "Сборная МФЮА",
+      "city": "Москва",
+      "description": "Команда КВН Московской финансово-юридической академии. В 2008 году стала чемпионом лиги «Черноземье» и дошла до финала лиги «Старт». После сочинского фестиваля 2009 года вошла в объявленный состав Высшей украинской лиги.",
+      "aliases": [],
+      "sources": [
+        "https://dddkursk.ru/lenta/2009/02/17/005674/",
+        "https://kvn.ru/news/6253",
+        "https://humorpedia.ru/kvn/vul/2009.html"
+      ],
+      "seasons": [
+        {
+          "path": "kvn/vul/vul-2009",
+          "names": [
+            "Сборная МФЮА"
+          ],
+          "slugs": [
+            "sbornaya-mfua"
+          ],
+          "cities": [
+            "Москва, Волгоград",
+            "Москва/Волгоград"
+          ],
+          "expected_refs": 1,
+          "previous_id": "e8e372cb-9faf-4237-a276-dc79d22120fd",
+          "selector": {
+            "kind": "roster"
+          },
+          "display_name": "Сборная МФЮА",
+          "reference_city": "Москва"
+        }
+      ]
+    },
+    {
+      "existing_id": "955ea656-4576-4560-9bd4-5f5245732515",
+      "key": "leningrad-itmo",
+      "slug": "leningrad-itmo",
+      "name": "Ленинград-ИТМО",
+      "city": "Санкт-Петербург",
+      "aliases": [],
+      "sources": [
+        "https://humorpedia.ru/kvn/vul/2013.html"
+      ],
+      "seasons": [
+        {
+          "path": "kvn/vul/vul-2013",
+          "names": [
+            "Ленинград.ИТМО — 9,6"
+          ],
+          "slugs": [
+            ""
+          ],
+          "cities": [
+            ""
+          ],
+          "expected_refs": 1,
+          "selector": {
+            "game_id": "34da499e-c082-51b8-a647-9d4e45daabed",
+            "result_index": 2
+          },
+          "display_name": "Ленинград-ИТМО",
+          "reference_city": "Санкт-Петербург"
+        }
+      ],
+      "description": "Команда КВН из Санкт-Петербурга, участник Высшей украинской лиги 2013 года."
+    },
+    {
+      "existing_id": "943e2ace-051b-4cd8-aafd-293bb4b054e2",
+      "key": "sbornaya-bfu-imeni-kanta",
+      "slug": "sbornaya-bfu-imeni-kanta",
+      "name": "Сборная БФУ имени Канта",
+      "city": "Калининград",
+      "aliases": [],
+      "sources": [
+        "https://humorpedia.ru/kvn/vul/2013.html"
+      ],
+      "seasons": [
+        {
+          "path": "kvn/vul/vul-2013",
+          "names": [
+            "Сборная БФУ им. Канта"
+          ],
+          "slugs": [
+            ""
+          ],
+          "cities": [
+            ""
+          ],
+          "expected_refs": 1,
+          "selector": {
+            "game_id": "8a819e80-853f-5cef-ac1b-a33d34acdc8a",
+            "result_index": 4
+          },
+          "display_name": "Сборная БФУ имени Канта",
+          "reference_city": "Калининград"
+        }
+      ],
+      "description": "Калининградская команда КВН, финалист Высшей украинской лиги 2013 года."
+    }
+  ]
+}

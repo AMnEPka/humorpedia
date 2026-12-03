@@ -7,12 +7,21 @@ from services.competitions import TeamLookup, build_participations, legacy_to_se
 
 TARGET = "8edba823-7938-4855-8a94-38114bde1cba"
 SLUG = "eshchyo-simferopol"
+QUARTER_TEAMS = [
+    ("c8200b72-3017-4f71-af18-bf61d1caa6de", "nabla", "Набла (Львов)", "Львов"),
+    ("55b761fc-a894-4dbe-a47a-ad40e77918e8", "goloseevo", "Голосеево (Киев)", "Киев"),
+    ("d38e382d-31c7-4e5f-8754-95ee4e102b54", "prichem-zdes-my", "Причем здесь мы", "Мариуполь"),
+    ("39b0ba18-eb69-48aa-994f-20f4e2bbebf8", "uletchiki-tsi", "Улетчики ТСИ", "Рига"),
+    ("52b59208-7be7-485b-b081-1dfee5fde97d", "mymry", "Мымры (Москва)", "Москва"),
+    ("e4ddfdab-4713-4b64-b70d-0f974a7b4743", "dinamo-tbilisi", "«Динамо» Тбилиси", "Тбилиси"),
+]
 TEAMS = [
     {"_id": TARGET, "slug": SLUG, "title": "Ещё Симферополь", "facts": {"Город": "Симферополь"}},
     {"_id": "petersburg", "slug": "eshchyo", "title": "Ещё", "facts": {"Город": "Санкт-Петербург"}},
     {"_id": "other", "slug": "other", "title": "Другая команда"},
     {"_id": "35d50488-ab0a-4b90-b796-5c4b25e607bb", "slug": "sbornaya-blagoveshhenska", "title": "Сборная Благовещенска", "facts": {"Город": "Благовещенск", "Год основания": "2020"}},
-    *[{"_id": f"other-{i}", "slug": f"other-{i}", "title": f"Команда {i}"} for i in range(23)],
+    *[{"_id": f"other-{i}", "slug": f"other-{i}", "title": f"Команда {i}"} for i in range(17)],
+    *[{"_id": row[0], "slug": row[1], "title": row[2], "facts": {"Город": row[3]}} for row in QUARTER_TEAMS],
 ]
 
 
@@ -40,11 +49,25 @@ def fixture():
                 "year": 2007, "all_teams": [{"slug": "other", "name": "Другая команда"},
                     {"slug": SLUG, "name": "Ещё Симферополь", "city": "Симферополь", "custom_ref": True}],
                 "winners": [{"slug": "other", "name": "Другая команда"}], "stages": stages, "custom": [1, 2]}}
-    extra = [{"slug": f"other-{i}", "name": f"Команда {i}"} for i in range(23)]
+    extra = [{"slug": f"other-{i}", "name": f"Команда {i}"} for i in range(17)]
+    extra.extend({"slug": row[1], "name": row[2], "city": row[3]} for row in QUARTER_TEAMS)
     page["season_data"]["all_teams"].extend(extra)
     page["season_data"]["all_teams"].append({"slug": "sbornaya-blagoveshhenska", "name": "Сборная Благовещенска", "city": "Благовещенск"})
     page["season_data"]["stages"][0]["games"].append({"name": "Другие участники", "teams": [
         {"team_slug": ref["slug"], "team_name": ref["name"], "place": 0, "total": 0} for ref in extra]})
+    page["season_data"]["stages"][1]["games"][1]["teams"].append({
+        "team_slug": "dinamo-tbilisi", "team_name": "«Динамо» Тбилиси", "city": "Тбилиси", "place": 4, "total": 12.8,
+        "scores": {}, "passed": False, "is_additional": False, "is_winner": False})
+    page["season_data"]["stages"][1]["games"][1]["teams"].append(copy.deepcopy(other))
+    page["season_data"]["stages"][1]["games"].append({"name": "Третья 1/4 финала", "date": "", "teams": [
+        {"team_slug": row[1], "team_name": row[2], "city": row[3], "place": i + 1, "total": 15 if i == 0 else 0,
+         "scores": {}, "passed": i < 2, "is_additional": False, "is_winner": False}
+        for i, row in enumerate(QUARTER_TEAMS[:5])]})
+    page["modules"].append({"id": "a3b5e300-aeaf-4445-a0d2-223dec81fb9b", "data": {"content":
+        "<h3>Вторая игра</h3><p>1. Свердловск, Екатеринбург 13,6<br>2. Сборная Донецка, Донцек 13,0<br>"
+        "3. Ещё, Симферополь 12,8<br>3. Динамо Тбилиси, Тбилиси 12,8<br>5. Баламутки, Николаев 11,2</p>"
+        "<h3>Третья игра</h3><p>1. Набла, Львов 15<br>2. Голосеево, Киев<br>3. При чем здесь мы, Мариуполь<br>"
+        "4. Улётчики ТСИ, Рига<br>5. Мымры, Москва</p>"}})
     season = legacy_to_season(page, {"_id": "vul", "slug": "vul", "show": "kvn"}, TeamLookup(TEAMS))
     return season, page, build_participations(season)
 
@@ -130,7 +153,7 @@ def test_replay_after_source_only_partial_apply_removes_old_placeholder_summarie
     plan = build_repair_plan(TEAMS, [season], [page], rows)
     resumed = build_repair_plan(TEAMS, [fixed(plan, "seasons")], [fixed(plan, "kvn")], rows)
     assert not resumed["sources"]
-    assert len(resumed["derived"][0]["upserts"]) == 4
+    assert len(resumed["derived"][0]["upserts"]) == 9
     assert len(resumed["derived"][0]["remove"]) == 3
     final = final_rows(resumed, rows)
     third = build_repair_plan(TEAMS, [fixed(plan, "seasons")], [fixed(plan, "kvn")], final)
@@ -152,3 +175,71 @@ def test_foreign_games_archive_change_or_wrong_fk_require_review():
             page["season_data"]["stages"][1]["games"][1]["teams"][2]["team_id"] = "petersburg"
         plan = build_repair_plan(TEAMS, [season], [page], rows)
         assert not plan["sources"] and not plan["derived"] and plan["report"]["unresolved"], mode
+
+
+def test_unknown_quarter_totals_are_none_in_three_layers_and_other_fields_unchanged():
+    season, page, rows = fixture()
+    plan = build_repair_plan(TEAMS, [season], [page], rows)
+    updated, raw = fixed(plan, "seasons"), fixed(plan, "kvn")
+    game = updated["stages"][1]["games"][2]
+    assert [r["total"] for r in game["results"]] == [15, None, None, None, None]
+    assert [r["total"] for r in raw["season_data"]["stages"][1]["games"][2]["teams"]] == [15, None, None, None, None]
+    for old, new in zip(season["stages"][1]["games"][2]["results"], game["results"]):
+        assert {k: v for k, v in old.items() if k != "total"} == {k: v for k, v in new.items() if k != "total"}
+    after = final_rows(plan, rows)
+    derived = sorted([r for r in after if r.get("game_id") == game["id"]], key=lambda r: r["place"])
+    assert [r["total"] for r in derived] == [15, None, None, None, None]
+
+
+def test_nonzero_manual_total_in_any_layer_and_changed_archive_block_repair():
+    for layer in ("seasons", "kvn", "participations", "archive"):
+        season, page, rows = fixture()
+        if layer == "seasons":
+            season["stages"][1]["games"][2]["results"][1]["total"] = 14.2
+        elif layer == "kvn":
+            page["season_data"]["stages"][1]["games"][2]["teams"][1]["total"] = 14.2
+        elif layer == "participations":
+            next(r for r in rows if r.get("game_id") == season["stages"][1]["games"][2]["id"] and r.get("slug") == "goloseevo")["total"] = 14.2
+        else:
+            page["modules"][1]["data"]["content"] = page["modules"][1]["data"]["content"].replace("2. Голосеево, Киев", "2. Голосеево, Киев 14,2")
+        before = copy.deepcopy((season, page, rows))
+        plan = build_repair_plan(TEAMS, [season], [page], rows)
+        assert not plan["sources"] and not plan["derived"] and plan["report"]["unresolved"], layer
+        assert (season, page, rows) == before
+
+
+def test_dinamo_shares_third_place_without_progress_and_manual_new_place_is_guarded():
+    season, page, rows = fixture()
+    plan = build_repair_plan(TEAMS, [season], [page], rows)
+    quarter = fixed(plan, "seasons")["stages"][1]["games"][1]["results"]
+    assert [(quarter[i]["place"], quarter[i]["passed"], quarter[i]["is_additional"]) for i in (2, 3)] == [(3, True, True), (3, False, False)]
+    raw = fixed(plan, "kvn")["season_data"]["stages"][1]["games"][1]["teams"][3]
+    assert raw["place"] == 3 and raw["total"] == 12.8
+    after = final_rows(plan, rows)
+    result = next(r for r in after if r.get("game_id") == quarter_game_id(season) and r.get("slug") == "dinamo-tbilisi")
+    assert (result["place"], result["total"], result["passed"], result["is_additional"]) == (3, 12.8, False, False)
+    for layer in ("seasons", "kvn", "participations"):
+        season, page, rows = fixture()
+        if layer == "seasons":
+            season["stages"][1]["games"][1]["results"][3]["place"] = 2
+        elif layer == "kvn":
+            page["season_data"]["stages"][1]["games"][1]["teams"][3]["place"] = 2
+        else:
+            next(r for r in rows if r.get("game_id") == quarter_game_id(season) and r.get("slug") == "dinamo-tbilisi")["place"] = 2
+        blocked = build_repair_plan(TEAMS, [season], [page], rows)
+        assert not blocked["sources"] and blocked["report"]["unresolved"], layer
+
+
+def quarter_game_id(season):
+    return season["stages"][1]["games"][1]["id"]
+
+
+def test_eshchyo_replay_preserves_editor_game_total_and_scores():
+    season, page, rows = fixture()
+    plan = build_repair_plan(TEAMS, [season], [page], rows)
+    repaired = final_rows(plan, rows)
+    game_id = season["stages"][0]["games"][0]["id"]
+    game = next(row for row in repaired if row.get("team_id") == TARGET and row.get("game_id") == game_id)
+    game.update(total=7.8, scores={"Приветствие": 4.4, "Разминка": 3.4})
+    replay = build_repair_plan(TEAMS, [fixed(plan, "seasons")], [fixed(plan, "kvn")], repaired)
+    assert not replay["sources"] and not replay["derived"] and not replay["report"]["unresolved"]
