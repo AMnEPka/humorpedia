@@ -27,6 +27,7 @@ from typing import Any, Iterable, Optional
 from bson import ObjectId
 
 from services.memberships import PersonLookup, load_person_lookup, name_key
+from services.editorial_colors import clean_editorial_fields
 from services.show_teams import KVN_ONLY
 
 logger = logging.getLogger(__name__)
@@ -735,6 +736,7 @@ async def save_season(db, season: dict, *, write_page: bool, people: Optional[Pe
                       lookup: Optional[TeamLookup] = None) -> dict:
     """Сохранить сезон, пересобрать participations; при write_page — записать season_data в страницу."""
     now = now_iso()
+    season = clean_editorial_fields(season)
     if season.get("show") == SHOW_KVN:
         lookup = lookup or await load_team_lookup(db)
         season, _, _ = plan_kvn_team_link_repairs(season, lookup)

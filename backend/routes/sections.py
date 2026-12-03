@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from models.section import Section, SectionCreate, SectionUpdate, SectionTree
 from models.base import ContentStatus
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
@@ -137,7 +138,7 @@ async def create_section(data: SectionCreate, request: Request):
         status=data.status
     )
     
-    doc = section.model_dump(by_alias=True)
+    doc = clean_editorial_fields(section.model_dump(by_alias=True))
     doc["created_at"] = doc["created_at"].isoformat()
     doc["updated_at"] = doc["updated_at"].isoformat()
     
@@ -384,7 +385,7 @@ async def update_section(id: str, data: SectionUpdate, request: Request):
     if data.tags:
         await tag_service.sync_tags(data.tags)
     
-    result = await db.sections.update_one({"_id": id}, {"$set": update_data})
+    result = await db.sections.update_one({"_id": id}, {"$set": clean_editorial_fields(update_data)})
     
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Section not found")

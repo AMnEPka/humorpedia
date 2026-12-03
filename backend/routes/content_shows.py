@@ -12,6 +12,7 @@ import logging
 
 from models.base import ContentStatus
 from models.content import Show, ShowCreate, ShowUpdate
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from services.crud import create_content, delete_content, get_by_id_or_slug, list_alphabetical_content, build_query
 from services.tags import tag_service
@@ -193,7 +194,7 @@ async def update_show(id: str, data: ShowUpdate):
     if not current:
         raise HTTPException(status_code=404, detail="Show not found")
 
-    incoming = data.model_dump(exclude_unset=True, mode="json")
+    incoming = clean_editorial_fields(data.model_dump(exclude_unset=True, mode="json"))
     update_data = {
         key: value for key, value in incoming.items()
         if value is not None and key not in ("slug", "parent_id", "poster")

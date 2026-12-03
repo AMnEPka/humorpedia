@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { prepareEditorialRequest } from '@/lib/editorialTextColor';
 
 // В dev при USE_API_PROXY запросы идут на тот же origin (/api), проксируются на бэкенд.
 const BACKEND_URL = (typeof window !== 'undefined' && window.__BACKEND_URL__)
@@ -23,7 +24,7 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  return config;
+  return prepareEditorialRequest(config);
 });
 
 // --- Token refresh logic ---

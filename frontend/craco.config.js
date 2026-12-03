@@ -33,6 +33,8 @@ const webpackConfig = {
         '^react-router-dom$': '<rootDir>/node_modules/react-router-dom/dist/index.js',
         '^react-router$': '<rootDir>/node_modules/react-router/dist/development/index.js',
         '^react-router/dom$': '<rootDir>/node_modules/react-router/dist/development/dom-export.js',
+        '^@tiptap/pm/(.*)$': '<rootDir>/node_modules/@tiptap/pm/dist/$1/index.cjs',
+        '^@tiptap/core/jsx-runtime$': '<rootDir>/node_modules/@tiptap/core/jsx-runtime/index.cjs',
       },
     },
   },

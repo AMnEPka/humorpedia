@@ -9,6 +9,7 @@ import logging
 import re
 import uuid
 
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern, normalize_search_text, search_variants, edit_distance
 from services.crud import (
@@ -615,7 +616,7 @@ async def duplicate_content(content_type: str, id: str):
             copy_data["id"] = str(uuid.uuid4())
             copy_data["child_kvn_ids"] = []
 
-        result = await collection.insert_one(copy_data)
+        result = await collection.insert_one(clean_editorial_fields(copy_data))
 
         # Update full_path for sections
         if content_type in ["section", "sections"]:

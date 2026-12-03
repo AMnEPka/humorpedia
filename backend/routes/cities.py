@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 
 from models.base import ContentStatus
 from models.city import City, CityCreate, CityUpdate
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
@@ -64,7 +65,7 @@ async def create_city(data: CityCreate, request: Request):
         related_team_mentions=data.related_team_mentions or [],
     )
     
-    doc = city.model_dump(by_alias=True)
+    doc = clean_editorial_fields(city.model_dump(by_alias=True))
     doc["created_at"] = doc["created_at"].isoformat()
     doc["updated_at"] = doc["updated_at"].isoformat()
     
@@ -177,7 +178,7 @@ async def update_city(id: str, data: CityUpdate, request: Request):
     if data.tags:
         await tag_service.sync_tags(data.tags)
     
-    result = await db.cities.update_one({"_id": id}, {"$set": update_data})
+    result = await db.cities.update_one({"_id": id}, {"$set": clean_editorial_fields(update_data)})
     
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="City not found")

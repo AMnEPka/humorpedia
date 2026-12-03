@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import logging
 import re
 
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
@@ -280,7 +281,7 @@ async def create_content(
     db = await get_db()
     collection = getattr(db, collection_name)
 
-    doc = model_instance.model_dump(by_alias=True)
+    doc = clean_editorial_fields(model_instance.model_dump(by_alias=True))
     doc["created_at"] = doc["created_at"].isoformat()
     doc["updated_at"] = doc["updated_at"].isoformat()
 
@@ -342,7 +343,7 @@ async def update_content(
 
     old_primary_tag = current_item.get("primary_tag")
 
-    update_data = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
+    update_data = clean_editorial_fields({k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None})
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     # Auto-set published_at when status changes to published

@@ -16,6 +16,7 @@ from models.editorial_proposal import (
     EditorialDecisionRequest, EditorialPersonIdentity, EditorialProposalCreate, utc_iso,
 )
 from services.crud import create_content
+from services.editorial_colors import clean_values
 from services.editorial_quality import missing_candidate_requirements
 from services.memberships import PersonLookup, name_key
 from utils.auth import require_editor
@@ -267,6 +268,7 @@ async def _apply_person_value(db, proposal: dict, change: dict, value, actor: st
     if idempotency_key in applied_ids:
         return True
 
+    value = clean_values(value)
     plan, conflict_reason = _person_update_plan(person, change, value)
     if conflict_reason:
         raise HTTPException(409, conflict_reason)

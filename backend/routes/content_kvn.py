@@ -11,6 +11,7 @@ import logging
 
 from models.base import ContentStatus
 from models.content import KVN, KVNCreate, KVNUpdate
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.crud import (
@@ -1035,6 +1036,8 @@ async def update_kvn(id: str, data: KVNUpdate):
     
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     
+    update_data = clean_editorial_fields(update_data)
+
     # Логируем размер данных для отладки
     try:
 
