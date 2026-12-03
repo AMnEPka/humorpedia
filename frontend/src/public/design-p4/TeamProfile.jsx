@@ -1,26 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, ChevronDown, MapPin, Share2, Trophy, UserRound } from 'lucide-react';
+import { CalendarDays, MapPin, Share2, Trophy, UserRound } from 'lucide-react';
 import { isPlaceholderMedia, mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
 import { personHref, yearsLabel } from '../components/competitions/labels';
 import useRating from '../hooks/useRating';
 import { sharePage } from '../utils/share';
 import { usePublicPreview } from '../utils/previewMode';
+import { TagDisclosureButton, useTagDisclosure } from '../components/TagDisclosure';
 
 const SCORES = Array.from({ length: 10 }, (_, index) => index + 1);
 const scoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
 
 export function TeamTags({ tags, label = 'Теги команды' }) {
-  const [expanded, setExpanded] = useState(false);
+  const disclosure = useTagDisclosure(tags || []);
   if (!tags?.length) return null;
-  return <ul className="hp-team-tags" data-expanded={expanded} aria-label={label}>
-    {tags.slice(0, 3).map(tag => <li key={tag}><TeamTag tag={tag} /></li>)}
-    {tags.length > 3 && <li className="hp-team-tag-toggle">
-      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
-        <span>{expanded ? 'Свернуть теги' : 'Все теги'} <ChevronDown size={15} aria-hidden="true" /></span>
-      </button>
+  return <ul id={disclosure.listId} className="hp-team-tags hp-tag-list" data-expanded={disclosure.expanded} aria-label={label}>
+    {tags.map((tag, index) => <li key={index} className="hp-tag-item"><TeamTag tag={tag} /></li>)}
+    {tags.length > 3 && <li className={`hp-team-tag-toggle ${disclosure.toggleClassName}`}>
+      <TagDisclosureButton count={tags.length} disclosure={disclosure} responsive={false} wrapContent />
     </li>}
-    {tags.slice(3).map(tag => <li key={tag} className="hp-team-tag-extra"><TeamTag tag={tag} /></li>)}
   </ul>;
 }
 

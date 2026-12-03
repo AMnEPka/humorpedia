@@ -105,6 +105,29 @@ html[data-hp-native-theme='dark'] .hp-native-logo img { opacity: 0; }
 .hp-native-content :is(th, td) { border: 1px solid var(--hp-border); padding: 7px 10px; text-align: start; overflow-wrap: normal; }
 .hp-native-content :is(th, tr:nth-child(even) > td) { background: var(--hp-surface); }
 .hp-native-content img { max-width: 100%; height: auto; }
+.hp-native-tags, .hp-native-tags-prefix, .hp-native-tags-overflow, .hp-native-tags-desktop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.hp-native-tags a { padding: 5px 9px; border: 1px solid var(--hp-brand); border-radius: 4px; font-size: 14px; text-decoration: none; }
+.hp-native-tags summary { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding-inline: 8px; color: var(--hp-link); cursor: pointer; list-style: none; font-size: 14px; }
+.hp-native-tags summary::-webkit-details-marker { display: none; }
+.hp-native-tags summary:hover { text-decoration: underline; }
+.hp-native-tags-more[open] .hp-native-tags-collapsed,
+.hp-native-tags-more:not([open]) .hp-native-tags-expanded,
+.hp-native-tags-mobile,
+.hp-native-tags-more--mobile { display: none; }
+.hp-native-tags-more[open] .hp-native-tags-arrow { transform: rotate(180deg); }
+.hp-native-tags-overflow { padding-block: 6px; }
+
+@media (max-width: 900px) {
+  .hp-native-tags-desktop { display: none; }
+  .hp-native-tags-mobile { display: contents; }
+  .hp-native-tags-more--mobile { display: block; }
+}
+
 .hp-native-footer {
   display: flex;
   justify-content: space-between;

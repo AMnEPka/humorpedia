@@ -11,6 +11,7 @@ import { ExternalLink } from 'lucide-react';
 import FittedImage from '@/components/FittedImage';
 import { contentImageUrl } from '@/utils/media';
 import { isSidebarModule } from '@/moduleContract';
+import { TagDisclosureButton, useTagDisclosure } from '@/public/components/TagDisclosure';
 
 /**
  * Модуль фото/постера
@@ -472,6 +473,7 @@ export function TagsCloudModule({ data, moduleData, className = '' }) {
   const maxTags = moduleData?.max_tags || 0;
   
   const displayTags = maxTags > 0 ? tags.slice(0, maxTags) : tags;
+  const disclosure = useTagDisclosure(displayTags);
   
   if (displayTags.length === 0) return null;
 
@@ -479,16 +481,17 @@ export function TagsCloudModule({ data, moduleData, className = '' }) {
     return (
       <div className={className}>
         {title && <h3 className="font-semibold text-lg mb-3">{title}</h3>}
-        <div className="flex flex-wrap gap-x-2 gap-y-1">
+        <div id={disclosure.listId} className="hp-tag-list flex flex-wrap gap-x-2 gap-y-1" data-expanded={disclosure.expanded} role="group" aria-label={title || 'Теги'}>
           {displayTags.map((tag, i) => (
             <Link 
               key={i} 
               to={`/tags/${encodeURIComponent(tag)}`}
-              className="text-sm text-blue-600 hover:underline"
+              className="hp-tag-item text-sm text-blue-600 hover:underline"
             >
               {tag}
             </Link>
           ))}
+          <TagDisclosureButton count={displayTags.length} disclosure={disclosure} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline" />
         </div>
       </div>
     );
@@ -498,17 +501,18 @@ export function TagsCloudModule({ data, moduleData, className = '' }) {
     return (
       <div className={className}>
         {title && <h3 className="font-semibold text-lg mb-3">{title}</h3>}
-        <div className="flex flex-wrap gap-2 justify-center">
+        <div id={disclosure.listId} className="hp-tag-list flex flex-wrap gap-2 justify-center" data-expanded={disclosure.expanded} role="group" aria-label={title || 'Теги'}>
           {displayTags.map((tag, i) => (
             <Link 
               key={i} 
               to={`/tags/${encodeURIComponent(tag)}`}
-              className="text-sm px-2 py-1 bg-muted rounded hover:bg-muted/80"
-              style={{ fontSize: `${Math.random() * 0.5 + 0.8}rem` }}
+              className="hp-tag-item text-sm px-2 py-1 bg-muted rounded hover:bg-muted/80"
+              style={{ fontSize: `${0.8 + (i % 6) / 10}rem` }}
             >
               {tag}
             </Link>
           ))}
+          <TagDisclosureButton count={displayTags.length} disclosure={disclosure} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline" />
         </div>
       </div>
     );
@@ -518,14 +522,15 @@ export function TagsCloudModule({ data, moduleData, className = '' }) {
   return (
     <div className={className}>
       {title && <h3 className="font-semibold text-lg mb-3">{title}</h3>}
-      <div className="flex flex-wrap gap-2">
+      <div id={disclosure.listId} className="hp-tag-list flex flex-wrap gap-2" data-expanded={disclosure.expanded} role="group" aria-label={title || 'Теги'}>
         {displayTags.map((tag, i) => (
-          <Link key={i} to={`/tags/${encodeURIComponent(tag)}`}>
+          <Link key={i} to={`/tags/${encodeURIComponent(tag)}`} className="hp-tag-item">
             <Badge variant="secondary" className="hover:bg-secondary/80 cursor-pointer">
               {tag}
             </Badge>
           </Link>
         ))}
+        <TagDisclosureButton count={displayTags.length} disclosure={disclosure} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline" />
       </div>
     </div>
   );

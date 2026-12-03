@@ -29,6 +29,4 @@
   .hp-p4 .hp-p4-body:has(.hp-show-season-page) { padding-top: 16px; }
   .hp-show-season-poster img { max-width: min(100%, 250px); }
   .hp-show-season-page .hp-team-toc a { min-height: 54px; }
-  .hp-p4 .hp-show-season-page .hp-p4-profile-tags:not(.hp-p4-profile-tags--expanded) .hp-p4-profile-tag:nth-child(n + 4) { display: none; }
-  .hp-p4 .hp-show-season-page .hp-p4-profile-tags-toggle--mobile { display: inline-flex; }
 }

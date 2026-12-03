@@ -132,7 +132,6 @@
 .hp-p4 .hp-p4-profile-tags-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 6px; color: var(--hp-link); font-size: .825rem; }
 .hp-p4 .hp-p4-profile-tags-toggle:hover { text-decoration: underline; }
 .hp-p4 .hp-p4-profile-tags-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-.hp-p4 .hp-p4-profile-tags:not(.hp-p4-profile-tags--expanded) .hp-p4-profile-tag:nth-child(n + 8), .hp-p4 .hp-p4-profile-tags-toggle--mobile { display: none; }
 .hp-p4 :is(.hp-p4-team-facts, .hp-p4-season-profile #p4-season-facts > div) { border: 0; }
 .hp-p4 .hp-p4-team-facts > div:first-child { display: none; }
 .hp-p4 .hp-p4-team-facts > div:last-child, .hp-p4 .hp-p4-season-profile #p4-season-facts > div > div { padding: 0; }
@@ -283,8 +282,6 @@
   .hp-p4 .hp-p4-team-side > :not(.hp-p4-profile-photo, .hp-p4-team-facts, .hp-p4-rating, .hp-p4-toc-wrap) { order: 2; }
   .hp-p4 .hp-p4-team-main { order: 1; }
   .hp-p4 .hp-p4-profile-photo, .hp-p4 .hp-p4-profile-photo img { max-height: 300px; }
-  .hp-p4 .hp-p4-profile-tags:not(.hp-p4-profile-tags--expanded) .hp-p4-profile-tag:nth-child(n + 4) { display: none; }
-  .hp-p4 .hp-p4-profile-tags-toggle--mobile { display: inline-flex; }
   .hp-p4 .hp-p4-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hp-p4 .hp-p4-home-quick-links { display: flex; flex-wrap: wrap; gap: 14px; margin: -12px 0 8px; }
   .hp-p4 .hp-p4-home-quick-links a { display: flex; align-items: center; min-height: 44px; color: var(--hp-link); font-weight: 690; font-size: .875rem; }

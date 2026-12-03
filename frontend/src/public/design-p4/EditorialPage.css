@@ -197,8 +197,6 @@
     white-space: nowrap;
   }
   .hp-editorial-last-divider { display: none; }
-  .hp-p4 .hp-editorial-page .hp-p4-profile-tags:not(.hp-p4-profile-tags--expanded) .hp-p4-profile-tag:nth-child(n + 4) { display: none; }
-  .hp-p4 .hp-editorial-page .hp-p4-profile-tags-toggle--mobile { display: inline-flex; }
   .hp-p4 .hp-editorial-page .hp-editorial-layout { display: block; }
   .hp-editorial-intro { margin-bottom: 12px; }
   .hp-editorial-layout .hp-team-toc { margin-block: 12px 16px; }

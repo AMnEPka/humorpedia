@@ -3,7 +3,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from html import escape
 import re
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import HTTPException
 from models.module_contract import MODULE_CONTRACT
@@ -17,6 +17,7 @@ from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
 _TEXT_TYPES = {"text_block", "quote", "timeline"}
 _HAS_HTML = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>")
+_TAG_PATH_SAFE = "~!*'()-._"
 
 @dataclass(frozen=True)
 class TextBlock:
@@ -25,6 +26,7 @@ class TextBlock:
     anchor_id: str | None = None
     table: tuple[tuple[str, ...], ...] = ()
     body_html: SafeHTML | None = None
+    tags: tuple[str, ...] = ()
 
 @dataclass(frozen=True)
 class HtmlPage:
@@ -39,6 +41,28 @@ class HtmlPage:
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def _tag_values(values):
+    return tuple(value for value in values if isinstance(value, str) and value) if isinstance(values, (list, tuple)) else ()
+
+
+def _render_tags(tags):
+    # Для тегов 4–7 на каждой ширине доступна только одна копия ссылки.
+    # Скрытая часть внутри details сохраняет нативное управление с клавиатуры.
+    links = [f'<a href="/tags/{escape(quote(tag, safe=_TAG_PATH_SAFE), quote=True)}">{escape(tag)}</a>' for tag in tags]
+    prefix = "".join(links[:3])
+    if len(tags) > 3:
+        prefix += '<span class="hp-native-tags-desktop">' + "".join(links[3:7]) + '</span>'
+    html = '<div class="hp-native-tags" role="group" aria-label="Теги"><div class="hp-native-tags-prefix">' + prefix + '</div>'
+    if len(tags) > 3:
+        mobile_only = " hp-native-tags-more--mobile" if len(tags) <= 7 else ""
+        html += f'<details class="hp-native-tags-more{mobile_only}"><summary>'
+        html += '<span class="hp-native-tags-collapsed">Все теги</span><span class="hp-native-tags-expanded">Свернуть теги</span>'
+        html += '<span class="hp-native-tags-arrow" aria-hidden="true">▾</span></summary><div class="hp-native-tags-overflow">'
+        html += '<span class="hp-native-tags-mobile">' + "".join(links[3:7]) + '</span>' + "".join(links[7:])
+        html += '</div></details>'
+    return html + '</div>'
 
 
 def _clean_game_team_name(value):
@@ -131,12 +155,15 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             if module.get("type") == "quiz_questions":
                 questions = (module.get("data") or {}).get("questions") or questions
         blocks.append(TextBlock("", f"Количество вопросов: {len(questions) if isinstance(questions, list) else 0}"))
-        selected = [m for m in selected if m.get("type") in {"text_block", "image", "quote"}]
+        selected = [m for m in selected if m.get("type") in {"text_block", "image", "quote", "tags"}]
 
     for index, module in enumerate(selected):
         data = module.get("data") or {}
         kind_name = module.get("type")
-        if kind_name == "text_block":
+        if kind_name == "tags":
+            if tags := _tag_values(data.get("tags")):
+                blocks.append(TextBlock(_text(data.get("title") or module.get("title")), "", tags=tags))
+        elif kind_name == "text_block":
             title = data.get("title") or ("Подробнее" if not person and data.get("collapsed") else "")
             anchor = f"section-{index}" if person else (data.get("anchor_id") or re.sub(r"\s+", "-", _text(data.get("title")).lower()) or None)
             rich(title, normalize(data.get("content")), anchor)
@@ -342,11 +369,14 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     excerpt = _text(document.get("excerpt"))
     if excerpt and not canonical_season:
         blocks.insert(0, TextBlock("", excerpt))
+    show_tags = kind not in {"people", "teams", "shows"} or any(m.get("type") == "tags_cloud" for m in visible)
+    if show_tags and (tags := _tag_values(document.get("tags"))):
+        blocks.insert(0, TextBlock("", "", tags=tags))
     notices = (NOTICE_TEXT,) if document.get("foreign_agent_notice") else ()
     heading = _text(document.get("title")) or _text(document.get("name")) or "Humorpedia"
     if person and document.get("foreign_agent"):
         heading += "*"
-    supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll", "video"} | ({"text"} if person else set())
+    supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll", "video", "tags"} | ({"text"} if person else set())
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
                     tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)))
@@ -371,6 +401,8 @@ def render_html_page(page):
         head.append(f"<section{anchor}>")
         if block.heading:
             head.append(f'<h2>{escape(block.heading)}</h2>')
+        if block.tags:
+            head.append(_render_tags(block.tags))
         if block.body_html:
             head.append(str(block.body_html))
         elif block.body_text:

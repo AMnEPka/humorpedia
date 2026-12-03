@@ -1,0 +1,9 @@
+.hp-tag-list[data-expanded='false'] > .hp-tag-item:nth-child(n + 8),
+.hp-tag-list[data-expanded] > .hp-tag-toggle--mobile { display: none; }
+.hp-tag-list button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.hp-tag-list button:focus-visible { outline: 2px solid var(--hp-focus, #2563eb); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hp-tag-list[data-expanded='false'] > .hp-tag-item:nth-child(n + 4) { display: none; }
+  .hp-tag-list[data-expanded] > .hp-tag-toggle--mobile { display: inline-flex; }
+}

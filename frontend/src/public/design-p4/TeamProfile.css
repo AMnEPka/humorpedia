@@ -52,7 +52,7 @@
 .hp-team-tags :is(a, button) { display: flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 20px; }
 .hp-team-tags a span { padding: 5px 9px; border: 1px solid var(--hp-brand); border-radius: 4px; }
 .hp-team-tags a:hover span, .hp-team-title button:hover { background: var(--hp-raised); }
-.hp-team-tag-toggle { display: none; }
+.hp-team-tag-toggle { display: block; }
 .hp-team-tag-toggle button span {
   display: flex;
   align-items: center;
@@ -186,9 +186,10 @@
 .hp-team-former { margin-top: 16px; }
 
 .hp-team-timeline { margin-top: 18px; }
-.hp-team-timeline li { position: relative; padding: 0 0 24px 36px; }
-.hp-team-timeline li:last-child { padding-bottom: 0; }
-.hp-team-timeline li:not(:last-child)::before { content: ''; position: absolute; top: 14px; bottom: -14px; left: 11.5px; width: 1px; background: var(--hp-brand); }
+.hp-team-timeline > ol > li { position: relative; padding: 0 0 24px 36px; }
+.hp-team-timeline > ol > li:last-child { padding-bottom: 0; }
+.hp-team-timeline > ol > li::before { content: ''; position: absolute; top: 14px; bottom: -14px; left: 11.5px; width: 1px; background: var(--hp-brand); }
+.hp-team-timeline > ol > li:last-child::before { bottom: 0; }
 .hp-team-event-mark { position: absolute; top: 2px; left: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hp-brand); }
 .hp-team-event-mark::after { content: ''; width: 12px; height: 15px; background: #fff; mask: url('/design-p4/search-mark.svg') center / contain no-repeat; }
 .hp-team-event-year { display: block; color: var(--hp-team-muted); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -231,8 +232,6 @@
   .hp-team-sidebar { display: contents; }
   .hp-p4 .hp-team-title h1 { font-size: 26px; }
   .hp-team-portrait { order: 0; }
-  .hp-team-tag-toggle { display: block; }
-  .hp-team-tags[data-expanded='false'] .hp-team-tag-extra { display: none; }
   .hp-team-rating { margin-top: 14px; }
   .hp-team-scores { grid-template-columns: repeat(5, minmax(44px, 56px)); gap: 2px 4px; }
   .hp-team-score-art { width: 38px; height: 38px; }

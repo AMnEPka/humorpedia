@@ -12,6 +12,16 @@ import PollPilot from '../design-p4/PollPilot';
 import { showHtmlWithTables } from '../design-p4/showProfileContent';
 import './RichTextTable.css';
 import { usePublicPreview } from '../utils/previewMode';
+import { TagDisclosureButton, useTagDisclosure } from './TagDisclosure';
+
+function TagsModule({ tags = [] }) {
+  const disclosure = useTagDisclosure(tags);
+  if (!tags.length) return null;
+  return <div id={disclosure.listId} className="hp-tag-list flex flex-wrap gap-2" data-expanded={disclosure.expanded} role="group" aria-label="Теги">
+    {tags.map((tag, index) => <Link key={index} to={`/tags/${encodeURIComponent(tag)}`} className="hp-tag-item rounded bg-gray-100 px-2 py-1">{tag}</Link>)}
+    <TagDisclosureButton count={tags.length} disclosure={disclosure} className="inline-flex items-center gap-1 px-2 py-1 text-sm text-blue-600 hover:underline" />
+  </div>;
+}
 
 /**
  * Renders a single content module based on its type
@@ -47,9 +57,7 @@ export default function ModuleRenderer({
         {data?.facts?.map((fact, i) => <p key={i}><strong>{fact.label || fact.title}: </strong>{fact.value}</p>)}
       </ModuleFrame>;
     case 'tags':
-      return <ModuleFrame module={module}><div className="flex flex-wrap gap-2">
-        {(data?.tags || []).map((tag, i) => <Link key={i} to={`/tags/${encodeURIComponent(tag)}`} className="rounded bg-gray-100 px-2 py-1">{tag}</Link>)}
-      </div></ModuleFrame>;
+      return <ModuleFrame module={module}><TagsModule tags={data?.tags || []} /></ModuleFrame>;
     case 'team_members':
     case 'tv_appearances':
     case 'games_list':
@@ -111,9 +119,9 @@ export default function ModuleRenderer({
           {data?.title && <h3 className="text-lg font-bold mb-4">{data.title}</h3>}
           <div className="space-y-4">
             {data?.events?.map((event, i) => <div key={i} className="flex gap-4">
-                <div className="flex flex-col items-center">
-                  <div className="w-3 h-3 rounded-full bg-blue-500" />
-                  {i < data.events.length - 1 && <div className="w-0.5 h-full bg-gray-200 mt-1" />}
+                <div className={`flex flex-col items-center${i === data.events.length - 1 ? ' pb-4' : ''}`}>
+                  <div className="w-3 h-3 shrink-0 rounded-full bg-blue-500" />
+                  <div className="w-0.5 flex-1 bg-gray-200 mt-1" />
                 </div>
                 <div className="flex-1 pb-4">
                   <div className="text-sm font-medium text-blue-600">{event.date || event.year}</div>

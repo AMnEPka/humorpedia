@@ -20,6 +20,76 @@ async def load(monkeypatch, document, kind="people"):
     assert read.call_args.kwargs == {"increment_views": False, "editor": False}
     return page
 
+
+@pytest.mark.parametrize("kind", ["articles", "news", "cities", "kvn", "quizzes"])
+def test_document_tags_have_one_native_disclosure_without_system_duplicates(monkeypatch, kind):
+    async def check():
+        from services.public_html import render_html_page
+        tags = [f"Тег {index}" for index in range(1, 10)]
+        page = await load(monkeypatch, {
+            "slug": "native-tags", "title": "Теги", "tags": tags,
+            "modules": [module("tags_cloud"), module("tags_cloud")],
+        }, kind)
+        assert [block.tags for block in page.blocks if block.tags] == [tuple(tags)]
+        html = render_html_page(page)
+        assert html.count('<details class="hp-native-tags-more"') == 1
+        assert html.count('<summary>') == 1
+        assert "Все теги" in html and "Свернуть теги" in html
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("kind", ["people", "teams", "shows"])
+@pytest.mark.parametrize("visibility", [None, True, False])
+def test_profile_native_tags_follow_the_visible_system_module(monkeypatch, kind, visibility):
+    async def check():
+        modules = [] if visibility is None else [{**module("tags_cloud"), "visible": visibility}]
+        page = await load(monkeypatch, {"slug": "tags", "title": "Теги", "tags": ["Документ"], "modules": modules}, kind)
+        assert [block.tags for block in page.blocks if block.tags] == ([("Документ",)] if visibility is True else [])
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("count", [3, 4, 7, 8])
+def test_native_tag_disclosure_is_absent_or_mobile_only_for_short_lists(monkeypatch, count):
+    async def check():
+        from services.public_html import render_html_page
+        page = await load(monkeypatch, {"slug": "tags", "title": "Теги", "tags": [str(index) for index in range(count)]}, "articles")
+        html = render_html_page(page)
+        assert ("<summary>" in html) is (count > 3)
+        assert ('class="hp-native-tags-more hp-native-tags-more--mobile"' in html) is (3 < count <= 7)
+    asyncio.run(check())
+
+
+def test_authored_native_tag_blocks_preserve_order_visibility_and_safe_react_hrefs(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        tag = "КВН / Ё?!'()* <script> &"
+        page = await load(monkeypatch, {"slug": "tags", "title": "Теги", "modules": [
+            {**module("tags", title="Второй", tags=["Второй тег"]), "order": 2},
+            {**module("tags", title="Первый", tags=[tag]), "order": 1},
+            {**module("tags", tags=["HIDDEN_SECRET"]), "visible": False},
+        ]}, "articles")
+        assert [block.heading for block in page.blocks if block.tags] == ["Первый", "Второй"]
+        assert "tags" not in page.unsupported_types
+        html = render_html_page(page)
+        # Как encodeURIComponent: сохраняем ! ' ( ) * и кодируем тег одним сегментом пути.
+        expected = "/tags/%D0%9A%D0%92%D0%9D%20%2F%20%D0%81%3F!&#x27;()*%20%3Cscript%3E%20%26"
+        assert f'href="{expected}"' in html
+        assert "&lt;script&gt;" in html and "<script>" not in html
+        assert "HIDDEN_SECRET" not in html
+    asyncio.run(check())
+
+
+def test_native_quiz_keeps_authored_tags_while_hiding_questions(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+        page = await load(monkeypatch, {"slug": "quiz-tags", "title": "Теги", "modules": [
+            module("tags", tags=["Авторский"]), module("quiz_questions", questions=[{"question": "SECRET"}]),
+        ]}, "quizzes")
+        html = render_html_page(page)
+        assert '<a href="/tags/%D0%90%D0%B2%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9"' in html
+        assert "SECRET" not in html
+    asyncio.run(check())
+
 def test_reader_is_anonymous_and_never_enqueues_views(monkeypatch):
     async def check():
         document = {"slug": "alpha", "title": "Альфа", "status": "draft", "modules": [module("text_block", content="<p>Текст</p>")]}
