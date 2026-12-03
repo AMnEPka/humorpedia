@@ -26,3 +26,8 @@ test('публичная таблица сортируется по числов
   expect(html.match(/>—<\/td>/g)).toHaveLength(2);
   expect(teams[0].team_name).toBe('Десятая');
 });
+
+test('обычная и отменённая игра используют единые русские подписи стадий', () => {
+  expect(renderToStaticMarkup(<GameTable game={{ name: 'Третья 1/4 финала' }} />)).toContain('Третий четвертьфинал');
+  expect(renderToStaticMarkup(<GameTable game={{ name: 'Четвертая 1/8 финала', is_cancelled: true }} />)).toContain('Четвёртая игра 1/8 финала');
+});

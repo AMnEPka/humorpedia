@@ -23,7 +23,7 @@ from services.show_teams import KVN_ONLY
 from services.link_resolver import LinkResolver
 from services.cache import cache_service
 from services.views_counter import views_counter
-from services.competitions import sync_from_kvn_page, delete_season_for_page
+from services.competitions import sync_from_kvn_page, delete_season_for_page, public_protocol_ids
 
 logger = logging.getLogger(__name__)
 
@@ -722,6 +722,14 @@ async def get_kvn_by_path(path: str):
     
     # Добавляем данные команд в ответ
     kvn["team_data"] = team_data
+    page_stages = (kvn.get("season_data") or {}).get("stages") or []
+    if page_stages:
+        canonical = await db.seasons.find_one(
+            {"page_collection": "kvn", "page_id": str(kvn["_id"])},
+            {"stages.name": 1, "stages.games.id": 1, "stages.games.legacy_id": 1,
+             "stages.games.date": 1, "stages.games.name": 1},
+        )
+        kvn["protocol_game_ids"] = public_protocol_ids(page_stages, (canonical or {}).get("stages") or [])
     kvn["team_data_version"] = datetime.now(timezone.utc).isoformat()
     
     # Ссылки в тексте: актуальные адреса, на отсутствующие страницы — текстом

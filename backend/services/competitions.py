@@ -21,7 +21,7 @@ import html
 import logging
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
@@ -78,6 +78,8 @@ def stage_code(stage_name: str) -> str:
         return f"{m.group(1)}/{m.group(2)}"
     if "утешител" in s:
         return "consolation"
+    if re.fullmatch(r"четвертьфинал(?:ы|а)?", s):
+        return "1/4"
     if "финал" in s:
         return "1/2" if "полу" in s else "final"
     return ""
@@ -517,6 +519,58 @@ def _participant_key(ref: dict) -> Optional[str]:
     if ref.get("name"):
         return f"name:{ref['name'].strip().lower()}"
     return None
+
+
+def public_protocol_ids(page_stages: list, season_stages: list) -> list[list]:
+    """Match the displayed protocols to their canonical IDs without changing legacy data."""
+    matrix = []
+    for stage_index, stage in enumerate(page_stages):
+        canonical_stage = season_stages[stage_index] if stage_index < len(season_stages) else {}
+        games = canonical_stage.get("games") or []
+        if stage.get("name") != canonical_stage.get("name"):
+            games = []
+        ids = []
+        for i, game in enumerate(stage.get("games") or []):
+            canonical = games[i] if i < len(games) else {}
+            matches = (
+                canonical.get("id")
+                and (game.get("name") or "") == (canonical.get("name") or "")
+                and (game.get("date") or "") == (canonical.get("date") or "")
+                and (not game.get("id") or game["id"] in (canonical.get("legacy_id"), canonical["id"]))
+            )
+            ids.append(canonical["id"] if matches else None)
+        matrix.append(ids)
+    return matrix
+
+
+def team_games_newest_first(games: list[dict], year) -> list[dict]:
+    """Use tournament stage order; within each stage leave undated games in schedule slots."""
+    # The stored order can be fractional (e.g. a consolation round between stages 2 and 3).
+    stages = {}
+    for game in games:
+        key = (to_number(game.get("stage_order")), game.get("stage_id") or game.get("stage_name"))
+        stages.setdefault(key, []).append(game)
+
+    result = []
+    year = to_int(year)
+    for key in sorted(stages, key=lambda k: (k[0] is not None, k[0]), reverse=True):
+        ordered = sorted(stages[key], key=lambda game: to_number(game.get("game_order")) or 0, reverse=True)
+        dated = []
+        slots = []
+        for i, game in enumerate(ordered):
+            try:
+                played = date.fromisoformat(game.get("date") or "")
+            except (ValueError, TypeError):
+                continue
+            # Some archive years are misprints. Real multi-year seasons can cross a calendar year.
+            if year is None or abs(played.year - year) <= 1:
+                dated.append((played, game))
+                slots.append(i)
+        dated.sort(key=lambda item: item[0], reverse=True)
+        for i, (_, game) in zip(slots, dated):
+            ordered[i] = game
+        result.extend(ordered)
+    return result
 
 
 def build_participations(season: dict, people: Optional["PersonLookup"] = None) -> list[dict]:

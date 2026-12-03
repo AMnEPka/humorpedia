@@ -8,6 +8,7 @@ from models.season_import import SeasonImportRequest
 from services.season_import import apply_import, preview_import
 from services.competitions import (
     SHOW_KVN, apply_season_update, load_team_lookup, save_season, sync_kvn_pages, unresolved_participants,
+    team_games_newest_first,
 )
 from services.show_teams import team_id_or_kvn_slug_query
 from utils.auth import require_admin, require_editor_on_write
@@ -153,7 +154,7 @@ async def team_participations(id_or_slug: str, games: bool = Query(False, descri
     kinds = ["season", "game"] if games else ["season"]
     rows = await db.participations.find(
         {"team_id": team["_id"], "kind": {"$in": kinds}, "season_status": {"$ne": "draft"}}
-    ).sort([("season_year", -1), ("stage_order", 1), ("game_order", 1)]).to_list(None)
+    ).sort("season_year", -1).to_list(None)
 
     tournaments = {t["_id"]: t for t in await db.tournaments.find(
         {"_id": {"$in": list({r["tournament_id"] for r in rows})}},
@@ -168,7 +169,7 @@ async def team_participations(id_or_slug: str, games: bool = Query(False, descri
     for season in seasons:
         season["tournament"] = tournaments.get(season["tournament_id"])
         if games:
-            season["games"] = games_by_season.get(season["season_id"], [])
+            season["games"] = team_games_newest_first(games_by_season.get(season["season_id"], []), season.get("season_year"))
 
     return {
         "team": {"id": team["_id"], "slug": team.get("slug"), "name": team.get("name") or team.get("title")},

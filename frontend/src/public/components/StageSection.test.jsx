@@ -23,3 +23,19 @@ test('не создаёт пустой комментарий у старой с
   expect(html).not.toContain('whitespace-pre-line');
   expect(html).toContain('Информация об играх отсутствует');
 });
+
+test('канонические ID протоколов задают уникальные якоря даже при дубликатах исходного id', () => {
+  const html = renderToStaticMarkup(<StageSection protocolGameIds={['canonical-one', 'канон / #']} stage={{
+    name: '1/4 финала', games: [{ id: 'duplicate' }, { id: 'duplicate' }, { id: 'missing' }],
+  }} />);
+  expect(html).toContain('id="game-canonical-one"');
+  expect(html).toContain('id="game-канон / #"');
+  expect(html).not.toContain('id="game-duplicate"');
+  expect(html).not.toContain('id="game-missing"');
+  expect(html).toContain('Четвертьфинал');
+});
+
+test('сохраняет множественное название раздела «Финалы» с несколькими играми', () => {
+  const html = renderToStaticMarkup(<StageSection stage={{ name: 'Финалы', games: [{ name: 'Финал 1' }, { name: 'Финал 2' }] }} />);
+  expect(html).toContain('>Финалы</div>');
+});

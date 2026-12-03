@@ -5,7 +5,7 @@ import pytest
 
 from services.competitions import (
     TeamLookup, apply_season_update, build_participations, legacy_to_season, season_to_legacy,
-    stable_id, stage_code, unresolved_participants,
+    public_protocol_ids, stable_id, stage_code, team_games_newest_first, unresolved_participants,
 )
 
 TEAMS = [
@@ -14,6 +14,37 @@ TEAMS = [
     {"_id": "team-ermi", "slug": "ermi"},
 ]
 TOURNAMENT = {"_id": "t-vl", "slug": "vl-kvn", "show": "kvn", "participant_type": "team"}
+
+
+def test_named_quarterfinal_is_not_a_finalist_result():
+    for variant in ("Четвертьфинал", "Четвертьфиналы", "1/4 финала"):
+        assert stage_code(variant) == "1/4"
+    assert stage_code("Финал") == "final"
+
+
+def test_protocol_ids_match_the_displayed_game_even_with_copied_or_missing_legacy_ids():
+    page = [{"name": "Кубок", "games": [{"id": "copied", "name": "Первая"}]},
+            {"name": "Финал", "games": [{"id": "copied", "name": "Вторая"}, {"name": "Третья"}]}]
+    canonical = [{"name": "Кубок", "games": [{"id": "copied", "name": "Первая"}]},
+                 {"name": "Финал", "games": [{"id": "uuid-b", "legacy_id": "copied", "name": "Вторая"},
+                                             {"id": "uuid-c", "name": "Третья"}]}]
+    assert public_protocol_ids(page, canonical) == [["copied"], ["uuid-b", "uuid-c"]]
+    canonical[1]["games"].reverse()
+    assert public_protocol_ids(page, canonical) == [["copied"], [None, None]]
+
+
+def test_team_games_newest_first_uses_stage_order_and_keeps_uncertain_date_slots():
+    def game(name, stage, order, played):
+        return {"game_name": name, "stage_order": stage, "game_order": order, "date": played}
+
+    data = [game("Первый", 1, 1, "2026-03-20"), game("Второй", 1, 2, ""),
+            game("Третий", 1, 3, "2026-02-17"), game("Четвёртый", 1, 4, "2015-02-17"),
+            game("Утешительная игра", 2.5, 1, ""), game("Финал", 3, 1, "декабрь 2026")]
+    original = copy.deepcopy(data)
+    assert [g["game_name"] for g in team_games_newest_first(data, 2026)] == [
+        "Финал", "Утешительная игра", "Четвёртый", "Первый", "Второй", "Третий",
+    ]
+    assert data == original
 
 
 def legacy_page():

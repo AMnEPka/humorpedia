@@ -614,7 +614,7 @@ export default function SeasonDetailPage({ seasonData: initialSeasonData = null 
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900 mb-6">Результаты</h2>
           {stages.map((stage, idx) => (
-            <StageSection key={idx} stage={stage} />
+            <StageSection key={idx} stage={stage} protocolGameIds={season.protocol_game_ids?.[idx] || []} />
           ))}
         </div>
       )}

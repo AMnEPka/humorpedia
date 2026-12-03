@@ -1,8 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GameTable } from './GameTable';
+import { gameProtocolAnchor, normalizeKvnStageName } from '@/utils/kvnGames';
 
-export function StageSection({ stage }) {
+export function StageSection({ stage, protocolGameIds = [] }) {
   const { name, comment = '', games = [], additional_teams = [], additional_notes = '', notes = '' } = stage;
 
   // Проверяем, является ли notes HTML контентом (для Кубка мэра и т.п.)
@@ -12,7 +13,7 @@ export function StageSection({ stage }) {
     <div className="mb-12">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">{name}</CardTitle>
+          <CardTitle className="text-2xl">{normalizeKvnStageName(name)}</CardTitle>
           {comment.trim() && (
             <p className="text-sm text-gray-700 whitespace-pre-line mt-2">{comment}</p>
           )}
@@ -33,7 +34,7 @@ export function StageSection({ stage }) {
           )}
           
           {games.map((game, gameIdx) => (
-            <div key={gameIdx} className="mb-8 last:mb-0">
+            <div key={gameIdx} id={gameProtocolAnchor(protocolGameIds[gameIdx]) || undefined} tabIndex={protocolGameIds[gameIdx] ? -1 : undefined} className="mb-8 last:mb-0 scroll-mt-24">
               <GameTable game={game} stageName={name} />
             </div>
           ))}
