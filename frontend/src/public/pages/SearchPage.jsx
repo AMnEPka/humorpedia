@@ -6,35 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import publicApi from '../utils/api';
 import { usePageTitle } from '@/utils/pageTitle';
-import { teamUrl } from '@/utils/teams';
+import { contentTypeLabels, getItemPath, getItemTitle } from '../utils/searchResult';
 import { PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
-const contentTypeLabels = {
-  person: 'Люди',
-  team: 'Команды',
-  show: 'Шоу',
-  article: 'Статьи',
-  news: 'Новости',
-  wiki: 'Вики',
-  section: 'Разделы',
-  city: 'Города',
-  quiz: 'Квизы'
-};
-const getItemPath = (item, type) => {
-  if (type === 'section') return item.full_path;
-  if (type === 'person') return `/people/${item.slug || item._id}`;
-  if (type === 'team') return teamUrl(item) || `/kvn/teams/${item._id}`;
-  if (type === 'show') return `/shows/${item.full_path || item.slug || item._id}`;
-  if (type === 'city') return `/city/${item.slug || item._id}`;
-  if (type === 'article') return `/articles/${item.slug || item._id}`;
-  if (type === 'news') return `/news/${item.slug || item._id}`;
-  if (type === 'quiz') return `/quizzes/${item.slug || item._id}`;
-  return '#';
-};
-const getItemTitle = (item, type) => {
-  if (type === 'person') return item.full_name || item.title;
-  if (type === 'team' || type === 'show') return item.name || item.title;
-  return item.title;
-};
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
@@ -46,6 +19,10 @@ export default function SearchPage() {
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const searchInputRef = useRef(null);
+  const rows = Object.entries(results).flatMap(([type, items]) =>
+    Array.isArray(items) ? items.map(item => ({ type, item })) : []
+  ).sort((a, b) => (a.item.search_rank ?? Number.MAX_SAFE_INTEGER) - (b.item.search_rank ?? Number.MAX_SAFE_INTEGER)
+    || Number(Boolean(a.item.search_excerpt)) - Number(Boolean(b.item.search_excerpt)));
   usePageTitle(query ? `Поиск: ${query}` : 'Поиск');
   usePublicPageReady({
     loading,
@@ -161,15 +138,16 @@ export default function SearchPage() {
 
 
               {<ul className="hp-p4-search-results">
-                {Object.entries(results).flatMap(([type, items]) => Array.isArray(items) ? items.map(item => <li key={`${type}:${item._id}`}>
+                {rows.map(({ type, item }) => <li key={`${type}:${item._id}`}>
                   <Link to={getItemPath(item, type)}>
                     <PilotSearchIcon type={type} />
                     <span>
                       <small>{pilotSearchLabel(type, item)}</small>
                       <strong>{getItemTitle(item, type)}</strong>
+                      {item.search_excerpt && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
                     </span>
                   </Link>
-                </li>) : [])}
+                </li>)}
               </ul>}
             </div>}
         </div>}

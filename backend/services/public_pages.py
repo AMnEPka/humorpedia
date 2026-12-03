@@ -48,7 +48,7 @@ def normalized_query(query):
 def collection_metadata(path, heading, description, query, *, options, noindex=False):
     metadata = build_page_metadata("articles", {"slug": "public-page", "title": heading, "excerpt": description, "status": "published"}, **options)
     canonical_query, parameters = normalized_query(query)
-    canonical = validate_origin(options["site_origin"]) + quote(path, safe="/")
+    canonical = validate_origin(options["site_origin"]) + directory_path(path)
     if canonical_query:
         canonical += "?" + canonical_query
     filtered = any(key != "page" for key in parameters)
@@ -68,12 +68,17 @@ def public_link(kind, document):
     return (plain_text(document.get("title") or document.get("name") or document.get("full_name") or "Материал"), target)
 
 
+def directory_path(path):
+    # A tag is one opaque value even when it contains a slash.
+    return '/tags/' + quote(path[6:], safe='') if path.startswith('/tags/') else quote(path, safe='/')
+
+
 def page_url(path, parameters, number):
     parameters = dict(parameters)
     if number == 1: parameters.pop("page", None)
     else: parameters["page"] = str(number)
     query = urlencode(sorted(parameters.items()))
-    return quote(path, safe="/") + ("?" + query if query else "")
+    return directory_path(path) + ("?" + query if query else "")
 
 
 async def directory_page(db, path, query, *, options):
@@ -95,13 +100,14 @@ async def directory_page(db, path, query, *, options):
     links, blocks = [], []
     if searching:
         if tag is not None:
-            data = await invoke_public_read(db, "tags", tag=tag, skip=0, limit=20)
+            data = await invoke_public_read(db, "tags", tag=tag, skip=(page_number - 1) * 20, limit=20)
         elif len(search) >= 2:
             data = await invoke_public_read(db, "search", q=search[:200], types=parameters.get("type"), limit=100)
         else:
             data = {"total": 0, "results": {}}
         groups = (data.get("results") or {}) if tag is not None else data
         aliases = {"person":"people", "team":"teams", "show":"shows", "article":"articles", "quiz":"quizzes", "city":"cities", "section":"sections"}
+        ranked_links = []
         if isinstance(groups, dict):
             for group, result in groups.items():
                 collection = aliases.get(group, group)
@@ -117,9 +123,16 @@ async def directory_page(db, path, query, *, options):
                             project = show.get("title") if isinstance(show, dict) else None
                             context = project or ("КВН · " + city if city else "КВН")
                             link = (link[0] + " · " + plain_text(context), link[1])
-                        links.append(link)
+                        ranked_links.append((document.get('search_rank', 10**9), link))
+        links.extend(link for _, link in sorted(ranked_links, key=lambda item: item[0]))
         total = int(data.get("total") or data.get("total_count") or len(links))
         blocks.append(TextBlock("", f"Найдено материалов: {total}"))
+        if tag is not None:
+            pages = max([1, *((int(group.get('count') or 0) + 19) // 20
+                             for group in groups.values() if isinstance(group, dict))])
+            if page_number > pages: raise HTTPException(404, "Page outside tag results")
+            if page_number > 1: links.append(("Предыдущая страница", page_url(path, parameters, page_number - 1)))
+            if page_number < pages: links.append(("Следующая страница", page_url(path, parameters, page_number + 1)))
     else:
         data = await read_directory(db, kind, page=page_number, category=category, parameters=parameters)
         for document in data.get("items") or []:
@@ -223,7 +236,7 @@ async def load_public_path(db, path, query="", *, options, allow_legacy=True):
             if value: parameters["q"] = value
         return await load_public_path(db, target, urlencode(parameters), options=options, allow_legacy=False)
     if path in DIRECTORIES or path == "/search" or path.startswith(("/tags/", "/teams/")):
-        if path.startswith("/tags/") and (not path[6:] or "/" in path[6:]):
+        if path.startswith("/tags/") and not path[6:]:
             raise HTTPException(404, "Unknown tag route")
         return await directory_page(db, path, query, options=options)
     if path in STATIC_PAGES or path in STATIC_CONTENT_PATHS:

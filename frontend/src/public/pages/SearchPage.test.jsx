@@ -72,3 +72,19 @@ test('pilot reports failure and retries the same query with its selected type', 
   expect(host.querySelector('[role="alert"]')).toBeNull();
   expect(host.textContent).toContain('Попробуйте другое слово или проверьте написание.');
 });
+
+test('shows the matching text beside a KVN result and opens its nested page', async () => {
+  publicApi.search.mockResolvedValue({ data: { article: [{
+    _id: 'other', title: 'Статья', slug: 'other', search_rank: 1,
+  }], kvn: [{
+    _id: 'league', title: 'Высшая лига КВН', full_path: 'kvn/vl-kvn',
+    search_excerpt: 'Была единственной официальной лигой.', search_rank: 0,
+  }] } });
+  await act(async () => root.render(<MemoryRouter initialEntries={['/search?q=единственной']}>
+    <SearchPage />
+  </MemoryRouter>));
+  const result = host.querySelector('a[href="/kvn/vl-kvn"]');
+  expect(host.querySelector('.hp-p4-search-results a')).toBe(result);
+  expect(result.textContent).toContain('единственной официальной лигой');
+  expect(result.textContent).toContain('Высшая лига КВН');
+});

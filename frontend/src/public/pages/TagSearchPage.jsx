@@ -1,70 +1,49 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { PageBreadcrumbs } from '../design-p4/PageFamily';
-import { useState, useEffect, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
+import { useState, useEffect } from 'react';
+import { useLocation, useParams, useSearchParams, Link } from 'react-router-dom';
 import { Loader2, Tag as TagIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import publicApi from '../utils/api';
 import { usePageTitle } from '@/utils/pageTitle';
-import { teamUrl } from '@/utils/teams';
-const contentTypeLabels = {
-  person: 'Люди',
-  team: 'Команды',
-  show: 'Шоу',
-  article: 'Статьи',
-  news: 'Новости',
-  wiki: 'Вики',
-  section: 'Разделы',
-  quiz: 'Квизы'
-};
-const getItemPath = (item, type) => {
-  if (type === 'section') return item.full_path;
-  if (type === 'person') return `/people/${item.slug || item._id}`;
-  if (type === 'team') return teamUrl(item) || `/kvn/teams/${item._id}`;
-  if (type === 'show') return `/shows/${item.slug || item._id}`;
-  if (type === 'article') return `/articles/${item.slug || item._id}`;
-  if (type === 'news') return `/news/${item.slug || item._id}`;
-  if (type === 'quiz') return `/quizzes/${item.slug || item._id}`;
-  return '#';
-};
-const getItemTitle = (item, type) => {
-  if (type === 'person') return item.full_name || item.title;
-  if (type === 'team' || type === 'show') return item.name || item.title;
-  return item.title;
-};
+import { contentTypeLabels, getItemPath, getItemTitle } from '../utils/searchResult';
+const PAGE_SIZE = 20;
+function tagFromPath(pathname, fallback) {
+  // React Router turns the literal characters "%2F" in a decoded param into a slash.
+  const segment = pathname.replace(/\/$/, '').split('/').pop();
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return fallback;
+  }
+}
 export default function TagSearchPage() {
-  const {
-    tag
-  } = useParams();
+  const tag = tagFromPath(useLocation().pathname, useParams().tag);
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Number.parseInt(params.get('page'), 10) || 1);
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(true);
   const [metadataError, setMetadataError] = useState(null);
   usePageTitle(tag ? `Тег: ${tag}` : 'Тег');
-  const loadTagResults = useCallback(async () => {
+  usePublicPageReady({ loading, error: metadataError });
+  useEffect(() => {
+    let active = true;
     setLoading(true);
     setMetadataError(null);
-    try {
-      const res = await publicApi.searchByTag(tag);
-      setResults(res.data);
-    } catch (err) {
-      setMetadataError(err);
-      console.error('Tag search error:', err);
-      setResults(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [tag]);
-  usePublicPageReady({
-    loading,
-    error: metadataError
-  });
-  useEffect(() => {
-    if (tag) {
-      loadTagResults();
-    }
-  }, [tag, loadTagResults]);
+    publicApi.searchByTag(tag, { skip: (page - 1) * PAGE_SIZE, limit: PAGE_SIZE }).then(({ data }) => {
+      if (active) setResults(data);
+    }).catch(err => {
+      if (active) {
+        setMetadataError(err);
+        setResults(null);
+      }
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, [tag, page]);
   if (loading) {
     return <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
@@ -83,6 +62,8 @@ export default function TagSearchPage() {
         </div>
       </div>;
   }
+  const groups = Object.entries(results.results);
+  const totalPages = Math.max(1, ...groups.map(([, group]) => Math.ceil(group.count / PAGE_SIZE)));
   return <div className={'hp-family-page'}>
       {<PageBreadcrumbs current={`Тег: ${tag}`} />}
       {/* Header */}
@@ -98,7 +79,7 @@ export default function TagSearchPage() {
 
       {/* Results by type */}
       <div className="space-y-6">
-        {Object.entries(results.results).map(([type, data]) => <Card key={type}>
+        {groups.filter(([, group]) => group.items.length).map(([type, data]) => <Card key={type}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 {contentTypeLabels[type] || type}
@@ -127,5 +108,11 @@ export default function TagSearchPage() {
             </CardContent>
           </Card>)}
       </div>
+      <CatalogPagination page={page} totalPages={totalPages} onPage={nextPage => {
+        const next = new URLSearchParams(params);
+        if (nextPage === 1) next.delete('page');
+        else next.set('page', String(nextPage));
+        setParams(next);
+      }} />
     </div>;
 }
