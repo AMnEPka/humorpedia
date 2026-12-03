@@ -53,14 +53,13 @@ test('pilot opening shows separate news and article feeds and links to real rand
   expect(random.querySelector('[data-poll-id]')).toBeNull();
 });
 
-test('classic home retains popular articles and does not request pilot-only feeds', async () => {
+test('bare home uses the complete public design and its feeds', async () => {
   await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-  expect(host.textContent).toContain('Популярные статьи');
-  expect(host.querySelector('a[href="/articles/popular"]')).not.toBeNull();
-  expect(publicApi.getArticles).not.toHaveBeenCalled();
-  expect(publicApi.getRandomContent).not.toHaveBeenCalled();
-  expect(publicApi.getTeamsByCategory).not.toHaveBeenCalled();
-  expect(publicApi.getHomePoll).not.toHaveBeenCalled();
+  expect(host.querySelector('a[href="/articles/fresh-article"]')).not.toBeNull();
+  expect(publicApi.getArticles).toHaveBeenCalled();
+  expect(publicApi.getRandomContent).toHaveBeenCalled();
+  expect(publicApi.getTeamsByCategory).toHaveBeenCalled();
+  expect(publicApi.getHomePoll).toHaveBeenCalled();
 });
 
 test('pilot sends one immediate vote, waits for the server, and restores the same choice after cancellation', async () => {

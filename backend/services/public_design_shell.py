@@ -58,10 +58,6 @@ def _query_parameters(path):
         return {}
 
 
-def uses_native_design(path):
-    return _query_parameters(path).get("design", [""])[0] not in {"classic", "off"}
-
-
 def render_native_design(body, path="/", *, section_links=()):
     route = unquote(urlsplit(path).path).rstrip("/") or "/"
     query = escape(_query_parameters(path).get("q", [""])[0][:200], quote=True) if route == "/search" else ""

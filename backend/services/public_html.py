@@ -74,7 +74,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             await validate_modules_page(database, document)
         document.pop("_season_write_claim", None)
     if canonical_season and database is not None:
+        from services.competitions import load_public_protocol_ids
         from services.kvn_team_data import load_season_team_data
+        document["protocol_game_ids"] = await load_public_protocol_ids(database, document)
         document["team_data"] = await load_season_team_data(database, document["season_data"])
     await LinkResolver.resolve_document(document)
     await decorate_document(document)
@@ -289,7 +291,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
                 rich("Победители", team_label(winner) + (" — " + escape(_text(city)) if city else ""))
         if teams:
             table("Команды-участники", ["Команда", "Город"], [[team_label(team), team_city(team)] for team in teams])
-        for stage in season.get("stages") or []:
+        matrix = document.get("protocol_game_ids") or []
+        for stage_index, stage in enumerate(stages):
+            protocol_ids = matrix[stage_index] if stage_index < len(matrix) else []
             rich(stage.get("name") or stage.get("title"), "")
             stage_notes = stage.get("notes")
             if isinstance(stage_notes, str):
@@ -305,8 +309,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
                 elif isinstance(team, str): rich("Добор", team, as_html=False)
             if additional_teams and stage.get("additional_notes"):
                 rich("Дополнительно", stage["additional_notes"], as_html=False)
-            for game in stage.get("games") or []:
-                rich(game.get("name") or game.get("title") or "Игра", "")
+            for game_index, game in enumerate(stage.get("games") or []):
+                game_id = protocol_ids[game_index] if game_index < len(protocol_ids) else None
+                rich(game.get("name") or game.get("title") or "Игра", "", f"game-{game_id}" if game_id else None)
                 rich("Дата", game.get("date"), as_html=False)
                 rich("Ведущий", game.get("host"), as_html=False)
                 jury = game.get("jury") or []

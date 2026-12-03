@@ -26,6 +26,9 @@
 .hp-p4 .text-yellow-900, .hp-p4 .text-yellow-800 { color: var(--hp-text); }
 .hp-p4 .prose :is(h1, h2, h3, h4, strong, th) { color: var(--hp-text); }
 .hp-p4 .prose blockquote { color: var(--hp-muted); }
+.hp-p4 .public-content blockquote { background: var(--hp-raised); border-color: var(--hp-accent); color: var(--hp-text); }
+.hp-p4 .public-content blockquote cite { color: var(--hp-muted); }
+.hp-p4 .public-content blockquote a { color: var(--hp-link); }
 .hp-p4 main > div { max-width: none; padding: 0; }
 .hp-p4 main :is([id], h2, h3) { scroll-margin-top: 170px; }
 .hp-p4 main table { width: 100%; color: var(--hp-text); border-color: var(--hp-border); }

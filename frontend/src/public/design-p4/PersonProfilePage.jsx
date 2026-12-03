@@ -9,6 +9,7 @@ import { ProfilePortrait, TeamTags, TeamTitle, useTimelineEntrance } from './Tea
 import TeamProfileToc from './TeamProfileToc';
 import './TeamProfile.css';
 import './PersonProfilePage.css';
+import { usePublicWindow } from '../utils/previewMode';
 
 const MOBILE_LAYOUT = '(max-width: 900px)';
 
@@ -23,12 +24,13 @@ function PersonActions({ person, hasSocialLinks }) {
 }
 
 export default function PersonProfilePage({ person, showPhoto, showFacts, showTags, hasSocialLinks, tocItems, relationsLoaded, children }) {
+  const browserWindow = usePublicWindow();
   const page = useRef(null);
   const article = useRef(null);
-  const [mobile, setMobile] = useState(() => window.matchMedia?.(MOBILE_LAYOUT).matches ?? false);
+  const [mobile, setMobile] = useState(() => browserWindow?.matchMedia?.(MOBILE_LAYOUT).matches ?? false);
 
   useEffect(() => {
-    const media = window.matchMedia?.(MOBILE_LAYOUT);
+    const media = browserWindow.matchMedia?.(MOBILE_LAYOUT);
     if (!media) return undefined;
     const update = event => setMobile(event.matches);
     if (media.addEventListener) media.addEventListener('change', update);
@@ -37,7 +39,7 @@ export default function PersonProfilePage({ person, showPhoto, showFacts, showTa
       if (media.removeEventListener) media.removeEventListener('change', update);
       else media.removeListener?.(update);
     };
-  }, []);
+  }, [browserWindow]);
 
   const actions = <PersonActions key="actions" person={person} hasSocialLinks={hasSocialLinks} />;
   const toc = <TeamProfileToc key="toc" items={tocItems} article={article} page={page}

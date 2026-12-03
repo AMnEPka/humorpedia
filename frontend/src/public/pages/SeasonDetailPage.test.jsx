@@ -18,6 +18,7 @@ test('страница сезона показывает факты и мест�
   const privateNote = 'Состав финала не подтверждён; passed оставлен false';
   const season = {
     title: 'Высшая лига 2026',
+    protocol_game_ids: [['canonical-protocol']],
     season_data: {
       year: 2026,
       editorial_notes: privateNote,
@@ -37,6 +38,7 @@ test('страница сезона показывает факты и мест�
   expect(html).not.toContain(privateNote);
   expect(html).not.toContain('passed');
   expect(html.indexOf('Первая команда')).toBeLessThan(html.indexOf('Вторая команда'));
+  expect(html).toContain('id="game-canonical-protocol"');
 });
 
 test('П4 выводит счёт чемпиона из финала и оставляет раскрытым только финал', () => {

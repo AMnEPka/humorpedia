@@ -53,7 +53,7 @@
 | [docs/ai/tasks/ratings.md](docs/ai/tasks/ratings.md) | Статус восстановления рейтингов, миграция и проверки |
 | [docs/ai/tasks/legacy-special-archives.md](docs/ai/tasks/legacy-special-archives.md) | Статические карточки Ultimate, архивы вопросов по выпускам, импорт/откат и черновики из официальных VK-видео |
 | [docs/ai/tasks/related-news.md](docs/ai/tasks/related-news.md) | Автоматический блок свежих связанных новостей, настройки и очистка старых вставок |
-| [docs/ai/tasks/team-projects.md](docs/ai/tasks/team-projects.md) | Автоматические проекты участников команды КВН с сохранённым ручным дополнением |
+| [docs/ai/tasks/team-projects.md](docs/ai/tasks/team-projects.md) | Единый локальный сайт на порту 3000, дизайн П4, достижения участников и составы команд КВН |
 | [docs/ai/tasks/correction-suggestions.md](docs/ai/tasks/correction-suggestions.md) | Публичные предложения исправлений и редакционная очередь |
 | [docs/ai/tasks/editorial-research.md](docs/ai/tasks/editorial-research.md) | Ручной редакционный процесс по обновлению и созданию страниц комиков, API, админка и стартовый пакет |
 | [docs/ai/tasks/source-import-24smi.md](docs/ai/tasks/source-import-24smi.md) | Импорт 24СМИ, Вокруг ТВ, GoStandup и постов ЖАБЫ: закрытая очередь, утверждение и расписание |

@@ -79,7 +79,7 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'season', season_year: 2014, season_path: 'kvn/vl-kvn/vl-2014', is_champion: true,
     tournament: { title: 'Высшая лига' },
-    games: [{ _id: 'game', game_name: 'Финал', stage_code: 'final', place: 1, total: 10.3 }],
+    games: [{ _id: 'game', game_id: 'final-id', game_name: 'Финал', stage_code: 'final', place: 1, total: 10.3 }],
   }] } });
   await renderPilot({
     _id: 'team', slug: 'soyuz', title: 'Союз', facts: { Город: 'Тюмень' }, tags: ['Союз'],
@@ -103,7 +103,8 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   expect(host.querySelector('#roster img').getAttribute('src')).toBe('/media/aidar.jpg');
   expect(host.querySelector('#history #p4-team-timeline-chronology #timeline-2014')).not.toBeNull();
   expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
-  expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014');
+  expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014#game-final-id');
+  expect(host.querySelector('#results .hp-team-games tbody a.hp-team-game-meta').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014');
   expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
 });
 
@@ -129,4 +130,36 @@ test('P4 show team keeps a second seasonal roster, its editorial caption and a w
   expect(additionalRoster.querySelector('img').getAttribute('src')).toBe('/media/ivan.jpg');
   expect(additionalRoster.textContent).toContain('звезда (3 сезон, 2026)');
   expect(publicApi.getTeamProjects).not.toHaveBeenCalled();
+});
+
+
+test('public profile groups achievements by person and result and marks unlinked roster names', async () => {
+  publicApi.getTeamProjects.mockResolvedValue({ data: { items: [
+    { show_id: 'first', show_title: 'Первый проект', show_url: '/shows/first', members: [
+      { person_id: 'one', person_name: 'Первый участник', achievement: 'winner' },
+    ] },
+    { show_id: 'second', show_title: 'Второй проект', show_url: '/shows/second', members: [
+      { person_id: 'one', person_name: 'Первый участник', achievement: 'participant' },
+    ] },
+  ] } });
+  await renderPilot({ _id: 'team', slug: 'soyuz', title: 'Союз', modules: [
+    textModule('roster', 'Состав команды', '<p>Известный игрок</p><p>Редакционное пояснение</p><p>Неизвестный игрок — гитара</p>'),
+  ] }, {
+    roster_blocks: [{ module_id: 'roster', complete: false }],
+    current: [
+      { _id: 'known', source_ref: 'roster', person_name: 'Известный игрок', person: { slug: 'known' } },
+      { _id: 'unknown', source_ref: 'roster', person_name: 'Неизвестный игрок' },
+    ],
+  });
+  const projects = host.querySelector('#projects');
+  expect(projects.querySelectorAll('[data-project-person]')).toHaveLength(1);
+  expect(projects.textContent.match(/Первый участник/g)).toHaveLength(1);
+  expect(projects.querySelector('[data-project-role="Победитель"]').textContent).toContain('Первый проект');
+  expect(projects.querySelector('[data-project-role="Участник"]').textContent).toContain('Второй проект');
+  expect(projects.querySelector('a[href="/shows/first"]').textContent).toBe('Первый проект');
+  const roster = host.querySelector('#roster');
+  expect(roster.querySelectorAll('.team-roster-entry')).toHaveLength(2);
+  expect(roster.querySelector('a[href="/people/known"]').textContent).toBe('Известный игрок');
+  expect(roster.querySelectorAll('.team-roster-marker')[1].textContent).toBe('○');
+  expect(roster.textContent).toContain('Редакционное пояснение');
 });

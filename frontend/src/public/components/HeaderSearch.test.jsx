@@ -51,11 +51,7 @@ test('offers the full search page after autocomplete suggestions', async () => {
     );
   });
 
-  await act(async () => {
-    host.querySelector('[aria-label="Открыть поиск"]').click();
-  });
-
-  const input = host.querySelector('input[placeholder="Поиск..."]');
+  const input = host.querySelector('input[aria-label="Поиск по энциклопедии"]');
   const valueSetter = Object.getOwnPropertyDescriptor(
     window.HTMLInputElement.prototype,
     'value'
@@ -63,6 +59,8 @@ test('offers the full search page after autocomplete suggestions', async () => {
   await act(async () => {
     valueSetter.call(input, 'Гу');
     input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await act(async () => {
     jest.advanceTimersByTime(300);
     await Promise.resolve();
   });
@@ -70,9 +68,7 @@ test('offers the full search page after autocomplete suggestions', async () => {
   expect(publicApi.searchAutocomplete).toHaveBeenCalledWith('Гу');
   expect(host.textContent).toContain('Александр Гудков');
 
-  const allResultsButton = Array.from(host.querySelectorAll('button')).find((button) =>
-    button.textContent.includes('Показать все результаты по запросу «Гу»')
-  );
+  const allResultsButton = host.querySelector('button[aria-label="Показать все результаты по запросу «Гу»"]');
   expect(allResultsButton).toBeTruthy();
 
   await act(async () => allResultsButton.click());

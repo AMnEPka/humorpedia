@@ -12,6 +12,7 @@ import logging
 
 from models.base import ContentStatus
 from models.content import KVN, KVNCreate, KVNUpdate
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.crud import (
@@ -28,7 +29,7 @@ from services.kvn_page_format import is_modules_page, validate_modules_page
 from services.views_counter import views_counter
 from services.competitions import (
     sync_from_kvn_page, delete_season_for_page, version_matches, version_filter, next_version,
-    save_season, load_team_lookup, legacy_to_season, ensure_kvn_tournament, _league_slug_from_path,
+    load_public_protocol_ids, save_season, load_team_lookup, legacy_to_season, ensure_kvn_tournament, _league_slug_from_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -688,6 +689,9 @@ async def get_kvn_by_path(path: str, request: Request = None):
 
     # Добавляем данные команд в ответ
     kvn["team_data"] = team_data
+    protocol_ids = await load_public_protocol_ids(db, kvn)
+    if protocol_ids:
+        kvn["protocol_game_ids"] = protocol_ids
     kvn["team_data_version"] = datetime.now(timezone.utc).isoformat()
     
     # Ссылки в тексте: актуальные адреса, на отсутствующие страницы — текстом
@@ -914,6 +918,7 @@ async def update_kvn(id: str, data: KVNUpdate):
     if data.old_urls is not None:
         update_data['old_urls'] = data.old_urls
 
+    update_data = clean_editorial_fields(update_data)
     if season is not None or versioned_season_write:
         if season is None:
             league = _league_slug_from_path(update_data.get('full_path', kvn.get('full_path', '')))

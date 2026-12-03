@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import publicApi from '../utils/api';
+import { usePublicPreview } from '../utils/previewMode';
 
 const EMPTY_RATING = {
   average: null,
@@ -8,6 +9,7 @@ const EMPTY_RATING = {
 };
 
 export default function useRating(entityType, entityId) {
+  const readOnly = usePublicPreview();
   const [rating, setRating] = useState(EMPTY_RATING);
   const [loading, setLoading] = useState(Boolean(entityType && entityId));
   const [submitting, setSubmitting] = useState(false);
@@ -19,6 +21,11 @@ export default function useRating(entityType, entityId) {
     setRating(EMPTY_RATING);
     setError('');
     setSubmitting(false);
+
+    if (readOnly) {
+      setLoading(false);
+      return () => { cancelled = true; };
+    }
 
     if (!entityType || !entityId) {
       setLoading(false);
@@ -39,10 +46,10 @@ export default function useRating(entityType, entityId) {
       });
 
     return () => { cancelled = true; };
-  }, [entityType, entityId]);
+  }, [entityType, entityId, readOnly]);
 
   const submitScore = useCallback(async (score) => {
-    if (!Number.isInteger(score) || score < 1 || score > 10 || !entityType || !entityId) {
+    if (readOnly || !Number.isInteger(score) || score < 1 || score > 10 || !entityType || !entityId) {
       return null;
     }
 
@@ -58,7 +65,7 @@ export default function useRating(entityType, entityId) {
     } finally {
       setSubmitting(false);
     }
-  }, [entityType, entityId]);
+  }, [entityType, entityId, readOnly]);
 
   return {
     rating,
@@ -66,5 +73,6 @@ export default function useRating(entityType, entityId) {
     submitting,
     error,
     submitScore,
+    readOnly,
   };
 }

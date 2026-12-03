@@ -175,8 +175,10 @@ def test_canonical_season_projection_keeps_contests_notes_dates_winners_and_extr
             "extra_sections":[{"title":"Extra", "content":"<p>Extra text</p>"}, {"title":"Actual", "html":"<p>Actual extra HTML</p>"}], "stages":[{"name":"Stage", "notes":"Stage note", "comment":"Actual stage comment", "additional_notes":"Stage extra", "additional_teams":["Additional team"], "games":[{
             "name":"Game", "date":"2011-02-13", "notes":"Game note", "contests":["Greeting", "Triathlon"], "jury":["Judge"],
             "teams":[{"team_name":"One", "team_slug":"one", "city":"City", "scores":{"Greeting":5,"Triathlon":0.9}, "total":5.9,"place":1,"passed":True}]}]}]}
-        page = await load(monkeypatch, {"slug":"vl-2011", "full_path":"kvn/vl-kvn/vl-2011", "title":"Season", "season_data":season}, "kvn")
+        page = await load(monkeypatch, {"slug":"vl-2011", "full_path":"kvn/vl-kvn/vl-2011", "title":"Season", "season_data":season,
+                                        "protocol_game_ids":[["final-1"]]}, "kvn")
         rendered = render_html_page(page)
+        assert 'id="game-final-1"' in rendered
         for value in ['Greeting','Triathlon','5.9','0.9','2011-02-13','Game note','Stage note','Stage extra','Season notes','Champion','Extra text','Actual extra HTML','Actual stage comment','Judge','City']:
             assert value in rendered, value
         assert '<a href="/kvn/teams/one">One</a>' in rendered
@@ -363,7 +365,7 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         dto = {"seasons":[
             {"_id":"summary-late", "season_id":"late", "tournament_id":"league-late", "season_year":2022, "season_title":"Late season", "season_path":"kvn/late/2022",
              "name":"Historical team", "is_champion":True, "wins":2, "tournament":{"title":"Late league", "page_path":"kvn/late", "order":20}, "games":[
-                {"stage_name":"Финал", "game_name":"Игра", "date":"2022-02-13T18:00:00", "place":1, "participants_count":4,"total":score,"passed":True,"is_additional":True}]},
+                {"stage_name":"Финал", "game_name":"Игра", "game_id":"final-1", "date":"2022-02-13T18:00:00", "place":1, "participants_count":4,"total":score,"passed":True,"is_additional":True}]},
             {"_id":"summary-early", "season_id":"early", "tournament_id":"league-early", "season_year":2021, "season_title":"Early season", "season_path":"/kvn/early/2021",
              "best_stage_code":"1/2", "tournament":{"title":"Early league", "page_path":"/kvn/early", "order":10}, "games":[]}]}
         before = copy.deepcopy((document, dto))
@@ -386,7 +388,7 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         assert "2022" in fragment and "Чемпион" in fragment and "Полуфинал" in fragment
         assert "как «Historical team»" in fragment and "игр: 1, побед: 2" in fragment
         assert '<tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr>' in fragment
-        assert '<tr><td>Финал</td><td>Игра прошла дальше добор</td><td>13.02.2022</td><td>1 из 4</td><td>' + escape(expected_score) + '</td></tr>' in fragment
+        assert '<tr><td>Финал</td><td><a href="/kvn/late/2022#game-final-1">Игра</a> прошла дальше добор</td><td>13.02.2022</td><td>1 из 4</td><td>' + escape(expected_score) + '</td></tr>' in fragment
         assert fragment.count("<table>") == 1
         rendered = public_html.render_html_page(page)
         assert "Ordinary biography" in rendered

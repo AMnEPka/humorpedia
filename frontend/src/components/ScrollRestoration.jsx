@@ -75,6 +75,40 @@ function restoreScrollPosition(targetY) {
   return stop;
 }
 
+function restoreProtocolAnchor(hash) {
+  let targetId;
+  try {
+    targetId = decodeURIComponent(hash.slice(1));
+  } catch {
+    return () => {};
+  }
+  let intervalId;
+  let timeoutId;
+  let cancelled = false;
+  const stop = () => {
+    if (cancelled) return;
+    cancelled = true;
+    window.clearInterval(intervalId);
+    window.clearTimeout(timeoutId);
+    USER_SCROLL_EVENTS.forEach(eventName => window.removeEventListener(eventName, stop));
+  };
+  const tryRestore = () => {
+    const target = document.getElementById(targetId);
+    if (cancelled || !target) return;
+    target.scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
+    stop();
+  };
+  USER_SCROLL_EVENTS.forEach(eventName => window.addEventListener(eventName, stop, { passive: true }));
+  // Season content arrives after routing and may still be loading here.
+  tryRestore();
+  if (!cancelled) {
+    intervalId = window.setInterval(tryRestore, RESTORE_RETRY_INTERVAL_MS);
+    timeoutId = window.setTimeout(stop, RESTORE_TIMEOUT_MS);
+  }
+  return stop;
+}
+
 
 export default function ScrollRestoration() {
   const location = useLocation();
@@ -107,12 +141,12 @@ export default function ScrollRestoration() {
 
     let cancelRestore = () => {};
 
-    if (navigationType === 'POP') {
-      const storedY = readScrollPosition(storageKey);
-      if (storedY !== null) {
-        cancelRestore = restoreScrollPosition(storedY);
-      }
-    } else {
+    const storedY = navigationType === 'POP' ? readScrollPosition(storageKey) : null;
+    if (storedY !== null) {
+      cancelRestore = restoreScrollPosition(storedY);
+    } else if (location.hash?.startsWith('#game-')) {
+      cancelRestore = restoreProtocolAnchor(location.hash);
+    } else if (navigationType !== 'POP') {
       window.scrollTo(0, 0);
     }
 
@@ -129,7 +163,7 @@ export default function ScrollRestoration() {
       }
       window.removeEventListener('beforeunload', saveCurrentPosition);
     };
-  }, [storageKey, navigationType]);
+  }, [storageKey, navigationType, location.hash]);
 
   return null;
 }

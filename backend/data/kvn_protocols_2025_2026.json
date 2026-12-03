@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "seasons": [
+    {
+      "key": "premier-2025-final",
+      "path": "kvn/premier-liga/pl-2025",
+      "season_id": "bc39cf94-aabe-5f9a-b51c-d43b3ca49cd1",
+      "page_id": "ccf975cd-7ee4-4570-8b3e-60feefc2f668",
+      "operation": "final",
+      "stage_index": 3,
+      "stage_id": "c6a20854-1172-5274-9145-ec3729c4b69e",
+      "expected_stage_names": [
+        "Стадия 4",
+        "Финал"
+      ],
+      "hide_module_ids": [
+        "febedd18-e095-4c27-8427-add2888d8878",
+        "61940270-72d1-4e44-acad-d0876d4871b6",
+        "1a4547be-f638-4f18-80d6-24684ab6ad3b"
+      ],
+      "sources": [
+        {
+          "url": "https://kvn.ru/news/17552",
+          "confirms": "Дата игры, конкурсы, четыре итоговые суммы и чемпион"
+        },
+        {
+          "url": "https://t.me/kvnofficial/47098",
+          "confirms": "Ведущий Арсений Агапов и пять членов жюри"
+        },
+        {
+          "source": "Архивный протокол Humorpedia",
+          "module_id": "61940270-72d1-4e44-acad-d0876d4871b6",
+          "confirms": "Поконкурсные оценки"
+        }
+      ],
+      "winner_slugs": [
+        "sdelano-na-sahaline"
+      ],
+      "game": {
+        "id": "protocol-premier-2025-final",
+        "name": "Финал",
+        "order": 1,
+        "date": "2025-10-29",
+        "host": "Арсений Агапов",
+        "jury": [
+          "Александр Масляков",
+          "Дмитрий Хрусталёв",
+          "Карина Кросс",
+          "Сергей Кашников",
+          "Денис Казанский"
+        ],
+        "contests": [
+          "Приветствие",
+          "Ситуация",
+          "СТЭМ",
+          "МДЗ"
+        ],
+        "notes": "Поконкурсные оценки — архивный протокол Humorpedia; итоговые суммы и дата игры подтверждены АМиК (https://kvn.ru/news/17552). Дата эфира не установлена.",
+        "teams": [
+          {
+            "team_id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a",
+            "team_slug": "sdelano-na-sahaline",
+            "team_name": "Сделано на Сахалине",
+            "city": "Южно-Сахалинск",
+            "place": 1,
+            "total": 15.5,
+            "scores": {
+              "Приветствие": 5,
+              "Ситуация": 0.9,
+              "СТЭМ": 5,
+              "МДЗ": 4.6
+            },
+            "passed": false,
+            "is_winner": true,
+            "is_additional": false
+          },
+          {
+            "team_id": "8a440a1d-1b58-4326-a600-6f803b497073",
+            "team_slug": "don-terrikon",
+            "team_name": "Дон Террикон",
+            "city": "Шахты",
+            "place": 2,
+            "total": 14.8,
+            "scores": {
+              "Приветствие": 4.8,
+              "Ситуация": 1,
+              "СТЭМ": 4.2,
+              "МДЗ": 4.8
+            },
+            "passed": false,
+            "is_winner": false,
+            "is_additional": false
+          },
+          {
+            "team_id": "0f50900b-305f-43de-90f8-dd956b311e7f",
+            "team_slug": "omskaya-sbornaya",
+            "team_name": "Омская сборная",
+            "city": "Омск",
+            "place": 3,
+            "total": 14.7,
+            "scores": {
+              "Приветствие": 4.4,
+              "Ситуация": 0.9,
+              "СТЭМ": 4.4,
+              "МДЗ": 5
+            },
+            "passed": false,
+            "is_winner": false,
+            "is_additional": false
+          },
+          {
+            "team_id": "309215ce-3754-49c8-ad46-1dbb7a4fe6b2",
+            "team_slug": "moskvichi-kvn",
+            "team_name": "Москвичи",
+            "city": "Москва",
+            "place": 4,
+            "total": 13.9,
+            "scores": {
+              "Приветствие": 4.4,
+              "Ситуация": 0.9,
+              "СТЭМ": 4.2,
+              "МДЗ": 4.4
+            },
+            "passed": false,
+            "is_winner": false,
+            "is_additional": false
+          }
+        ]
+      },
+      "archive_module_guards": [
+        {
+          "id": "febedd18-e095-4c27-8427-add2888d8878",
+          "sha256": "062fc115af1b02fd19e6f0058029cb6531f755ab4e67af6da2b8251aed9c863e"
+        },
+        {
+          "id": "61940270-72d1-4e44-acad-d0876d4871b6",
+          "sha256": "6495b431ac2f5040c32ba8f31389f8d74578cae2bc23744591633cdde3830c7b"
+        },
+        {
+          "id": "1a4547be-f638-4f18-80d6-24684ab6ad3b",
+          "sha256": "6608fde75296017feec4ea0e998ec6a19c93230cca86df7100a2b56b19969fe7"
+        }
+      ]
+    },
+    {
+      "key": "vl-2026-semifinals",
+      "path": "kvn/vl-kvn/vl-2026",
+      "season_id": "74ac03d0-a9b1-56c5-b521-9549cf7bb2d4",
+      "page_id": "9d8d76ad-e318-412f-88d4-1f34145cc6a8",
+      "operation": "qualifications",
+      "stage_index": 2,
+      "stage_id": "ba6e83f2-2d6b-5eb5-a37f-68c5336f16a3",
+      "expected_stage_names": [
+        "Полуфиналы"
+      ],
+      "expected_game_count": 3,
+      "sources": [
+        {
+          "url": "https://ru.wikipedia.org/wiki/Высшая_лига_КВН_2026",
+          "confirms": "Прямые проходы Это они, Титаны и Оборович; добор Леона Киллера"
+        },
+        {
+          "url": "https://kvn.ru/event/2170",
+          "confirms": "Первичный анонс финала: Это они, Титаны, Оборович и Леон Киллер"
+        }
+      ],
+      "stage_updates": {
+        "additional_notes": "Напрямую в финал прошли «Это они», «Титаны» и «Оборович». «Леон Киллер» добран в финал по итогам третьего полуфинала."
+      },
+      "games": [
+        {
+          "id": "43047616-f401-5121-a336-7397a11b1176",
+          "date": "2026-09-12",
+          "slugs": [
+            "ne-kipiwui",
+            "spikl",
+            "eto-oni"
+          ],
+          "direct": [
+            "eto-oni"
+          ],
+          "additional": []
+        },
+        {
+          "id": "7506d390-295f-520c-b030-c8098c0dc0f3",
+          "date": "2026-09-13",
+          "slugs": [
+            "negoden",
+            "karakuz",
+            "ne-bespokoit"
+          ],
+          "direct": [
+            "negoden"
+          ],
+          "additional": []
+        },
+        {
+          "id": "08b7200c-abe7-59aa-8ce0-292d1601da1a",
+          "date": "2026-09-14",
+          "slugs": [
+            "sdelano-na-sahaline",
+            "oborovich",
+            "leon-killer"
+          ],
+          "direct": [
+            "oborovich"
+          ],
+          "additional": [
+            "leon-killer"
+          ]
+        }
+      ],
+      "import_source": {
+        "before_fingerprint": "fca584013614ddafd486e243dcb382276158f138b3fa735be09f9c1d0ea7f0c8",
+        "after_fingerprint": "588b53c7d68c2e66ddb6a34d636c69123eebc17c9d6f34e394aad4977250e7a8",
+        "package_path": "content/kvn-vl-2026.json"
+      },
+      "editorial_notes": {
+        "replacements": [
+          {
+            "before": "Статья прямо указывает, что Леон Киллер дополнительно прошёл в финал по результату третьего полуфинала. Состав финала и прямые проходы остальных полуфиналистов в проверенном срезе не подтверждены, поэтому их passed оставлен false. Добор Леона — явный; финальную игру и победителя не добавлять.",
+            "after": "Напрямую в финал прошли Это они, Титаны и Оборович. Леон Киллер дополнительно прошёл в финал по результату третьего полуфинала. НК, СПИКЛ, Каракуз, Не беспокоить и Сделано на Сахалине в финал не прошли. Финальную игру и победителя не добавлять."
+          },
+          {
+            "before": "Леон Киллер прошёл в финал дополнительным отбором; состав финала и прямые проходы остальных команд в проверенном срезе не подтверждены.",
+            "after": "Оборович прошёл в финал напрямую; Леон Киллер добран в финал. Сделано на Сахалине в финал не прошла."
+          }
+        ],
+        "after_sha256": "8d8fab4cc4cf4aef3fbe37241d116acc10227b9453e5d3538af5f6529a1d3e81"
+      }
+    }
+  ]
+}

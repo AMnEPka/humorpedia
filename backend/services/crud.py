@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import logging
 import re
 
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
@@ -285,7 +286,7 @@ async def create_content(
     db = db if db is not None else await get_db()
     collection = getattr(db, collection_name)
 
-    doc = model_instance.model_dump(by_alias=True)
+    doc = clean_editorial_fields(model_instance.model_dump(by_alias=True))
     if collection_name in {"articles", "news", "quizzes"} and doc.get("old_id") is None:
         # Sparse unique indexes include explicit nulls, unlike absent fields.
         doc.pop("old_id", None)
@@ -358,6 +359,7 @@ async def update_content(
     update_data = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
     if extra_updates:
         update_data.update(extra_updates)
+    update_data = clean_editorial_fields(update_data)
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     # Auto-set published_at when status changes to published

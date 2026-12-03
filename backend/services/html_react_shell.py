@@ -1,7 +1,7 @@
 """Combine a trusted built React template with a safe, independently readable fallback."""
 from html import escape
 from html.parser import HTMLParser
-from services.public_design_shell import DESIGN_THEME_SCRIPT, render_native_design, uses_native_design
+from services.public_design_shell import DESIGN_THEME_SCRIPT, render_native_design
 from services.public_html import render_html_page
 
 class _Template(HTMLParser):
@@ -91,12 +91,9 @@ def render_react_shell(page, template_html, *, section_links=()):
     metadata = rendered.split("<head>", 1)[1].split("</head>", 1)[0].replace('<meta charset="utf-8">', "", 1)
     body = rendered.split("<body>", 1)[1].rsplit("</body>", 1)[0]
     requested = page.requested_path or page.canonical_path
-    design = uses_native_design(requested)
-    classes = ' class="hp-p4 hp-native"' if design else ""
-    if design:
-        body = render_native_design(body, requested, section_links=section_links)
-        metadata += DESIGN_THEME_SCRIPT
-    fallback = f'<div id="html-pilot-fallback"{classes} data-path="{escape(requested, quote=True)}">{body}</div>'
+    body = render_native_design(body, requested, section_links=section_links)
+    metadata += DESIGN_THEME_SCRIPT
+    fallback = f'<div id="html-pilot-fallback" class="hp-p4 hp-native" data-path="{escape(requested, quote=True)}">{body}</div>'
     root_attrs = [(key, value) for key, value in attrs if key not in {"hidden", "aria-hidden"}] + [("hidden", None), ("aria-hidden", "true")]
     html_start, html_end, html_attrs = parser.html
     edits = parser.edits + [

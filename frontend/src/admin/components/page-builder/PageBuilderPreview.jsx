@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import PersonDetailPage from '@/public/pages/PersonDetailPage';
 import TeamDetailPage from '@/public/pages/TeamDetailPage';
 import ShowDetailPage from '@/public/pages/ShowDetailPage';
+import { DesignPilotFrame, DesignPilotProvider } from '@/public/design-p4/DesignPilot';
+import { PublicPreviewProvider } from '@/public/utils/previewMode';
 
 const EMPTY_ASSETS = [];
 const ASSET_REFERENCE = /asset:([a-zA-Z0-9_-]+)/g;
@@ -63,6 +65,20 @@ function renderPublicPage(kind, page, ownerId, relations) {
   return <ShowDetailPage preview previewDocument={page} previewRelations={relations} />;
 }
 
+function keepPreviewNavigation(event) {
+  const link = event.target.closest?.('a[href]');
+  if (!link) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const hash = link.getAttribute('href');
+  if (!hash?.startsWith('#')) return;
+  try {
+    const target = link.ownerDocument.getElementById(decodeURIComponent(hash.slice(1)));
+    target?.scrollIntoView?.({ block: 'start' });
+    target?.focus?.({ preventScroll: true });
+  } catch { /* An invalid fragment cannot escape the editor preview. */ }
+}
+
 export default function PageBuilderPreview({ kind, page, assets = EMPTY_ASSETS, ownerId, getAsset, relations = [] }) {
   const iframeRef = useRef(null);
   const [viewport, setViewport] = useState('desktop');
@@ -118,7 +134,13 @@ export default function PageBuilderPreview({ kind, page, assets = EMPTY_ASSETS, 
           style={{ display: 'block', width: `${VIEWPORTS[viewport].width}px`, height: '650px', border: 0, background: '#fff' }}
         />
       </div>
-      {portalTarget && createPortal(renderPublicPage(kind, previewPage, ownerId, relations), portalTarget)}
+      {portalTarget && createPortal(<PublicPreviewProvider enabled browserWindow={portalTarget.ownerDocument.defaultView}>
+        <DesignPilotProvider><div onClickCapture={keepPreviewNavigation} onSubmitCapture={event => {
+          event.preventDefault(); event.stopPropagation();
+        }}><DesignPilotFrame footer={null}>
+          {renderPublicPage(kind, previewPage, ownerId, relations)}
+        </DesignPilotFrame></div></DesignPilotProvider>
+      </PublicPreviewProvider>, portalTarget)}
     </section>
   );
 }

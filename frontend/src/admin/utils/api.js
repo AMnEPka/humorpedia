@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getApiBase } from '../../utils/apiBase';
+import { prepareEditorialRequest } from '@/lib/editorialTextColor';
 
 export const API_BASE = getApiBase();
 
@@ -19,7 +20,7 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  return config;
+  return prepareEditorialRequest(config);
 });
 
 // --- Token refresh logic ---

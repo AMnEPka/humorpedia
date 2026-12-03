@@ -7,7 +7,7 @@ from pymongo.errors import PyMongoError
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from services.public_html import load_html_page
 from services.html_react_shell import render_native_error, render_react_shell
-from services.public_design_shell import load_section_navigation, uses_native_design
+from services.public_design_shell import load_section_navigation
 from services.public_html_dispatch import metadata_options, resolve_legacy_html, resolve_public_html
 from services.public_html_release import load_html_release, ReleaseError
 from routes.html_pilot import error_response
@@ -46,11 +46,10 @@ def register_public_html(app: FastAPI, settings) -> None:
         if redirect:
             return RedirectResponse(page.metadata.canonical_url, status_code=301, headers=headers)
         section_links = ()
-        if uses_native_design(page.requested_path or page.canonical_path):
-            try:
-                section_links = await load_section_navigation(await get_db())
-            except PyMongoError:
-                logger.warning("Could not load section navigation", exc_info=True)
+        try:
+            section_links = await load_section_navigation(await get_db())
+        except PyMongoError:
+            logger.warning("Could not load section navigation", exc_info=True)
         return HTMLResponse(render_react_shell(page, app.state.public_html_release.template_html, section_links=section_links), headers=headers)
 
     async def detail(kind, slug, request):

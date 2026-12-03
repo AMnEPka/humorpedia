@@ -99,9 +99,9 @@ test('P4 locks the first answer immediately, guards double advance, and starts f
   expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('start');
 });
 
-test('classic uses the established quiz UI for the same slug', async () => {
+test('former classic links show the same quiz design', async () => {
   await mount('/quizzes/liga-gorodov?design=classic');
-  expect(host.querySelector('.hp-quiz-page')).toBeNull();
+  expect(host.querySelector('.hp-quiz-page')).not.toBeNull();
   expect(host.textContent).toContain('Лига Городов');
 });
 

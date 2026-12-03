@@ -2,7 +2,7 @@ import React, { act, useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { DesignPilotProvider, DesignPilotFrame, ThemeControl, useDesignPilot, usePageToc } from './DesignPilot';
-import { DESIGN_SESSION_KEY, THEME_STORAGE_KEY, designChoice } from './pilotPreferences';
+import { THEME_STORAGE_KEY } from './pilotPreferences';
 import Header from '../components/Header';
 import publicApi from '../utils/api';
 import { tocIcon } from './PageToc';
@@ -58,10 +58,10 @@ afterEach(async () => {
   host.remove();
 });
 
-test('pilot is opt-in, follows OS and remembers a manual theme without global dark class', async () => {
+test('public design follows OS and remembers a manual theme without global dark class', async () => {
   await render('/people/karim?design=p4');
   expect(host.querySelector('.hp-p4')?.dataset.theme).toBe('dark');
-  expect(sessionStorage.getItem(DESIGN_SESSION_KEY)).toBe('p4');
+  expect(sessionStorage.getItem('humorpedia.public-design')).toBeNull();
   expect(document.documentElement.classList.contains('dark')).toBe(false);
   darkDevice = false;
   await act(async () => osChange({ matches: false }));
@@ -75,25 +75,24 @@ test('pilot is opt-in, follows OS and remembers a manual theme without global da
   expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
 });
 
-test('default and explicit opt-out do not enable the public skin', async () => {
+test('public design is always enabled, including former opt-out URLs and saved choices', async () => {
   await render('/');
-  expect(host.querySelector('.hp-p4')).toBeNull();
-  sessionStorage.setItem(DESIGN_SESSION_KEY, 'p4');
+  expect(host.querySelector('.hp-p4')).not.toBeNull();
+  sessionStorage.setItem('humorpedia.public-design', 'classic');
   await act(async () => root.unmount());
   root = createRoot(host);
   await render('/?design=off');
-  expect(host.querySelector('.hp-p4')).toBeNull();
-  expect(sessionStorage.getItem(DESIGN_SESSION_KEY)).toBeNull();
+  expect(host.querySelector('.hp-p4')).not.toBeNull();
 });
 
 test('release design follows bare public URLs independently of stored preview choices', async () => {
-  sessionStorage.setItem(DESIGN_SESSION_KEY, 'classic');
+  sessionStorage.setItem('humorpedia.public-design', 'classic');
   await render('/news', false, true);
   expect(host.querySelector('.hp-p4')).not.toBeNull();
   await act(async () => root.unmount());
   root = createRoot(host);
   await render('/news?design=classic', false, true);
-  expect(host.querySelector('.hp-p4')).toBeNull();
+  expect(host.querySelector('.hp-p4')).not.toBeNull();
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
   expect(host.querySelector('.hp-p4')).not.toBeNull();
 });
@@ -109,14 +108,6 @@ test('real TOC links focus their target and do not leak into a new route', async
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
   await act(async () => [...host.querySelectorAll('button')].find(button => button.textContent === 'Новости').click());
   expect(host.querySelector('.hp-p4-toc')).toBeNull();
-});
-
-test('dedicated preview enables direct links and supports an explicit classic mode', () => {
-  expect(designChoice('', null, true)).toBe(true);
-  expect(designChoice('?design=classic', 'p4', true)).toBe(false);
-  expect(designChoice('', 'classic', true)).toBe(false);
-  expect(designChoice('?design=p4', 'classic', true)).toBe(true);
-  expect(designChoice('', null)).toBe(false);
 });
 
 test.each(['Личная жизнь', 'Семья', 'Семейная жизнь'])('%s uses the existing relationships icon', label => {

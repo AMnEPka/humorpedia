@@ -1,12 +1,13 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { removeManualTextColor } from '@/lib/editorialTextColor';
 
 // All changes preserve fields not owned by the form, including imported metadata.
-function Field({ label, value, onChange, type = 'text', options, min, max }) {
+function Field({ label, value, onChange, onBlur, type = 'text', options, min, max }) {
   const id = useId();
-  const props = { id, value: value ?? '', onChange: event => onChange(
+  const props = { id, value: value ?? '', onBlur, onChange: event => onChange(
     type === 'number' ? (event.target.value === '' ? '' : Number(event.target.value)) : event.target.value
   ) };
   return <div className="space-y-1">
@@ -15,6 +16,25 @@ function Field({ label, value, onChange, type = 'text', options, min, max }) {
       {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
     </select> : type === 'textarea' ? <Textarea {...props} rows={3} /> : <Input {...props} type={type} min={min} max={max} />}
   </div>;
+}
+
+function HtmlSourceField({ label, value, onChange }) {
+  const [draft, setDraft] = useState(() => removeManualTextColor(value || ''));
+  const lastPublished = useRef(null);
+  useEffect(() => {
+    const cleaned = removeManualTextColor(value || '');
+    if (value !== lastPublished.current) setDraft(cleaned);
+    if (cleaned !== (value || '')) {
+      lastPublished.current = cleaned;
+      onChange(cleaned);
+    }
+  }, [value, onChange]);
+  return <Field label={label} type="textarea" value={draft} onChange={html => {
+    setDraft(html);
+    const cleaned = removeManualTextColor(html);
+    lastPublished.current = cleaned;
+    onChange(cleaned);
+  }} onBlur={() => setDraft(removeManualTextColor(draft))} />;
 }
 
 function Rows({ label, items, onChange, create, children }) {
@@ -121,7 +141,7 @@ export default function ModuleDataFields({ type, data = {}, onChange }) {
     </div>;
     case 'html':
     case 'text': return <div className="space-y-4">{title}
-      <Field label={type === 'html' ? 'HTML содержимое' : 'Текст'} type="textarea" value={type === 'text' && data.content_html ? data.content_html : data.content}
+      <HtmlSourceField label={type === 'html' ? 'HTML содержимое' : 'Текст'} value={type === 'text' && data.content_html ? data.content_html : data.content}
         onChange={content => update(type === 'text' && data.content_html !== undefined ? { content_html: content, content } : { content })} />
     </div>;
     case 'divider': return <p className="text-sm text-muted-foreground">Горизонтальный разделитель. Дополнительных настроек нет.</p>;

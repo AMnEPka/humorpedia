@@ -114,11 +114,11 @@ test('P4 uses only timeline events in the inline contents and retains direct sec
   window.matchMedia = previousMatchMedia;
 });
 
-test('preview retains the classic placement without requiring a pilot rail target', async () => {
+test('preview uses the same profile layout, social links and tags as the public page', async () => {
   await act(async () => root.render(<MemoryRouter initialEntries={['/people/komik?design=p4']}><DesignPilotProvider><PersonDetailPage preview previewDocument={personFixture} /></DesignPilotProvider></MemoryRouter>));
-  expect(host.querySelector('.hp-p4-person-profile').contains(host.querySelector('[aria-label="Социальные сети"]'))).toBe(true);
-  expect(host.querySelector('.hp-p4-person-main').contains(host.querySelector('[aria-label="Теги"]'))).toBe(true);
-  expect(host.querySelector('.hp-person-profile-page')).toBeNull();
+  expect(host.querySelector('.hp-person-profile-page')).not.toBeNull();
+  expect(host.querySelector('.hp-person-actions').contains(host.querySelector('[aria-label="Социальные сети"]'))).toBe(true);
+  expect(host.querySelector('.hp-team-tags')).not.toBeNull();
   expect(publicApi.getPerson).not.toHaveBeenCalled();
 });
 
@@ -142,7 +142,7 @@ test('renders preview appearance relations using the public show card contract w
   ));
 
   expect(host.textContent).toContain('Участие в других проектах');
-  expect(host.textContent).toContain('Победитель проекта «show-title»');
+  expect(host.querySelector('[data-project-role="Победитель"]').textContent).toContain('show-title');
   expect(host.querySelector('a[href="/shows/league/show-title"]')).not.toBeNull();
   expect(publicApi.getPersonShows).not.toHaveBeenCalled();
   expect(publicApi.getPersonCareer).not.toHaveBeenCalled();

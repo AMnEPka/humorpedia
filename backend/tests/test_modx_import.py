@@ -510,7 +510,7 @@ def test_table_rows_and_office_cleanup():
              '<td id="green_table" class="xl105">\u00a0</td><td rowspan="1">0</td></tr></tbody></table>\u00a0</div>')
     assert clean_office_tables(excel) == (
         '<table><tbody><tr><td><strong>Выпуск</strong></td><td colspan="8">1</td></tr>'
-        '<tr><td colspan="2"><mark data-color="#bbf7d0" style="background-color: #bbf7d0; color: inherit">Денис Косяков</mark></td>'
+        '<tr><td colspan="2"><mark data-color="#bbf7d0" style="background-color: #bbf7d0">Денис Косяков</mark></td>'
         '<td>\u00a0</td><td>0</td></tr></tbody></table>')
 
 

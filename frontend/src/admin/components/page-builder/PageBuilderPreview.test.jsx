@@ -1,5 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
 import PageBuilderPreview from './PageBuilderPreview';
 
 jest.mock('@/public/pages/PersonDetailPage', () => function PersonDetailPage({ previewDocument }) {
@@ -47,7 +48,7 @@ afterEach(async () => {
 
 async function render({ page = { title: 'Проверяемая страница' }, assets = noAssets, getAsset } = {}) {
   await act(async () => root.render(
-    <PageBuilderPreview kind="person" ownerId="draft-1" page={page} assets={assets} getAsset={getAsset} />,
+    <MemoryRouter><PageBuilderPreview kind="person" ownerId="draft-1" page={page} assets={assets} getAsset={getAsset} /></MemoryRouter>,
   ));
 }
 

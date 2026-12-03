@@ -120,9 +120,9 @@ test('P4 lazily mounts archive disclosures and sorts numbers and the displayed n
   expect(participants.querySelector('tbody a').getAttribute('href')).toBe('/people/a');
 });
 
-test('classic preserves the existing show renderer', async () => {
+test('former classic links show the same public design', async () => {
   await mount('/shows/example?design=classic');
-  expect(host.querySelector('.hp-show-profile-page')).toBeNull();
+  expect(host.querySelector('.hp-show-profile-page')).not.toBeNull();
   expect(host.querySelector('h1').textContent).toBe('Шоу');
 });
 

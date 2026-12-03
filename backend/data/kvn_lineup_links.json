@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "key": "tatars-early",
+      "names": ["Четыре татарина", "4 татарина", "Четыре татарина (1-й состав)"],
+      "cities": ["Казань"],
+      "allow_empty_city": true,
+      "years": {"max": 2001},
+      "source_slugs": ["4-tatarina", "4-tatarina-2"],
+      "target": {"id": "8f952830-d6e7-4bcc-ab79-0f68abedfa8f", "slug": "4-tatarina", "names": ["Четыре татарина", "Четыре татарина (1-й состав)"], "cities": ["Казань"]}
+    },
+    {
+      "key": "tatars-third",
+      "names": ["Четыре татарина", "4 татарина", "Четыре татарина - 3", "Четыре татарина (3-й состав)"],
+      "cities": ["Казань"],
+      "allow_empty_city": true,
+      "years": {"only": [2009, 2010, 2011]},
+      "scopes": [{"tournament": "premier-liga", "years": [2009, 2010]}, {"tournament": "1l-kvn", "years": [2011]}],
+      "source_slugs": ["4-tatarina", "4-tatarina-2", "chetyre-tatarina-3"],
+      "target": {"id": "f038a64e-1b81-481b-b0fc-f359aa9265f0", "slug": "chetyre-tatarina-3", "names": ["Четыре татарина - 3", "Четыре татарина (3-й состав)"], "cities": ["Казань"]}
+    },
+    {
+      "key": "tatars-second",
+      "names": ["Четыре татарина", "4 татарина", "Четыре татарина (2-й состав)", "4 татарина (2-й состав)"],
+      "cities": ["Казань"],
+      "allow_empty_city": true,
+      "years": {"min": 2003},
+      "scopes": [{"tournament": "1l-kvn", "years": [2003]}, {"tournament": "vl-kvn", "years": [2004, 2005]}],
+      "exclude_page_paths": ["kvn/premier-liga/pl-2010"],
+      "source_slugs": ["4-tatarina", "4-tatarina-2"],
+      "target": {"id": "0fad25da-e8da-4dfa-a1f6-3900b34e6642", "slug": "4-tatarina-2", "names": ["Четыре татарина (2-й состав)"], "cities": ["Казань"]}
+    },
+    {
+      "key": "atomnaya",
+      "names": ["Во все тяжкие", "Атомная сборная"],
+      "cities": ["Сосновый Бор", "Сосновый бор, ЛО"],
+      "allow_empty_city": true,
+      "years": {},
+      "source_slugs": ["vo-vse-tyazhkie", "atomnaya-sbornaya"],
+      "target": {"id": "8fb36459-342f-405c-bdfc-66ced658cba2", "slug": "atomnaya-sbornaya", "names": ["Атомная сборная"], "cities": ["Сосновый Бор"]}
+    },
+    {
+      "key": "ngu-early",
+      "names": ["НГУ", "НГУ («В джазе только девушки»)", "НГУ (2-й состав)"],
+      "cities": ["Новосибирск", "г. Новосибирск"],
+      "allow_empty_city": true,
+      "years": {"only": [1987, 1988, 1991, 1993]},
+      "tournaments": ["vl-kvn"],
+      "source_slugs": ["ngu", "ngu-2", "НГУ"],
+      "display": {"years": [1987, 1988, 1991], "name": "НГУ", "name_with_city": "НГУ (г. Новосибирск)"},
+      "target": {"id": "0f5fb339-fa68-49ce-a62f-3b3b4a64c3c9", "slug": "ngu", "names": ["НГУ", "НГУ («В джазе только девушки»)", "НГУ (1-й состав)"], "cities": ["Новосибирск"]}
+    },
+    {
+      "key": "ngu-second",
+      "names": ["НГУ", "НГУ («В джазе только девушки»)", "НГУ (2-й состав)"],
+      "cities": ["Новосибирск", "г. Новосибирск"],
+      "allow_empty_city": true,
+      "years": {"only": [1997, 1998]},
+      "tournaments": ["vl-kvn"],
+      "source_slugs": ["ngu", "ngu-2", "НГУ"],
+      "target": {"id": "b84fddd8-26ac-4cbe-8208-30d9db122710", "slug": "ngu-2", "names": ["НГУ (2-й состав)"], "cities": ["Новосибирск"]}
+    },
+    {
+      "key": "samara-profkom",
+      "names": ["Профком Самарского политеха"],
+      "cities": ["Самара"],
+      "allow_empty_city": true,
+      "years": {"only": [2026]},
+      "tournaments": ["premier-liga"],
+      "page_paths": ["kvn/premier-liga/pl-2026"],
+      "source_slugs": ["ssp", "profkom-samarskogo-politeha"],
+      "target": {"id": "5580c637-30ab-52f4-9441-d965bfd3d4af", "slug": "profkom-samarskogo-politeha", "names": ["Профком Самарского политеха"], "cities": ["Самара"]},
+      "note": "Отдельная команда. Применять только после создания утверждённой карточки координатором."
+    }
+  ]
+}

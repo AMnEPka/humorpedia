@@ -198,7 +198,7 @@ async def _project(db, season: dict, worker_token: str, people=None) -> dict:
 
 
 async def save_season_with_projection(
-    db, season: dict, *, write_page: bool, people=None,
+    db, season: dict, *, write_page: bool, people=None, team_lookup=None,
     expected_updated_at: Any = _NO_EXPECTED_VERSION,
     page_patch: dict | None = None,
     expected_page_updated_at: Any = _NO_EXPECTED_VERSION,
@@ -243,6 +243,11 @@ async def save_season_with_projection(
         target["_write_claim"] = {"token": worker_token, "new_document": new_document,
             "operation_token": op_token,
             **({"page_db_id": page["_id"]} if page else {})}
+        row_patch = copy.deepcopy(page_patch or {}) if page and write_page else {}
+        if page and not write_page and team_lookup is not None:
+            from services.competitions import plan_kvn_team_link_repairs
+            _, changes, _ = plan_kvn_team_link_repairs(page, team_lookup, legacy=True)
+            row_patch.update({change["field"]: change["after"] for change in changes})
         target["_projection"] = {
             "operation_token": op_token,
             "target_version": now,
@@ -251,7 +256,7 @@ async def save_season_with_projection(
             "page_db_id": page["_id"] if page else None,
             "page_base_updated_at": page.get("updated_at") if page else None,
             "page_updated_at": page_version,
-            "page_patch": copy.deepcopy(page_patch or {}) if page and write_page else {},
+            "page_patch": row_patch,
             "write_page": write_page,
             "computed_page_fields": {
                 key: copy.deepcopy((page.get("season_data") or {})[key])

@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GameTable } from './GameTable';
 import { ChevronDown } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { gameProtocolAnchor, normalizeKvnGameName, normalizeKvnStageName } from '@/utils/kvnGames';
 
 const shortDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const scoreFormat = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
@@ -11,13 +13,25 @@ export function formatSeasonScore(value) {
     ? scoreFormat.format(value) : '';
 }
 
-function SeasonGame({ game, stageName, seasonHost, index, defaultOpen }) {
-  const title = game.name || `Игра ${index + 1}`;
+function SeasonGame({ game, stageName, seasonHost, index, defaultOpen, protocolId }) {
+  const details = useRef(null);
+  const anchor = gameProtocolAnchor(protocolId);
+  useEffect(() => {
+    if (!anchor) return undefined;
+    const openRequestedGame = () => {
+      try { if (decodeURIComponent(window.location.hash.slice(1)) === anchor) details.current.open = true; }
+      catch { /* A malformed fragment does not affect other season games. */ }
+    };
+    openRequestedGame();
+    window.addEventListener('hashchange', openRequestedGame);
+    return () => window.removeEventListener('hashchange', openRequestedGame);
+  }, [anchor]);
+  const title = normalizeKvnGameName(game.name) || `Игра ${index + 1}`;
   const leader = game.teams?.find(team => team.is_winner) || game.teams?.find(team => Number(team.place) === 1);
   const total = formatSeasonScore(leader?.total);
   const timestamp = /^\d{4}-\d{2}-\d{2}(?:$|T)/.test(game.date || '') ? Date.parse(game.date) : NaN;
   const date = Number.isFinite(timestamp) ? shortDate.format(timestamp) : game.date || game.date_raw;
-  return <details className="hp-season-game" open={defaultOpen}>
+  return <details ref={details} id={anchor || undefined} tabIndex={anchor ? -1 : undefined} className="hp-season-game" open={defaultOpen}>
     <summary>
       <span><strong>{title}</strong>{date && <small>{date}</small>}</span>
       {total && !game.is_cancelled && <span className="hp-season-game-score"><span>{leader.team_name}</span><strong>{total}</strong></span>}
@@ -27,7 +41,7 @@ function SeasonGame({ game, stageName, seasonHost, index, defaultOpen }) {
   </details>;
 }
 
-export function StageSection({ stage, collapsible = false, defaultOpen = false, seasonHost }) {
+export function StageSection({ stage, collapsible = false, defaultOpen = false, seasonHost, protocolGameIds = [] }) {
   const { name, comment = '', games = [], additional_teams = [], additional_notes = '', notes = '' } = stage;
 
   // Проверяем, является ли notes HTML контентом (для Кубка мэра и т.п.)
@@ -40,7 +54,7 @@ export function StageSection({ stage, collapsible = false, defaultOpen = false, 
     <div className={collapsible ? 'hp-season-stage' : 'mb-12'}>
       <StageCard>
         {(!collapsible || comment.trim() || (notes && !isHtmlNotes)) && <StageHeader>
-          {!collapsible && <CardTitle className="text-2xl">{name}</CardTitle>}
+          {!collapsible && <CardTitle className="text-2xl">{normalizeKvnStageName(name)}</CardTitle>}
           {comment.trim() && (
             <p className="text-sm text-gray-700 whitespace-pre-line mt-2">{comment}</p>
           )}
@@ -61,9 +75,9 @@ export function StageSection({ stage, collapsible = false, defaultOpen = false, 
           )}
           
           {games.map((game, gameIdx) => collapsible ? (
-            <SeasonGame key={gameIdx} game={game} stageName={name} seasonHost={seasonHost} index={gameIdx} defaultOpen={defaultOpen} />
+            <SeasonGame key={gameIdx} game={game} stageName={name} seasonHost={seasonHost} index={gameIdx} defaultOpen={defaultOpen} protocolId={protocolGameIds[gameIdx]} />
           ) : (
-            <div key={gameIdx} className="mb-8 last:mb-0">
+            <div key={gameIdx} id={gameProtocolAnchor(protocolGameIds[gameIdx]) || undefined} tabIndex={protocolGameIds[gameIdx] ? -1 : undefined} className="mb-8 last:mb-0 scroll-mt-24">
               <GameTable game={game} stageName={name} />
             </div>
           ))}

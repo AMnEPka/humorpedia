@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { TeamGames, TeamSeasonResults, useTeamSeasons } from '../components/competitions/TeamParticipations';
 import RelatedArticles from '../components/RelatedArticles';
 import RelatedNews from '../components/RelatedNews';
-import { isProjectTeamUrl, isTeamProjectsModule, projectMemberCaption } from '../components/TeamProjects';
+import { isTeamProjectsModule, TeamProjectsContent } from '../components/TeamProjects';
+import { rosterHtml } from '../components/competitions/TeamRoster';
+import { usePublicPreview } from '../utils/previewMode';
 import {
   TeamMemberList, TeamPortrait, TeamProfileFacts, TeamProfileRating, TeamTags, TeamTimeline, TeamTitle,
 } from './TeamProfile';
@@ -28,17 +30,7 @@ function TeamSection({ id, title, aliases = [], children }) {
 }
 
 function TeamOtherProjects({ items, manual }) {
-  return <>
-    {manual.map(module => <RichText key={module.id} html={moduleBody(module)} />)}
-    {items.map(project => <div key={project.show_id} className="hp-team-project">
-      <h3><Link to={project.show_url}>{project.show_title}</Link></h3>
-      <ul>{project.members.map(member => <li key={member.person_id}>
-        {member.person_url ? <Link to={member.person_url}>{member.person_name}</Link> : member.person_name}
-        {member.caption && ` — ${projectMemberCaption(member)}`}
-        {isProjectTeamUrl(project, member) && <> <Link to={member.appearance_url}>к странице проекта</Link></>}
-      </li>)}</ul>
-    </div>)}
-  </>;
+  return <TeamProjectsContent items={items} manualModules={manual} />;
 }
 
 function StructuredRoster({ members }) {
@@ -51,10 +43,11 @@ function StructuredRoster({ members }) {
   </>;
 }
 
-function getTeamContent(modules, team) {
+function getTeamContent(modules, team, members) {
   const text = modules.filter(module => module.type === 'text_block' && meaningfulHtml(moduleBody(module)));
   const lead = text.find(module => !moduleTitle(module));
-  const roster = text.filter(module => /^состав(?:\s|$)/i.test(moduleTitle(module)));
+  const rosterIds = new Set(members?.roster_blocks?.map(block => block.module_id) || []);
+  const roster = text.filter(module => rosterIds.has(module.id) || /^состав(?:\s|$)/i.test(moduleTitle(module)));
   const history = text.filter(module => /^история(?:\s|$)/i.test(moduleTitle(module)));
   const projects = team.show_id ? [] : text.filter(isTeamProjectsModule);
   const timelines = modules.filter(module => module.type === 'timeline')
@@ -91,6 +84,7 @@ function rosterExtra(module, members) {
 }
 
 export default function TeamProfilePage({ team, members, modules, factEntries, showPhoto, showTags, crumbs, teamProjects, sidebarExtras, ModuleRenderer }) {
+  const preview = usePublicPreview();
   const page = useRef(null);
   const article = useRef(null);
   const teamId = team._id || team.id;
@@ -98,7 +92,7 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const isShowTeam = Boolean(team.show_id);
   const {
     lead, firstRoster, otherRosters, history, projects, timelines, extras,
-  } = getTeamContent(modules, team);
+  } = getTeamContent(modules, team, members);
   const otherRosterIds = new Set(otherRosters.map(module => module.id));
   const primaryMember = member => member.source === 'manual' || !otherRosterIds.has(member.source_ref);
   const primaryMembers = {
@@ -114,8 +108,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const sections = [];
 
   if (firstRoster || structured) sections.push({
-    id: 'roster', title: 'Состав команды', aliases: firstRoster ? [`section-${firstRoster.id}`] : [],
-    content: useStructuredRoster ? <StructuredRoster members={primaryMembers} /> : <RichText html={moduleBody(firstRoster)} />,
+    id: 'roster', title: moduleTitle(firstRoster || {}) || 'Состав команды', aliases: firstRoster ? [`section-${firstRoster.id}`] : [],
+    content: useStructuredRoster ? <StructuredRoster members={primaryMembers} />
+      : <RichText html={rosterHtml(moduleBody(firstRoster), members, firstRoster?.id)} className="team-roster-text" />,
   });
   if (hasHistory || (isShowTeam && seasons.length > 0)) sections.push({
     id: 'history', title: 'История команды', aliases: ['p4-team-history', ...history.map(module => `section-${module.id}`)],
@@ -141,7 +136,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
       ? rosterExtra(module, members) : { title: moduleTitle(module), html: moduleBody(module) };
     return {
       id: `section-${module.id}`, title,
-      content: extraMembers?.length ? <TeamMemberList members={extraMembers} /> : <RichText html={html} />,
+      content: extraMembers?.length ? <TeamMemberList members={extraMembers} />
+        : <RichText html={otherRosters.includes(module) ? rosterHtml(html, members, module.id) : html}
+          className={otherRosters.includes(module) ? 'team-roster-text' : ''} />,
     };
   });
   const displayed = [...sections, ...extraSections];
@@ -178,9 +175,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
         {!isShowTeam && !hasGames && results}
         {richModules.map(module => <ModuleRenderer key={module.id} module={module} />)}
         <div className="hp-team-supplements">
-          <RelatedNews entityType="team" entityId={teamId || team.slug} />
+          {!preview && <RelatedNews entityType="team" entityId={teamId || team.slug} />}
           {sidebarExtras}
-          <RelatedArticles contentType="team" contentId={teamId || team.slug} />
+          {!preview && <RelatedArticles contentType="team" contentId={teamId || team.slug} />}
         </div>
       </article>
     </div>

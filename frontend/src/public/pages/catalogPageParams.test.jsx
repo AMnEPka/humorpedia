@@ -6,7 +6,6 @@ import PeopleListPage from './PeopleListPage';
 import TeamsListPage from './TeamsListPage';
 import ShowsListPage from './ShowsListPage';
 import { DesignPilotProvider } from '../design-p4/DesignPilot';
-import { DESIGN_SESSION_KEY } from '../design-p4/pilotPreferences';
 import { placeholderImageUrl } from '@/utils/media';
 
 jest.mock('../utils/api', () => ({
@@ -35,7 +34,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
-  sessionStorage.removeItem(DESIGN_SESSION_KEY);
+  sessionStorage.removeItem('humorpedia.public-design');
   jest.clearAllMocks();
 });
 

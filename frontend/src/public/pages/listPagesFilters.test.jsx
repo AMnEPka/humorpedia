@@ -29,8 +29,8 @@ test('geography provides both text and alphabet search', () => {
 
   expect(html).toContain('href="/"');
   expect(html).toContain('>Главная</a>');
-  expect(html).toContain('<li class="text-gray-900">География</li>');
-  expect(html).toContain('placeholder="Поиск города..."');
+  expect(html).toContain('<li aria-current="page">География</li>');
+  expect(html).toContain('placeholder="Поиск города"');
   expect(html).toContain('aria-label="Фильтр по первой букве"');
 });
 
@@ -41,9 +41,9 @@ test('geography keeps legacy search URLs readable', () => {
 });
 
 test.each([
-  ['people', PeopleListPage, '/people', 'Поиск человека...'],
-  ['KVN teams', TeamsListPage, '/kvn/teams', 'Поиск команды...'],
-  ['shows', ShowsListPage, '/shows', 'Поиск шоу...'],
+  ['people', PeopleListPage, '/people', 'Поиск по имени человека'],
+  ['KVN teams', TeamsListPage, '/kvn/teams', 'Поиск по названию команды'],
+  ['shows', ShowsListPage, '/shows', 'Поиск по названию шоу'],
 ])('%s provide both text and alphabet search', (_name, Page, path, placeholder) => {
   const html = renderPage(Page, path);
 
@@ -54,13 +54,15 @@ test.each([
 test('teams list highlights KVN and Stars first and omits removed categories', () => {
   const html = renderPage(TeamsListPage, '/kvn/teams');
 
-  expect(html).toContain('aria-label="Тип команд"');
+  expect(html).toContain('aria-label="Проекты команд"');
   expect(html).toContain('aria-current="page"');
   expect(html.indexOf('href="/teams"')).toBeLessThan(html.indexOf('href="/teams/zvezdy-ntv"'));
-  expect(html.indexOf('href="/teams/zvezdy-ntv"')).toBeLessThan(html.indexOf('href="/teams/igra"'));
-  expect(html).toContain('Другие шоу:');
-  expect(html).toContain('href="/teams/liga-gorodov"');
-  expect(html).toContain('href="/teams/improv-teams"');
+  expect(html.indexOf('href="/teams/zvezdy-ntv"')).toBeLessThan(html.indexOf('aria-label="Ретро-шоу"'));
+  expect(html.indexOf('value="liga-gorodov"')).toBeLessThan(html.indexOf('value="igra"'));
+  expect(html.indexOf('value="igra"')).toBeLessThan(html.indexOf('value="improv-teams"'));
+  expect(html).toContain('aria-label="Ретро-шоу"');
+  expect(html).toContain('value="liga-gorodov"');
+  expect(html).toContain('value="improv-teams"');
   expect(html).not.toContain('href="/teams/superliga"');
   expect(html).not.toContain('href="/teams/ls"');
 });

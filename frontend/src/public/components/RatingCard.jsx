@@ -16,9 +16,9 @@ const SCORES = [
 const illustratedScoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
 
 export default function RatingCard({ entityType, entityId, className = '', illustrated = false, title = 'Оценить страницу' }) {
-  const { rating, loading, submitting, error, submitScore } = useRating(entityType, entityId);
+  const { rating, loading, submitting, error, submitScore, readOnly } = useRating(entityType, entityId);
   const hasAverage = rating.average !== null && Number.isFinite(Number(rating.average));
-  const disabled = loading || submitting || !entityId;
+  const disabled = readOnly || loading || submitting || !entityId;
 
   if (illustrated) return (
     <section className={`hp-team-rating ${className}`} aria-label="Оценка страницы">

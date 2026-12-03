@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from models.modules import PageTemplate
 from pydantic import BaseModel, Field
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.auth import get_current_user, require_editor, require_admin
 
@@ -214,7 +215,7 @@ async def create_template(data: PageTemplate, request: Request):
     if existing:
         raise HTTPException(status_code=400, detail="Шаблон с таким именем уже существует")
     
-    doc = data.model_dump()
+    doc = clean_editorial_fields(data.model_dump())
     doc["_id"] = data.id
     doc["created_by"] = user["_id"]
     
@@ -293,7 +294,7 @@ async def update_template(template_id: str, data: PageTemplate, request: Request
     
     db = await get_db()
     
-    update_data = data.model_dump(exclude={"id"})
+    update_data = clean_editorial_fields(data.model_dump(exclude={"id"}))
     update_data["updated_by"] = user["_id"]
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     
@@ -446,7 +447,7 @@ async def apply_template_to_teams(template_id: str, body: ApplyTemplateToTeamsRe
         if body.dry_run:
             continue
 
-        res = await db.teams.update_one({"_id": team["_id"]}, {"$set": changes})
+        res = await db.teams.update_one({"_id": team["_id"]}, {"$set": clean_editorial_fields(changes)})
         if res.modified_count:
             modified += 1
 

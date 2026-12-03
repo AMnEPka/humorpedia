@@ -1,6 +1,7 @@
 """Safe text/table projection of the existing public TeamParticipations DTO."""
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
+from urllib.parse import quote
 import math
 import re
 
@@ -80,12 +81,20 @@ def render_team_participations(data, team_name):
                 parts.append("<table><thead><tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr></thead><tbody>")
                 for game in games:
                     name = _string(game.get("game_name"))
+                    season_path = season.get("season_path") or ""
+                    game_id = game.get("game_id")
+                    if game_id and season_path.lstrip("/").startswith("kvn/"):
+                        target = season_path.split("#", 1)[0] + "#game-" + quote(str(game_id), safe="")
+                        name = _link(name, target)
+                    else:
+                        name = escape(name)
                     if game.get("passed"): name += " прошла дальше"
                     if game.get("is_additional"): name += " добор"
                     place = _string(game.get("place")) if game.get("place") else ""
                     if place and game.get("participants_count"): place += " из " + str(game["participants_count"])
-                    cells = [game.get("stage_name"), name, _date(game.get("date")), place, _score(game.get("total"))]
-                    parts.append("<tr>" + "".join("<td>" + escape(_string(cell)) + "</td>" for cell in cells) + "</tr>")
+                    cells = [escape(_string(game.get("stage_name"))), name,
+                             escape(_date(game.get("date"))), escape(place), escape(_score(game.get("total")))]
+                    parts.append("<tr>" + "".join("<td>" + cell + "</td>" for cell in cells) + "</tr>")
                 parts.append("</tbody></table>")
             parts.append("</div>")
     return "".join(parts)

@@ -10,6 +10,7 @@ import RelatedNews from '../components/RelatedNews';
 import { ProfilePortrait, TeamTags, TeamTitle } from './TeamProfile';
 import TeamProfileToc from './TeamProfileToc';
 import { buildShowProfile, showHtmlWithTables } from './showProfileContent';
+import { usePublicPreview } from '../utils/previewMode';
 import './TeamProfile.css';
 import './ShowProfilePage.css';
 
@@ -104,6 +105,7 @@ function ShowSection({ section, ModuleRenderer }) {
 }
 
 export default function ShowProfilePage({ show, breadcrumbs, sidebarModules, contentModules, ModuleRenderer }) {
+  const preview = usePublicPreview();
   const page = useRef(null);
   const article = useRef(null);
   const { intro, sections, seasonDetails } = useMemo(() => buildShowProfile(show, contentModules), [show, contentModules]);
@@ -140,8 +142,8 @@ export default function ShowProfilePage({ show, breadcrumbs, sidebarModules, con
         </section>}
         <ForeignAgentNotice visible={show.foreign_agent_notice} notices={show.foreign_agent_notices} />
         <div className="hp-team-supplements">
-          <RelatedNews entityType="show" entityId={contentId} />
-          <RelatedArticles contentType="show" contentId={contentId} compact />
+          {!preview && <RelatedNews entityType="show" entityId={contentId} />}
+          {!preview && <RelatedArticles contentType="show" contentId={contentId} compact />}
         </div>
       </article>
     </div>

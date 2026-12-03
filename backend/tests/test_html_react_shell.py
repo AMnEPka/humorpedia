@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 from services.page_metadata import build_page_metadata
 from services.public_html import HtmlPage,TextBlock
@@ -22,9 +24,10 @@ def test_shell_has_one_root_and_preserves_assets():
     assert 'name="viewport"' in html and html.count('charset="utf-8"')==1
 
 
-def test_native_page_exposes_the_design_shell_and_works_without_react():
+@pytest.mark.parametrize("query", ["", "?design=classic", "?design=off"])
+def test_native_page_exposes_the_design_shell_and_works_without_react(query):
     from services.html_react_shell import render_react_shell
-    html = render_react_shell(page(), TEMPLATE)
+    html = render_react_shell(replace(page(), requested_path="/people/alpha" + query), TEMPLATE)
     assert 'class="hp-p4 hp-native"' in html
     assert 'src="/design-p4/logo.svg"' in html
     assert 'action="/search"' in html and 'name="q"' in html

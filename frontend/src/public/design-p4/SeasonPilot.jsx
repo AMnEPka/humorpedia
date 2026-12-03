@@ -6,6 +6,7 @@ import { StageSection, formatSeasonScore } from '../components/StageSection';
 import { selectVisibleModules } from '../components/moduleSelection';
 import { containsHTML, sanitizeHTML } from '../utils/sanitize';
 import { seasonParticipantLabel } from '../utils/seasonParticipant';
+import { normalizeKvnStageName } from '@/utils/kvnGames';
 import PilotTags from './PilotTags';
 import { TeamTitle } from './TeamProfile';
 import TeamProfileToc from './TeamProfileToc';
@@ -117,7 +118,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
   const gameCount = stages.reduce((total, stage) => total + (stage.games?.length || 0), 0);
   const stageSections = stages.map((stage, index) => ({
     id: index === finalIndex ? 'final' : `season-stage-${index + 1}`, alias: `p4-season-stage-${index}`,
-    title: stage.name || `Этап ${index + 1}`, icon: index === finalIndex ? Trophy : Clapperboard, stage,
+    title: normalizeKvnStageName(stage.name) || `Этап ${index + 1}`, icon: index === finalIndex ? Trophy : Clapperboard, stage,
   }));
   const extraSections = extras.flatMap((extra, index) => extra.title && extra.html ? [{
     id: `p4-season-extra-${index}`, title: extra.title, html: extra.html, icon: ListTree,
@@ -166,7 +167,8 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
           {participants && teamList ? <details className="hp-season-all-teams"><summary>Все команды сезона</summary>{teamList}</details> : teamList}
         </SeasonSection>}
         {stageSections.map(({ id, alias, title: stageTitle, stage }) => <SeasonSection key={id} id={id} title={stageTitle} alias={alias}>
-          <StageSection stage={stage} collapsible defaultOpen={id === 'final'} seasonHost={facts.Ведущий || data.host} />
+          <StageSection stage={stage} collapsible defaultOpen={id === 'final'} seasonHost={facts.Ведущий || data.host}
+            protocolGameIds={season.protocol_game_ids?.[stages.indexOf(stage)] || []} />
         </SeasonSection>)}
         {extraSections.map(({ id, title: sectionTitle, html }) => <SeasonSection key={id} id={id} title={sectionTitle}>
           <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(html) }} />

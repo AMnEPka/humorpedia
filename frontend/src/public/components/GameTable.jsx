@@ -7,6 +7,7 @@ import publicApi from '../utils/api';
 import { formatDecimalTrim } from '@/utils/number';
 import { cleanTeamName } from '@/utils/team';
 import { teamStorage } from '../utils/teamStorage';
+import { normalizeKvnGameName } from '@/utils/kvnGames';
 
 function resultPlace(value) {
   const place = Number(value);
@@ -71,7 +72,7 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost })
   if (is_cancelled) {
     return (
       <div className="p-4 bg-gray-100 border border-gray-300 rounded-lg">
-        <h3 className="font-semibold text-gray-700 mb-2">{name}</h3>
+        <h3 className="font-semibold text-gray-700 mb-2">{normalizeKvnGameName(name)}</h3>
         <p className="text-sm text-gray-600 italic">Игра отменена</p>
       </div>
     );
@@ -81,7 +82,7 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost })
     <div className={compact ? 'hp-season-game-detail' : 'border rounded-lg p-4'}>
       {/* Game header */}
       <div className={compact ? 'hp-season-game-meta' : 'mb-4'}>
-        {!compact && <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>}
+        {!compact && <h3 className="text-xl font-bold text-gray-900 mb-2">{normalizeKvnGameName(name)}</h3>}
         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
           {!compact && date && (
             <div className="flex items-center gap-1">

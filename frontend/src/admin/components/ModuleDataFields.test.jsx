@@ -154,3 +154,16 @@ it('старый текст редактирует отображаемый cont
   button('Сохранить модуль');
   expect(saved.data).toEqual({ content_html: '', content: '', legacy: true });
 });
+
+it.each(['html', 'text'])('%s: источник сохраняет разметку без ручного цвета и оставляет незавершённый набор в поле', type => {
+  mount(type, { content: '<p style="color:red">Старый текст</p>', legacy: true });
+  const label = type === 'html' ? 'HTML содержимое' : 'Текст';
+  button('Сохранить модуль');
+  expect(saved.data.content).toBe('<p>Старый текст</p>');
+  const draft = '<p><a href="/kvn" style="color:red;background-color:gold">Новый текст';
+  field(label, draft);
+  expect(container.querySelector('textarea').value).toBe(draft);
+  button('Сохранить модуль');
+  expect(saved.data.content).toBe('<p><a href="/kvn" style="background-color:gold">Новый текст</a></p>');
+  expect(saved.data.legacy).toBe(true);
+});

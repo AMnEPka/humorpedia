@@ -1,3 +1,4 @@
+import { usePublicPreview } from '../utils/previewMode';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, ListTree, Trophy, UserRound, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -85,6 +86,7 @@ function SeasonGame({ game, initialOpen }) {
 }
 
 export default function ShowSeasonPage({ show, path, breadcrumbs, sidebarModules, contentModules, ModuleRenderer }) {
+  const preview = usePublicPreview();
   const page = useRef(null);
   const article = useRef(null);
   const finalLink = useRef(null);
@@ -158,8 +160,8 @@ export default function ShowSeasonPage({ show, path, breadcrumbs, sidebarModules
         </section>}
         <ForeignAgentNotice visible={show.foreign_agent_notice} notices={show.foreign_agent_notices} />
         <div className="hp-team-supplements">
-          <RelatedNews entityType="show" entityId={contentId} />
-          <RelatedArticles contentType="show" contentId={contentId} compact />
+          {!preview && <RelatedNews entityType="show" entityId={contentId} />}
+          {!preview && <RelatedArticles contentType="show" contentId={contentId} compact />}
         </div>
       </article>
     </div>

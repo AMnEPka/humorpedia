@@ -5,6 +5,7 @@ import { isPlaceholderMedia, mediaUrl, placeholderImageUrl, teamLogoUrl } from '
 import { personHref, yearsLabel } from '../components/competitions/labels';
 import useRating from '../hooks/useRating';
 import { sharePage } from '../utils/share';
+import { usePublicPreview } from '../utils/previewMode';
 
 const SCORES = Array.from({ length: 10 }, (_, index) => index + 1);
 const scoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
@@ -45,15 +46,17 @@ export function ProfilePortrait({ source, fallback, alt }) {
 }
 
 export function TeamTitle({ title, id = 'team-title', marker }) {
+  const preview = usePublicPreview();
   const [message, setMessage] = useState('');
   const share = async () => {
+    if (preview) return;
     setMessage('');
     try { if (await sharePage(title)) setMessage('Ссылка скопирована'); }
     catch { setMessage('Не удалось скопировать ссылку'); }
   };
   return <div className="hp-team-title">
     <h1 id={id}>{title}{marker}</h1>
-    <button type="button" onClick={share} aria-label="Поделиться" title="Поделиться">
+    <button type="button" onClick={share} disabled={preview} aria-label="Поделиться" title="Поделиться">
       <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
     </button>
     <span role="status">{message}</span>
@@ -84,7 +87,7 @@ export function TeamProfileFacts({ entries }) {
 }
 
 export function TeamProfileRating({ teamId, showSummary }) {
-  const { rating, loading, submitting, error, submitScore } = useRating('team', teamId);
+  const { rating, loading, submitting, error, submitScore, readOnly } = useRating('team', teamId);
   const hasAverage = rating.average !== null && Number.isFinite(Number(rating.average));
   return <section className="hp-team-rating" aria-labelledby="team-rating-title">
     <h2 id="team-rating-title">Оценить страницу</h2>
@@ -96,7 +99,7 @@ export function TeamProfileRating({ teamId, showSummary }) {
     </p>}
     <div className="hp-team-scores" role="group" aria-label="Оценка от 1 до 10">
       {SCORES.map(value => <button key={value} type="button" aria-label={`Оценить на ${value} из 10`}
-        aria-pressed={rating.my_score === value} disabled={loading || submitting || !teamId}
+        aria-pressed={rating.my_score === value} disabled={readOnly || loading || submitting || !teamId}
         onClick={() => submitScore(value)}>
         <span className="hp-team-score-art" data-score={value} aria-hidden="true" />
         <span className="hp-team-score-number" aria-hidden="true">{value}</span>
@@ -115,8 +118,10 @@ export function TeamMemberList({ members }) {
       const photo = mediaUrl(member.person?.photo, member.photo);
       const details = member.details ?? [member.roles?.join(', '), yearsLabel(member)].filter(Boolean).join(' · ');
       return <li key={member._id || `${name}-${index}`}>
-        {photo && !isPlaceholderMedia(photo) && <img src={photo} alt="" width={36} height={36} loading="lazy"
-          onError={({ currentTarget }) => { currentTarget.hidden = true; }} />}
+        <span className="hp-team-member-marker" aria-hidden="true">
+          {photo && !isPlaceholderMedia(photo) ? <img src={photo} alt="" width={36} height={36} loading="lazy"
+            onError={({ currentTarget }) => { currentTarget.hidden = true; }} /> : !href ? '○' : ''}
+        </span>
         <div>
           {href ? <Link to={href}>{name}</Link> : name}
           {details && <span>{details}</span>}
@@ -129,7 +134,8 @@ export function TeamMemberList({ members }) {
 export function useTimelineEntrance(timeline) {
   useEffect(() => {
     const element = timeline.current;
-    if (!element || !window.IntersectionObserver || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const window = element?.ownerDocument.defaultView;
+    if (!element || !window?.IntersectionObserver || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const observer = new window.IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();

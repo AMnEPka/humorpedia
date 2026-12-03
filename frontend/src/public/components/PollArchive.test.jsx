@@ -25,7 +25,7 @@ test('historical poll shows totals without voting or an account prompt', async (
   } });
   await act(async () => root.render(<ModuleRenderer module={{ id: 'm', type: 'poll', visible: true, data: { poll_id: 'p1' } }} />));
   expect(container.textContent).toContain('Кто победил?');
-  expect(container.textContent).toContain('Архив опроса');
+  expect(container.textContent).toContain('Опрос закрыт');
   expect(container.textContent).toContain('Всего голосов: 4');
   expect(container.querySelector('input[type="radio"]')).toBeNull();
   expect([...container.querySelectorAll('button')].some(button => button.textContent.includes('Проголосовать'))).toBe(false);

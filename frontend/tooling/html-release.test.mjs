@@ -23,7 +23,7 @@ test('release is deterministic and covers all chunks', async () => {
 test('rejects symlink escape', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'html-release-'));
   try {
-    await symlink(os.tmpdir(), path.join(dir, 'escaped'), 'dir');
+    await symlink(os.tmpdir(), path.join(dir, 'escaped'), process.platform === 'win32' ? 'junction' : 'dir');
     await assert.rejects(writeHtmlRelease(dir), /symlink/i);
   } finally { await rm(dir, {recursive:true, force:true}); }
 });
