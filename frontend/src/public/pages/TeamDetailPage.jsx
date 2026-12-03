@@ -10,7 +10,7 @@ import {
 } from '@/components/SystemModules';
 import { usePageTitle } from '@/utils/pageTitle';
 import TeamParticipations from '../components/competitions/TeamParticipations';
-import TeamRoster from '../components/competitions/TeamRoster';
+import TeamRoster, { rosterHtml } from '../components/competitions/TeamRoster';
 import CommonModuleRenderer from '../components/ModuleRenderer';
 import { teamPageTitle, teamSubtitle } from '@/utils/teams';
 import FittedImage from '@/components/FittedImage';
@@ -553,7 +553,7 @@ export default function TeamDetailPage({ showTeamPath = null }) {
                 />
               ) : null;
             } else {
-              renderedModule = <ModuleRenderer module={module} />;
+              renderedModule = <ModuleRenderer module={module} rosterMembers={members} />;
             }
 
             return (
@@ -579,9 +579,23 @@ export default function TeamDetailPage({ showTeamPath = null }) {
 }
 
 // Module renderer component (same as PersonDetailPage)
-export function ModuleRenderer({ module }) {
+export function ModuleRenderer({ module, rosterMembers }) {
+  const isRoster = module.type === 'text_block'
+    && rosterMembers?.roster_blocks?.some((block) => block.module_id === module.id);
   // Add table and heading styles
   const contentStyles = `
+    .team-roster-text .team-roster-entry {
+      display: grid;
+      grid-template-columns: 1rem minmax(0, 1fr);
+      list-style: none;
+    }
+    .team-roster-text li.team-roster-entry,
+    .team-roster-text li.team-roster-owner {
+      list-style-type: none;
+      padding-left: 0;
+    }
+    .team-roster-text .team-roster-marker { color: #6b7280; }
+    .team-roster-text .team-roster-member { min-width: 0; }
     /* Таблицы */
     table { 
       border-collapse: collapse; 
@@ -636,8 +650,10 @@ export function ModuleRenderer({ module }) {
           <CardContent>
             <style>{contentStyles}</style>
             <div 
-              className="prose prose-blue max-w-none overflow-x-auto break-words"
-              dangerouslySetInnerHTML={{ __html: module.data?.content || '' }}
+              className={`prose prose-blue max-w-none overflow-x-auto break-words${isRoster ? ' team-roster-text' : ''}`}
+              dangerouslySetInnerHTML={{ __html: isRoster
+                ? rosterHtml(module.data?.content || '', rosterMembers, module.id)
+                : module.data?.content || '' }}
             />
           </CardContent>
         </Card>

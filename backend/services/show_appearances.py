@@ -542,6 +542,8 @@ async def public_rows(
                     'person_name': person.get('full_name') or person['title'],
                     'person_url': '/people/' + person['slug'], 'show_title': show['title'],
                     'show_url': show_url, 'link_url': appearance_url(row, show, teams.get(row.get('team_id'))),
+                    'achievement': row['achievement'],
+                    'group_kind': row.get('group_kind') or '', 'group_name': row.get('group_name') or '',
                     'caption': caption(row, show['title'])}
             if include_show_id:
                 item['show_id'] = row['show_id']
@@ -572,6 +574,9 @@ async def public_team_projects(db, team_id):
             'person_name': row['person_name'],
             'person_url': row['person_url'],
             'caption': row['caption'],
+            'achievement': row['achievement'],
+            'group_kind': row['group_kind'],
+            'group_name': row['group_name'],
             'appearance_url': row['link_url'],
         }
 
