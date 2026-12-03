@@ -243,6 +243,7 @@ export const relatedNewsSettingsApi = {
 export const recommendationSettingsApi = {
   get: () => api.get('/recommendations/settings'),
   update: (data) => api.put('/recommendations/settings', data),
+    searchPages: (params) => api.get('/recommendations/pages', { params }),
 };
 
 // Users API

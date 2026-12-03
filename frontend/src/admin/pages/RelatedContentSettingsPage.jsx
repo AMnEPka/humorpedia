@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2, Save, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,8 @@ export const DEFAULT_SETTINGS = {
   max_items: 3,
   result_types: RESULT_TYPES.filter(([key]) => key !== 'news').map(([key]) => key),
   apply_to: Object.fromEntries(TARGETS.map(([key]) => [key, true])),
+  excluded_items: [],
+  pinned_item: null,
 };
 
 export function normalizeSettings(value) {
@@ -43,7 +45,79 @@ export function normalizeSettings(value) {
     ...value,
     result_types: Array.isArray(value?.result_types) ? value.result_types : DEFAULT_SETTINGS.result_types,
     apply_to: { ...DEFAULT_SETTINGS.apply_to, ...(value?.apply_to || {}) },
+    excluded_items: Array.isArray(value?.excluded_items) ? value.excluded_items : [],
   };
+}
+
+const samePage = (left, right) => left?.type === right?.type && left?.id === right?.id;
+const pageTypeLabel = page => RESULT_TYPES.find(([key]) => key === page.type)?.[1] || page.type;
+
+function RecommendationPagePicker({ mode, selected = [], onSelect }) {
+  const [contentType, setContentType] = useState('article');
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const pin = mode === 'pin';
+  useEffect(() => {
+    let active = true;
+    setResults([]);
+    setError('');
+    setLoading(false);
+    if (query.trim().length < 2) return undefined;
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const response = await recommendationSettingsApi.searchPages({ content_type: contentType, search: query.trim() });
+        if (active) setResults(response.data.items || []);
+      } catch (failure) {
+        if (active) setError(getErrorMessage(failure, 'Не удалось найти страницы'));
+      } finally {
+        if (active) setLoading(false);
+      }
+    }, 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [contentType, query]);
+  return <div className="space-y-3">
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <select className="h-9 rounded-md border bg-background px-3 text-sm"
+        aria-label={pin ? 'Тип закрепляемой страницы' : 'Тип исключаемой страницы'}
+        value={contentType} onChange={event => setContentType(event.target.value)}>
+        {RESULT_TYPES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      </select>
+      <Input value={query} onChange={event => setQuery(event.target.value)}
+        aria-label={pin ? 'Поиск закрепляемой страницы' : 'Поиск исключаемой страницы'}
+        placeholder="Найти страницу по названию..." />
+    </div>
+    {loading && <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+      <Loader2 className="h-4 w-4 animate-spin" />Поиск...
+    </div>}
+    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    {results.filter(page => !selected.some(item => samePage(page, item))).length > 0 &&
+      <div className="divide-y rounded-md border">
+        {results.filter(page => !selected.some(item => samePage(page, item))).map(page =>
+          <button key={`${page.type}:${page.id}`} type="button"
+            aria-label={`${pin ? 'Закрепить' : 'Исключить'} ${page.title}`}
+            className="block w-full p-3 text-left text-sm hover:bg-muted"
+            onClick={() => { onSelect(page); setQuery(''); setResults([]); }}>
+            <span className="font-medium">{page.title}</span>
+            <span className="ml-2 text-muted-foreground">{page.type_label || pageTypeLabel(page)} · {page.url}</span>
+          </button>)}
+      </div>}
+  </div>;
+}
+
+function SelectedRecommendationPage({ page, onRemove, pin = false }) {
+  return <div className="flex items-center justify-between gap-3 rounded-md border p-3">
+    <div className="min-w-0 text-sm">
+      <div className="font-medium">{page.title || page.id}</div>
+      <div className="break-all text-muted-foreground">{pageTypeLabel(page)} · {page.url || page.id}</div>
+    </div>
+    <Button type="button" variant="ghost" size="icon" onClick={onRemove}
+      aria-label={pin ? 'Убрать закрепление' : `Убрать исключение ${page.title || page.id}`}>
+      <X className="h-4 w-4" />
+    </Button>
+  </div>;
 }
 
 export default function RelatedContentSettingsPage() {
@@ -181,6 +255,44 @@ export default function RelatedContentSettingsPage() {
               />
               <p className="text-xs text-muted-foreground">От 1 до 12. По умолчанию — 3 карточки.</p>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Первое место во всех блоках</CardTitle>
+            <CardDescription>
+              Одна закреплённая страница показывается перед ручными статьями и автоматическими рекомендациями,
+              в пределах выбранного количества карточек. На самой странице она пропускается. Запрет, архив и удаление
+              сильнее закрепления; выключенный тип автоматического подбора ему не мешает.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {settings.pinned_item && <SelectedRecommendationPage page={settings.pinned_item} pin
+              onRemove={() => setSettings(current => ({ ...current, pinned_item: null }))} />}
+            <RecommendationPagePicker mode="pin" selected={[
+              ...settings.excluded_items, ...(settings.pinned_item ? [settings.pinned_item] : []),
+            ]} onSelect={page => setSettings(current => ({ ...current, pinned_item: page }))} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Исключения из рекомендаций</CardTitle>
+            <CardDescription>
+              Эти страницы не появятся ни в ручных подборках, ни в автоматических рекомендациях и случайных находках.
+              Прямой адрес страницы и блок рекомендаций на ней остаются доступны. Изменения применяются после сохранения.
+              Сезоны КВН и шоу, сцены «Импровизация. Команды», подразделы «Раунды», «Тексты» и каталоги команд
+              исключаются автоматически. Самостоятельные шоу и студии остаются в подборе.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <RecommendationPagePicker mode="exclude" selected={settings.excluded_items}
+              onSelect={page => setSettings(current => ({ ...current, excluded_items: [...current.excluded_items, page] }))} />
+            {settings.excluded_items.map(page => <SelectedRecommendationPage key={`${page.type}:${page.id}`} page={page}
+              onRemove={() => setSettings(current => ({
+                ...current, excluded_items: current.excluded_items.filter(item => !samePage(item, page)),
+              }))} />)}
           </CardContent>
         </Card>
 
