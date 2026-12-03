@@ -1,0 +1,606 @@
+{
+  "version": 1,
+  "seasons": [
+    {
+      "key": "1l-2017",
+      "path": "kvn/1l-kvn/1l-2017",
+      "page_id": "a66bc019-12ac-400d-b29e-c117e4ad81ad",
+      "season_id": "a7e6f190-f3c1-599a-aa99-2aa594b4a79f",
+      "roster_city": {
+        "slug": "gorod-piton",
+        "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+        "before": "Москва",
+        "after": "Волгоград",
+        "sources": [
+          "https://kvn.ru/journal/14209"
+        ]
+      },
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "90fa632f-14d8-5258-9387-07bc37f21f8b",
+          "stage_name": "1/8 финала",
+          "game_index": 1,
+          "game_id": "1b853151-a56d-502e-b0bf-a1d7d4340331",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/8 финала",
+          "updates": [
+            {
+              "field": "results",
+              "row_index": 1,
+              "before": {
+                "canonical": {
+                  "team_id": "f21749b2-4988-4304-b990-c64659df38c6",
+                  "person_id": null,
+                  "slug": "gorod-mechty",
+                  "name": "Город мечты (Ульяновск)",
+                  "city": "Ульяновск",
+                  "place": 2,
+                  "total": 13.3,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-mechty",
+                  "team_name": "Город мечты (Ульяновск)",
+                  "place": 2,
+                  "total": 13.3,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Ульяновск"
+                }
+              },
+              "after": {
+                "canonical": {
+                  "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+                  "person_id": null,
+                  "slug": "gorod-piton",
+                  "name": "Город-питон",
+                  "city": "Волгоград",
+                  "place": 2,
+                  "total": 13.3,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-piton",
+                  "team_name": "Город-питон",
+                  "place": 2,
+                  "total": 13.3,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Волгоград"
+                }
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/14405"
+          ]
+        },
+        {
+          "stage_index": 1,
+          "stage_id": "a4ecdf36-c3e1-559c-95b4-38ed36617cf2",
+          "stage_name": "1/4 финала",
+          "game_index": 3,
+          "game_id": "878a2536-ac93-5aa9-bca0-26880086ca49",
+          "raw_game_id": null,
+          "game_name": "Четвертая 1/4 финала",
+          "updates": [
+            {
+              "field": "results",
+              "row_index": 3,
+              "before": {
+                "canonical": {
+                  "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+                  "person_id": null,
+                  "slug": "gorod-piton",
+                  "name": "Город-питон",
+                  "city": "Москва",
+                  "place": 4,
+                  "total": 12.6,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": true,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-piton",
+                  "team_name": "Город-питон",
+                  "place": 4,
+                  "total": 12.6,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": true,
+                  "city": "Москва"
+                }
+              },
+              "after": {
+                "canonical": {
+                  "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+                  "person_id": null,
+                  "slug": "gorod-piton",
+                  "name": "Город-питон",
+                  "city": "Волгоград",
+                  "place": 4,
+                  "total": 12.6,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": true,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-piton",
+                  "team_name": "Город-питон",
+                  "place": 4,
+                  "total": 12.6,
+                  "scores": {},
+                  "passed": true,
+                  "is_winner": false,
+                  "is_additional": true,
+                  "city": "Волгоград"
+                }
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/journal/14495"
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "ee173177-a467-5126-9d86-4d1aab625f95",
+          "stage_name": "1/2 финала",
+          "game_index": 2,
+          "game_id": "4ea47126-06c2-5f2e-9eb1-30a5da21e5f8",
+          "raw_game_id": null,
+          "game_name": "Третья 1/2 финала",
+          "updates": [
+            {
+              "field": "results",
+              "row_index": 4,
+              "before": {
+                "canonical": {
+                  "team_id": "f21749b2-4988-4304-b990-c64659df38c6",
+                  "person_id": null,
+                  "slug": "gorod-mechty",
+                  "name": "Город мечты (Ульяновск)",
+                  "city": "Ульяновск",
+                  "place": 5,
+                  "total": 11.2,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-mechty",
+                  "team_name": "Город мечты (Ульяновск)",
+                  "place": 5,
+                  "total": 11.2,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Ульяновск"
+                }
+              },
+              "after": {
+                "canonical": {
+                  "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+                  "person_id": null,
+                  "slug": "gorod-piton",
+                  "name": "Город-питон",
+                  "city": "Волгоград",
+                  "place": 5,
+                  "total": 11.2,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-piton",
+                  "team_name": "Город-питон",
+                  "place": 5,
+                  "total": 11.2,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Волгоград"
+                }
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/journal/14664"
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "ee173177-a467-5126-9d86-4d1aab625f95",
+          "stage_name": "1/2 финала",
+          "game_index": 3,
+          "game_id": "d6d282c3-433f-55c8-a703-b08632bf1190",
+          "raw_game_id": null,
+          "game_name": "Кубок первой лиги",
+          "updates": [
+            {
+              "field": "results",
+              "row_index": 6,
+              "before": {
+                "canonical": {
+                  "team_id": "f21749b2-4988-4304-b990-c64659df38c6",
+                  "person_id": null,
+                  "slug": "gorod-mechty",
+                  "name": "Город мечты (Ульяновск)",
+                  "city": "Ульяновск",
+                  "place": 7,
+                  "total": 4.5,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-mechty",
+                  "team_name": "Город мечты (Ульяновск)",
+                  "place": 7,
+                  "total": 4.5,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Ульяновск"
+                }
+              },
+              "after": {
+                "canonical": {
+                  "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+                  "person_id": null,
+                  "slug": "gorod-piton",
+                  "name": "Город-питон",
+                  "city": "Волгоград",
+                  "place": 7,
+                  "total": 4.5,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "legacy_team_id": null,
+                  "extra": {}
+                },
+                "raw": {
+                  "team_slug": "gorod-piton",
+                  "team_name": "Город-питон",
+                  "place": 7,
+                  "total": 4.5,
+                  "scores": {},
+                  "passed": false,
+                  "is_winner": false,
+                  "is_additional": false,
+                  "city": "Волгоград"
+                }
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/14743"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vl-2017",
+      "path": "kvn/vl-kvn/vl-2017",
+      "page_id": "aa9d1c5c-1b56-4447-a577-a3dd94130f44",
+      "season_id": "8ddabc6b-846f-5145-aaa6-8f9779f85eb7",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "6ead264a-fd27-5c7e-9ef8-16b0d67000cb",
+          "stage_name": "1/8 финала",
+          "game_index": 1,
+          "game_id": "06908565-54f1-58ce-a9d0-bde945a09cbc",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/8 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2027-02-25",
+                "raw": "2027-02-25"
+              },
+              "after": {
+                "canonical": "2017-02-25",
+                "raw": "2017-02-25"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/14285",
+            "https://kvn.ru/news/14366"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vl-2024",
+      "path": "kvn/vl-kvn/vl-2024",
+      "page_id": "da6824f4-1cba-4cd7-8f87-8750eabdd056",
+      "season_id": "dca788cd-d75a-5e5f-b755-ddf0f76ce1f9",
+      "games": [
+        {
+          "stage_index": 3,
+          "stage_id": "3ffaac42-ca05-5245-96df-3e18e1c945ab",
+          "stage_name": "Финал",
+          "game_index": 0,
+          "game_id": "21ed771f-f724-5f8a-9b56-c4e668778fba",
+          "raw_game_id": null,
+          "game_name": "Финал",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2014-12-08",
+                "raw": "2014-12-08"
+              },
+              "after": {
+                "canonical": "2024-12-08",
+                "raw": "2024-12-08"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/league/3",
+            "https://humorpedia.ru/kvn/vysshaya-liga/2024.html"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vl-2025",
+      "path": "kvn/vl-kvn/vl-2025",
+      "page_id": "6ea9436c-d35a-45b7-b96c-751c5f7010a0",
+      "season_id": "9c6bb418-93ac-5e71-8918-9dd6f7b99617",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "f35fd640-2314-5a33-9e57-65dc23050c43",
+          "stage_name": "1/8 финала",
+          "game_index": 2,
+          "game_id": "72b2d964-70ea-50c0-af6c-cee316c40976",
+          "raw_game_id": null,
+          "game_name": "Третья 1/8 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2015-03-20",
+                "raw": "2015-03-20"
+              },
+              "after": {
+                "canonical": "2025-03-20",
+                "raw": "2025-03-20"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/17361",
+            "https://www.youtube.com/watch?v=ATF0lmgTXao"
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "f35fd640-2314-5a33-9e57-65dc23050c43",
+          "stage_name": "1/8 финала",
+          "game_index": 3,
+          "game_id": "155c0c07-9c9d-5c30-88b6-66c692b86205",
+          "raw_game_id": null,
+          "game_name": "Четвертая 1/8 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2015-03-19",
+                "raw": "2015-03-19"
+              },
+              "after": {
+                "canonical": "2025-03-19",
+                "raw": "2025-03-19"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/17361"
+          ]
+        },
+        {
+          "stage_index": 1,
+          "stage_id": "6aa2e5bf-35f3-50ea-99f6-d631d2b967e7",
+          "stage_name": "1/4 финала",
+          "game_index": 0,
+          "game_id": "aeeae97c-96b9-5072-95e0-8741b54601c6",
+          "raw_game_id": null,
+          "game_name": "Первая 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2015-04-29",
+                "raw": "2015-04-29"
+              },
+              "after": {
+                "canonical": "2025-04-29",
+                "raw": "2025-04-29"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/journal/17458"
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "7666e9be-99fe-5f1b-a911-c1f2329416e4",
+          "stage_name": "1/2 финала",
+          "game_index": 0,
+          "game_id": "8cfae7e3-04ba-52b2-a573-e077cdbfd57b",
+          "raw_game_id": null,
+          "game_name": "Первая 1/2 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2015-09-04",
+                "raw": "2015-09-04"
+              },
+              "after": {
+                "canonical": "2025-09-04",
+                "raw": "2025-09-04"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/news/17521"
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "7666e9be-99fe-5f1b-a911-c1f2329416e4",
+          "stage_name": "1/2 финала",
+          "game_index": 2,
+          "game_id": "7b36e227-f99d-582a-af0a-894f27d7f658",
+          "raw_game_id": null,
+          "game_name": "Третья 1/2 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2015-10-09",
+                "raw": "2015-10-09"
+              },
+              "after": {
+                "canonical": "2025-10-09",
+                "raw": "2025-10-09"
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/event/1914",
+            "https://kvn.ru/news/17521"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ml-2024",
+      "path": "kvn/ml-kvn/ml-2024",
+      "page_id": "ff9379f6-1860-4a18-8056-5248389f4f3f",
+      "season_id": "b177064b-86cd-523f-921c-3a5defb3b1c3",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "e3cce41d-cf4a-545e-a158-9af2406318dd",
+          "stage_name": "1/8 + 1/4 финала",
+          "game_index": 0,
+          "game_id": "35feb1c2-8ad9-5354-a3ef-7f53c159f387",
+          "raw_game_id": null,
+          "game_name": "Первая 1/8 + 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2024-04-25",
+                "raw": "2024-04-25"
+              },
+              "after": {
+                "canonical": "2024-04-27",
+                "raw": "2024-04-27"
+              }
+            }
+          ],
+          "sources": [
+            "https://t.me/kvnminsk/2562",
+            "https://t.me/kvnminsk/2585"
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "e3cce41d-cf4a-545e-a158-9af2406318dd",
+          "stage_name": "1/8 + 1/4 финала",
+          "game_index": 1,
+          "game_id": "5ef2ac71-72a4-5b2f-9e3a-ca391e8a1cbb",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/8 + 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2024-04-26",
+                "raw": "2024-04-26"
+              },
+              "after": {
+                "canonical": "2024-04-28",
+                "raw": "2024-04-28"
+              }
+            }
+          ],
+          "sources": [
+            "https://t.me/kvnminsk/2587"
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "e3cce41d-cf4a-545e-a158-9af2406318dd",
+          "stage_name": "1/8 + 1/4 финала",
+          "game_index": 2,
+          "game_id": "7f9b561f-4a72-5417-8398-9ccd4e4aa80d",
+          "raw_game_id": null,
+          "game_name": "Третья 1/8 + 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2022-04-27",
+                "raw": "2022-04-27"
+              },
+              "after": {
+                "canonical": "2024-04-29",
+                "raw": "2024-04-29"
+              }
+            }
+          ],
+          "sources": [
+            "https://t.me/kvnminsk/2705",
+            "https://t.me/kvnminsk/2707"
+          ]
+        }
+      ]
+    }
+  ]
+}
