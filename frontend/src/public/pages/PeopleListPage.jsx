@@ -31,7 +31,7 @@ export default function PeopleListPage() {
   const team = searchParams.get('team') || '';
   const show = searchParams.get('show') || '';
   const sort = searchParams.get('sort') || 'popular';
-  const hasFilters = Boolean(letter || city || team || show || searchParams.has('sort'));
+  const hasFilters = Boolean(letter || city || role || team || show || searchParams.has('sort'));
   const [filtersOpen, setFiltersOpen] = useState(hasFilters);
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 24;
@@ -104,7 +104,11 @@ export default function PeopleListPage() {
     name: 'city',
     label: 'Город',
     options: filterOptions.cities || []
-  }, ...[], {
+  }, ...(role ? [{
+    name: 'role',
+    label: 'Роль',
+    options: filterOptions.roles || []
+  }] : []), {
     name: 'team',
     label: 'Команда',
     type: 'text',

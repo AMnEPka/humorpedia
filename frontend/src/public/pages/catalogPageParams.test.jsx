@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import publicApi from '../utils/api';
 import PeopleListPage from './PeopleListPage';
 import TeamsListPage from './TeamsListPage';
@@ -38,10 +38,15 @@ afterEach(async () => {
   jest.clearAllMocks();
 });
 
+function CurrentSearch() {
+  return <output data-testid="current-search">{useLocation().search}</output>;
+}
+
 const renderCatalog = async (path, route, Page) => {
   await act(async () => root.render(
     <MemoryRouter initialEntries={[path]}>
       <Routes><Route path={route} element={<Page />} /></Routes>
+      <CurrentSearch />
     </MemoryRouter>
   ));
 };
@@ -63,13 +68,15 @@ test('the P4 people catalog uses the shared search and respects role deep links'
     <DesignPilotProvider><PeopleListPage /></DesignPilotProvider>
   </MemoryRouter>));
 
-  expect(host.querySelector('#catalog-filter-role')).toBeNull();
+  expect(host.querySelector('#catalog-filter-role').value).toBe('Комик');
   const grid = host.querySelector('.hp-p4-catalog-grid');
   expect(grid.querySelector('a[href="/people/ekaterina-morgunova"] h2')?.textContent).toBe('Екатерина Моргунова');
   const images = [...grid.querySelectorAll('.hp-p4-catalog-media img')];
   expect(images.map(img => img.getAttribute('src'))).toEqual(['/media/morgunova.jpg', placeholderImageUrl(withoutPhoto)]);
   const toggle = host.querySelector('[aria-controls="p4-people-filters"]');
   const filters = host.querySelector('#p4-people-filters');
+  expect(filters.hidden).toBe(false);
+  await act(async () => toggle.click());
   expect(filters.hidden).toBe(true);
   await act(async () => toggle.click());
   expect(filters.hidden).toBe(false);
@@ -80,6 +87,36 @@ test('the P4 people catalog uses the shared search and respects role deep links'
   await act(async () => search.querySelector('button[type=button]').click());
   expect(publicApi.getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined }));
   expect(search.querySelector('input')).toBe(document.activeElement);
+});
+
+test.each([
+  ['/people?role=Комик', {}],
+  ['/people?role=Комик&q=Иван&letter=И&city=Томск&team=Прима&show=stand-up&sort=alphabet&page=3&design=p4&source=saved',
+    { q: 'Иван', letter: 'И', design: 'p4', source: 'saved' }],
+])('people role deep link %s exposes the selected role and removes it with the catalog reset', async (path, remaining) => {
+  await renderCatalog(path, '/people', PeopleListPage);
+
+  const filters = host.querySelector('#p4-people-filters');
+  expect(filters.hidden).toBe(false);
+  const role = filters.querySelector('#catalog-filter-role');
+  expect(role.value).toBe('Комик');
+  expect(role.options[role.selectedIndex].textContent).toBe('Комик');
+  const reset = [...filters.querySelectorAll('button')].find(button => button.textContent === 'Сбросить фильтры');
+  expect(reset).toBeDefined();
+  await act(async () => reset.click());
+
+  const params = new URLSearchParams(host.querySelector('[data-testid="current-search"]').textContent);
+  expect(Object.fromEntries(params)).toEqual(remaining);
+  expect(host.querySelector('#catalog-filter-role')).toBeNull();
+  expect(publicApi.getPeople).toHaveBeenLastCalledWith(expect.objectContaining({ role: undefined, skip: 0 }));
+});
+
+test('people catalog keeps the default filter set when the URL has no role', async () => {
+  publicApi.getPeople.mockResolvedValue({ data: { ...emptyList.data, filters: { roles: [{ value: 'Комик', label: 'Комик' }] } } });
+  await renderCatalog('/people', '/people', PeopleListPage);
+
+  expect(host.querySelector('#catalog-filter-role')).toBeNull();
+  expect(host.querySelector('#p4-people-filters').hidden).toBe(true);
 });
 
 test('KVN team deep link sends league and year to the API', async () => {

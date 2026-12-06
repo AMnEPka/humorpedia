@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "new_teams": [
+    {
+      "id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "slug": "kazahi",
+      "name": "Каzахи",
+      "city": "Алматы/Астана",
+      "aliases": [
+        "Казахи"
+      ],
+      "description": "В 2005 году участники «Казахстанского проекта», Сборной Астаны и «Голоса Азии» образовали команду «Астана.kz». В 2008 году она сыграла в финале Высшей лиги. В 2010 году её старший состав выступил под названием «Каzахи» и занял второе место в финале."
+    },
+    {
+      "id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "slug": "sbornaya-kazahstana-2012",
+      "name": "Сборная Казахстана (2012)",
+      "city": "Астана",
+      "aliases": [],
+      "description": "В сезоне Высшей лиги 2012 года за Сборную Казахстана играли участники «Каzахов», молодого состава «Астана.kz» и Данияр из «Спарты». Команда дошла до полуфинала."
+    },
+    {
+      "id": "da77771a-d50d-562e-a867-6fb44bb29256",
+      "slug": "sbornaya-pribaltiki",
+      "name": "Сборная Прибалтики",
+      "city": "Рига",
+      "aliases": [],
+      "description": "В сезоне Высшей лиги 2012 года вместе выступили участники нескольких команд лиги «Рига», в том числе «Рижских готов». Сборная Прибалтики дошла до четвертьфинала."
+    }
+  ],
+  "rules": [
+    {
+      "season_path": "kvn/vl-kvn/vl-1990",
+      "where": "results",
+      "game_id": "финал-1",
+      "index": 1,
+      "name": "ДПИ",
+      "slug": "",
+      "target_slug": "dpi",
+      "target_id": "3f6b549f-9986-4da8-9684-4c045ab2d51a"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-1990",
+      "where": "results",
+      "game_id": "финал-1",
+      "index": 2,
+      "name": "ДГУ",
+      "slug": "",
+      "target_slug": "dgu",
+      "target_id": "d7139a92-f87c-4f65-8349-c5014e6263f7"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2003",
+      "where": "results",
+      "game_id": "0268d713-e684-5963-a622-8cc3975ef859",
+      "index": 2,
+      "name": "Сборная Астаны",
+      "slug": "",
+      "target_slug": "sbornaya-astany",
+      "target_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2003",
+      "where": "results",
+      "game_id": "9b70ff4c-2960-51d8-ba65-c90b5538c292",
+      "index": 4,
+      "name": "Сборная Астаны",
+      "slug": "",
+      "target_slug": "sbornaya-astany",
+      "target_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2004",
+      "where": "results",
+      "game_id": "af59e6f8-7397-5b1f-8069-7fdc67a2bf22",
+      "index": 4,
+      "name": "Сборная Астаны",
+      "slug": "",
+      "target_slug": "sbornaya-astany",
+      "target_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2008",
+      "where": "results",
+      "game_id": "0b545c67-b781-5fca-b190-75e4179f3352",
+      "index": 3,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2008",
+      "where": "results",
+      "game_id": "5d706db9-0643-5e93-95f3-3a47ffd463ca",
+      "index": 1,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2008",
+      "where": "results",
+      "game_id": "2acf88d1-88d9-5e4e-9181-21787f760be4",
+      "index": 1,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2008",
+      "where": "results",
+      "game_id": "44f34a2e-c23d-5365-a176-ae52473f76d2",
+      "index": 3,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2010",
+      "where": "results",
+      "game_id": "e26b5d40-aa91-5115-87e2-f7c5dc5c66b8",
+      "index": 1,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Каzахи"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "1fef6c02-3fd3-5b70-b918-38f1de983117",
+      "index": 1,
+      "name": "Рижские готы",
+      "slug": "",
+      "target_slug": "sbornaya-pribaltiki",
+      "target_id": "da77771a-d50d-562e-a867-6fb44bb29256",
+      "display": "Сборная Прибалтики"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "1ffb8a3b-ac40-5724-b98e-ed3f88e1c3ec",
+      "index": 1,
+      "name": "ИГУ",
+      "slug": "",
+      "target_slug": "igu",
+      "target_id": "31aa51ba-f36e-4881-b1e9-dde6564063da"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "dd3495e5-84ce-5a78-9a94-af9f18eb3715",
+      "index": 1,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "sbornaya-kazahstana-2012",
+      "target_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "display": "Сборная Казахстана"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "726fe9ad-3928-5259-9354-5b929735806b",
+      "index": 3,
+      "name": "Сборная Чечни",
+      "slug": "",
+      "target_slug": "sbornaya-chechni",
+      "target_id": "8aa48e38-dcc3-4c97-b281-1b9fd01aa601"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "3ecfee6b-c86e-5e0a-b07b-d40f542251af",
+      "index": 2,
+      "name": "Сборная Чечни",
+      "slug": "",
+      "target_slug": "sbornaya-chechni",
+      "target_id": "8aa48e38-dcc3-4c97-b281-1b9fd01aa601"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "3ecfee6b-c86e-5e0a-b07b-d40f542251af",
+      "index": 4,
+      "name": "Рижские готы",
+      "slug": "",
+      "target_slug": "sbornaya-pribaltiki",
+      "target_id": "da77771a-d50d-562e-a867-6fb44bb29256",
+      "display": "Сборная Прибалтики"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "81c48274-0e3e-5c45-a738-8cf8a2b84623",
+      "index": 2,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "sbornaya-kazahstana-2012",
+      "target_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "display": "Сборная Казахстана"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "5d1f4a63-e141-5576-8737-e8c20052472f",
+      "index": 3,
+      "name": "ИГУ",
+      "slug": "",
+      "target_slug": "igu",
+      "target_id": "31aa51ba-f36e-4881-b1e9-dde6564063da"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "results",
+      "game_id": "dd17a030-92d2-587d-96f9-2410409865e1",
+      "index": 3,
+      "name": "КаZахи",
+      "slug": "",
+      "target_slug": "sbornaya-kazahstana-2012",
+      "target_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "display": "Сборная Казахстана"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2014",
+      "where": "results",
+      "game_id": "6c9ce8ab-71d0-5f85-85d3-f283ba6f4098",
+      "index": 3,
+      "name": "RUDN University",
+      "slug": "",
+      "target_slug": "rudn-university",
+      "target_id": "f1bc4f5d-af45-47c2-b7fb-328a04d6d3b4"
+    },
+    {
+      "season_path": "kvn/premier-liga/pl-2004",
+      "where": "results",
+      "game_id": "1-4-финала-1",
+      "index": 3,
+      "name": "Юрга",
+      "slug": "",
+      "target_slug": "yugra",
+      "target_id": "39664dd0-0d37-4020-b28c-85e1309e8f41",
+      "display": "Югра"
+    },
+    {
+      "season_path": "kvn/1l-kvn/1l-2013",
+      "where": "results",
+      "game_id": "a81c131a-9149-51ce-b1fb-66abfb52d43b",
+      "index": 6,
+      "name": "Сборная Костанайской области (Казахстан)",
+      "slug": "",
+      "target_slug": "sbornaya-kostanayskoy-oblasti",
+      "target_id": "776e86f7-e7ac-4938-bc81-c3c8bc4a3bd5"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2008",
+      "where": "teams",
+      "index": 14,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2010",
+      "where": "teams",
+      "index": 14,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Каzахи",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2010",
+      "where": "results",
+      "game_id": "1429c0c2-3803-5127-ac06-a18a21bf5d60",
+      "index": 1,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Каzахи",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2010",
+      "where": "results",
+      "game_id": "66a7bd07-5272-5378-8d29-18ef4bde1eb9",
+      "index": 2,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Каzахи",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2010",
+      "where": "results",
+      "game_id": "1f533204-61e2-5d6b-b8b1-1bd660bcf2d7",
+      "index": 0,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Каzахи",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "teams",
+      "index": 16,
+      "name": "Рижские готы",
+      "slug": "rizhskie-goty",
+      "target_slug": "sbornaya-pribaltiki",
+      "target_id": "da77771a-d50d-562e-a867-6fb44bb29256",
+      "display": "Сборная Прибалтики",
+      "expected_team_id": "1d7177e0-e32e-4ef2-a81e-96a4d8972fc7"
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2012",
+      "where": "teams",
+      "index": 19,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "target_slug": "sbornaya-kazahstana-2012",
+      "target_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "display": "Сборная Казахстана",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+    }
+  ]
+}

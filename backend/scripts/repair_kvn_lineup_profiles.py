@@ -19,6 +19,76 @@ from services.tags import tag_service
 from utils.database import close_db, get_db
 
 
+NGU_2_ID = "b84fddd8-26ac-4cbe-8208-30d9db122710"
+NGU_HISTORY_ID = "250d2f95-0d02-4ac7-af2c-fbb41d06a2bf"
+NGU_TIMELINE_ID = "e011544a-c669-4b6d-b6be-2553e278bfb2"
+NGU_1997_BEFORE = (
+    '<p>Архив карточки упоминает поездку команды в Юрмалу. В опубликованном '
+    '<a href="https://kvn.ru/news/14227">списке участников фестиваля 1997 года</a> '
+    'НГУ отсутствует. Участие требует подтверждения.</p>'
+)
+NGU_1997_AFTER = (
+    '<p>2 августа 1997 года второй состав НГУ выступил на музыкальном фестивале '
+    '<a href="/kvn/golosyashiy-kivin">«Голосящий КиВиН»</a> в Юрмале. '
+    'Выступление команды сохранилось в '
+    '<a href="https://www.youtube.com/watch?v=w4-fwoZ6QX8&amp;t=1921s">'
+    'архивной видеозаписи</a>.</p>'
+)
+NGU_1997_EVENT = {
+    "year": "1997", "date": "", "title": "Участие в фестивале «Голосящий КиВиН»",
+    "description": "2 августа — выступление на музыкальном фестивале в Юрмале.",
+}
+
+
+def ngu_1997_changes(original):
+    """Меняет только проверенный абзац и событие второго НГУ; повторный запуск пуст."""
+    if (original.get("_id") != NGU_2_ID or original.get("slug") != "ngu-2"
+            or original.get("status") != "published" or original.get("show_id")
+            or original.get("team_type", "kvn") != "kvn"):
+        raise ValueError("Не подтверждена опубликованная карточка второго состава НГУ")
+    modules = copy.deepcopy(original.get("modules", []))
+    selected = {}
+    for module_id, module_type in ((NGU_HISTORY_ID, "text_block"), (NGU_TIMELINE_ID, "timeline")):
+        matches = [m for m in modules if m.get("id") == module_id and m.get("type") == module_type]
+        if len(matches) != 1 or sum(m.get("id") == module_id for m in modules) != 1:
+            raise ValueError("Изменился модуль истории или хронологии НГУ")
+        selected[module_id] = matches[0]["data"]
+    history = selected[NGU_HISTORY_ID].get("content")
+    if not isinstance(history, str) or (history.count(NGU_1997_BEFORE), history.count(NGU_1997_AFTER)) not in ((1, 0), (0, 1)):
+        raise ValueError("Изменился проверенный абзац о фестивале НГУ 1997 года")
+    selected[NGU_HISTORY_ID]["content"] = history.replace(NGU_1997_BEFORE, NGU_1997_AFTER)
+    events = selected[NGU_TIMELINE_ID].get("events")
+    if not isinstance(events, list) or any(not isinstance(event, dict) for event in events):
+        raise ValueError("Изменилась хронология НГУ")
+    semifinal = [i for i, event in enumerate(events) if str(event.get("year")) == "1997"
+                 and event.get("title") == "Полуфинал Высшей лиги"]
+    if len(semifinal) != 1:
+        raise ValueError("Не найдено единственное событие полуфинала НГУ 1997 года")
+    related = [event for event in events if str(event.get("year")) == "1997"
+               and any(word in (str(event.get("title", "")) + str(event.get("description", ""))).casefold()
+                       for word in ("кивин", "юрмал"))]
+    if related and related != [NGU_1997_EVENT]:
+        raise ValueError("Участие НГУ в фестивале 1997 года уже описано иначе")
+    if not related:
+        events.insert(semifinal[0], copy.deepcopy(NGU_1997_EVENT))
+    elif events.index(NGU_1997_EVENT) != semifinal[0] - 1:
+        raise ValueError("Событие Юрмалы должно предшествовать полуфиналу НГУ 1997 года")
+    return {"modules": modules} if modules != original["modules"] else {}
+
+
+def _ngu_confirmed_profile_value(document, keys, value):
+    """Старый replay узнаёт ровно подтверждённое дополнение от 6 декабря."""
+    if document.get("_id") != NGU_2_ID or document.get("slug") != "ngu-2":
+        return value
+    if keys == ["modules", NGU_HISTORY_ID, "data", "content"] and isinstance(value, str):
+        if value.count(NGU_1997_AFTER) == 1 and NGU_1997_BEFORE not in value:
+            return value.replace(NGU_1997_AFTER, NGU_1997_BEFORE)
+    if keys == ["modules", NGU_TIMELINE_ID, "data", "events"] and isinstance(value, list):
+        if value.count(NGU_1997_EVENT) == 1:
+            return [event for event in value if event != NGU_1997_EVENT]
+    return value
+
+
 def fingerprint(value):
     data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(data.encode()).hexdigest()
@@ -41,6 +111,9 @@ def edit_document(original, edits):
         else:
             value = parent.get(key)
         if fingerprint(value) == edit["after_hash"]:
+            continue
+        # Подтверждённое позже участие не откатывается пакетом от 2 декабря.
+        if fingerprint(_ngu_confirmed_profile_value(original, keys, value)) == edit["after_hash"]:
             continue
         if fingerprint(value) != edit["before_hash"]:
             raise ValueError(f"Редакционное поле изменилось: {document['slug']} / {' / '.join(keys)}")

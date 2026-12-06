@@ -144,12 +144,16 @@ export function useTimelineEntrance(timeline) {
 export function TeamTimeline({ modules }) {
   const timeline = useRef(null);
   useTimelineEntrance(timeline);
+  const yearOccurrences = new Map();
 
   return <div id="timeline" ref={timeline} className="hp-team-timeline" tabIndex={-1}>
     {modules.map(({ id, events }) => <ol key={id} id={`p4-team-timeline-${id}`} tabIndex={-1}>
       {events.map(({ year, title, description }, index) => {
         const Year = /^\d{4}$/.test(year) ? 'time' : 'span';
-        return <li key={index} id={year ? `timeline-${year}` : undefined} tabIndex={-1}>
+        const yearId = year ? `timeline-${year}` : undefined;
+        const occurrence = (yearOccurrences.get(yearId) || 0) + 1;
+        yearOccurrences.set(yearId, occurrence);
+        return <li key={index} id={yearId && (occurrence === 1 ? yearId : `${yearId}-event-${occurrence}`)} tabIndex={-1}>
           <span className="hp-team-event-mark" aria-hidden="true" />
           <Year className="hp-team-event-year" dateTime={Year === 'time' ? year : undefined}>{year}</Year>
           {title && <h3>{title}</h3>}
