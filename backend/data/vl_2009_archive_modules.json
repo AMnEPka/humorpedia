@@ -1,0 +1,599 @@
+{
+  "schema_version": 1,
+  "database_name": "humorpedia_unified",
+  "sources": [
+    "https://www.youtube.com/watch?v=RT49LBLVIos&t=6574s",
+    "https://kvn.ru/news/14239",
+    "https://kvn.ru/journal/6467",
+    "https://www.youtube.com/watch?v=yFZ0KcYyOQs&t=6587s",
+    "https://kvn.ru/news/6514",
+    "https://www.kvner.ru/news/news_planet/94",
+    "https://dddkursk.ru/lenta/2009/03/12/005787/",
+    "https://www.youtube.com/watch?v=6arLYTkE8_U&t=6623s",
+    "https://www.youtube.com/watch?v=EHIY-Y00Klo&t=6854s",
+    "https://kvn.ru/news/7192",
+    "https://dddkursk.ru/lenta/2009/10/21/007092/",
+    "https://kvn.ru/journal/7382",
+    "https://kvn.ru/news/7385",
+    "https://kvn.ru/journal/7508",
+    "https://dddkursk.ru/lenta/2009/12/18/007459/"
+  ],
+  "items": [
+    {
+      "id": "69689b6886d41cb5cb0aa853",
+      "full_path": "kvn/vl-kvn/vl-2009",
+      "season_id": "a21ef0c9-97d4-578f-ba63-56c8ad77b956",
+      "before_modules_sha256": "c57da9b71ee08f3630379713f96147f0534f54c8f4531c75d6f63b8df1a51433",
+      "after_modules_sha256": "9f9dacc26b2f391a8873756822f1b8bfe08948994d8273e007cd112c4fd57c7e",
+      "modules": [
+        {
+          "data": {
+            "shape": "rounded",
+            "size": "medium",
+            "url": "/media/imported/images/kvn-team/prima.jpg"
+          },
+          "id": "6fbbd077-c6b5-4658-b24f-8aa869dca1b8",
+          "order": 1,
+          "title": "",
+          "type": "poster_photo",
+          "visible": true
+        },
+        {
+          "data": {
+            "facts": {
+              "Сезон": "23",
+              "Количество команд": "15",
+              "Количество игр": "9",
+              "Ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+              "Редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+              "Чемпион": "<a href=\"/kvn/teams/prima\">ПриМа</a> (Курск)"
+            },
+            "style": "card",
+            "title": "Информация"
+          },
+          "id": "096b1c99-1c8d-45ec-85d5-e1cc048c1d02",
+          "order": 2,
+          "title": "Информация",
+          "type": "facts_table",
+          "visible": true
+        },
+        {
+          "data": {
+            "rating": {
+              "average": 8,
+              "count": 1
+            },
+            "style": "smileys",
+            "title": "Оценка"
+          },
+          "id": "1bd9fa4e-429e-4f30-86ab-b4070a3b6c85",
+          "order": 3,
+          "title": "Оценка",
+          "type": "rating_widget",
+          "visible": true
+        },
+        {
+          "data": {
+            "max_tags": 0,
+            "style": "badges",
+            "tags": [
+              "Сезоны КВН",
+              "Александр Масляков",
+              "Высшая лига КВН",
+              "КВН",
+              "Фёдор Двинятин",
+              "Сборная ГУУ",
+              "Станция Спортивная",
+              "СТЭПиКо",
+              "Сборная Чечни",
+              "7 холмов",
+              "Ботанический сад",
+              "Триод и Диод",
+              "Полиграф Полиграфыч",
+              "Сборная Краснодарского края",
+              "Байкал",
+              "ПриМа",
+              "Дежа Вю",
+              "СОК",
+              "Астана.kz"
+            ],
+            "title": ""
+          },
+          "id": "ea0a6893-c994-4164-88c8-1b39c3dc58bf",
+          "order": 4,
+          "title": "",
+          "type": "tags_cloud",
+          "visible": true
+        },
+        {
+          "data": {
+            "links": {},
+            "style": "list",
+            "title": "Ссылки"
+          },
+          "id": "aaf20461-9660-4a2c-af53-02ee9a5d4ab7",
+          "order": 5,
+          "title": "Ссылки",
+          "type": "social_links",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>В 2009 году КВН отметил 48-летие. В 23-м сезоне Высшей лиги сыграли 15 команд. После двух полуфиналов оставшиеся путёвки в финал разыграли на ноябрьском спецпроекте. Чемпионом стала курская «ПриМа».</p><p>Игры вёл <a href=\"/people/alexander-maslyakov\">Александр Масляков</a>. Редакторами сезона были <a href=\"/people/andrey-chivurin\">Андрей Чивурин</a> и <a href=\"/people/leonid-kuprido\">Леонид Купридо</a>.</p><p>Игры прошли в Центральном академическом театре Российской армии в Москве. Телеверсии показал Первый канал.</p><h3>Схема сезона</h3><p>Три игры 1/8 финала по пять команд, два четвертьфинала по пять и два полуфинала по четыре. Затем состоялись утешительная игра шести полуфиналистов и финал четырёх команд.</p><h3>Интересные моменты</h3><ul><li><p>В первой 1/4 финала Сборная Краснодарского края получила 14 баллов из 14-и возможных, и стали третьей командой в истории Высшей лиги, получившей максимум баллов за игру.</p></li><li><p>В первой 1/4 финала <span>в конкурсе одной песни «Станция Спортивная» показала легендарный номер «Грузчик»</span></p></li><li><p><span>В конце полуфиналов Масляков объявил, что в рамках Спецпроекта состоится третий, утешительный, полуфинал, в который приглашаются все проигравшие команды. Победитель этой игры получит третью путёвку в финал.</span></p></li><li><p>Команды «ПриМа» и «Фёдор Двинятин» встретились на всех этапах сезона, если не считать утешительный полуфинал в рамках спецпроекта за игру сезона.</p></li><li><p>В конце финальной игры члены жюри вручали командам подарки: Сергей Шакуров подарил казахский малахай Максиму Киселёву («Триод и Диод») и корзину мандаринов Сборной Краснодарского края, Леонид Ярмольник подарил плюшевых тигрят из коллекции его жены Маслякову и команде «Фёдор Двинятин», Андрей Макаревич подарил диск группы «Машина Времени» Николаю Архипенко (Сборная Краснодарского края), Сергей Гармаш вручил свой подарок Максиму Киселёву (не было показано что именно он подарил), Игорь Верник подарил зеркало заднего вида охраннику, Юлий Гусман подарил авоську с продуктами Александру Гудкову («Фёдор Двинятин»), Константин Эрнст вручил всем командам подарки от «Первого канала», и предложил работу на канале участникам команд «ПриМа» и «Триод и Диод».</p></li></ul>",
+            "title": "Сезон Высшей лиги КВН 2009 года"
+          },
+          "id": "d8f39ca4-9d0a-4d28-9258-a8c4a3773f5c",
+          "order": 6,
+          "title": "Сезон Высшей лиги КВН 2009 года",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>Двенадцать команд получили приглашения в сезон. Ещё три места по итогам зрительского голосования заняли «Дежа Вю» (50,6 %), молодая «Астана.kz» (26 %) и «7 холмов» (11 %).</p><ul><li><a href=\"/kvn/teams/dezhavyu\">Дежа Вю</a> (Нерюнгри)</li><li><a href=\"/kvn/teams/7-holmov\">7 холмов</a> (Москва)</li><li><a href=\"/kvn/teams/botanicheskiy-sad\">Ботанический сад</a> (Хабаровск)</li><li><a href=\"/kvn/teams/triodidiod\">Триод и Диод</a> (Смоленск)</li><li><a href=\"/kvn/teams/poligraf\">Полиграф Полиграфыч</a> (Омск)</li><li><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a> (Армавир/Брюховецкая)</li><li><a href=\"/kvn/teams/sportivnaya\">Станция Спортивная</a> (Москва)</li><li><a href=\"/kvn/teams/baikal\">Байкал</a> (Иркутск/Улан-Удэ)</li><li><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a> (Москва/Ступино)</li><li><a href=\"/kvn/teams/sbornaya-guu\">Сборная ГУУ</a> (Москва)</li><li><a href=\"/kvn/teams/stepiko\">СТЭПиКо</a> (Новосибирск)</li><li><a href=\"/kvn/teams/sok\">СОК</a> (Самара)</li><li><a href=\"/kvn/teams/prima\">ПриМа</a> (Курск)</li><li><a href=\"/kvn/teams/sbornaya-chechni\">Сборная Чечни</a> (Грозный)</li><li><a href=\"/kvn/teams/astana-kz-molodoy-sostav\">Астана.kz</a> (Астана)</li></ul>",
+            "title": "Участники"
+          },
+          "id": "b93eb0e2-0003-4e00-b540-f615a8732224",
+          "order": 7,
+          "title": "Участники",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>25 февраля 2009 года.</p><p>Игру судили Леонид Ярмольник, Михаил Ефремов, Константин Эрнст, Игорь Верник, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Разминка</th><th scope=\"col\">Музыкальное домашнее задание</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/triodidiod\">Триод и Диод</a></th><td>5,0</td><td>5,0</td><td>6,0</td><td>16,0</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a></th><td>4,8</td><td>4,8</td><td>6,0</td><td>15,6</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/baikal\">Байкал</a></th><td>4,8</td><td>5,0</td><td>4,6</td><td>14,4</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/sbornaya-guu\">Сборная ГУУ</a></th><td>4,0</td><td>4,0</td><td>5,2</td><td>13,2</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/botanicheskiy-sad\">Ботанический сад</a></th><td>4,4</td><td>3,6</td><td>5,0</td><td>13,0</td></tr></tbody></table><p>«Триод и Диод» выиграл первую игру с 16,0 балла. Следом вышли в четвертьфинал сборная Краснодарского края и «Байкал». У хабаровского «Ботанического сада» на итоговом табло 13,0. <a href=\"https://www.youtube.com/watch?v=RT49LBLVIos&amp;t=6574s\">Итоговое табло</a>.</p>",
+            "title": "Первая 1/8 финала"
+          },
+          "id": "5d71b9a9-9852-405b-a27d-a954b7d0f0ca",
+          "order": 8,
+          "title": "Первая 1/8 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>2 марта 2009 года.</p><p>Игру судили Леонид Ярмольник, Вера Глаголева, Константин Эрнст, Михаил Ефремов, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Разминка</th><th scope=\"col\">Музыкальное домашнее задание</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/sok\">СОК</a></th><td>5,0</td><td>5,2</td><td>6,0</td><td>16,2</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/sportivnaya\">Станция Спортивная</a></th><td>5,0</td><td>4,4</td><td>6,0</td><td>15,4</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/poligraf\">Полиграф Полиграфыч</a></th><td>4,2</td><td>5,0</td><td>6,0</td><td>15,2</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/astana-kz-molodoy-sostav\">Астана.kz</a></th><td>4,4</td><td>4,4</td><td>5,2</td><td>14,0</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/7-holmov\">7 холмов</a></th><td>4,6</td><td>3,6</td><td>5,0</td><td>13,2</td></tr></tbody></table><p>«СОК» выиграл у «Станции Спортивной» 0,8 балла. Вместе с ними в четвертьфинал прошёл «Полиграф Полиграфыч». Молодая «Астана.kz» и «7 холмов» получили шанс в зрительском голосовании. <a href=\"https://kvn.ru/journal/6467\">Репортаж с игры</a>.</p>",
+            "title": "Вторая 1/8 финала"
+          },
+          "id": "dc05c8bb-7d1f-44be-a1cd-e4677702ecaf",
+          "order": 9,
+          "title": "Вторая 1/8 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>11 марта 2009 года.</p><p>Игру судили Леонид Ярмольник, Андрей Макаревич, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Разминка</th><th scope=\"col\">Музыкальное домашнее задание</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a></th><td>5,0</td><td>5,3</td><td>5,8</td><td>16,1</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/prima\">ПриМа</a></th><td>5,0</td><td>4,8</td><td>5,8</td><td>15,6</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/dezhavyu\">Дежа Вю</a></th><td>5,0</td><td>4,2</td><td>6,0</td><td>15,2</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/stepiko\">СТЭПиКо</a></th><td>5,0</td><td>3,8</td><td>5,5</td><td>14,3</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/sbornaya-chechni\">Сборная Чечни</a></th><td>5,0</td><td>3,8</td><td>5,3</td><td>14,1</td></tr></tbody></table><p>Победил «Фёдор Двинятин и СК РОСТРА» с 16,1 балла. «ПриМа» и «Дежа Вю» тоже прошли напрямую. Из шести участников СМС-голосования десятую путёвку в четвертьфинал получил «СТЭПиКо». <a href=\"https://www.youtube.com/watch?v=yFZ0KcYyOQs&amp;t=6587s\">Итоговое табло</a>.</p>",
+            "title": "Третья 1/8 финала"
+          },
+          "id": "395e762c-83b4-49e1-a782-2d2976d1a60b",
+          "order": 10,
+          "title": "Третья 1/8 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>8 апреля 2009 года.</p><p>Игру судили Леонид Ярмольник, Игорь Верник, Константин Эрнст, Михаил Ефремов, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Триатлон</th><th scope=\"col\">СТЭМ</th><th scope=\"col\">Конкурс одной песни</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a></th><td>5,0</td><td>1,0</td><td>4,0</td><td>4,0</td><td>14,0</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/sok\">СОК</a></th><td>5,0</td><td>0,4</td><td>4,0</td><td>3,8</td><td>13,2</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/sportivnaya\">Станция Спортивная</a></th><td>5,0</td><td>0,6</td><td>3,4</td><td>4,0</td><td>13,0</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/poligraf\">Полиграф Полиграфыч</a></th><td>4,6</td><td>0,8</td><td>3,2</td><td>3,8</td><td>12,4</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/dezhavyu\">Дежа Вю</a></th><td>4,4</td><td>0,2</td><td>4,0</td><td>3,4</td><td>12,0</td></tr></tbody></table><p>Сборная Краснодарского края получила максимальные оценки во всех четырёх конкурсах и набрала 14,0. В полуфиналах также сыграли «СОК», «Станция Спортивная» и добранный «Полиграф Полиграфыч». <a href=\"https://www.youtube.com/watch?v=6arLYTkE8_U&amp;t=6623s\">Объявление добора</a>.</p>",
+            "title": "Первая 1/4 финала"
+          },
+          "id": "5b72261a-475d-4bed-8e31-5236130a4f72",
+          "order": 11,
+          "title": "Первая 1/4 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>15 апреля 2009 года.</p><p>Игру судили Леонид Ярмольник, Андрей Макаревич, Константин Эрнст, Михаил Ефремов, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Триатлон</th><th scope=\"col\">СТЭМ</th><th scope=\"col\">Конкурс одной песни</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/triodidiod\">Триод и Диод</a></th><td>5,0</td><td>1,0</td><td>4,0</td><td>3,8</td><td>13,8</td></tr><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/prima\">ПриМа</a></th><td>5,0</td><td>0,8</td><td>4,0</td><td>4,0</td><td>13,8</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/stepiko\">СТЭПиКо</a></th><td>4,4</td><td>0,4</td><td>3,8</td><td>4,0</td><td>12,6</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a></th><td>4,2</td><td>0,6</td><td>3,2</td><td>3,8</td><td>11,8</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/baikal\">Байкал</a></th><td>4,0</td><td>0,2</td><td>3,2</td><td>4,0</td><td>11,4</td></tr></tbody></table><p>«ПриМа» и «Триод и Диод» разделили первое место с 13,8 балла. Третьим стал «СТЭПиКо». Занявшего четвёртое место «Фёдора Двинятина» добрали в полуфинал. Его результат на табло — 11,8. <a href=\"https://www.youtube.com/watch?v=EHIY-Y00Klo&amp;t=6854s\">Итоговое табло</a>.</p>",
+            "title": "Вторая 1/4 финала"
+          },
+          "id": "c899bc49-9dbb-43be-8aed-9c6e473900ee",
+          "order": 12,
+          "title": "Вторая 1/4 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>30 сентября 2009 года.</p><p>Игру судили Сергей Шакуров, Леонид Ярмольник, Константин Эрнст, Игорь Верник, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Разминка</th><th scope=\"col\">СТЭМ</th><th scope=\"col\">Музыкальный конкурс</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/triodidiod\">Триод и Диод</a></th><td>5,0</td><td>3,6</td><td>4,0</td><td>5,8</td><td>18,4</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a></th><td>5,0</td><td>3,6</td><td>3,6</td><td>6,0</td><td>18,2</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/stepiko\">СТЭПиКо</a></th><td>3,6</td><td>4,8</td><td>3,8</td><td>5,6</td><td>17,8</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/sportivnaya\">Станция Спортивная</a></th><td>4,0</td><td>4,6</td><td>3,0</td><td>5,6</td><td>17,2</td></tr></tbody></table><p>«Триод и Диод» опередил сборную Краснодарского края на 0,2 балла и первым вышел в финал. Остальные три команды этой игры выступили в утешительном полуфинале. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>",
+            "title": "Первая 1/2 финала"
+          },
+          "id": "ac03d7fa-4815-4860-9d5c-1043c4661130",
+          "order": 13,
+          "title": "Первая 1/2 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>20 октября 2009 года.</p><p>Игру судили Сергей Шакуров, Леонид Ярмольник, Андрей Макаревич, Константин Эрнст, Игорь Верник, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Приветствие</th><th scope=\"col\">Разминка</th><th scope=\"col\">СТЭМ</th><th scope=\"col\">Музыкальный конкурс</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/prima\">ПриМа</a></th><td>4,5</td><td>4,0</td><td>4,0</td><td>6,0</td><td>18,5</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a></th><td>4,3</td><td>4,8</td><td>3,3</td><td>5,8</td><td>18,2</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/sok\">СОК</a></th><td>4,7</td><td>4,0</td><td>3,7</td><td>5,2</td><td>17,6</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/poligraf\">Полиграф Полиграфыч</a></th><td>4,2</td><td>3,8</td><td>3,0</td><td>5,0</td><td>16,0</td></tr></tbody></table><p>«ПриМа» получила вторую прямую путёвку в финал. «Фёдор Двинятин», «СОК» и «Полиграф Полиграфыч» вернулись в ноябрьском спецпроекте. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>",
+            "title": "Вторая 1/2 финала"
+          },
+          "id": "a3d0b2c8-acf4-41c8-93b2-d2819bee6807",
+          "order": 14,
+          "title": "Вторая 1/2 финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>20 ноября 2009 года.</p><p>Игру судили Леонид Ярмольник, Андрей Макаревич, Константин Эрнст, Михаил Ефремов, Юлий Гусман.</p><table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Стартовые баллы</th><th scope=\"col\">Фристайл</th><th scope=\"col\">Биатлон</th><th scope=\"col\">Конкурс одной песни</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a></th><td>0,2</td><td>4,8</td><td>1,0</td><td>4,0</td><td>10,0</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a></th><td>0,2</td><td>5,0</td><td>0,8</td><td>3,8</td><td>9,8</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/sok\">СОК</a></th><td>0,1</td><td>4,6</td><td>0,6</td><td>4,0</td><td>9,3</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/poligraf\">Полиграф Полиграфыч</a></th><td>0,0</td><td>5,0</td><td>0,9</td><td>3,0</td><td>8,9</td></tr><tr><td>5</td><th scope=\"row\"><a href=\"/kvn/teams/stepiko\">СТЭПиКо</a></th><td>0,1</td><td>4,2</td><td>0,7</td><td>3,2</td><td>8,2</td></tr><tr><td>6</td><th scope=\"row\"><a href=\"/kvn/teams/sportivnaya\">Станция Спортивная</a></th><td>0,0</td><td>4,2</td><td>0,5</td><td>3,2</td><td>7,9</td></tr></tbody></table><p>Шесть полуфиналистов разыграли путёвку в финал. Сборная Краснодарского края победила с 10,0. По предложению Константина Эрнста в финал также прошёл «Фёдор Двинятин» с 9,8. <a href=\"https://kvn.ru/journal/7382\">Репортаж с игры</a>.</p>",
+            "title": "Утешительный полуфинал"
+          },
+          "id": "90f717bb-bb0b-497b-8c5b-0f4ad9571501",
+          "order": 15,
+          "title": "Утешительный полуфинал",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p>19 декабря 2009 года.</p><p>Игру судили Сергей Шакуров, Леонид Ярмольник, Андрей Макаревич, Константин Эрнст, Сергей Гармаш, Игорь Верник, Юлий Гусман.</p><p>Курская «ПриМа» выиграла чемпионат, опередив сборную Краснодарского края на 0,1 балла. У «Фёдора Двинятина» третье место, у «Триода и Диода» четвёртое. <a href=\"https://kvn.ru/journal/7508\">Репортаж с игры</a>.</p>",
+            "title": "Финал"
+          },
+          "id": "9767628e-82d8-4a8d-be5c-41d6199952af",
+          "order": 16,
+          "title": "Финал",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<table><thead><tr><th scope=\"col\">Место</th><th scope=\"col\">Команда</th><th scope=\"col\">Фристайл</th><th scope=\"col\">Биатлон</th><th scope=\"col\">Музыкальное домашнее задание</th><th scope=\"col\">Итого</th></tr></thead><tbody><tr><td>1</td><th scope=\"row\"><a href=\"/kvn/teams/prima\">ПриМа</a></th><td>5,0</td><td>0,6</td><td>6,9</td><td>12,5</td></tr><tr><td>2</td><th scope=\"row\"><a href=\"/kvn/teams/skk\">Сборная Краснодарского края</a></th><td>5,0</td><td>0,8</td><td>6,6</td><td>12,4</td></tr><tr><td>3</td><th scope=\"row\"><a href=\"/kvn/teams/fedor-dvinyatin\">Фёдор Двинятин</a></th><td>5,0</td><td>0,4</td><td>6,6</td><td>12,0</td></tr><tr><td>4</td><th scope=\"row\"><a href=\"/kvn/teams/triodidiod\">Триод и Диод</a></th><td>5,0</td><td>1,0</td><td>5,9</td><td>11,9</td></tr></tbody></table>",
+            "title": "Оценки финала"
+          },
+          "id": "dfe5aff1-dcb8-4cbd-bfe1-b9d58227cfb0",
+          "order": 17,
+          "title": "Оценки финала",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p><a href=\"/kvn/teams/prima\">«ПриМа» из Курска</a> стала чемпионом с 12,5 балла. Второе место у <a href=\"/kvn/teams/skk\">сборной Краснодарского края</a> с 12,4.</p>",
+            "title": "Чемпион Высшей лиги 2009 года"
+          },
+          "id": "90b4c6fc-c9a1-4405-b6de-66031f32d378",
+          "order": 18,
+          "title": "Чемпион Высшей лиги 2009 года",
+          "type": "text_block",
+          "visible": true
+        },
+        {
+          "data": {
+            "content": "<p><a href=\"https://kvn.ru/news/14239\">Результаты всех игр Высшей лиги 2009 года в архиве АМиК</a>.</p><p><a href=\"/kvn/vl-kvn/vl-2008\">Сезон 2008</a> · <a href=\"/kvn/vl-kvn/vl-2010\">Сезон 2010</a> · <a href=\"/kvn/vl-kvn\">Высшая лига КВН</a></p>",
+            "title": "Протокол сезона и соседние годы"
+          },
+          "id": "f2cefeb3-4908-425c-ada5-65522d5c97e4",
+          "order": 19,
+          "title": "Протокол сезона и соседние годы",
+          "type": "text_block",
+          "visible": true
+        }
+      ],
+      "page_fields": {
+        "facts": {
+          "before": {
+            "Сезон": "23",
+            "Количество команд": "15",
+            "Количество игр": "8",
+            "Ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "Редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "Чемпион": "ПриМа"
+          },
+          "after": {
+            "Сезон": "23",
+            "Количество команд": "15",
+            "Количество игр": "9",
+            "Ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "Редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "Чемпион": "<a href=\"/kvn/teams/prima\">ПриМа</a> (Курск)"
+          }
+        },
+        "image": {
+          "before": "/media/imported/images/kvn-team/maximum.jpg",
+          "after": "/media/imported/images/kvn-team/prima.jpg"
+        },
+        "poster": {
+          "before": {
+            "alt": "",
+            "caption": "",
+            "thumbnail": "/media/imported/images/kvn-team/maximum.jpg",
+            "url": "/media/imported/images/kvn-team/maximum.jpg"
+          },
+          "after": {
+            "alt": "«ПриМа», чемпион Высшей лиги КВН 2009 года",
+            "caption": "",
+            "thumbnail": "/media/imported/images/kvn-team/prima.jpg",
+            "url": "/media/imported/images/kvn-team/prima.jpg"
+          }
+        },
+        "tags": {
+          "before": [
+            "Высшая лига КВН",
+            "КВН",
+            "Фёдор Двинятин",
+            "Сборная ГУУ",
+            "Станция Спортивная",
+            "СТЭПиКо",
+            "Обычные люди",
+            "Пирамида",
+            "Сборная Чечни",
+            "7 холмов",
+            "Ботанический сад",
+            "Триод и Диод",
+            "Полиграф Полиграфыч",
+            "Сборная Краснодарского края",
+            "Байкал",
+            "ПриМа",
+            "Сборная Астаны",
+            "Дежа Вю",
+            "СОК"
+          ],
+          "after": [
+            "Высшая лига КВН",
+            "КВН",
+            "Фёдор Двинятин",
+            "Сборная ГУУ",
+            "Станция Спортивная",
+            "СТЭПиКо",
+            "Сборная Чечни",
+            "7 холмов",
+            "Ботанический сад",
+            "Триод и Диод",
+            "Полиграф Полиграфыч",
+            "Сборная Краснодарского края",
+            "Байкал",
+            "ПриМа",
+            "Дежа Вю",
+            "СОК",
+            "Астана.kz"
+          ]
+        },
+        "season_data.prev_season": {
+          "before": "2007",
+          "after": "2008"
+        },
+        "season_data.next_season": {
+          "before": "2009",
+          "after": "2010"
+        },
+        "season_data.metadata": {
+          "before": {
+            "сезон": "22",
+            "количество команд": "15",
+            "количество игр": "8",
+            "ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "чемпион": "<p><a href=\"/kvn/teams/maximum\">МаксимуМ</a> (<a href=\"/city/tomsk\">Томск</a>)</p>"
+          },
+          "after": {
+            "сезон": "23",
+            "количество команд": "15",
+            "количество игр": "9",
+            "ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "чемпион": "<a href=\"/kvn/teams/prima\">ПриМа</a> (Курск)"
+          }
+        },
+        "season_data.description": {
+          "before": "< сезон 2007сезон 2009 >СезонВысшей лиги2008 года – 22й сезон Возрождённого КВН (с сезона 1986/1987), 47-й год с момента образованияКлуба Весёлых и Находчивых.Редакторы:Андрей Чивурин,Леонид КупридоВедущий:Александр Васильевич МасляковМесто проведения игр: Центральный академический театр Российской армии (Москва), БКЗ «Академический» (полуфиналы)ТВ: Первый канал",
+          "after": "В 23-м сезоне Высшей лиги сыграли 15 команд. После двух полуфиналов оставшиеся путёвки в финал разыграли на ноябрьском спецпроекте. Чемпионом стала курская «ПриМа»."
+        },
+        "season_data.jury": {
+          "before": [
+            "Михаил Ефремов",
+            "Константин Эрнст",
+            "Леонид Ярмольник",
+            "Дмитрий Парфёнов",
+            "Андрей Макаревич",
+            "Игорь Верник",
+            "Юлий Гусман"
+          ],
+          "after": [
+            "Леонид Ярмольник",
+            "Михаил Ефремов",
+            "Константин Эрнст",
+            "Игорь Верник",
+            "Юлий Гусман",
+            "Вера Глаголева",
+            "Андрей Макаревич",
+            "Сергей Шакуров",
+            "Сергей Гармаш"
+          ]
+        }
+      },
+      "season_fields": {
+        "metadata": {
+          "before": {
+            "сезон": "22",
+            "количество команд": "15",
+            "количество игр": "8",
+            "ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "чемпион": "<p><a href=\"/kvn/teams/maximum\">МаксимуМ</a> (<a href=\"/city/tomsk\">Томск</a>)</p>"
+          },
+          "after": {
+            "сезон": "23",
+            "количество команд": "15",
+            "количество игр": "9",
+            "ведущий": "<a href=\"/people/alexander-maslyakov\">Александр Масляков</a>",
+            "редакторы": "<p><a href=\"/people/leonid-kuprido\">Леонид Купридо</a></p> <p><a href=\"/people/andrey-chivurin\">Андрей Чивурин</a></p>",
+            "чемпион": "<a href=\"/kvn/teams/prima\">ПриМа</a> (Курск)"
+          }
+        },
+        "description": {
+          "before": "< сезон 2007сезон 2009 >СезонВысшей лиги2008 года – 22й сезон Возрождённого КВН (с сезона 1986/1987), 47-й год с момента образованияКлуба Весёлых и Находчивых.Редакторы:Андрей Чивурин,Леонид КупридоВедущий:Александр Васильевич МасляковМесто проведения игр: Центральный академический театр Российской армии (Москва), БКЗ «Академический» (полуфиналы)ТВ: Первый канал",
+          "after": "В 23-м сезоне Высшей лиги сыграли 15 команд. После двух полуфиналов оставшиеся путёвки в финал разыграли на ноябрьском спецпроекте. Чемпионом стала курская «ПриМа»."
+        },
+        "jury": {
+          "before": [
+            "Михаил Ефремов",
+            "Константин Эрнст",
+            "Леонид Ярмольник",
+            "Дмитрий Парфёнов",
+            "Андрей Макаревич",
+            "Игорь Верник",
+            "Юлий Гусман"
+          ],
+          "after": [
+            "Леонид Ярмольник",
+            "Михаил Ефремов",
+            "Константин Эрнст",
+            "Игорь Верник",
+            "Юлий Гусман",
+            "Вера Глаголева",
+            "Андрей Макаревич",
+            "Сергей Шакуров",
+            "Сергей Гармаш"
+          ]
+        }
+      }
+    },
+    {
+      "id": "7092643c-9061-403d-ab15-dbd4a1def348",
+      "full_path": "kvn/vl-kvn/vl-2012",
+      "season_id": "54fe8df6-31a3-5319-9bbd-5601361764e1",
+      "before_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [],
+      "page_fields": {
+        "season_data.intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2012 года</strong> – 26й сезон Возрождённого КВН (с сезона 1986/1987), 51-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Андрей Чивурин (кроме полуфиналов), Леонид Купридо (кроме второго полуфинала), Дмитрий Шпеньков, Дмитрий Колчин (кроме финала)</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>По ходу сезона в лиге состоялась смена редакторов. Андрей Чивурин и Леонид Купридо редактировали первую половину сезона и специальные мероприятия, а во второй половине сезона их заменили Дмитрий Шпеньков («Обычные люди», «25-ая») и Дмитрий Колчин («СОК»). Было объявлено, что уход Чивурина и Купридо из Высшей лиги не означает, что они прекращают работать в АМиКе&nbsp;— Чивурин продолжил редактировать Высшую украинскую лигу до её закрытия в 2014&nbsp;году, а Купридо&nbsp;— Первую лигу до её переезда из Минска также в 2014&nbsp;году, после чего он стал редактором новой Международной лиги КВН</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд (в одном - 6), 2 полуфинала по 4 команды и финал.</p><h3>Члены жюри</h3><p></p><h3>Интересные моменты</h3><ul><li><p>Первая 1/8 финала — первая игра Высшей лиги с Финала 2003 года, на которой в жюри не было Гусмана.</p></li><li><p>Команда «Ботанический сад» стала первой командой, проигравшей три раза на первом этапе Высшей лиги.</p></li><li><p>«Сборная Камызякского края» стала шестой командой, набравшей в Высшей лиге максимум баллов за игру (1/8 финала), и первой, набравшей максимальный балл в дебютной игре.</p></li><li><p>А уже в 1/4 финала «Сборная Камызякского края» побила ещё два рекорда: она стала первой командой, дважды набравшей в Высшей лиге максимум за игру, а также первой, набравшей максимум за игру, в которой проводилась разминка на 6 баллов.</p></li><li><p><span>В 1/4 финала за команду «ИГУ» в приветствии выступил Кирилл Лопаткин, будущий участник команды «Саратов»</span></p></li><li><p>Первый полуфинал сезона - первая игра Высшей лиги с 1996-го года, которую не редактировал Андрей Чивурин. Начиная с этой игры оценки команд объявляет Дмитрий Шпеньков.</p></li><li><p><span>«Раисы» стали седьмой командой, набравшей максимум за игру в Высшей лиге (1/2 финала).</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=yrvkj4HaKUs&amp;list=PLnP4EuRGIgUHAOSCvOGvqLW4eVoimCHec&amp;index=3\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2012 года</strong> – 26й сезон Возрождённого КВН (с сезона 1986/1987), 51-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Андрей Чивурин (кроме полуфиналов), Леонид Купридо (кроме второго полуфинала), Дмитрий Шпеньков, Дмитрий Колчин (кроме финала)</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>По ходу сезона в лиге состоялась смена редакторов. Андрей Чивурин и Леонид Купридо редактировали первую половину сезона и специальные мероприятия, а во второй половине сезона их заменили Дмитрий Шпеньков («Обычные люди», «25-ая») и Дмитрий Колчин («СОК»). Было объявлено, что уход Чивурина и Купридо из Высшей лиги не означает, что они прекращают работать в АМиКе&nbsp;— Чивурин продолжил редактировать Высшую украинскую лигу до её закрытия в 2014&nbsp;году, а Купридо&nbsp;— Первую лигу до её переезда из Минска также в 2014&nbsp;году, после чего он стал редактором новой Международной лиги КВН</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд (в одном - 6), 2 полуфинала по 4 команды и финал.</p><h3>Члены жюри</h3><p></p><h3>Интересные моменты</h3><ul><li><p>Первая 1/8 финала — первая игра Высшей лиги с Финала 2003 года, на которой в жюри не было Гусмана.</p></li><li><p>Команда «Ботанический сад» стала первой командой, проигравшей три раза на первом этапе Высшей лиги.</p></li><li><p>«Сборная Камызякского края» стала шестой командой, набравшей в Высшей лиге максимум баллов за игру (1/8 финала), и первой, набравшей максимальный балл в дебютной игре.</p></li><li><p>А уже в 1/4 финала «Сборная Камызякского края» побила ещё два рекорда: она стала первой командой, дважды набравшей в Высшей лиге максимум за игру, а также первой, набравшей максимум за игру, в которой проводилась разминка на 6 баллов.</p></li><li><p><span>В 1/4 финала за команду «ИГУ» в приветствии выступил Кирилл Лопаткин, будущий участник команды «Саратов»</span></p></li><li><p>Первый полуфинал сезона - первая игра Высшей лиги с 1996-го года, которую не редактировал Андрей Чивурин. Начиная с этой игры оценки команд объявляет Дмитрий Шпеньков.</p></li><li><p><span>«Раисы» стали седьмой командой, набравшей максимум за игру в Высшей лиге (1/2 финала).</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3kjapc5qeeo\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=a6DifVXkiWQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://rutube.ru/video/4bb4094458f2495b7c4c76966b2a252e/\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=QRjno2Wtkg0\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=MAWo8enM618\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=L9p2vy2hBbM\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=MJWJyAkT11A\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kfhrs38Nswk\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=CdHAvOEpGoo\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=8i2_QKKD-ZI\">Финал</a></p></li></ul><p></p>"
+        }
+      },
+      "season_fields": {
+        "intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2012 года</strong> – 26й сезон Возрождённого КВН (с сезона 1986/1987), 51-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Андрей Чивурин (кроме полуфиналов), Леонид Купридо (кроме второго полуфинала), Дмитрий Шпеньков, Дмитрий Колчин (кроме финала)</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>По ходу сезона в лиге состоялась смена редакторов. Андрей Чивурин и Леонид Купридо редактировали первую половину сезона и специальные мероприятия, а во второй половине сезона их заменили Дмитрий Шпеньков («Обычные люди», «25-ая») и Дмитрий Колчин («СОК»). Было объявлено, что уход Чивурина и Купридо из Высшей лиги не означает, что они прекращают работать в АМиКе&nbsp;— Чивурин продолжил редактировать Высшую украинскую лигу до её закрытия в 2014&nbsp;году, а Купридо&nbsp;— Первую лигу до её переезда из Минска также в 2014&nbsp;году, после чего он стал редактором новой Международной лиги КВН</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд (в одном - 6), 2 полуфинала по 4 команды и финал.</p><h3>Члены жюри</h3><p></p><h3>Интересные моменты</h3><ul><li><p>Первая 1/8 финала — первая игра Высшей лиги с Финала 2003 года, на которой в жюри не было Гусмана.</p></li><li><p>Команда «Ботанический сад» стала первой командой, проигравшей три раза на первом этапе Высшей лиги.</p></li><li><p>«Сборная Камызякского края» стала шестой командой, набравшей в Высшей лиге максимум баллов за игру (1/8 финала), и первой, набравшей максимальный балл в дебютной игре.</p></li><li><p>А уже в 1/4 финала «Сборная Камызякского края» побила ещё два рекорда: она стала первой командой, дважды набравшей в Высшей лиге максимум за игру, а также первой, набравшей максимум за игру, в которой проводилась разминка на 6 баллов.</p></li><li><p><span>В 1/4 финала за команду «ИГУ» в приветствии выступил Кирилл Лопаткин, будущий участник команды «Саратов»</span></p></li><li><p>Первый полуфинал сезона - первая игра Высшей лиги с 1996-го года, которую не редактировал Андрей Чивурин. Начиная с этой игры оценки команд объявляет Дмитрий Шпеньков.</p></li><li><p><span>«Раисы» стали седьмой командой, набравшей максимум за игру в Высшей лиге (1/2 финала).</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=yrvkj4HaKUs&amp;list=PLnP4EuRGIgUHAOSCvOGvqLW4eVoimCHec&amp;index=3\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2012 года</strong> – 26й сезон Возрождённого КВН (с сезона 1986/1987), 51-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Андрей Чивурин (кроме полуфиналов), Леонид Купридо (кроме второго полуфинала), Дмитрий Шпеньков, Дмитрий Колчин (кроме финала)</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>По ходу сезона в лиге состоялась смена редакторов. Андрей Чивурин и Леонид Купридо редактировали первую половину сезона и специальные мероприятия, а во второй половине сезона их заменили Дмитрий Шпеньков («Обычные люди», «25-ая») и Дмитрий Колчин («СОК»). Было объявлено, что уход Чивурина и Купридо из Высшей лиги не означает, что они прекращают работать в АМиКе&nbsp;— Чивурин продолжил редактировать Высшую украинскую лигу до её закрытия в 2014&nbsp;году, а Купридо&nbsp;— Первую лигу до её переезда из Минска также в 2014&nbsp;году, после чего он стал редактором новой Международной лиги КВН</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд (в одном - 6), 2 полуфинала по 4 команды и финал.</p><h3>Члены жюри</h3><p></p><h3>Интересные моменты</h3><ul><li><p>Первая 1/8 финала — первая игра Высшей лиги с Финала 2003 года, на которой в жюри не было Гусмана.</p></li><li><p>Команда «Ботанический сад» стала первой командой, проигравшей три раза на первом этапе Высшей лиги.</p></li><li><p>«Сборная Камызякского края» стала шестой командой, набравшей в Высшей лиге максимум баллов за игру (1/8 финала), и первой, набравшей максимальный балл в дебютной игре.</p></li><li><p>А уже в 1/4 финала «Сборная Камызякского края» побила ещё два рекорда: она стала первой командой, дважды набравшей в Высшей лиге максимум за игру, а также первой, набравшей максимум за игру, в которой проводилась разминка на 6 баллов.</p></li><li><p><span>В 1/4 финала за команду «ИГУ» в приветствии выступил Кирилл Лопаткин, будущий участник команды «Саратов»</span></p></li><li><p>Первый полуфинал сезона - первая игра Высшей лиги с 1996-го года, которую не редактировал Андрей Чивурин. Начиная с этой игры оценки команд объявляет Дмитрий Шпеньков.</p></li><li><p><span>«Раисы» стали седьмой командой, набравшей максимум за игру в Высшей лиге (1/2 финала).</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3kjapc5qeeo\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=a6DifVXkiWQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://rutube.ru/video/4bb4094458f2495b7c4c76966b2a252e/\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=QRjno2Wtkg0\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=MAWo8enM618\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=L9p2vy2hBbM\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=MJWJyAkT11A\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kfhrs38Nswk\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=CdHAvOEpGoo\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=8i2_QKKD-ZI\">Финал</a></p></li></ul><p></p>"
+        }
+      },
+      "sources": [
+        "https://kvn.ru/news/14242",
+        "https://www.youtube.com/watch?v=3kjapc5qeeo",
+        "https://www.youtube.com/watch?v=a6DifVXkiWQ",
+        "https://rutube.ru/video/4bb4094458f2495b7c4c76966b2a252e/",
+        "https://www.youtube.com/watch?v=QRjno2Wtkg0",
+        "https://www.youtube.com/watch?v=MAWo8enM618",
+        "https://www.youtube.com/watch?v=L9p2vy2hBbM",
+        "https://www.youtube.com/watch?v=MJWJyAkT11A",
+        "https://www.youtube.com/watch?v=kfhrs38Nswk",
+        "https://www.youtube.com/watch?v=CdHAvOEpGoo",
+        "https://www.youtube.com/watch?v=8i2_QKKD-ZI"
+      ]
+    },
+    {
+      "id": "3a8025b0-de87-4b55-858b-74ce0fc17b55",
+      "full_path": "kvn/vl-kvn/vl-2013",
+      "season_id": "2e88a306-8bed-556a-8b97-973ebbcde9d2",
+      "before_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [],
+      "page_fields": {
+        "season_data.intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 27й сезон Возрождённого КВН (с сезона 1986/1987), 52-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><p>Сезон прошёл по схеме, принятой в 2011 году, но с одним изменением: после двух полуфиналов играется третий&nbsp;— утешительный. Таким образом этот сезон установил новый рекорд по количеству игр&nbsp;— их в нём было 11. Утешительный полуфинал прошёл по схеме, аналогичной игре 2009 года, когда в рамках Спецпроекта за выход в финал сыграли проигравшие в полуфиналах команды.</p><h3>Интересные моменты</h3><ul><li><p><span>В сезоне 2013 впервые в Высшей лиге сыграла ком</span>анда КВН из Кыргызстана, после<span> того как бишкекская «Азия MIX» стала чемпионом Первой лиги в Минске, и по итогам фестиваля в Сочи была приглашена в главную лигу Клуба</span></p></li><li><p><span>В 2013 году впервые до полуфинала Высшей лиги были допущены 10 команд, но только две из них попали в финал напрямую.</span></p></li><li><p><span>В своём домашнем задании на стадии 1/8 финала команда «Союз» показала номер «Социальная рок-опера»</span></p></li><li><p>«КемБридж»&nbsp;— восьмая команда, набравшая максимум за игру в Высшей лиге (1/4 финала). В этой игре кемеровцами были обыграны три будущие чемпионы и один действующий вице-чемпион Высшей лиги.</p></li><li><p>Участник команды «Парапапарам» Леонид Моргунов принимал участие в обоих полуфиналах одного сезона, в первом полуфинале в составе своей команды, а во втором в КОП команды «ГородЪ ПятигорскЪ».</p></li><li><p><span>Восемь команд, не прошедших в финал, были приглашены на Кубок мэра Москвы, на котором разыгрывалась очередная путёвка в финал. Две команды&nbsp;— «Сборная СНГ по вольной борьбе» и «Факультет журналистики» отказались от участия.</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=yrvkj4HaKUs&amp;list=PLnP4EuRGIgUHAOSCvOGvqLW4eVoimCHec&amp;index=3\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 27й сезон Возрождённого КВН (с сезона 1986/1987), 52-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><p>Сезон прошёл по схеме, принятой в 2011 году, но с одним изменением: после двух полуфиналов играется третий&nbsp;— утешительный. Таким образом этот сезон установил новый рекорд по количеству игр&nbsp;— их в нём было 11. Утешительный полуфинал прошёл по схеме, аналогичной игре 2009 года, когда в рамках Спецпроекта за выход в финал сыграли проигравшие в полуфиналах команды.</p><h3>Интересные моменты</h3><ul><li><p><span>В сезоне 2013 впервые в Высшей лиге сыграла ком</span>анда КВН из Кыргызстана, после<span> того как бишкекская «Азия MIX» стала чемпионом Первой лиги в Минске, и по итогам фестиваля в Сочи была приглашена в главную лигу Клуба</span></p></li><li><p><span>В 2013 году впервые до полуфинала Высшей лиги были допущены 10 команд, но только две из них попали в финал напрямую.</span></p></li><li><p><span>В своём домашнем задании на стадии 1/8 финала команда «Союз» показала номер «Социальная рок-опера»</span></p></li><li><p>«КемБридж»&nbsp;— восьмая команда, набравшая максимум за игру в Высшей лиге (1/4 финала). В этой игре кемеровцами были обыграны три будущие чемпионы и один действующий вице-чемпион Высшей лиги.</p></li><li><p>Участник команды «Парапапарам» Леонид Моргунов принимал участие в обоих полуфиналах одного сезона, в первом полуфинале в составе своей команды, а во втором в КОП команды «ГородЪ ПятигорскЪ».</p></li><li><p><span>Восемь команд, не прошедших в финал, были приглашены на Кубок мэра Москвы, на котором разыгрывалась очередная путёвка в финал. Две команды&nbsp;— «Сборная СНГ по вольной борьбе» и «Факультет журналистики» отказались от участия.</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=6LP6kZgw7fs\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>"
+        }
+      },
+      "season_fields": {
+        "intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 27й сезон Возрождённого КВН (с сезона 1986/1987), 52-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><p>Сезон прошёл по схеме, принятой в 2011 году, но с одним изменением: после двух полуфиналов играется третий&nbsp;— утешительный. Таким образом этот сезон установил новый рекорд по количеству игр&nbsp;— их в нём было 11. Утешительный полуфинал прошёл по схеме, аналогичной игре 2009 года, когда в рамках Спецпроекта за выход в финал сыграли проигравшие в полуфиналах команды.</p><h3>Интересные моменты</h3><ul><li><p><span>В сезоне 2013 впервые в Высшей лиге сыграла ком</span>анда КВН из Кыргызстана, после<span> того как бишкекская «Азия MIX» стала чемпионом Первой лиги в Минске, и по итогам фестиваля в Сочи была приглашена в главную лигу Клуба</span></p></li><li><p><span>В 2013 году впервые до полуфинала Высшей лиги были допущены 10 команд, но только две из них попали в финал напрямую.</span></p></li><li><p><span>В своём домашнем задании на стадии 1/8 финала команда «Союз» показала номер «Социальная рок-опера»</span></p></li><li><p>«КемБридж»&nbsp;— восьмая команда, набравшая максимум за игру в Высшей лиге (1/4 финала). В этой игре кемеровцами были обыграны три будущие чемпионы и один действующий вице-чемпион Высшей лиги.</p></li><li><p>Участник команды «Парапапарам» Леонид Моргунов принимал участие в обоих полуфиналах одного сезона, в первом полуфинале в составе своей команды, а во втором в КОП команды «ГородЪ ПятигорскЪ».</p></li><li><p><span>Восемь команд, не прошедших в финал, были приглашены на Кубок мэра Москвы, на котором разыгрывалась очередная путёвка в финал. Две команды&nbsp;— «Сборная СНГ по вольной борьбе» и «Факультет журналистики» отказались от участия.</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=yrvkj4HaKUs&amp;list=PLnP4EuRGIgUHAOSCvOGvqLW4eVoimCHec&amp;index=3\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 27й сезон Возрождённого КВН (с сезона 1986/1987), 52-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><p>Сезон прошёл по схеме, принятой в 2011 году, но с одним изменением: после двух полуфиналов играется третий&nbsp;— утешительный. Таким образом этот сезон установил новый рекорд по количеству игр&nbsp;— их в нём было 11. Утешительный полуфинал прошёл по схеме, аналогичной игре 2009 года, когда в рамках Спецпроекта за выход в финал сыграли проигравшие в полуфиналах команды.</p><h3>Интересные моменты</h3><ul><li><p><span>В сезоне 2013 впервые в Высшей лиге сыграла ком</span>анда КВН из Кыргызстана, после<span> того как бишкекская «Азия MIX» стала чемпионом Первой лиги в Минске, и по итогам фестиваля в Сочи была приглашена в главную лигу Клуба</span></p></li><li><p><span>В 2013 году впервые до полуфинала Высшей лиги были допущены 10 команд, но только две из них попали в финал напрямую.</span></p></li><li><p><span>В своём домашнем задании на стадии 1/8 финала команда «Союз» показала номер «Социальная рок-опера»</span></p></li><li><p>«КемБридж»&nbsp;— восьмая команда, набравшая максимум за игру в Высшей лиге (1/4 финала). В этой игре кемеровцами были обыграны три будущие чемпионы и один действующий вице-чемпион Высшей лиги.</p></li><li><p>Участник команды «Парапапарам» Леонид Моргунов принимал участие в обоих полуфиналах одного сезона, в первом полуфинале в составе своей команды, а во втором в КОП команды «ГородЪ ПятигорскЪ».</p></li><li><p><span>Восемь команд, не прошедших в финал, были приглашены на Кубок мэра Москвы, на котором разыгрывалась очередная путёвка в финал. Две команды&nbsp;— «Сборная СНГ по вольной борьбе» и «Факультет журналистики» отказались от участия.</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=6LP6kZgw7fs\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11\">Финал</a></p></li></ul><p></p>"
+        }
+      },
+      "sources": [
+        "https://kvn.ru/news/14243",
+        "https://www.youtube.com/watch?v=kE3RKLORAGU&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=1",
+        "https://www.youtube.com/watch?v=EYApe6Cs11A&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=2",
+        "https://www.youtube.com/watch?v=6LP6kZgw7fs",
+        "https://www.youtube.com/watch?v=weCY_BMHx-Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=4",
+        "https://www.youtube.com/watch?v=ED0BIP8tlhs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=5",
+        "https://www.youtube.com/watch?v=Tt9cWaxILc4&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=6",
+        "https://www.youtube.com/watch?v=dgGu1064Usw&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=7",
+        "https://www.youtube.com/watch?v=lIfHIt02u2Y&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=8",
+        "https://www.youtube.com/watch?v=csl57B6peNE&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=9",
+        "https://www.youtube.com/watch?v=rSEEHvODEPs&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=10",
+        "https://www.youtube.com/watch?v=appt0IQ7N94&amp;list=PLnP4EuRGIgUHkVRuTf--_5uu5mQWBdju5&amp;index=11"
+      ]
+    },
+    {
+      "id": "23848883-ab07-4067-881e-6b895b8eb09f",
+      "full_path": "kvn/vl-kvn/vl-2014",
+      "season_id": "7b85b475-e7a9-5d3a-97b7-21d29811bc46",
+      "before_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [],
+      "page_fields": {
+        "season_data.intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 28й сезон Возрождённого КВН (с сезона 1986/1987), 53-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>Команда КВН «Детективное агентство „Лунный свет“» побила рекорд, установленный два года ранее командой «Сега Мега Драйв 16 бит», став самой малочисленной командой Высшей лиги</p></li><li><p><span>Начиная с сезона 2014 года претерпела некоторые изменения в плане современной моды заставка телепередачи. Например, ручку заменил ноутбук. Единственными неизменными атрибутами остались диодная лампа и микрофон.</span></p></li><li><p><span>«Союз»&nbsp;— девятая команда, набравшая максимум за игру в Высшей лиге (полуфинал)</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=mfn5TGVCH74&amp;index=1&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=pQ3_Qy4vHRQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3C6fKlRNiKk&amp;index=3&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=nXFGyTXiJGE&amp;index=4&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=usnos6XkeUc&amp;index=5&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=JJpcW03Jvyc&amp;index=6&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=4ISySt8s4kM&amp;index=7&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=1K8LV7fWQho&amp;index=8&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=DCJldi52ga4&amp;index=9&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=XGjO7RgnmS0\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=n1mHq4hPbpI\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2014 года</strong> – 28-й сезон Возрождённого КВН (с сезона 1986/1987), 53-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>Команда КВН «Детективное агентство „Лунный свет“» побила рекорд, установленный два года ранее командой «Сега Мега Драйв 16 бит», став самой малочисленной командой Высшей лиги</p></li><li><p><span>Начиная с сезона 2014 года претерпела некоторые изменения в плане современной моды заставка телепередачи. Например, ручку заменил ноутбук. Единственными неизменными атрибутами остались диодная лампа и микрофон.</span></p></li><li><p><span>«Союз»&nbsp;— девятая команда, набравшая максимум за игру в Высшей лиге (полуфинал)</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=mfn5TGVCH74&amp;index=1&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=pQ3_Qy4vHRQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3C6fKlRNiKk&amp;index=3&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=nXFGyTXiJGE&amp;index=4&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=usnos6XkeUc&amp;index=5&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=JJpcW03Jvyc&amp;index=6&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=4ISySt8s4kM&amp;index=7&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=1K8LV7fWQho&amp;index=8&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=DCJldi52ga4&amp;index=9&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=XGjO7RgnmS0\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=n1mHq4hPbpI\">Финал</a></p></li></ul><p></p>"
+        },
+        "season_data.season_number": {
+          "before": 0,
+          "after": 28
+        }
+      },
+      "season_fields": {
+        "intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2013 года</strong> – 28й сезон Возрождённого КВН (с сезона 1986/1987), 53-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>Команда КВН «Детективное агентство „Лунный свет“» побила рекорд, установленный два года ранее командой «Сега Мега Драйв 16 бит», став самой малочисленной командой Высшей лиги</p></li><li><p><span>Начиная с сезона 2014 года претерпела некоторые изменения в плане современной моды заставка телепередачи. Например, ручку заменил ноутбук. Единственными неизменными атрибутами остались диодная лампа и микрофон.</span></p></li><li><p><span>«Союз»&nbsp;— девятая команда, набравшая максимум за игру в Высшей лиге (полуфинал)</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=mfn5TGVCH74&amp;index=1&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=pQ3_Qy4vHRQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3C6fKlRNiKk&amp;index=3&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=nXFGyTXiJGE&amp;index=4&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=usnos6XkeUc&amp;index=5&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=JJpcW03Jvyc&amp;index=6&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=4ISySt8s4kM&amp;index=7&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=1K8LV7fWQho&amp;index=8&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=DCJldi52ga4&amp;index=9&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=XGjO7RgnmS0\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=n1mHq4hPbpI\">Финал</a></p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2014 года</strong> – 28-й сезон Возрождённого КВН (с сезона 1986/1987), 53-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Дмитрий Колчин</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва), <span>ММЦ «Планета КВН» (утешительный полуфинал)</span></p><p>ТВ: Первый канал</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>Команда КВН «Детективное агентство „Лунный свет“» побила рекорд, установленный два года ранее командой «Сега Мега Драйв 16 бит», став самой малочисленной командой Высшей лиги</p></li><li><p><span>Начиная с сезона 2014 года претерпела некоторые изменения в плане современной моды заставка телепередачи. Например, ручку заменил ноутбук. Единственными неизменными атрибутами остались диодная лампа и микрофон.</span></p></li><li><p><span>«Союз»&nbsp;— девятая команда, набравшая максимум за игру в Высшей лиге (полуфинал)</span></p></li></ul><h2>Видео</h2><ul><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=mfn5TGVCH74&amp;index=1&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=pQ3_Qy4vHRQ\">Вторая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=3C6fKlRNiKk&amp;index=3&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третья 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=nXFGyTXiJGE&amp;index=4&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Четвёртая 1/8-я финала</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=usnos6XkeUc&amp;index=5&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=JJpcW03Jvyc&amp;index=6&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=4ISySt8s4kM&amp;index=7&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Третий четвертьфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=1K8LV7fWQho&amp;index=8&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Первый полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=DCJldi52ga4&amp;index=9&amp;list=PLfbA4bAehnX4tHJ-o7yDNRFaCifDKvyas\">Второй полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=XGjO7RgnmS0\">Утешительный полуфинал</a></p></li><li><p><a target=\"_blank\" rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/watch?v=n1mHq4hPbpI\">Финал</a></p></li></ul><p></p>"
+        },
+        "number": {
+          "before": 0,
+          "after": 28
+        }
+      },
+      "sources": [
+        "https://kvn.ru/news/14244"
+      ]
+    },
+    {
+      "id": "aa9d1c5c-1b56-4447-a577-a3dd94130f44",
+      "full_path": "kvn/vl-kvn/vl-2017",
+      "season_id": "8ddabc6b-846f-5145-aaa6-8f9779f85eb7",
+      "before_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [],
+      "page_fields": {
+        "season_data.intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2016 года</strong> – 31й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>Отбор в сезон Высшей лиги 2017 проходил в рамках гала-концерта фестиваля «КиВиН», который вернулся из «Горки Города», где проходил в 2015 и 2016 годах, обратно в гостиницу «Жемчужина» и Зимний театр города Сочи. В жюри на этот раз были Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков.</p><p>Уже на стадии отбора команд в гала-концерт были отсеяны участники предыдущего сезона из Сыктывкара и Уфы, а также участники двух предыдущих сезонов — «Лучшие друзья» из Минска. Третий раз подряд не получилось вернуться в Высшую лигу у Сборной РУДН (полуфиналистов Высшей лиги 2014 года), и в итоге они вошли в состав Премьер-лиги под названием «RUDN University». Среди команд, прошедших в гала-концерт, не смогли вернуться в сезон полуфиналисты 2016 «Чистые пруды» и финалисты 2015 Сборная Дагестана.</p><p>Две команды попытались вернуться в Высшую лигу после трёх пропущенных сезонов, и если команду «Раисы» Масляков-старший пригласил в сезон уже по ходу второго отборочного тура, попытка няганской команды «Кефир» оказалась неудачной.</p><p>Как и в предыдущем сезоне, по ходу гала-концерта три команды перешли в режим ожидания, поскольку у членов жюри возникли разногласия. Этими командами стали московские «Будем дружить семьями» и Сборная ВШЭ, а также улан-удэнская «Хара Морин». В итоге Масляков-старший принял решение взять в сезон всех трёх претендентов. Таким образом, сезон Высшей лиги был расширен до 22 команд, тем самым побив рекорд сезона 2011 на одну команду.</p><p>В 2017 году в Высшей лиге появился новый редактор. После ухода Дмитрия Колчина с этого поста, новым редактором был назначен Айдар Гараев — чемпион Высшей лиги 2014 года в составе команды «Союз» (г. Тюмень). Редактор Дмитрий Шпеньков остался на своём посту.</p><h3>Схема сезона</h3><p>22 команды, четыре игры 1/8 финала по 5(6) команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд и финал.</p><h3>Интересные моменты</h3><ul><li><p><span>«Спарта» стала тринадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала)</span></p></li><li><p>«Раисы» стали вторыми, после «Сборной Камызякского края», набравшими максимум в двух играх (1/8 финала)</p></li><li><p>«Радио Свобода» стали четырнадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала), а потом в 1/2 финала, стали третьей командой, кому это достижение покорилось дважды.</p></li><li><p>«Плюшки имени Ярослава Гашека» стали пятнадцатой командой, набравшей максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p><span>«Радио Свобода» стали третьей командой, дошедшей до финала в трёх сезонах подряд</span></p></li><li><p>В приветствии команда «Раисы» поздравила Юлия Гусмана с тем, что он сидит в жюри 30 лет. Впервые Юлий Гусман появился в жюри Высшей лиги в сезоне 1987/1988. В том же сезоне появились в Высшей лиги команды МГУ, в которой играл член жюри Валдис Пельш, и НГУ, в которой играл приглашённый гость Владимир Дуда. В сезоне 1997 года Дуда был капитаном команды НГУ (второго состава), в которой играла Пелагея. Во фристайле «Раис» был показан фрагмент музыкального конкурса 1/8-й финала 1997 с участием Дуды и Пелагеи.</p></li><li><p>За Сборную цирка в 1/2 финала выступил Сами Насери — первая не-русскоговорящая знаменитость, приглашённая командой КВН (первой звездой из страны Дальнего зарубежья можно считать финского актёра Вилле Хаапасало, выступившего на фестивале «Голосящий КиВиН 2001»).</p></li><li><p>«Спарта» стала первым чемпионом Высшей лиги из Казахстана, и вторым из Средней Азии.</p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2017 года</strong> – 31-й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>Отбор в сезон Высшей лиги 2017 проходил в рамках гала-концерта фестиваля «КиВиН», который вернулся из «Горки Города», где проходил в 2015 и 2016 годах, обратно в гостиницу «Жемчужина» и Зимний театр города Сочи. В жюри на этот раз были Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков.</p><p>Уже на стадии отбора команд в гала-концерт были отсеяны участники предыдущего сезона из Сыктывкара и Уфы, а также участники двух предыдущих сезонов — «Лучшие друзья» из Минска. Третий раз подряд не получилось вернуться в Высшую лигу у Сборной РУДН (полуфиналистов Высшей лиги 2014 года), и в итоге они вошли в состав Премьер-лиги под названием «RUDN University». Среди команд, прошедших в гала-концерт, не смогли вернуться в сезон полуфиналисты 2016 «Чистые пруды» и финалисты 2015 Сборная Дагестана.</p><p>Две команды попытались вернуться в Высшую лигу после трёх пропущенных сезонов, и если команду «Раисы» Масляков-старший пригласил в сезон уже по ходу второго отборочного тура, попытка няганской команды «Кефир» оказалась неудачной.</p><p>Как и в предыдущем сезоне, по ходу гала-концерта три команды перешли в режим ожидания, поскольку у членов жюри возникли разногласия. Этими командами стали московские «Будем дружить семьями» и Сборная ВШЭ, а также улан-удэнская «Хара Морин». В итоге Масляков-старший принял решение взять в сезон всех трёх претендентов. Таким образом, сезон Высшей лиги был расширен до 22 команд, тем самым побив рекорд сезона 2011 на одну команду.</p><p>В 2017 году в Высшей лиге появился новый редактор. После ухода Дмитрия Колчина с этого поста, новым редактором был назначен Айдар Гараев — чемпион Высшей лиги 2014 года в составе команды «Союз» (г. Тюмень). Редактор Дмитрий Шпеньков остался на своём посту.</p><h3>Схема сезона</h3><p>22 команды, четыре игры 1/8 финала по 5(6) команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд и финал.</p><h3>Интересные моменты</h3><ul><li><p><span>«Спарта» стала тринадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала)</span></p></li><li><p>«Раисы» стали вторыми, после «Сборной Камызякского края», набравшими максимум в двух играх (1/8 финала)</p></li><li><p>«Радио Свобода» стали четырнадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала), а потом в 1/2 финала, стали третьей командой, кому это достижение покорилось дважды.</p></li><li><p>«Плюшки имени Ярослава Гашека» стали пятнадцатой командой, набравшей максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p><span>«Радио Свобода» стали третьей командой, дошедшей до финала в трёх сезонах подряд</span></p></li><li><p>В приветствии команда «Раисы» поздравила Юлия Гусмана с тем, что он сидит в жюри 30 лет. Впервые Юлий Гусман появился в жюри Высшей лиги в сезоне 1987/1988. В том же сезоне появились в Высшей лиги команды МГУ, в которой играл член жюри Валдис Пельш, и НГУ, в которой играл приглашённый гость Владимир Дуда. В сезоне 1997 года Дуда был капитаном команды НГУ (второго состава), в которой играла Пелагея. Во фристайле «Раис» был показан фрагмент музыкального конкурса 1/8-й финала 1997 с участием Дуды и Пелагеи.</p></li><li><p>За Сборную цирка в 1/2 финала выступил Сами Насери — первая не-русскоговорящая знаменитость, приглашённая командой КВН (первой звездой из страны Дальнего зарубежья можно считать финского актёра Вилле Хаапасало, выступившего на фестивале «Голосящий КиВиН 2001»).</p></li><li><p>«Спарта» стала первым чемпионом Высшей лиги из Казахстана, и вторым из Средней Азии.</p></li></ul><p></p>"
+        }
+      },
+      "season_fields": {
+        "intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2016 года</strong> – 31й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>Отбор в сезон Высшей лиги 2017 проходил в рамках гала-концерта фестиваля «КиВиН», который вернулся из «Горки Города», где проходил в 2015 и 2016 годах, обратно в гостиницу «Жемчужина» и Зимний театр города Сочи. В жюри на этот раз были Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков.</p><p>Уже на стадии отбора команд в гала-концерт были отсеяны участники предыдущего сезона из Сыктывкара и Уфы, а также участники двух предыдущих сезонов — «Лучшие друзья» из Минска. Третий раз подряд не получилось вернуться в Высшую лигу у Сборной РУДН (полуфиналистов Высшей лиги 2014 года), и в итоге они вошли в состав Премьер-лиги под названием «RUDN University». Среди команд, прошедших в гала-концерт, не смогли вернуться в сезон полуфиналисты 2016 «Чистые пруды» и финалисты 2015 Сборная Дагестана.</p><p>Две команды попытались вернуться в Высшую лигу после трёх пропущенных сезонов, и если команду «Раисы» Масляков-старший пригласил в сезон уже по ходу второго отборочного тура, попытка няганской команды «Кефир» оказалась неудачной.</p><p>Как и в предыдущем сезоне, по ходу гала-концерта три команды перешли в режим ожидания, поскольку у членов жюри возникли разногласия. Этими командами стали московские «Будем дружить семьями» и Сборная ВШЭ, а также улан-удэнская «Хара Морин». В итоге Масляков-старший принял решение взять в сезон всех трёх претендентов. Таким образом, сезон Высшей лиги был расширен до 22 команд, тем самым побив рекорд сезона 2011 на одну команду.</p><p>В 2017 году в Высшей лиге появился новый редактор. После ухода Дмитрия Колчина с этого поста, новым редактором был назначен Айдар Гараев — чемпион Высшей лиги 2014 года в составе команды «Союз» (г. Тюмень). Редактор Дмитрий Шпеньков остался на своём посту.</p><h3>Схема сезона</h3><p>22 команды, четыре игры 1/8 финала по 5(6) команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд и финал.</p><h3>Интересные моменты</h3><ul><li><p><span>«Спарта» стала тринадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала)</span></p></li><li><p>«Раисы» стали вторыми, после «Сборной Камызякского края», набравшими максимум в двух играх (1/8 финала)</p></li><li><p>«Радио Свобода» стали четырнадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала), а потом в 1/2 финала, стали третьей командой, кому это достижение покорилось дважды.</p></li><li><p>«Плюшки имени Ярослава Гашека» стали пятнадцатой командой, набравшей максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p><span>«Радио Свобода» стали третьей командой, дошедшей до финала в трёх сезонах подряд</span></p></li><li><p>В приветствии команда «Раисы» поздравила Юлия Гусмана с тем, что он сидит в жюри 30 лет. Впервые Юлий Гусман появился в жюри Высшей лиги в сезоне 1987/1988. В том же сезоне появились в Высшей лиги команды МГУ, в которой играл член жюри Валдис Пельш, и НГУ, в которой играл приглашённый гость Владимир Дуда. В сезоне 1997 года Дуда был капитаном команды НГУ (второго состава), в которой играла Пелагея. Во фристайле «Раис» был показан фрагмент музыкального конкурса 1/8-й финала 1997 с участием Дуды и Пелагеи.</p></li><li><p>За Сборную цирка в 1/2 финала выступил Сами Насери — первая не-русскоговорящая знаменитость, приглашённая командой КВН (первой звездой из страны Дальнего зарубежья можно считать финского актёра Вилле Хаапасало, выступившего на фестивале «Голосящий КиВиН 2001»).</p></li><li><p>«Спарта» стала первым чемпионом Высшей лиги из Казахстана, и вторым из Средней Азии.</p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2017 года</strong> – 31-й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев</p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии (Москва)</p><p>ТВ: Первый канал</p><p>Отбор в сезон Высшей лиги 2017 проходил в рамках гала-концерта фестиваля «КиВиН», который вернулся из «Горки Города», где проходил в 2015 и 2016 годах, обратно в гостиницу «Жемчужина» и Зимний театр города Сочи. В жюри на этот раз были Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков.</p><p>Уже на стадии отбора команд в гала-концерт были отсеяны участники предыдущего сезона из Сыктывкара и Уфы, а также участники двух предыдущих сезонов — «Лучшие друзья» из Минска. Третий раз подряд не получилось вернуться в Высшую лигу у Сборной РУДН (полуфиналистов Высшей лиги 2014 года), и в итоге они вошли в состав Премьер-лиги под названием «RUDN University». Среди команд, прошедших в гала-концерт, не смогли вернуться в сезон полуфиналисты 2016 «Чистые пруды» и финалисты 2015 Сборная Дагестана.</p><p>Две команды попытались вернуться в Высшую лигу после трёх пропущенных сезонов, и если команду «Раисы» Масляков-старший пригласил в сезон уже по ходу второго отборочного тура, попытка няганской команды «Кефир» оказалась неудачной.</p><p>Как и в предыдущем сезоне, по ходу гала-концерта три команды перешли в режим ожидания, поскольку у членов жюри возникли разногласия. Этими командами стали московские «Будем дружить семьями» и Сборная ВШЭ, а также улан-удэнская «Хара Морин». В итоге Масляков-старший принял решение взять в сезон всех трёх претендентов. Таким образом, сезон Высшей лиги был расширен до 22 команд, тем самым побив рекорд сезона 2011 на одну команду.</p><p>В 2017 году в Высшей лиге появился новый редактор. После ухода Дмитрия Колчина с этого поста, новым редактором был назначен Айдар Гараев — чемпион Высшей лиги 2014 года в составе команды «Союз» (г. Тюмень). Редактор Дмитрий Шпеньков остался на своём посту.</p><h3>Схема сезона</h3><p>22 команды, четыре игры 1/8 финала по 5(6) команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд и финал.</p><h3>Интересные моменты</h3><ul><li><p><span>«Спарта» стала тринадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала)</span></p></li><li><p>«Раисы» стали вторыми, после «Сборной Камызякского края», набравшими максимум в двух играх (1/8 финала)</p></li><li><p>«Радио Свобода» стали четырнадцатой командой, набравшей максимум баллов за игру в Высшей лиге (1/8 финала), а потом в 1/2 финала, стали третьей командой, кому это достижение покорилось дважды.</p></li><li><p>«Плюшки имени Ярослава Гашека» стали пятнадцатой командой, набравшей максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p><span>«Радио Свобода» стали третьей командой, дошедшей до финала в трёх сезонах подряд</span></p></li><li><p>В приветствии команда «Раисы» поздравила Юлия Гусмана с тем, что он сидит в жюри 30 лет. Впервые Юлий Гусман появился в жюри Высшей лиги в сезоне 1987/1988. В том же сезоне появились в Высшей лиги команды МГУ, в которой играл член жюри Валдис Пельш, и НГУ, в которой играл приглашённый гость Владимир Дуда. В сезоне 1997 года Дуда был капитаном команды НГУ (второго состава), в которой играла Пелагея. Во фристайле «Раис» был показан фрагмент музыкального конкурса 1/8-й финала 1997 с участием Дуды и Пелагеи.</p></li><li><p>За Сборную цирка в 1/2 финала выступил Сами Насери — первая не-русскоговорящая знаменитость, приглашённая командой КВН (первой звездой из страны Дальнего зарубежья можно считать финского актёра Вилле Хаапасало, выступившего на фестивале «Голосящий КиВиН 2001»).</p></li><li><p>«Спарта» стала первым чемпионом Высшей лиги из Казахстана, и вторым из Средней Азии.</p></li></ul><p></p>"
+        }
+      },
+      "sources": [
+        "https://kvn.ru/news/14285"
+      ]
+    },
+    {
+      "id": "a09e1230-382c-48d7-9b82-93fa671613d2",
+      "full_path": "kvn/vl-kvn/vl-2018",
+      "season_id": "eb545b20-bc0d-5401-96e3-43e13abd8ae3",
+      "before_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_modules_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [],
+      "page_fields": {
+        "season_data.intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2016 года</strong> – 31й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев <span>(кроме первого четвертьфинала), Артём Скок (первый четвертьфинал)</span></p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии, ММЦ «Планета КВН» (утешительный полуфинал), Крокус Сити Холл (финал)</p><p>ТВ: Первый канал</p><p>Как и в прошлом году, отбор в сезон состоялся в рамках гала-концерта фестиваля в Сочи. Состав жюри не изменился: Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков выбрали 15 коллективов. Они присоединились к пяти финалистам Премьер-лиги, получившим приглашение после её финала. Одним из вернувшихся в Высшую лигу после трёх сезонов отсутствия стал финалист — команда «RUDN University».</p><p>Не все опытные команды прошли отбор: в сезоне 2018 не сыграли тамбовский «Проигрыватель» (дважды полуфиналист), Сборная Калининградской области (полуфиналист предыдущего сезона) и «Мега» (четвертьфиналист). Зато вернулись два коллектива, побивших рекорд по пропущенным сезонам (если не считать участников Турнира Десяти 2000 года). «Борцы», раньше выступавшие как «Сборная СНГ по вольной борьбе», отсутствовали четыре сезона, а «Вятка» — пять, последний раз играя в 2012 году. Несмотря на прощальное выступление в финале 2017, команда «Раисы» продолжила карьеру, отправившись в новый сезон вместе с двумя другими финалистами — Сборной Большого московского государственного цирка и командой из Твери, сменившей название с «Плюшки имени Ярослава Гашека» на «Плюшки имени Ярослава Мудрого».</p><p>Сезон 2018 впервые не имел команд из ближнего зарубежья: после ухода казахстанской «Спарты» и Сборной Грузии, а также неудачного выступления на фестивале Сборной Баку из Азербайджана. В то же время в Высшую лигу впервые попала команда из дальнего зарубежья — Сборная Великобритании, уже имевшая опыт в Международной и Первой лигах. Кроме того, минуя Премьер-лигу, были приглашены мурманская «Морская академия» (игравшая в Первой лиге) и команда «Планета Сочи», ранее не участвовавшая ни в одной телевизионной лиге.</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>«Планета Сочи» и «Так-то» стали шестнадцатой и семнадцатой командами, набравшими максимум за игру в Высшей лиге (1/8 финала).</p></li><li><p>«Русская дорога» и «Вятка» стали восемнадцатой и девятнадцатой командами, набравшими максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p>Третий год подряд чемпион Премьер-лиги играет в первой игре сезона и занимает последнее место; как и в 2017 году, эта команда набрала минимальный итоговый балл среди всех участников игр ⅛-й финала.</p></li><li><p>Сборная цирка стала лишь второй в истории командой-финалистом, вылетевшей в первой игре следующего за финалом сезона, после «Эскадрона гусар» в 1992-м. На первых этапах также заканчивали сезон финалисты ДГУ (1992; финалисты 1988 и 1990) и Сборная Физтеха (2016; финалисты 2014); в прочих случаях финалисты, проигравшие на первых этапах, добирались в следующий этап.</p></li><li><p>Третья 1/8 финала — третья игра Высшей лиги, на которой присутствовал Владимир Путин (предыдущие две&nbsp;— финал 1999 и первая 1/8 финала 2004).</p></li><li><p>В этом году случилось первое двойное чемпионство с 2005 года.</p></li><li><p>«Вятка»&nbsp;— команда с самым большим промежутком между дебютным сезоном в Высшей лиге и чемпионским (2011-2018).</p></li><li><p>«Раисы»&nbsp;— первая команда, не занявшая первое место ни в одной из игр чемпионского сезона (включая финал).</p></li><li><p>Для команды «Раисы» эта игра в Высшей лиге&nbsp;— шестнадцатая. Таким образом иркутянки стали рекордсменками по количеству игр в Высшей лиге КВН.</p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2018 года</strong> – 32-й сезон Возрождённого КВН (с сезона 1986/1987), 57-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев <span>(кроме первого четвертьфинала), Артём Скок (первый четвертьфинал)</span></p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии, ММЦ «Планета КВН» (утешительный полуфинал), Крокус Сити Холл (финал)</p><p>ТВ: Первый канал</p><p>Как и в прошлом году, отбор в сезон состоялся в рамках гала-концерта фестиваля в Сочи. Состав жюри не изменился: Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков выбрали 15 коллективов. Они присоединились к пяти финалистам Премьер-лиги, получившим приглашение после её финала. Одним из вернувшихся в Высшую лигу после трёх сезонов отсутствия стал финалист — команда «RUDN University».</p><p>Не все опытные команды прошли отбор: в сезоне 2018 не сыграли тамбовский «Проигрыватель» (дважды полуфиналист), Сборная Калининградской области (полуфиналист предыдущего сезона) и «Мега» (четвертьфиналист). Зато вернулись два коллектива, побивших рекорд по пропущенным сезонам (если не считать участников Турнира Десяти 2000 года). «Борцы», раньше выступавшие как «Сборная СНГ по вольной борьбе», отсутствовали четыре сезона, а «Вятка» — пять, последний раз играя в 2012 году. Несмотря на прощальное выступление в финале 2017, команда «Раисы» продолжила карьеру, отправившись в новый сезон вместе с двумя другими финалистами — Сборной Большого московского государственного цирка и командой из Твери, сменившей название с «Плюшки имени Ярослава Гашека» на «Плюшки имени Ярослава Мудрого».</p><p>Сезон 2018 впервые не имел команд из ближнего зарубежья: после ухода казахстанской «Спарты» и Сборной Грузии, а также неудачного выступления на фестивале Сборной Баку из Азербайджана. В то же время в Высшую лигу впервые попала команда из дальнего зарубежья — Сборная Великобритании, уже имевшая опыт в Международной и Первой лигах. Кроме того, минуя Премьер-лигу, были приглашены мурманская «Морская академия» (игравшая в Первой лиге) и команда «Планета Сочи», ранее не участвовавшая ни в одной телевизионной лиге.</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>«Планета Сочи» и «Так-то» стали шестнадцатой и семнадцатой командами, набравшими максимум за игру в Высшей лиге (1/8 финала).</p></li><li><p>«Русская дорога» и «Вятка» стали восемнадцатой и девятнадцатой командами, набравшими максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p>Третий год подряд чемпион Премьер-лиги играет в первой игре сезона и занимает последнее место; как и в 2017 году, эта команда набрала минимальный итоговый балл среди всех участников игр ⅛-й финала.</p></li><li><p>Сборная цирка стала лишь второй в истории командой-финалистом, вылетевшей в первой игре следующего за финалом сезона, после «Эскадрона гусар» в 1992-м. На первых этапах также заканчивали сезон финалисты ДГУ (1992; финалисты 1988 и 1990) и Сборная Физтеха (2016; финалисты 2014); в прочих случаях финалисты, проигравшие на первых этапах, добирались в следующий этап.</p></li><li><p>Третья 1/8 финала — третья игра Высшей лиги, на которой присутствовал Владимир Путин (предыдущие две&nbsp;— финал 1999 и первая 1/8 финала 2004).</p></li><li><p>В этом году случилось первое двойное чемпионство с 2005 года.</p></li><li><p>«Вятка»&nbsp;— команда с самым большим промежутком между дебютным сезоном в Высшей лиге и чемпионским (2011-2018).</p></li><li><p>«Раисы»&nbsp;— первая команда, не занявшая первое место ни в одной из игр чемпионского сезона (включая финал).</p></li><li><p>Для команды «Раисы» эта игра в Высшей лиге&nbsp;— шестнадцатая. Таким образом иркутянки стали рекордсменками по количеству игр в Высшей лиге КВН.</p></li></ul><p></p>"
+        }
+      },
+      "season_fields": {
+        "intro_html": {
+          "before": "<p><strong>Сезон Высшей лиги 2016 года</strong> – 31й сезон Возрождённого КВН (с сезона 1986/1987), 56-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев <span>(кроме первого четвертьфинала), Артём Скок (первый четвертьфинал)</span></p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии, ММЦ «Планета КВН» (утешительный полуфинал), Крокус Сити Холл (финал)</p><p>ТВ: Первый канал</p><p>Как и в прошлом году, отбор в сезон состоялся в рамках гала-концерта фестиваля в Сочи. Состав жюри не изменился: Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков выбрали 15 коллективов. Они присоединились к пяти финалистам Премьер-лиги, получившим приглашение после её финала. Одним из вернувшихся в Высшую лигу после трёх сезонов отсутствия стал финалист — команда «RUDN University».</p><p>Не все опытные команды прошли отбор: в сезоне 2018 не сыграли тамбовский «Проигрыватель» (дважды полуфиналист), Сборная Калининградской области (полуфиналист предыдущего сезона) и «Мега» (четвертьфиналист). Зато вернулись два коллектива, побивших рекорд по пропущенным сезонам (если не считать участников Турнира Десяти 2000 года). «Борцы», раньше выступавшие как «Сборная СНГ по вольной борьбе», отсутствовали четыре сезона, а «Вятка» — пять, последний раз играя в 2012 году. Несмотря на прощальное выступление в финале 2017, команда «Раисы» продолжила карьеру, отправившись в новый сезон вместе с двумя другими финалистами — Сборной Большого московского государственного цирка и командой из Твери, сменившей название с «Плюшки имени Ярослава Гашека» на «Плюшки имени Ярослава Мудрого».</p><p>Сезон 2018 впервые не имел команд из ближнего зарубежья: после ухода казахстанской «Спарты» и Сборной Грузии, а также неудачного выступления на фестивале Сборной Баку из Азербайджана. В то же время в Высшую лигу впервые попала команда из дальнего зарубежья — Сборная Великобритании, уже имевшая опыт в Международной и Первой лигах. Кроме того, минуя Премьер-лигу, были приглашены мурманская «Морская академия» (игравшая в Первой лиге) и команда «Планета Сочи», ранее не участвовавшая ни в одной телевизионной лиге.</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>«Планета Сочи» и «Так-то» стали шестнадцатой и семнадцатой командами, набравшими максимум за игру в Высшей лиге (1/8 финала).</p></li><li><p>«Русская дорога» и «Вятка» стали восемнадцатой и девятнадцатой командами, набравшими максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p>Третий год подряд чемпион Премьер-лиги играет в первой игре сезона и занимает последнее место; как и в 2017 году, эта команда набрала минимальный итоговый балл среди всех участников игр ⅛-й финала.</p></li><li><p>Сборная цирка стала лишь второй в истории командой-финалистом, вылетевшей в первой игре следующего за финалом сезона, после «Эскадрона гусар» в 1992-м. На первых этапах также заканчивали сезон финалисты ДГУ (1992; финалисты 1988 и 1990) и Сборная Физтеха (2016; финалисты 2014); в прочих случаях финалисты, проигравшие на первых этапах, добирались в следующий этап.</p></li><li><p>Третья 1/8 финала — третья игра Высшей лиги, на которой присутствовал Владимир Путин (предыдущие две&nbsp;— финал 1999 и первая 1/8 финала 2004).</p></li><li><p>В этом году случилось первое двойное чемпионство с 2005 года.</p></li><li><p>«Вятка»&nbsp;— команда с самым большим промежутком между дебютным сезоном в Высшей лиге и чемпионским (2011-2018).</p></li><li><p>«Раисы»&nbsp;— первая команда, не занявшая первое место ни в одной из игр чемпионского сезона (включая финал).</p></li><li><p>Для команды «Раисы» эта игра в Высшей лиге&nbsp;— шестнадцатая. Таким образом иркутянки стали рекордсменками по количеству игр в Высшей лиге КВН.</p></li></ul><p></p>",
+          "after": "<p><strong>Сезон Высшей лиги 2018 года</strong> – 32-й сезон Возрождённого КВН (с сезона 1986/1987), 57-й год с момента образования Клуба Весёлых и Находчивых.</p><p>Редакторы: Дмитрий Шпеньков, Айдар Гараев <span>(кроме первого четвертьфинала), Артём Скок (первый четвертьфинал)</span></p><p>Ведущий: Александр Васильевич Масляков</p><p>Место проведения игр: Центральный академический театр Российской армии, ММЦ «Планета КВН» (утешительный полуфинал), Крокус Сити Холл (финал)</p><p>ТВ: Первый канал</p><p>Как и в прошлом году, отбор в сезон состоялся в рамках гала-концерта фестиваля в Сочи. Состав жюри не изменился: Александр Масляков-старший, Александр Масляков-младший, Леонид Купридо и Семён Слепаков выбрали 15 коллективов. Они присоединились к пяти финалистам Премьер-лиги, получившим приглашение после её финала. Одним из вернувшихся в Высшую лигу после трёх сезонов отсутствия стал финалист — команда «RUDN University».</p><p>Не все опытные команды прошли отбор: в сезоне 2018 не сыграли тамбовский «Проигрыватель» (дважды полуфиналист), Сборная Калининградской области (полуфиналист предыдущего сезона) и «Мега» (четвертьфиналист). Зато вернулись два коллектива, побивших рекорд по пропущенным сезонам (если не считать участников Турнира Десяти 2000 года). «Борцы», раньше выступавшие как «Сборная СНГ по вольной борьбе», отсутствовали четыре сезона, а «Вятка» — пять, последний раз играя в 2012 году. Несмотря на прощальное выступление в финале 2017, команда «Раисы» продолжила карьеру, отправившись в новый сезон вместе с двумя другими финалистами — Сборной Большого московского государственного цирка и командой из Твери, сменившей название с «Плюшки имени Ярослава Гашека» на «Плюшки имени Ярослава Мудрого».</p><p>Сезон 2018 впервые не имел команд из ближнего зарубежья: после ухода казахстанской «Спарты» и Сборной Грузии, а также неудачного выступления на фестивале Сборной Баку из Азербайджана. В то же время в Высшую лигу впервые попала команда из дальнего зарубежья — Сборная Великобритании, уже имевшая опыт в Международной и Первой лигах. Кроме того, минуя Премьер-лигу, были приглашены мурманская «Морская академия» (игравшая в Первой лиге) и команда «Планета Сочи», ранее не участвовавшая ни в одной телевизионной лиге.</p><h3>Схема сезона</h3><p>20 команд, четыре игры 1/8 финала по 5 команд. Далее - 3 четвертьфинала по 5 команд, 2 полуфинала по 5 команд, утешительный полуфинал и финал.</p><h3>Интересные моменты</h3><ul><li><p>«Планета Сочи» и «Так-то» стали шестнадцатой и семнадцатой командами, набравшими максимум за игру в Высшей лиге (1/8 финала).</p></li><li><p>«Русская дорога» и «Вятка» стали восемнадцатой и девятнадцатой командами, набравшими максимум за игру в Высшей лиге (1/4 финала).</p></li><li><p>Третий год подряд чемпион Премьер-лиги играет в первой игре сезона и занимает последнее место; как и в 2017 году, эта команда набрала минимальный итоговый балл среди всех участников игр ⅛-й финала.</p></li><li><p>Сборная цирка стала лишь второй в истории командой-финалистом, вылетевшей в первой игре следующего за финалом сезона, после «Эскадрона гусар» в 1992-м. На первых этапах также заканчивали сезон финалисты ДГУ (1992; финалисты 1988 и 1990) и Сборная Физтеха (2016; финалисты 2014); в прочих случаях финалисты, проигравшие на первых этапах, добирались в следующий этап.</p></li><li><p>Третья 1/8 финала — третья игра Высшей лиги, на которой присутствовал Владимир Путин (предыдущие две&nbsp;— финал 1999 и первая 1/8 финала 2004).</p></li><li><p>В этом году случилось первое двойное чемпионство с 2005 года.</p></li><li><p>«Вятка»&nbsp;— команда с самым большим промежутком между дебютным сезоном в Высшей лиге и чемпионским (2011-2018).</p></li><li><p>«Раисы»&nbsp;— первая команда, не занявшая первое место ни в одной из игр чемпионского сезона (включая финал).</p></li><li><p>Для команды «Раисы» эта игра в Высшей лиге&nbsp;— шестнадцатая. Таким образом иркутянки стали рекордсменками по количеству игр в Высшей лиге КВН.</p></li></ul><p></p>"
+        }
+      },
+      "sources": [
+        "https://kvn.ru/news/14942"
+      ]
+    }
+  ]
+}

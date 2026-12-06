@@ -405,7 +405,9 @@ async def main(args):
         season_ids = [s["season_id"] for s in package["seasons"]]
         teams = await db.teams.find({"show_id": None}).to_list(None)
         seasons = await db.seasons.find({"_id": {"$in": season_ids}}).to_list(None)
-        pages = await db.kvn.find({"_id": {"$in": [s["page_id"] for s in package["seasons"]]}}).to_list(None)
+        # A season can store its page's BSON ObjectId as a string. The plan
+        # verifies the actual document ID and its path after loading it.
+        pages = await db.kvn.find({"full_path": {"$in": [s["path"] for s in package["seasons"]]}}).to_list(None)
         rows = await db.participations.find({"season_id": {"$in": season_ids}}).to_list(None)
     try:
         plan = build_repair_plan(package, teams, seasons, pages, rows)
