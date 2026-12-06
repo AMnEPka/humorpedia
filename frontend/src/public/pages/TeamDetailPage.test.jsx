@@ -160,7 +160,7 @@ test('show roster sections keep repeated people, portraits, years and a linked e
   expect(teams.textContent).toContain('с 2025');
   expect(teams.querySelector('a[href="/kvn/teams/vizit"]').textContent).toBe('«ВиZиТ»');
   expect(teams.textContent.match(/Николай Михеев/g)).toHaveLength(1);
-  expect(teams.querySelectorAll('.team-roster-marker')[1].textContent).toBe('○');
+  expect(teams.querySelectorAll('.team-roster-marker')[1].classList.contains('hp-team-member-marker')).toBe(true);
   expect([...host.querySelectorAll('#team-content > [data-team-section]')].map(section => section.id)).toEqual([
     'roster', 'section-teams', 'history',
   ]);
@@ -219,6 +219,6 @@ test('public profile groups achievements by person and result and marks unlinked
   const roster = host.querySelector('#roster');
   expect(roster.querySelectorAll('.team-roster-entry')).toHaveLength(2);
   expect(roster.querySelector('a[href="/people/known"]').textContent).toBe('Известный игрок');
-  expect(roster.querySelectorAll('.team-roster-marker')[1].textContent).toBe('○');
+  expect(roster.querySelectorAll('.team-roster-marker')[1].classList.contains('hp-team-member-marker')).toBe(true);
   expect(roster.textContent).toContain('Редакционное пояснение');
 });

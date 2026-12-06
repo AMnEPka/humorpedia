@@ -173,18 +173,18 @@
 .hp-team-project { margin-top: 16px; }
 .hp-team-project ul { margin-top: 6px; }
 
-.hp-team-roster { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 74ch; }
+.hp-team-roster, .hp-p4 .team-roster-text .hp-team-roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; max-width: 74ch; padding-inline-start: 0; }
 .hp-team-roster li { display: flex; align-items: center; gap: 10px; min-height: 47px; padding-block: 8px; border-bottom: 1px solid var(--hp-team-line); font-size: 16px; }
-.hp-team-roster img { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-.hp-team-roster .hp-team-member-marker { display: grid; place-items: center; flex: 0 0 36px; width: 36px; min-height: 36px; }
+.hp-team-member-marker { display: block; flex: 0 0 36px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; color: var(--hp-team-muted); overflow: hidden; }
+.hp-team-member-marker .hp-team-member-photo { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.hp-team-member-marker .hp-team-member-photo[hidden] { display: none; }
 .hp-team-roster li > div { min-width: 0; }
-.hp-p4 .team-roster-text .team-roster-entry { display: grid; grid-template-columns: 1rem minmax(0, 1fr); list-style: none; }
+.hp-p4 .team-roster-text .team-roster-entry { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 47px; padding-block: 8px; border-bottom: 1px solid var(--hp-team-line); list-style: none; }
 .hp-p4 .team-roster-text :is(li.team-roster-entry, li.team-roster-owner) { list-style-type: none; padding-left: 0; }
 .hp-p4 .team-roster-text .team-roster-marker { color: var(--hp-team-muted); }
 .hp-p4 .team-roster-text .team-roster-member { min-width: 0; }
-.hp-p4 .team-roster-text .team-roster-section-entry { grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 47px; padding-block: 8px; border-bottom: 1px solid var(--hp-team-line); }
-.hp-p4 .team-roster-section-entry .team-roster-marker { display: grid; place-items: center; min-height: 36px; }
-.hp-p4 .team-roster-section-entry .team-roster-marker img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.hp-p4 .team-roster-text .hp-team-roster-grid > :not(.team-roster-entry):not(.team-roster-owner), .hp-p4 .team-roster-text .team-roster-with-note { grid-column: 1 / -1; }
+.hp-p4 .team-roster-text .hp-team-roster-grid > :is(p, div, li) { margin-top: 0; }
 .hp-team-roster li span { display: block; color: var(--hp-team-muted); font-size: 14px; }
 .hp-team-former { margin-top: 16px; }
 
@@ -248,7 +248,7 @@
 }
 
 @media (max-width: 680px) {
-  .hp-team-roster { grid-template-columns: minmax(0, 1fr); }
+  .hp-team-roster, .hp-p4 .team-roster-text .hp-team-roster-grid { grid-template-columns: minmax(0, 1fr); }
   .hp-team-article table :is(th, td) { padding-inline: 7px; }
 }
 @media (max-width: 540px) {

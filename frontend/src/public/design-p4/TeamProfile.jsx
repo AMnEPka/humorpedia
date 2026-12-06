@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Share2, Trophy, UserRound } from 'lucide-react';
-import { isPlaceholderMedia, mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
+import { placeholderImageUrl, teamLogoUrl } from '@/utils/media';
 import { personHref, yearsLabel } from '../components/competitions/labels';
+import RosterPortrait from '../components/competitions/RosterPortrait';
 import useRating from '../hooks/useRating';
 import { sharePage } from '../utils/share';
 import { usePublicPreview } from '../utils/previewMode';
@@ -113,13 +114,9 @@ export function TeamMemberList({ members }) {
     {members.map((member, index) => {
       const name = member.person_name || member.person?.name;
       const href = personHref(member.person);
-      const photo = mediaUrl(member.person?.photo, member.photo);
       const details = member.details ?? [member.roles?.join(', '), yearsLabel(member)].filter(Boolean).join(' · ');
       return <li key={member._id || `${name}-${index}`}>
-        <span className="hp-team-member-marker" aria-hidden="true">
-          {photo && !isPlaceholderMedia(photo) ? <img src={photo} alt="" width={36} height={36} loading="lazy"
-            onError={({ currentTarget }) => { currentTarget.hidden = true; }} /> : !href ? '○' : ''}
-        </span>
+        <RosterPortrait member={member} />
         <div>
           {href ? <Link to={href}>{name}</Link> : name}
           {details && <span>{details}</span>}

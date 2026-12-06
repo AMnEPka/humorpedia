@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { isPlaceholderMedia, mediaUrl } from '@/utils/media';
+import { rosterPortraitUrl } from './RosterPortrait';
 import { personHref, yearsLabel } from './labels';
 
 function linkRosterName(element, member, doc) {
@@ -62,21 +62,18 @@ export function rosterHtml(content, members, moduleId) {
     body.className = 'team-roster-member';
     while (element.firstChild) body.appendChild(element.firstChild);
     const marker = doc.createElement('span');
-    marker.className = 'team-roster-marker';
+    marker.className = 'team-roster-marker hp-team-member-marker';
     marker.setAttribute('aria-hidden', 'true');
-    marker.textContent = personHref(member.person) ? '' : '○';
-    if (member.roster_section) {
-      element.classList.add('team-roster-section-entry');
-      const photo = mediaUrl(member.person?.photo);
-      if (personHref(member.person) && photo && !isPlaceholderMedia(photo)) {
-        const portrait = doc.createElement('img');
-        portrait.setAttribute('src', photo);
-        portrait.setAttribute('alt', '');
-        portrait.setAttribute('width', '36');
-        portrait.setAttribute('height', '36');
-        portrait.setAttribute('loading', 'lazy');
-        marker.appendChild(portrait);
-      }
+    const photo = rosterPortraitUrl(member);
+    if (photo) {
+      const portrait = doc.createElement('img');
+      portrait.className = 'hp-team-member-photo';
+      portrait.setAttribute('src', photo);
+      portrait.setAttribute('alt', '');
+      portrait.setAttribute('width', '36');
+      portrait.setAttribute('height', '36');
+      portrait.setAttribute('loading', 'lazy');
+      marker.appendChild(portrait);
     }
     element.classList.add('team-roster-entry');
     const owningListItem = element.closest('li');
@@ -84,7 +81,44 @@ export function rosterHtml(content, members, moduleId) {
     element.append(marker, body);
     changed = true;
   });
+  if (changed) groupRosterRows(doc);
   return changed ? doc.body.innerHTML : content;
+}
+
+function groupRosterRows(doc) {
+  const isRow = node => node.classList?.contains('team-roster-entry') || node.classList?.contains('team-roster-owner');
+  doc.querySelectorAll('.team-roster-owner').forEach(owner => {
+    if ([...owner.childNodes].some(node => node.nodeType === 3 ? node.textContent.trim() : !isRow(node))) {
+      owner.classList.add('team-roster-with-note');
+    }
+  });
+  doc.querySelectorAll('ul, ol, div').forEach(container => {
+    if (isRow(container) || ![...container.children].some(isRow)) return;
+    container.classList.add('hp-team-roster-grid');
+    [...container.childNodes].forEach(node => {
+      if (node.nodeType !== 3 || !node.textContent.trim()) return;
+      const note = doc.createElement('span');
+      note.className = 'team-roster-note';
+      node.replaceWith(note);
+      note.appendChild(node);
+    });
+  });
+  // У списков уже есть контейнер; последовательные p/div получают сетку без переноса пояснений.
+  let node = doc.body.firstChild;
+  while (node) {
+    if (!isRow(node)) {
+      node = node.nextSibling;
+      continue;
+    }
+    const group = doc.createElement('div');
+    group.className = 'hp-team-roster-grid';
+    node.before(group);
+    while (node && (isRow(node) || (node.nodeType === 3 && !node.textContent.trim()))) {
+      const next = node.nextSibling;
+      group.appendChild(node);
+      node = next;
+    }
+  }
 }
 
 // Структурированный состав команды (memberships). Заменяет текстовый блок, если тот разобран полностью.

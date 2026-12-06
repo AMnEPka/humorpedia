@@ -5,6 +5,7 @@ import RelatedArticles from '../components/RelatedArticles';
 import RelatedNews from '../components/RelatedNews';
 import { isTeamProjectsModule, TeamProjectsContent } from '../components/TeamProjects';
 import { rosterHtml } from '../components/competitions/TeamRoster';
+import { hideBrokenRosterPortrait } from '../components/competitions/RosterPortrait';
 import { usePublicPreview } from '../utils/previewMode';
 import {
   TeamMemberList, TeamPortrait, TeamProfileFacts, TeamProfileRating, TeamTags, TeamTimeline, TeamTitle,
@@ -18,7 +19,8 @@ const meaningfulHtml = html => /<(?:img|video|iframe|audio|embed|object)\b/i.tes
   Boolean(html?.replace(/<[^>]*>|&nbsp;|&#160;/gi, '').trim());
 
 function RichText({ html, className = '' }) {
-  return <div className={`hp-team-prose${className ? ` ${className}` : ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className={`hp-team-prose${className ? ` ${className}` : ''}`} onErrorCapture={hideBrokenRosterPortrait}
+    dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function TeamSection({ id, title, aliases = [], children }) {

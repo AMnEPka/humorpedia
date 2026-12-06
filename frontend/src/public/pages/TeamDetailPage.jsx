@@ -1,4 +1,5 @@
 import { rosterHtml } from '../components/competitions/TeamRoster';
+import { hideBrokenRosterPortrait } from '../components/competitions/RosterPortrait';
 import { PublicPreviewProvider } from '../utils/previewMode';
 import { TeamTimeline } from '../design-p4/TeamProfile';
 import { usePublicPageReady } from '../utils/htmlPilot';
@@ -367,7 +368,7 @@ export function ModuleRenderer({
     const html = module.data?.content || '';
     return <section id={`section-${module.id}`} data-team-section>
       {module.data?.title && <h2>{module.data.title}</h2>}
-      <div className={`hp-team-prose${roster ? ' team-roster-text' : ''}`} dangerouslySetInnerHTML={{
+      <div className={`hp-team-prose${roster ? ' team-roster-text' : ''}`} onErrorCapture={hideBrokenRosterPortrait} dangerouslySetInnerHTML={{
         __html: roster ? rosterHtml(html, rosterMembers, module.id) : html
       }} />
     </section>;
