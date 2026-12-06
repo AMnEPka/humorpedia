@@ -29,6 +29,8 @@ beforeEach(() => {
   publicApi.searchAutocomplete.mockResolvedValue({
     data: [
       { id: 'person-1', title: 'Александр Гудков', type: 'person', path: '/people/aleksandr-gudkov' },
+      { id: 'show-1', title: 'Вечернее шоу', type: 'content', source_type: 'show',
+        search_excerpt: 'Александр Гудков появился в выпуске.', path: '/shows/evening/season-1' },
     ],
   });
   host = document.createElement('div');
@@ -67,6 +69,9 @@ test('offers the full search page after autocomplete suggestions', async () => {
 
   expect(publicApi.searchAutocomplete).toHaveBeenCalledWith('Гу');
   expect(host.textContent).toContain('Александр Гудков');
+  const bodyLink = host.querySelector('a[href="/shows/evening/season-1"]');
+  expect(bodyLink.querySelector('small').textContent).toBe('Содержимое');
+  expect(bodyLink.textContent).toContain('Александр Гудков появился в выпуске.');
 
   const allResultsButton = host.querySelector('button[aria-label="Показать все результаты по запросу «Гу»"]');
   expect(allResultsButton).toBeTruthy();

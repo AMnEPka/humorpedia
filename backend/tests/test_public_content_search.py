@@ -4,6 +4,7 @@ import re
 from copy import deepcopy
 from unittest.mock import AsyncMock
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -87,6 +88,201 @@ def text_module(text, **extra):
     return {'type': 'text_block', 'data': {'content': text}, **extra}
 
 
+def test_body_hits_have_a_separate_group_and_autocomplete_type_without_title_duplicates(monkeypatch):
+    database = Database(shows=Collection([
+        {'_id': 'show-title', 'slug': 'named', 'title': 'Биография',
+         'modules': [text_module('Биография в тексте')]},
+        {'_id': 'show-body', 'slug': 'season', 'full_path': 'project/season', 'title': 'Сезон проекта',
+         'modules': [text_module('<p>Здесь биография гостя.</p>')]},
+        {'_id': 'show-alias', 'slug': 'alias', 'title': 'Псевдоним', 'aliases': ['Биография гостя'],
+         'modules': [text_module('Биография в тексте')]},
+    ]))
+    with client_for(monkeypatch, database) as client:
+        found = client.get('/api/content/search', params={'q': 'биография'}).json()
+        hints = client.get('/api/content/search/autocomplete', params={'q': 'биография'}).json()
+    assert [item['_id'] for item in found['show']] == ['show-title', 'show-alias']
+    assert [item['_id'] for item in found['content']] == ['show-body']
+    body = found['content'][0]
+    assert body['source_type'] == 'show' and body['path'] == '/shows/project/season'
+    assert body['search_excerpt'] == 'Здесь биография гостя.'
+    assert {item['id']: item['type'] for item in hints} == {
+        'show-title': 'show', 'show-alias': 'show', 'show-body': 'content',
+    }
+    hint = next(item for item in hints if item['type'] == 'content')
+    assert hint['source_type'] == 'show' and hint['path'] == body['path']
+    assert hint['search_excerpt'] == hint['context'] == body['search_excerpt']
+    assert hints[-1]['type'] == 'content'
+
+
+def test_content_filter_has_its_own_quota_and_excludes_all_named_matches(monkeypatch):
+    database = Database(people=Collection([
+        *[{'_id': str(index), 'slug': 'name-' + str(index), 'title': 'Биография ' + str(index),
+           'modules': [text_module('Биография и в тексте')]} for index in range(5)],
+        {'_id': 'body', 'slug': 'body', 'title': 'Гость', 'modules': [text_module('Биография гостя')]},
+    ]))
+    with client_for(monkeypatch, database) as client:
+        all_results = client.get('/api/content/search', params={'q': 'биография', 'limit': 1}).json()
+        body = client.get('/api/content/search', params={'q': 'биография', 'types': 'content', 'limit': 1}).json()
+        names = client.get('/api/content/search', params={'q': 'биография', 'types': 'person', 'limit': 1}).json()
+        hint = client.get('/api/content/search/autocomplete', params={'q': 'биография', 'limit': 1}).json()
+    assert len(all_results['person']) == 1
+    assert body.keys() == {'content'} and [item['_id'] for item in body['content']] == ['body']
+    assert names.keys() == {'person'} and len(names['person']) == 1
+    assert len(hint) == 1 and hint[0]['type'] == 'person'
+
+
+def test_excluded_public_families_never_leak_from_names_or_body_or_explicit_types(monkeypatch):
+    rows = [{'_id': 'name', 'slug': 'name', 'full_path': 'name', 'title': 'Биография'},
+            {'_id': 'body', 'slug': 'body', 'full_path': 'body', 'title': 'Другое',
+             'modules': [text_module('Биография гостя')]}]
+    database = Database({kind: Collection(rows) for kind in ('sections', 'cities', 'quizzes', 'wiki')})
+    with client_for(monkeypatch, database) as client:
+        for types in (None, 'content', 'section,city,quiz,wiki,content'):
+            params = {'q': 'биография', **({'types': types} if types else {})}
+            assert client.get('/api/content/search', params=params).json() == {}
+        assert client.get('/api/content/search/autocomplete', params={'q': 'биография'}).json() == []
+    assert not any(collection.queries for collection in database.values())
+
+
+def test_content_results_keep_source_identity_and_allow_heading_words_when_body_is_needed(monkeypatch):
+    database = Database(people=Collection([
+        {'_id': 'same', 'slug': 'one', 'title': 'Другой человек', 'modules': [text_module('Биография чемпиона')]},
+        {'_id': 'heading', 'slug': 'heading', 'title': 'Биография', 'modules': [text_module('Чемпиона')]},
+        {'_id': 'only-heading', 'slug': 'only-heading', 'title': 'Биография известного чемпиона',
+         'modules': [text_module('Совсем другой текст')]},
+    ]), articles=Collection([
+        {'_id': 'same', 'slug': 'two', 'title': 'Другая статья', 'modules': [text_module('Биография чемпиона')]},
+    ]))
+    with client_for(monkeypatch, database) as client:
+        found = client.get('/api/content/search', params={'q': 'биография чемпиона', 'types': 'content'}).json()
+    assert {(item['source_type'], item['_id']) for item in found['content']} == {
+        ('person', 'same'), ('article', 'same'), ('person', 'heading'),
+    }
+    assert next(item for item in found['content'] if item['_id'] == 'heading')['search_excerpt'] == 'Чемпиона'
+
+
+def test_relationship_results_and_literal_content_are_both_discoverable_with_empty_or_full_relations(monkeypatch):
+    database = Database(teams=Collection([{'_id': 'team', 'slug': 'prima', 'title': 'Прима'}]),
+        people=Collection([{'_id': 'captain', 'slug': 'captain', 'title': 'Капитан',
+                            'modules': [text_module('Капитан Примы рассказал о команде.')]}]),
+        memberships=Collection([{'team_id': 'team', 'person_id': 'captain', 'roles': ['капитан']}]),
+        articles=Collection([{'_id': 'body', 'slug': 'body', 'title': 'История команды',
+                             'modules': [text_module('Капитан Примы пришёл на встречу.')]},
+                            {'_id': 'empty-relation', 'slug': 'empty-relation', 'title': 'Другая история',
+                             'modules': [text_module('Капитан неизвестной команды пришёл на встречу.')]},
+        ]))
+    with client_for(monkeypatch, database) as client:
+        found = client.get('/api/content/search', params={'q': 'капитан Примы', 'include_content_total': True}).json()
+        content_only = client.get('/api/content/search', params={
+            'q': 'капитан Примы', 'types': 'content', 'include_content_total': True}).json()
+        hints = client.get('/api/content/search/autocomplete', params={'q': 'капитан Примы'}).json()
+        empty = client.get('/api/content/search', params={'q': 'капитан неизвестной команды'}).json()
+        empty_hints = client.get('/api/content/search/autocomplete', params={'q': 'капитан неизвестной команды'}).json()
+    assert found['person'][0]['_id'] == 'captain'
+    assert found['content'][0]['_id'] == 'body'
+    assert [(item['source_type'], item['path']) for item in found['content']] == [
+        (item['source_type'], item['path']) for item in content_only['content']]
+    assert found['content_total'] == content_only['content_total'] == 1
+    assert [item['type'] for item in hints] == ['person', 'content']
+    assert empty.keys() == {'content'} and empty['content'][0]['_id'] == 'empty-relation'
+    assert [item['type'] for item in empty_hints] == ['content']
+
+
+@pytest.mark.parametrize('named_count', [7, 2, 0])
+def test_autocomplete_fills_only_free_slots_with_body_hits_and_keeps_full_content_count(monkeypatch, named_count):
+    database = Database(people=Collection([
+        {'_id': 'name-' + str(index), 'slug': 'name-' + str(index),
+         'title': 'Мокеева' + (' ' + str(index) if index else '')} for index in range(named_count)
+    ]), shows=Collection([
+        {'_id': 'body-' + str(index), 'slug': 'body-' + str(index), 'title': 'Шоу ' + str(index),
+         'modules': [text_module('Начало длинного текста. ' * 30 + 'Мокеева участвовала в шоу.')]} for index in range(7)
+    ]))
+    with client_for(monkeypatch, database) as client:
+        hints = client.get('/api/content/search/autocomplete', params={'q': 'Мокеева', 'limit': 5}).json()
+        single = client.get('/api/content/search/autocomplete', params={'q': 'Мокеева', 'limit': 1}).json()
+        found = client.get('/api/content/search', params={
+            'q': 'Мокеева', 'limit': 100, 'include_content_total': True}).json()
+    direct_slots = min(named_count, 5)
+    assert [item['type'] for item in hints] == ['person'] * direct_slots + ['content'] * (5 - direct_slots)
+    assert single[0]['type'] == ('person' if named_count else 'content')
+    if named_count:
+        assert hints[0]['id'] == single[0]['id'] == 'name-0'
+    body_hints = [item for item in hints if item['type'] == 'content']
+    assert [item['id'] for item in body_hints] == ['body-' + str(index) for index in range(5 - direct_slots)]
+    assert all('Мокеева' in item['search_excerpt'] for item in body_hints)
+    assert found['content_total'] == len(found['content']) == 7
+
+
+def test_autocomplete_preserves_visible_team_city_but_never_hidden_facts(monkeypatch):
+    database = Database(teams=Collection([
+        {'_id': 'visible', 'slug': 'visible', 'title': 'Союз', 'facts': {'Город': 'Тюмень'},
+         'modules': [{'type': 'facts_table'}]},
+        {'_id': 'hidden', 'slug': 'hidden', 'title': 'Союз скрытый', 'facts': {'Город': 'Секретный город'},
+         'modules': [{'type': 'facts_table', 'visible': False}]},
+    ]))
+    with client_for(monkeypatch, database) as client:
+        hints = client.get('/api/content/search/autocomplete', params={'q': 'союз'}).json()
+    assert {item['id']: item['context'] for item in hints} == {'visible': 'Тюмень', 'hidden': 'КВН'}
+
+
+def test_content_pagination_is_stable_across_families_and_reports_the_exact_total(monkeypatch):
+    database = Database(people=Collection([
+        {'_id': 'name', 'slug': 'name', 'title': 'Биография', 'modules': [text_module('Биография')]},
+        *[{'_id': str(index), 'slug': str(index), 'title': 'Одинаковый заголовок',
+           'modules': [text_module('Биография гостя')]} for index in range(3)],
+    ]), shows=Collection([
+        {'_id': str(index), 'slug': str(index), 'title': 'Одинаковый заголовок',
+         'modules': [text_module('Биография гостя')]} for index in range(3)
+    ]))
+    with client_for(monkeypatch, database) as client:
+        params = {'q': 'биография', 'types': 'content', 'limit': 2, 'include_content_total': True}
+        pages = [client.get('/api/content/search', params={**params, 'content_offset': offset}).json()
+                 for offset in (0, 2, 4, 6)]
+        plain = client.get('/api/content/search', params={'q': 'биография', 'types': 'content', 'limit': 2}).json()
+        invalid = client.get('/api/content/search', params={**params, 'content_offset': -1})
+    assert all(page['content_total'] == 6 for page in pages)
+    rows = [(item['source_type'], item['_id']) for page in pages for item in page.get('content', [])]
+    assert rows == [('person', str(index)) for index in range(3)] + [('show', str(index)) for index in range(3)]
+    assert pages[-1] == {'content_total': 6} and invalid.status_code == 422
+    assert 'content_total' not in plain and plain['content'] == pages[0]['content']
+
+
+def test_native_content_pagination_retains_query_and_forwards_the_offset(monkeypatch):
+    from services import public_pages
+    reader = AsyncMock(return_value={'content_total': 205, 'content': [
+        {'_id': 'one', 'slug': 'one', 'title': 'Статья', 'source_type': 'article', 'search_excerpt': 'Биография гостя'},
+    ]})
+    monkeypatch.setattr(public_pages, 'invoke_public_read', reader)
+    page = asyncio.run(public_pages.load_public_path(Database(), '/search', 'q=биография&type=content&page=2', options={
+        'site_origin': 'https://humorpedia.ru', 'indexing_enabled': True, 'default_image_url': '/media/share.png',
+    }))
+    assert reader.await_args.kwargs['content_offset'] == 100
+    assert reader.await_args.kwargs['include_content_total'] is True
+    assert any(label == 'Следующая страница' and 'page=3' in path and 'type=content' in path and 'q=' in path
+               for label, path in page.links)
+    assert any(label == 'Предыдущая страница' and 'page=' not in path and 'type=content' in path
+               for label, path in page.links)
+    assert page.blocks[0].body_text == 'Найдено материалов: 205'
+
+
+def test_native_search_content_filter_keeps_canonical_source_and_excerpt_and_filter_navigation(monkeypatch):
+    from services import public_pages
+    from services.public_html import render_html_page
+    reader = AsyncMock(return_value={'content': [
+        {'_id': 'one', 'slug': 'season', 'full_path': 'project/season', 'title': 'Сезон шоу',
+         'source_type': 'show', 'path': '/shows/project/season', 'search_excerpt': 'Текст о Дорохове'},
+    ]})
+    monkeypatch.setattr(public_pages, 'invoke_public_read', reader)
+    page = asyncio.run(public_pages.load_public_path(Database(), '/search', 'q=Дорохов&type=content', options={
+        'site_origin': 'https://humorpedia.ru', 'indexing_enabled': True, 'default_image_url': '/media/share.png',
+    }))
+    assert reader.await_args.kwargs['types'] == 'content'
+    assert any('/shows/project/season' == path and 'Сезон шоу' in label for label, path in page.links)
+    rendered = render_html_page(page)
+    assert 'Текст о Дорохове' in rendered and 'Содержимое' in rendered
+    assert any('type=content' in path and 'q=' in path for label, path in page.links if label == 'Содержимое')
+
+
 def test_search_text_keeps_visible_words_and_never_indexes_html_attributes_or_private_fields():
     document = {'title': 'Команда', 'seo': {'meta_description': 'секретseo'},
                 'admin_note': 'секретadmin', 'old_urls': ['секретurl'], 'modules': [
@@ -136,13 +332,15 @@ def test_search_matches_visible_body_after_titles_and_preserves_drafts(monkeypat
         {'_id': 'archived', 'slug': 'archived', 'title': 'Биография', 'status': 'archived'},
     ]))
     with client_for(monkeypatch, database) as client:
-        response = client.get('/api/content/search', params={'q': 'биография', 'types': 'team'})
+        response = client.get('/api/content/search', params={'q': 'биография'})
     assert response.status_code == 200
     items = response.json()['team']
-    assert [item['_id'] for item in items] == ['title', 'body']
-    assert items[1]['search_excerpt'] == 'Чемпионская биография.'
-    assert items[1]['path'] == '/kvn/teams/body'
-    assert 'modules' not in items[1] and 'admin_note' not in items[1]
+    assert [item['_id'] for item in items] == ['title']
+    body = response.json()['content'][0]
+    assert body['_id'] == 'body' and body['source_type'] == 'team'
+    assert body['search_excerpt'] == 'Чемпионская биография.'
+    assert body['path'] == '/kvn/teams/body'
+    assert 'modules' not in body and 'admin_note' not in body
 
 
 def test_jury_full_visible_heading_and_historical_article_are_discoverable(monkeypatch):
@@ -210,17 +408,17 @@ def test_inline_html_entities_visible_facts_and_history_are_searchable(monkeypat
         {'_id': 'history', 'slug': 'history', 'title': 'Четвёртая', 'history': '<p>Биография чемпиона</p>'},
     ]))
     with client_for(monkeypatch, database) as client:
-        combined = client.get('/api/content/search', params={'q': 'биография чемпиона', 'types': 'team'}).json()
-        facts = client.get('/api/content/search', params={'q': 'Чемпион', 'types': 'team'}).json()
-    assert {item['_id'] for item in combined['team']} == {'html', 'history'}
-    assert 'facts' in {item['_id'] for item in facts['team']}
-    assert 'hidden-facts' not in {item['_id'] for item in facts['team']}
+        combined = client.get('/api/content/search', params={'q': 'биография чемпиона', 'types': 'content'}).json()
+        facts = client.get('/api/content/search', params={'q': 'Чемпион', 'types': 'content'}).json()
+    assert {item['_id'] for item in combined['content']} == {'html', 'history'}
+    assert 'facts' in {item['_id'] for item in facts['content']}
+    assert 'hidden-facts' not in {item['_id'] for item in facts['content']}
 
 
 def test_exact_title_is_global_first_even_after_many_title_candidates(monkeypatch):
     teams = [{'_id': str(index), 'slug': 'team-' + str(index), 'title': 'КВН ' + str(index),
               'updated_at': '1'} for index in range(510)]
-    database = Database(teams=Collection(teams), sections=Collection([
+    database = Database(teams=Collection(teams), kvn=Collection([
         {'_id': 'root', 'slug': 'kvn', 'full_path': 'kvn', 'title': 'КВН', 'updated_at': '1'}]))
     with client_for(monkeypatch, database) as client:
         result = client.get('/api/content/search', params={'q': 'КВН', 'limit': 3}).json()
@@ -293,10 +491,10 @@ def test_unversioned_documents_refresh_and_bson_identifiers_are_json_safe(monkey
          'modules': [text_module('Первая биография')]},
     ]))
     with client_for(monkeypatch, database) as client:
-        first = client.get('/api/content/search', params={'q': 'биография', 'types': 'team'})
-        assert first.status_code == 200 and first.json()['team'][0]['_id'] == str(object_id)
+        first = client.get('/api/content/search', params={'q': 'биография', 'types': 'content'})
+        assert first.status_code == 200 and first.json()['content'][0]['_id'] == str(object_id)
         database.teams.documents[0]['modules'] = [text_module('Другой текст')]
-        assert client.get('/api/content/search', params={'q': 'биография', 'types': 'team'}).json() == {}
+        assert client.get('/api/content/search', params={'q': 'биография', 'types': 'content'}).json() == {}
         tags = client.get('/api/content/search/by-tag/тег')
         assert tags.status_code == 200 and tags.json()['results']['team']['items'][0]['_id'] == str(object_id)
 

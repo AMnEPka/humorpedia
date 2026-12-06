@@ -103,7 +103,12 @@ async def directory_page(db, path, query, *, options):
         if tag is not None:
             data = await invoke_public_read(db, "tags", tag=tag, skip=(page_number - 1) * 20, limit=20)
         elif len(search) >= 2:
-            data = await invoke_public_read(db, "search", q=search[:200], types=parameters.get("type"), limit=100)
+            search_type = parameters.get("type")
+            if search_type not in {"person", "team", "show", "article", "news", "kvn", "content"}:
+                search_type = None
+            data = await invoke_public_read(db, "search", q=search[:200], types=search_type, limit=100,
+                                            content_offset=(page_number - 1) * 100 if search_type == 'content' else 0,
+                                            include_content_total=True)
         else:
             data = {"total": 0, "results": {}}
         groups = (data.get("results") or {}) if tag is not None else data
@@ -111,9 +116,10 @@ async def directory_page(db, path, query, *, options):
         ranked_links = []
         if isinstance(groups, dict):
             for group, result in groups.items():
-                collection = aliases.get(group, group)
                 items = result.get("items", []) if isinstance(result, dict) else result if isinstance(result, list) else []
                 for document in items:
+                    source = document.get("source_type") if group == "content" else group
+                    collection = aliases.get(source, source)
                     try: link = public_link(collection, document)
                     except (ValueError, TypeError, KeyError): continue
                     if link:
@@ -124,10 +130,23 @@ async def directory_page(db, path, query, *, options):
                             project = show.get("title") if isinstance(show, dict) else None
                             context = project or ("КВН · " + city if city else "КВН")
                             link = (link[0] + " · " + plain_text(context), link[1])
+                        if group == "content" and document.get("search_excerpt"):
+                            link = (link[0] + " · " + plain_text(document["search_excerpt"]), link[1])
                         ranked_links.append((document.get('search_rank', 10**9), link))
         links.extend(link for _, link in sorted(ranked_links, key=lambda item: item[0]))
         total = int(data.get("total") or data.get("total_count") or len(links))
+        if tag is None and 'content_total' in data:
+            total = int(data['content_total']) + sum(len(items) for group, items in groups.items()
+                                                    if group != 'content' and isinstance(items, list))
         blocks.append(TextBlock("", f"Найдено материалов: {total}"))
+        if tag is None and len(search) >= 2:
+            links.extend((label, '/search?' + urlencode({'q': search, **({'type': value} if value else {})}))
+                         for value, label in ((None, 'Все'), ('content', 'Содержимое')))
+            if parameters.get('type') == 'content':
+                pages = max(1, (int(data.get('content_total') or 0) + 99) // 100)
+                if page_number > pages: raise HTTPException(404, 'Page outside content results')
+                if page_number > 1: links.append(('Предыдущая страница', page_url(path, parameters, page_number - 1)))
+                if page_number < pages: links.append(('Следующая страница', page_url(path, parameters, page_number + 1)))
         if tag is not None:
             pages = max([1, *((int(group.get('count') or 0) + 19) // 20
                              for group in groups.values() if isinstance(group, dict))])

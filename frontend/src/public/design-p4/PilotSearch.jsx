@@ -10,6 +10,7 @@ const typeInfo = {
   team: ['Команда', Users],
   show: ['Шоу', Clapperboard],
   article: ['Статья', FileText],
+  content: ['Содержимое', FileText],
   news: ['Новость', Newspaper],
   wiki: ['Вики', FileText],
   section: ['Раздел', PanelsTopLeft],

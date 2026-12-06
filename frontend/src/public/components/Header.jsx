@@ -252,11 +252,15 @@ export default function Header() {
                 }}>Проверьте соединение и попробуйте ещё раз.</PilotSearchMessage>}
                       {!suggestionError && !loadingSuggestions && suggestions.length === 0 && <p role={'status'} className="px-4 py-3 text-sm text-gray-600">Подсказок пока нет. Попробуйте полную выдачу.</p>}
                       {suggestions.length > 0 && <p role="status" className="sr-only">Найдено подсказок: {suggestions.length}</p>}
-                      {suggestions.map(item => <Link key={`${item.type}:${item.id}`} to={item.path} onClick={event => {
+                      {suggestions.map(item => <Link key={`${item.source_type || item.type}:${item.id}`} to={item.path} onClick={event => {
                   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeSearch();
                 }} className="hp-p4-search-suggestion">
                         <PilotSearchIcon type={item.type} />
-                        <span><strong>{item.title}<ImportantNewsMark important={item.type === 'news' && item.important} /></strong><small>{pilotSearchLabel(item.type, item)}</small></span>
+                        <span>
+                          <strong>{item.title}<ImportantNewsMark important={(item.source_type || item.type) === 'news' && item.important} /></strong>
+                          <small>{pilotSearchLabel(item.type, item)}</small>
+                          {item.type === 'content' && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
+                        </span>
                       </Link>)}
                       <button type="button" onClick={openSearchResults} aria-label={`Показать все результаты по запросу «${searchQuery.trim()}»`} className={cn('w-full min-h-11 px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 border-t transition-colors', 'hp-p4-search-all')}>
                         {<>Все результаты <ArrowRight size={16} aria-hidden="true" /></>}

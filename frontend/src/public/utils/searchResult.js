@@ -3,7 +3,10 @@ import { teamUrl } from '@/utils/teams';
 export const contentTypeLabels = {
   person: 'Люди', team: 'Команды', show: 'Шоу', article: 'Статьи', news: 'Новости',
   wiki: 'Вики', section: 'Разделы', kvn: 'КВН', city: 'Города', quiz: 'Квизы',
+  content: 'Содержимое',
 };
+
+export const searchFilterTypes = ['person', 'team', 'show', 'article', 'news', 'kvn', 'content'];
 
 const prefixes = { person: 'people', city: 'city', article: 'articles', news: 'news', quiz: 'quizzes' };
 
