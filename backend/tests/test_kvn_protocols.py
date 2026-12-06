@@ -75,17 +75,23 @@ def test_missing_team_or_preexisting_different_final_blocks_overwrite():
 def qualification_fixture():
     package = json.loads(PACKAGE_PATH.read_text(encoding="utf-8"))
     spec = package["seasons"][1]
-    before_notes = "Сохранить вступление.\n\n" + "\n\n".join(r["before"] for r in spec["editorial_notes"]["replacements"])
-    after_notes = "Сохранить вступление.\n\n" + "\n\n".join(r["after"] for r in spec["editorial_notes"]["replacements"])
+    source = json.loads((PACKAGE_PATH.parents[2] / "content" / "kvn-vl-2026.json").read_text(encoding="utf-8"))
+    after_notes = "Сохранить вступление.\n\n" + source["editorial_notes"]
+    before_notes = after_notes
+    for replacement in reversed(spec["editorial_notes"]["replacements"]):
+        before_notes = before_notes.replace(replacement["after"], replacement["before"])
     spec["editorial_notes"]["after_sha256"] = hashlib.sha256(after_notes.encode("utf-8")).hexdigest()
     teams = [{"_id": "id-" + slug, "slug": slug, "title": slug} for game in spec["games"] for slug in game["slugs"]]
     games = []
-    for game_spec in spec["games"]:
+    for gi, game_spec in enumerate(spec["games"]):
         protocol = game_spec.get("protocol")
+        source_game = source["stages"][2]["games"][gi]
+        corrections = {row["slug"]: row for row in (game_spec.get("score_corrections") or {}).get("results", [])}
         games.append({"id": game_spec["id"], "date": game_spec["date"], "name": "Полуфинал",
-                      "contests": protocol["contests"] if protocol else ["Конкурс"], "teams": [
-            {"team_slug": slug, "team_name": slug, "place": ri + 1,
-             "total": protocol["results"][ri]["total"] if protocol else 22.6, "scores": {} if protocol else {"Конкурс": 4.8},
+                      "contests": source_game["contests"], "teams": [
+            {"team_slug": slug, "team_name": slug, "place": source_game["results"][ri]["place"],
+             "total": corrections[slug]["before"]["total"] if slug in corrections else source_game["results"][ri]["total"],
+             "scores": {} if protocol else copy.deepcopy(corrections[slug]["before"]["scores"] if slug in corrections else source_game["results"][ri]["scores"]),
              "passed": slug == "leon-killer", "is_additional": slug == "leon-killer", "is_winner": False}
             for ri, slug in enumerate(game_spec["slugs"]) ]})
     page = {"_id": spec["page_id"], "full_path": spec["path"], "status": "published", "season_data": {
@@ -95,6 +101,164 @@ def qualification_fixture():
         "import_source": {"fingerprint": spec["import_source"]["before_fingerprint"], "as_of": "2026-10-01", "url": "keep"}}}
     season = legacy_to_season(page, {"_id": "league", "slug": "vl-kvn", "show": "kvn"}, TeamLookup(teams))
     return package, teams, season, page, build_participations(season)
+
+
+def test_first_semifinal_corrects_only_two_warmup_scores_and_totals():
+    package, teams, season, page, rows = second_semifinal_fixture()
+    spec = package["seasons"][1]
+    package["seasons"] = [spec]
+    # The second semifinal and qualification flags already match the previous repair.
+    previous = build_protocol_plan(package, teams, [season], [page], rows)
+    assert not previous["report"]["unresolved"]
+    canonical, raw = fixed(previous, "seasons"), fixed(previous, "kvn")
+    first = canonical["stages"][2]["games"][0]["results"]
+    assert [(r["scores"]["Разминка"], r["total"]) for r in first] == [(3.7, 22.5), (3.8, 22.7), (4.8, 23.1)]
+    for old, new in zip(season["stages"][2]["games"][0]["results"], first):
+        assert {k: v for k, v in new.items() if k not in ("scores", "total", "passed", "is_additional")} == {
+            k: v for k, v in old.items() if k not in ("scores", "total", "passed", "is_additional")}
+        assert {k: v for k, v in new["scores"].items() if k != "Разминка"} == {
+            k: v for k, v in old["scores"].items() if k != "Разминка"}
+    assert [r["total"] for r in raw["season_data"]["stages"][2]["games"][0]["teams"]] == [22.5, 22.7, 23.1]
+
+
+def previously_repaired_fixture():
+    package, teams, season, page, _ = qualification_fixture()
+    spec = package["seasons"][1]
+    package["seasons"] = [spec]
+    notes = "Сохранить вступление.\n\n" + json.loads(
+        (PACKAGE_PATH.parents[2] / "content" / "kvn-vl-2026.json").read_text(encoding="utf-8"))["editorial_notes"]
+    for replacement in reversed(spec["editorial_notes"]["replacements"][3:]):
+        notes = notes.replace(replacement["after"], replacement["before"])
+    for stage, legacy in ((season["stages"][2], False), (page["season_data"]["stages"][2], True)):
+        stage["additional_notes"] = spec["stage_updates"]["additional_notes"]
+        for game_spec, game in zip(spec["games"], stage["games"]):
+            for ri, result in enumerate(game["teams" if legacy else "results"]):
+                slug = result["team_slug" if legacy else "slug"]
+                result.update(passed=slug in game_spec["direct"] or slug in game_spec["additional"], is_additional=slug in game_spec["additional"])
+                if game_spec.get("protocol"):
+                    result["scores"] = copy.deepcopy(game_spec["protocol"]["results"][ri]["scores"])
+    for document in (season["extra"], page["season_data"]):
+        document["editorial_notes"] = notes
+        document["import_source"]["fingerprint"] = spec["import_source"]["intermediate_fingerprints"][-1]
+    return package, teams, season, page, build_participations(season)
+
+
+def test_four_guarded_rows_change_two_source_documents_and_four_derived_games_only():
+    package, teams, season, page, rows = previously_repaired_fixture()
+    originals = copy.deepcopy((season, page, rows))
+    plan = build_protocol_plan(package, teams, [season], [page], rows)
+    assert not plan["report"]["unresolved"]
+    assert plan["report"]["summary"] == {"source_documents": 2, "source_fields": 20, "derived_seasons": 1,
+                                         "derived_upserts": 4, "derived_removals": 0, "unresolved": 0}
+    canonical, raw = fixed(plan, "seasons"), fixed(plan, "kvn")
+    for gi, expected in ((0, [(3.7, 22.5), (3.8, 22.7), (4.8, 23.1)]), (2, [(3.9, 21.9), (4.9, 24.8), (4.7, 22.6)])):
+        for document, field in ((canonical["stages"][2], "results"), (raw["season_data"]["stages"][2], "teams")):
+            assert [(r["scores"]["Разминка"], r["total"]) for r in document["games"][gi][field]] == expected
+    assert canonical["stages"][:2] == season["stages"][:2]
+    assert canonical["stages"][2]["games"][1] == season["stages"][2]["games"][1]
+    assert raw["season_data"]["stages"][2]["games"][1] == page["season_data"]["stages"][2]["games"][1]
+    for change in plan["derived"]:
+        for row in change["upserts"]:
+            old = next(r for r in rows if r["_id"] == row["_id"])
+            assert row["kind"] == "game"
+            assert {k: v for k, v in old.items() if k not in ("scores", "total")} == {
+                k: v for k, v in row.items() if k not in ("scores", "total")}
+    assert (season, page, rows) == originals
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize("gi,ri", [(0, 0), (0, 1), (2, 1), (2, 2)])
+@pytest.mark.parametrize("mode", ["score", "total", "other_contest", "place", "only_score_after", "only_total_after"])
+def test_guarded_correction_rejects_unknown_or_mixed_row_states(legacy, gi, ri, mode):
+    package, teams, season, page, rows = previously_repaired_fixture()
+    row = page["season_data"]["stages"][2]["games"][gi]["teams"][ri] if legacy else season["stages"][2]["games"][gi]["results"][ri]
+    correction = next(r for r in package["seasons"][0]["games"][gi]["score_corrections"]["results"]
+                      if r["slug"] == row["team_slug" if legacy else "slug"])
+    if mode == "score": row["scores"]["Разминка"] = 4.2
+    elif mode == "total": row["total"] = 24
+    elif mode == "other_contest": row["scores"]["Приветствие"] = 4.2
+    elif mode == "place": row["place"] = 9
+    elif mode == "only_score_after": row["scores"] = copy.deepcopy(correction["after"]["scores"])
+    else: row["total"] = correction["after"]["total"]
+    originals = copy.deepcopy((season, page, rows))
+    plan = build_protocol_plan(package, teams, [season], [page], rows)
+    assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
+    assert (season, page, rows) == originals
+
+
+def test_guarded_correction_repeats_and_resumes_after_any_source_layer():
+    package, teams, season, page, rows = previously_repaired_fixture()
+    plan = build_protocol_plan(package, teams, [season], [page], rows)
+    canonical, raw = fixed(plan, "seasons"), fixed(plan, "kvn")
+    updated_rows = {r["_id"]: r for r in rows}
+    updated_rows.update({r["_id"]: r for d in plan["derived"] for r in d["upserts"]})
+    repeated = build_protocol_plan(package, teams, [canonical], [raw], list(updated_rows.values()))
+    assert not repeated["report"]["unresolved"] and not repeated["sources"] and not repeated["derived"]
+    for canonical_done in (False, True):
+        partial = build_protocol_plan(package, teams, [canonical if canonical_done else season], [page if canonical_done else raw], rows)
+        assert not partial["report"]["unresolved"]
+        assert [s["collection"] for s in partial["sources"]] == ["kvn" if canonical_done else "seasons"]
+        assert partial["report"]["summary"]["derived_upserts"] == 4
+
+
+def test_all_known_historical_fingerprints_work_in_both_layers_but_unknown_is_blocked():
+    package, _, _, _, _ = previously_repaired_fixture()
+    metadata = package["seasons"][0]["import_source"]
+    known = [metadata["before_fingerprint"], *metadata["intermediate_fingerprints"]]
+    assert len(known) == 3
+    for canonical_fp in known:
+        for raw_fp in known:
+            package, teams, season, page, rows = qualification_fixture()
+            package["seasons"] = [package["seasons"][1]]
+            season["extra"]["import_source"]["fingerprint"] = canonical_fp
+            page["season_data"]["import_source"]["fingerprint"] = raw_fp
+            plan = build_protocol_plan(package, teams, [season], [page], rows)
+            assert not plan["report"]["unresolved"], (canonical_fp, raw_fp)
+    for legacy in (False, True):
+        package, teams, season, page, rows = previously_repaired_fixture()
+        (page["season_data"] if legacy else season["extra"])["import_source"]["fingerprint"] = "unknown"
+        plan = build_protocol_plan(package, teams, [season], [page], rows)
+        assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
+
+
+def test_guarded_package_and_import_source_fingerprints_match_the_actual_content():
+    from models.season_import import SeasonImport
+    from services.season_import import package_fingerprint
+    package = json.loads(PACKAGE_PATH.read_text(encoding="utf-8"))
+    spec = package["seasons"][1]
+    content = json.loads((PACKAGE_PATH.parents[2] / "content" / "kvn-vl-2026.json").read_text(encoding="utf-8"))
+    assert spec["import_source"]["after_fingerprint"] == package_fingerprint(SeasonImport.model_validate(content))
+    assert spec["editorial_notes"]["after_sha256"] == hashlib.sha256(content["editorial_notes"].encode()).hexdigest()
+    for gi in (0, 2):
+        game_spec = spec["games"][gi]
+        for row in game_spec["score_corrections"]["results"]:
+            ri = game_spec["slugs"].index(row["slug"])
+            incoming = content["stages"][2]["games"][gi]["results"][ri]
+            assert {k: incoming[k] for k in ("scores", "total")} == row["after"]
+            assert incoming["place"] == row["place"]
+            incoming.update(copy.deepcopy(row["before"]))
+    for replacement in reversed(spec["editorial_notes"]["replacements"][3:]):
+        content["editorial_notes"] = content["editorial_notes"].replace(replacement["after"], replacement["before"])
+    assert package_fingerprint(SeasonImport.model_validate(content)) == spec["import_source"]["intermediate_fingerprints"][-1]
+
+
+@pytest.mark.parametrize("mode", ["other_game", "other_team", "missing_row", "contest", "other_score", "sum", "nonfinite"])
+def test_correction_manifest_cannot_widen_the_approved_scope(mode):
+    package, teams, season, page, rows = previously_repaired_fixture()
+    game = package["seasons"][0]["games"][0]
+    correction = game["score_corrections"]
+    if mode == "other_game":
+        package["seasons"][0]["games"][1]["score_corrections"] = game.pop("score_corrections")
+    elif mode == "other_team": correction["results"][0]["slug"] = "eto-oni"
+    elif mode == "missing_row": correction["results"].pop()
+    elif mode == "contest": correction["contests"] = ["Другой конкурс"]
+    elif mode == "other_score":
+        correction["results"][0]["after"]["scores"]["Приветствие"] -= 0.1
+        correction["results"][0]["after"]["total"] -= 0.1
+    elif mode == "sum": correction["results"][0]["after"]["total"] = 25
+    else: correction["results"][0]["before"]["scores"]["Разминка"] = float("nan")
+    plan = build_protocol_plan(package, teams, [season], [page], rows)
+    assert plan["report"]["unresolved"] and not plan["sources"] and not plan["derived"]
 
 
 def second_semifinal_protocol():
@@ -129,7 +293,7 @@ def test_second_semifinal_fills_fifteen_scores_in_both_layers_and_derived_record
         ]
         assert [row["total"] for row in layer["games"][1][field]] == [24.2, 23.7, 21.6]
         assert [row["passed"] for row in layer["games"][1][field]] == [True, False, False]
-    assert canonical["stages"][2]["games"][0]["results"][0]["scores"] == season["stages"][2]["games"][0]["results"][0]["scores"]
+    assert canonical["stages"][2]["games"][0]["results"][2]["scores"] == season["stages"][2]["games"][0]["results"][2]["scores"]
     changed = [row for change in plan["derived"] for row in change["upserts"]
                if row.get("game_id") == "7506d390-295f-520c-b030-c8098c0dc0f3"]
     assert len(changed) == 3 and all(len(row["scores"]) == 5 for row in changed)
@@ -185,9 +349,12 @@ def test_three_semifinals_keep_nine_rows_places_scores_losers_and_win_flags():
     for gi, (old_game, new_game) in enumerate(zip(season["stages"][2]["games"], updated["stages"][2]["games"])):
         assert old_game["date"] == new_game["date"]
         for ri, (old, new) in enumerate(zip(old_game["results"], new_game["results"])):
-            assert (old["place"], old["total"]) == (new["place"], new["total"])
+            corrections = {row["slug"]: row for row in package["seasons"][1]["games"][gi].get("score_corrections", {}).get("results", [])}
+            correction = corrections.get(old["slug"])
+            assert old["place"] == new["place"]
+            assert new["total"] == (correction["after"]["total"] if correction else old["total"])
             expected_scores = package["seasons"][1]["games"][gi].get("protocol")
-            assert new["scores"] == (expected_scores["results"][ri]["scores"] if expected_scores else old["scores"])
+            assert new["scores"] == (expected_scores["results"][ri]["scores"] if expected_scores else correction["after"]["scores"] if correction else old["scores"])
     after = package["seasons"][1]["import_source"]["after_fingerprint"]
     assert updated["extra"]["import_source"] == {"fingerprint": after, "as_of": "2026-10-01", "url": "keep"}
     assert fixed(plan, "kvn")["season_data"]["import_source"]["fingerprint"] == after

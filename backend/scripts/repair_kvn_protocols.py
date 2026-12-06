@@ -25,6 +25,11 @@ from services.competitions import TeamLookup, build_participations, legacy_to_se
 
 DEFAULT_PACKAGE = Path(__file__).resolve().parents[1] / "data" / "kvn_protocols_2025_2026.json"
 ALLOWED = {"kvn/premier-liga/pl-2025": "final", "kvn/vl-kvn/vl-2026": "qualifications"}
+SCORE_CORRECTION_TEAMS = {
+    "43047616-f401-5121-a336-7397a11b1176": ["ne-kipiwui", "spikl"],
+    "08b7200c-abe7-59aa-8ce0-292d1601da1a": ["oborovich", "leon-killer"],
+}
+SEMIFINAL_CONTESTS = ["Приветствие", "Разминка", "Музыкальный номер", "10 шуток про", "Домашнее задание"]
 
 
 class ProtocolError(ValueError):
@@ -131,6 +136,33 @@ def _score_protocol(spec, game):
     return results
 
 
+def _guarded_score_corrections(spec, game):
+    corrections = spec.get("score_corrections")
+    if corrections is None:
+        return {}
+    expected_slugs = SCORE_CORRECTION_TEAMS.get(spec["id"])
+    results = corrections.get("results") or []
+    if expected_slugs is None or [row.get("slug") for row in results] != expected_slugs:
+        raise ProtocolError("Коррекция оценок разрешена только подтверждённым строкам полуфинала")
+    if corrections.get("contests") != SEMIFINAL_CONTESTS or game.get("contests") != SEMIFINAL_CONTESTS:
+        raise ProtocolError("Изменились конкурсы исправляемого полуфинала")
+    for row in results:
+        for state in ("before", "after"):
+            value = row.get(state) or {}
+            scores = value.get("scores")
+            if set(value) != {"scores", "total"} or not isinstance(scores, dict) or set(scores) != set(SEMIFINAL_CONTESTS):
+                raise ProtocolError("Коррекция должна содержать точные исходные и итоговые оценки")
+            numbers = [value["total"], *scores.values()]
+            if any(type(n) not in (int, float) or not math.isfinite(n) or n < 0 for n in numbers):
+                raise ProtocolError("Оценки коррекции должны быть конечными неотрицательными числами")
+            if abs(sum(scores.values()) - value["total"]) > 0.001:
+                raise ProtocolError("Сумма оценок коррекции не совпала с итогом")
+        changed = {contest for contest in SEMIFINAL_CONTESTS if row["before"]["scores"][contest] != row["after"]["scores"][contest]}
+        if changed != {"Разминка"}:
+            raise ProtocolError("Коррекция разрешена только оценке разминки и её итогу")
+    return {row["slug"]: row for row in results}
+
+
 def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
     if package.get("version") != 1:
         raise ValueError("Неподдерживаемый пакет протоколов")
@@ -220,6 +252,7 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
                         if [r.get(slug_field) for r in results] != game_spec["slugs"]:
                             raise ProtocolError("Изменился состав или порядок участников полуфинала")
                         protocol = _score_protocol(game_spec, game)
+                        corrections = _guarded_score_corrections(game_spec, game)
                         for ri, result in enumerate(results):
                             slug = result[slug_field]
                             target_id = lookup.by_slug.get(slug)
@@ -239,6 +272,13 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
                                 if result.get("scores") not in ({}, approved["scores"]):
                                     raise ProtocolError(f"У {slug} уже есть другие конкурсные оценки")
                                 put("kvn" if legacy else "seasons", result, path, "scores", approved["scores"])
+                            if slug in corrections:
+                                correction = corrections[slug]
+                                current = {key: result.get(key) for key in ("scores", "total")}
+                                if result.get("place") != correction["place"] or current not in (correction["before"], correction["after"]):
+                                    raise ProtocolError(f"Оценки, итог или место {slug} изменились; коррекция запрещена")
+                                for key in ("scores", "total"):
+                                    put("kvn" if legacy else "seasons", result, path, key, correction["after"][key])
                             if slug in game_spec["direct"] or slug in game_spec["additional"]:
                                 put("kvn" if legacy else "seasons", result, path, "passed", True)
                                 put("kvn" if legacy else "seasons", result, path, "is_additional", slug in game_spec["additional"])
