@@ -1,4 +1,4 @@
-/** @jest-environment node */
+/** @jest-environment jsdom */
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GameTable } from './GameTable';
@@ -30,4 +30,65 @@ test('публичная таблица сортируется по числов
 test('обычная и отменённая игра используют единые русские подписи стадий', () => {
   expect(renderToStaticMarkup(<GameTable game={{ name: 'Третья 1/4 финала' }} />)).toContain('Третий четвертьфинал');
   expect(renderToStaticMarkup(<GameTable game={{ name: 'Четвертая 1/8 финала', is_cancelled: true }} />)).toContain('Четвёртая игра 1/8 финала');
+});
+
+test.each([false, true])('примечание относится к своей игре и выводится один раз (compact=%s)', compact => {
+  const notes = '«Ещё» разделили второе место; в эфирном протоколе указан третий номер.';
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Первая 1/2 финала', notes }} compact={compact} />);
+  expect(html.split(notes)).toHaveLength(2);
+  expect(html).toContain('Примечание к игре');
+});
+
+test('пустые примечания не добавляют блок, а обычный текст экранируется', () => {
+  for (const notes of [undefined, null, '', '  \n  ']) {
+    expect(renderToStaticMarkup(<GameTable game={{ name: 'Игра', notes }} />)).not.toContain('Примечание к игре');
+  }
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', notes: 'Счёт < 20 & > 10' }} />);
+  expect(html).toContain('Счёт &lt; 20 &amp; &gt; 10');
+});
+
+test('ссылки и разметка примечания сохраняются после санитизации', () => {
+  const notes = '<p>Ничья <strong>18,0</strong>. <a href="https://kvn.ru/news/123" onclick="alert(1)">Протокол</a><a href="javascript:alert(1)">Опасная ссылка</a><img src="x" onerror="alert(1)" /><script>alert(1)</script></p>';
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', notes }} compact />);
+  expect(html).toContain('<strong>18,0</strong>');
+  expect(html).toContain('href="https://kvn.ru/news/123"');
+  expect(html).not.toMatch(/onclick|onerror|javascript:|<script/i);
+});
+
+test('импортированное жюри не дублируется, а содержательный хвост примечания остаётся', () => {
+  const jury = ['Иван Иванов', 'Пётр Петров'];
+  for (const notes of ['Жюри: Иван Иванов, Пётр Петров', 'Члены жюри: Иван Иванов и Пётр Петров*.']) {
+    const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', jury, notes }} />);
+    expect(html).not.toContain('Примечание к игре');
+    expect(html.split('Иван Иванов')).toHaveLength(2);
+  }
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', jury, notes: 'Жюри: Иван Иванов, Пётр Петров\nКоманды разделили второе место.' }} />);
+  expect(html).toContain('Команды разделили второе место.');
+  expect(html.split('Иван Иванов')).toHaveLength(2);
+  expect(renderToStaticMarkup(<GameTable game={{ name: 'Игра', notes: 'Жюри: Иван Иванов' }} />)).toContain('Примечание к игре');
+  const withExplanation = renderToStaticMarkup(<GameTable game={{ name: 'Игра', jury, notes: 'Жюри: Иван Иванов. Решением жюри команды разделили второе место.' }} />);
+  expect(withExplanation).toContain('Решением жюри команды разделили второе место.');
+});
+
+test('различающиеся списки жюри финала ВЛ-2020 сохраняются в примечании', () => {
+  const jury = ['Вячеслав Муругов', 'Дмитрий Нагиев', 'Татьяна Навка', 'Константин Эрнст', 'Пелагея', 'Валдис Пельш'];
+  const notes = 'Жюри: Максим Ликсутов, Вячеслав Муругов, Пелагея, Валдис Пельш, Дмитрий Хрусталёв';
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Финал', jury, notes }} />);
+  expect(html).toContain(notes);
+  expect(html).toContain('Примечание к игре');
+});
+
+test('полные имена и одиночные фамилии скрываются только при однозначном совпадении всего списка', () => {
+  const same = renderToStaticMarkup(<GameTable game={{ name: 'Игра', jury: ['Иванов', 'Пётр Петров'], notes: 'Жюри: Иван Иванов и Петр Петров*.' }} />);
+  expect(same).not.toContain('Примечание к игре');
+  for (const game of [
+    { jury: ['Иван Иванов', 'Пётр Иванов'], notes: 'Жюри: Иванов, Пётр Иванов' },
+    { jury: ['Иван Иванов'], notes: 'Жюри: Пётр Иванов' },
+    { jury: ['Иван Иванов', 'Пётр Петров'], notes: 'Жюри: Иван Иванов,' },
+    { jury: ['Иван Иванов'], notes: 'Жюри: Иван Иванов (Shaman)' },
+  ]) {
+    const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', ...game }} />);
+    expect(html).toContain(game.notes);
+    expect(html).toContain('Примечание к игре');
+  }
 });

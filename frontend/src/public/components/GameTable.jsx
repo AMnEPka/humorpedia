@@ -8,15 +8,41 @@ import { formatDecimalTrim } from '@/utils/number';
 import { cleanTeamName } from '@/utils/team';
 import { teamStorage } from '../utils/teamStorage';
 import { normalizeKvnGameName } from '@/utils/kvnGames';
+import { containsHTML, sanitizeHTML } from '../utils/sanitize';
 
 function resultPlace(value) {
   const place = Number(value);
   return Number.isInteger(place) && place > 0 ? place : null;
 }
 
+function normalizeJuryName(name) {
+  return name.trim().replace(/^(?:Члены\s+)?жюри\s*:\s*/i, '')
+    .replace(/[*.]+$/, '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/ё/g, 'е');
+}
+
+function isDuplicateJury(line, jury) {
+  const match = line.trim().match(/^(?:Члены\s+)?жюри\s*:\s*(.*)$/i);
+  if (!match) return false;
+  const names = match[1].replace(/\.$/, '').split(/,\s*|\s+и\s+/).filter(Boolean);
+  if (!names.length || !names.every(name => /^\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*)*(?:\s+\([\p{L}\s'’.-]+\))?\**$/u.test(name.trim()))) return false;
+  const structured = jury.map(normalizeJuryName);
+  if (names.length !== structured.length) return false;
+  const matches = names.map(name => {
+    const normalized = normalizeJuryName(name);
+    return structured.flatMap((other, index) => {
+      const sameSurname = normalized.split(' ').at(-1) === other.split(' ').at(-1);
+      const surnameOnly = !normalized.includes(' ') || !other.includes(' ');
+      return normalized === other || (sameSurname && surnameOnly) ? [index] : [];
+    });
+  });
+  return matches.every(indices => indices.length === 1) && new Set(matches.flat()).size === structured.length;
+}
+
 export function GameTable({ game, stageName = '', compact = false, seasonHost }) {
   const { name, date, date_raw, teams = [], contests = [], jury = [], host = '', notes = '', is_cancelled = false, video_links = [] } = game;
   const [teamNames, setTeamNames] = useState({}); // Кэш названий команд по slug
+  const gameNotes = typeof notes === 'string' ? notes.split(/\r?\n/)
+    .filter(line => !jury.length || !isDuplicateJury(line, jury)).join('\n').trim() : '';
   const orderedTeams = [...teams].sort((a, b) => {
     const left = resultPlace(a.place) ?? Infinity;
     const right = resultPlace(b.place) ?? Infinity;
@@ -233,6 +259,14 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost })
         </div>
       ) : (
         <p className="text-gray-500 italic">Результаты игры отсутствуют</p>
+      )}
+
+      {gameNotes && (
+        <div className="mt-3 text-sm text-gray-600" role="note" aria-label="Примечание к игре">
+          {containsHTML(gameNotes)
+            ? <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHTML(gameNotes) }} />
+            : <p className="whitespace-pre-line">{gameNotes}</p>}
+        </div>
       )}
 
       {/* Video links */}

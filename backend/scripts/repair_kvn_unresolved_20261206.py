@@ -310,7 +310,9 @@ async def main(args):
             async def run():
                 paths = sorted({rule["season_path"] for rule in config["rules"]})
                 seasons = await db.seasons.find({"page_path": {"$in": paths}}).to_list(None)
-                pages = await db.kvn.find({"_id": {"$in": [s.get("page_id") for s in seasons]}}).to_list(None)
+                # В старых сезонах page_id хранится строкой даже для BSON ObjectId.
+                # После выборки по адресу план сверяет и адрес, и идентификатор зеркала.
+                pages = await db.kvn.find({"full_path": {"$in": paths}}).to_list(None)
                 rows = await db.participations.find({"season_id": {"$in": [s["_id"] for s in seasons]}}).to_list(None)
                 plan = build_repair_plan(config, await db.teams.find({}).to_list(None), seasons, pages, rows)
                 write_report(args.report, plan["report"])

@@ -1,0 +1,823 @@
+{
+  "version": 1,
+  "description": "Разделение сезонных заявок и сыгранных игр старшей и молодой Астана.kz; точные адреса по read-only humorpedia_unified от 2026-12-06.",
+  "identity_policy": "Названия в протоколе относятся к конкретному году и составу; глобальная подстановка Астана.kz запрещена. Общий состав 2007–2008 остаётся у старшей команды; выделение молодого состава с 2009 не переносит к нему ранние результаты. Ранняя Сборная Астаны и объединённая Сборная Казахстана-2012 сохраняют самостоятельные карточки.",
+  "new_teams": [
+    {
+      "id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "slug": "astana-kz-molodoy-sostav",
+      "name": "Астана.kz (молодой состав)",
+      "city": "Астана",
+      "aliases": [
+        "Астана.KZ (молодёжный состав)"
+      ],
+      "description": "Молодой состав «Астана.kz» из Астаны выступал в Высшей лиге КВН в 2009 и 2011 годах. В 2010 году команда играла в Высшей украинской лиге и дошла до финала. В 2012 году её участники вместе с кавээнщиками из «Каzахов» и Данияром из «Спарты» вошли в Сборную Казахстана."
+    }
+  ],
+  "rules": [
+    {
+      "season_path": "kvn/vl-kvn/vl-2005",
+      "where": "teams",
+      "index": 14,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2005"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2005",
+      "where": "results",
+      "game_id": "ecda36aa-b733-5af2-8f51-f2c54603b409",
+      "index": 2,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2005"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2005",
+      "where": "results",
+      "game_id": "c901c08f-3864-5081-91d2-edb98d124ddc",
+      "index": 3,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2005"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2006",
+      "where": "teams",
+      "index": 9,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2006"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2006",
+      "where": "results",
+      "game_id": "17a54d9c-94d4-599f-8252-ec30cff8009a",
+      "index": 1,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2006"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2006",
+      "where": "results",
+      "game_id": "основная-игра-1",
+      "index": 1,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2006"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2006",
+      "where": "results",
+      "game_id": "aa720ca5-407b-5dde-98ee-e20ae0527819",
+      "index": 2,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2006"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2007",
+      "where": "teams",
+      "index": 12,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2007"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2007",
+      "where": "results",
+      "game_id": "aa4c1cd2-c58d-5c86-9fe2-fde4713425df",
+      "index": 0,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2007"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2007",
+      "where": "results",
+      "game_id": "ca5b5f9e-fe39-501a-ac60-6764f9d5ef73",
+      "index": 3,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана.kz",
+      "source_ids": [
+        "history",
+        "vl2007"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2009",
+      "where": "teams",
+      "index": 14,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "vl2009",
+        "young2009",
+        "split2010"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2009",
+      "where": "results",
+      "game_id": "504c6ab9-5723-58e8-9013-d557d644fe10",
+      "index": 3,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "vl2009",
+        "young2009",
+        "split2010"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2011",
+      "where": "teams",
+      "index": 20,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "vl2011",
+        "split2010"
+      ]
+    },
+    {
+      "season_path": "kvn/vl-kvn/vl-2011",
+      "where": "results",
+      "game_id": "541ba956-0193-5ba5-9096-db259199cb46",
+      "index": 3,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "vl2011",
+        "split2010"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2007",
+      "where": "teams",
+      "index": 22,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана",
+      "source_ids": [
+        "vul2007_introduction",
+        "vul2007_board",
+        "vul2007_history",
+        "vul2007_protocol",
+        "history"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2007",
+      "where": "results",
+      "game_id": "07c1c9de-0324-58db-a90e-4ac199b510d2",
+      "index": 1,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "kazahi",
+      "target_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "display": "Астана",
+      "source_ids": [
+        "vul2007_introduction",
+        "vul2007_board",
+        "vul2007_history",
+        "vul2007_protocol",
+        "history"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2010",
+      "where": "teams",
+      "index": 16,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "split2010",
+        "sochi2010_day2",
+        "vul2010",
+        "vul2010_legacy"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2010",
+      "where": "results",
+      "game_id": "ffb88848-6a9c-588f-8e35-338ce6118d3a",
+      "index": 4,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "split2010",
+        "sochi2010_day2",
+        "vul2010",
+        "vul2010_legacy"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2010",
+      "where": "results",
+      "game_id": "73dfb175-88ee-59c8-b3f7-ecdc1ff4f480",
+      "index": 1,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "split2010",
+        "sochi2010_day2",
+        "vul2010",
+        "vul2010_legacy"
+      ]
+    },
+    {
+      "season_path": "kvn/vul/vul-2010",
+      "where": "results",
+      "game_id": "11adc5f3-c818-5632-b89d-e036bb299625",
+      "index": 2,
+      "name": "Сборная Астаны",
+      "slug": "sbornaya-astany",
+      "expected_team_id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "target_slug": "astana-kz-molodoy-sostav",
+      "target_id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "display": "Астана.kz",
+      "source_ids": [
+        "split2010",
+        "sochi2010_day2",
+        "vul2010",
+        "vul2010_legacy"
+      ]
+    }
+  ],
+  "audit": {
+    "database": "humorpedia_unified",
+    "reviewed_at": "2026-12-06",
+    "scan_scope": "Все canonical сезоны и raw season_data, включая заявки, игры, победителей и поздние присоединения; поиск по именам и ID исторических карточек.",
+    "summary": {
+      "related_seasons": 15,
+      "related_refs": 47,
+      "changed_refs": 20,
+      "changed_seasons": 7,
+      "retained_refs": 25,
+      "unresolved_refs": 2,
+      "senior_changed_season_entries": 4,
+      "senior_changed_game_results": 8,
+      "young_changed_season_entries": 3,
+      "young_changed_game_results": 5
+    },
+    "retained": [
+      {
+        "season_path": "kvn/vl-kvn/vl-2002",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 10,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "d55ee5bd-ac92-590d-abf7-d694408c4443",
+            "total": 12.6,
+            "index": 3,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vl-kvn/vl-2003",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 13,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "0268d713-e684-5963-a622-8cc3975ef859",
+            "total": 13.6,
+            "index": 2,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "9b70ff4c-2960-51d8-ba65-c90b5538c292",
+            "total": 11.6,
+            "index": 4,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vl-kvn/vl-2004",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 11,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "2db416ff-fb9d-53a5-81b8-1bb53abe63cf",
+            "total": 16.8,
+            "index": 2,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "af59e6f8-7397-5b1f-8069-7fdc67a2bf22",
+            "total": 12.2,
+            "index": 4,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vl-kvn/vl-2008",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "vl2008",
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 14,
+            "name": "Астана.kz",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "0b545c67-b781-5fca-b190-75e4179f3352",
+            "total": 14.5,
+            "index": 3,
+            "name": "Астана.kz",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "5d706db9-0643-5e93-95f3-3a47ffd463ca",
+            "total": 17.4,
+            "index": 1,
+            "name": "Астана.kz",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "2acf88d1-88d9-5e4e-9181-21787f760be4",
+            "total": 18.5,
+            "index": 1,
+            "name": "Астана.kz",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "44f34a2e-c23d-5365-a176-ae52473f76d2",
+            "total": 18.9,
+            "index": 3,
+            "name": "Астана.kz",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vl-kvn/vl-2010",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "vl2010",
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 14,
+            "name": "Каzахи",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "1429c0c2-3803-5127-ac06-a18a21bf5d60",
+            "total": 15.4,
+            "index": 1,
+            "name": "Каzахи",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "66a7bd07-5272-5378-8d29-18ef4bde1eb9",
+            "total": 16.4,
+            "index": 2,
+            "name": "Каzахи",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "1f533204-61e2-5d6b-b8b1-1bd660bcf2d7",
+            "total": 19.6,
+            "index": 0,
+            "name": "Каzахи",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          },
+          {
+            "where": "results",
+            "game_id": "e26b5d40-aa91-5115-87e2-f7c5dc5c66b8",
+            "total": 17,
+            "index": 1,
+            "name": "Каzахи",
+            "slug": "kazahi",
+            "team_id": "e459f0fc-209e-596a-8775-e0e25dfec9ab"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vl-kvn/vl-2012",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "vl2012",
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 19,
+            "name": "Сборная Казахстана",
+            "slug": "sbornaya-kazahstana-2012",
+            "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+          },
+          {
+            "where": "results",
+            "game_id": "dd3495e5-84ce-5a78-9a94-af9f18eb3715",
+            "total": 11.3,
+            "index": 1,
+            "name": "Сборная Казахстана",
+            "slug": "sbornaya-kazahstana-2012",
+            "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+          },
+          {
+            "where": "results",
+            "game_id": "81c48274-0e3e-5c45-a738-8cf8a2b84623",
+            "total": 16.3,
+            "index": 2,
+            "name": "Сборная Казахстана",
+            "slug": "sbornaya-kazahstana-2012",
+            "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+          },
+          {
+            "where": "results",
+            "game_id": "dd17a030-92d2-587d-96f9-2410409865e1",
+            "total": 12.3,
+            "index": 3,
+            "name": "Сборная Казахстана",
+            "slug": "sbornaya-kazahstana-2012",
+            "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+          }
+        ]
+      },
+      {
+        "season_path": "kvn/vul/vul-2002",
+        "disposition": "retain_existing_identity",
+        "source_ids": [
+          "history"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 6,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "db3e1800-9695-5d08-ad64-37f7317cce90",
+            "total": 0,
+            "index": 1,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "4818b194-5137-58e6-a7bf-341bdb03618d",
+            "total": 0,
+            "index": 2,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          }
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "season_path": "kvn/1l-kvn/1l-2010",
+        "status": "identity_unconfirmed",
+        "action": "keep_current_links_pending_identity_review",
+        "reason": "Сборная Астаны отдельно выступала на Сочи-2010 рядом с Астана.kz и Каzахами. Её тождество ранней Сборной Астаны 2002–2004 годов не доказано и не опровергнуто персональными источниками; перенос к старшему или молодому составу Астана.kz не обоснован.",
+        "source_ids": [
+          "first2010_announcement",
+          "first2010_result",
+          "sochi2010_day1",
+          "sochi2010_day2"
+        ],
+        "refs": [
+          {
+            "where": "teams",
+            "index": 9,
+            "name": "Сборная Астаны",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          },
+          {
+            "where": "results",
+            "game_id": "fd00f815-aeef-5fdc-b597-9ee6940e71d9",
+            "total": 4.7,
+            "index": 6,
+            "name": "Сборная Астаны (Астана)",
+            "slug": "sbornaya-astany",
+            "team_id": "af1de417-2d87-4b69-aa95-5402396f9834"
+          }
+        ]
+      }
+    ],
+    "predecessors_retained": [
+      {
+        "slug": "kazakhstanskiy-proekt",
+        "team_id": "357fb2c6-ccdc-4e03-a623-53e4274bec64",
+        "season_path": "kvn/vl-kvn/vl-2000",
+        "season_entries": 1,
+        "game_results": 2,
+        "source_ids": [
+          "history"
+        ]
+      },
+      {
+        "slug": "golos-azii",
+        "team_id": "3af6f6d0-f8e9-4366-a456-0c585179cd41",
+        "season_path": "kvn/premier-liga/pl-2004",
+        "season_entries": 1,
+        "game_results": 1,
+        "source_ids": [
+          "history"
+        ]
+      }
+    ],
+    "cancelled_events": [
+      {
+        "season_path": "kvn/vul/vul-2009",
+        "action": "no_participation_or_game_result_created",
+        "source_ids": [
+          "vul2009_cancelled"
+        ],
+        "note": "Астана.KZ упомянута в сообщении об отмене третьего полуфинала. Пустая отменённая игра не превращается в сыгранную и не добавляет достижение."
+      }
+    ],
+    "limitations": [
+      "Две строки Первой лиги 2010 требуют отдельного подтверждения персонального состава; текущая ссылка на раннюю Сборную Астаны не объявляется проверенной."
+    ]
+  },
+  "sources": {
+    "history": {
+      "url": "https://kvn.ru/news/16282",
+      "kind": "organizer_history",
+      "supports": "Ранняя Сборная Астаны в ВЛ-2002–2004; объединение Астана.kz с 2005 года; старший состав Каzахов-2010; отдельное объединение Сборная Казахстана-2012."
+    },
+    "vl2005": {
+      "url": "https://kvn.ru/news/14235",
+      "kind": "organizer_protocol",
+      "supports": "Астана.KZ: 1/8 26.02.2005 — 13,2; 1/4 18.05.2005 — 13,0."
+    },
+    "vl2006": {
+      "url": "https://kvn.ru/news/14236",
+      "kind": "organizer_protocol",
+      "supports": "Астана.KZ: 1/8 03.03.2006 — 17,6; 1/4 13.05.2006 — 17,2; 1/2 19.10.2006 — 19,2."
+    },
+    "vl2007": {
+      "url": "https://kvn.ru/news/14237",
+      "kind": "organizer_protocol",
+      "supports": "Астана.KZ: 1/8 19.02.2007 — 11,0; 1/4 11.04.2007 — 14,2."
+    },
+    "vl2008": {
+      "url": "https://kvn.ru/news/14238",
+      "kind": "organizer_protocol",
+      "supports": "Астана.kz: результаты четырёх сыгранных игр 14,5; 17,4; 18,5; 18,9."
+    },
+    "vl2009": {
+      "url": "https://kvn.ru/news/14239",
+      "kind": "organizer_protocol",
+      "supports": "Астана.KZ в 1/8 02.03.2009 — 14,0."
+    },
+    "young2009": {
+      "url": "https://kvn.ru/journal/8088",
+      "kind": "contemporaneous_organizer_publication",
+      "supports": "Подпись фотографии прямо называет участников 1/8 сезона 2009 молодёжным составом Астана.KZ."
+    },
+    "split2010": {
+      "url": "https://kvn.ru/news/7626",
+      "kind": "contemporaneous_organizer_publication",
+      "supports": "Раздельно описывает Каzахов с вернувшимися ветеранами и молодой состав Астана.kz, сохранившийся с 2009 года."
+    },
+    "sochi2010_day1": {
+      "url": "https://kvn.ru/news/7633",
+      "kind": "organizer_live_report",
+      "supports": "Сборная Астаны во втором туре 26.01.2010: Айдар и школа битбокса."
+    },
+    "sochi2010_day2": {
+      "url": "https://kvn.ru/news/7630",
+      "kind": "organizer_live_report",
+      "supports": "Во втором туре 27.01.2010 отдельными выступлениями описаны Астана.kz, Национальная сборная Казахстана и Казахи из Астаны."
+    },
+    "vl2010": {
+      "url": "https://kvn.ru/news/14240",
+      "kind": "organizer_protocol",
+      "supports": "Четыре игры Каzахов: 15,4; 16,4; 19,6; 17,0."
+    },
+    "vl2011": {
+      "url": "https://kvn.ru/news/14241",
+      "kind": "organizer_protocol",
+      "supports": "Астана.KZ в 1/8 17.02.2011 — 10,2."
+    },
+    "vl2012": {
+      "url": "https://kvn.ru/news/14242",
+      "kind": "organizer_protocol",
+      "supports": "Три игры Сборной Казахстана: 11,3; 16,3; 12,3."
+    },
+    "vul2007_history": {
+      "url": "https://www.kvner.ru/DOC/KVN-Talmud_Tom_perviy.pdf#page=66",
+      "kind": "secondary_encyclopedia",
+      "supports": "В истории старшей Астана.kz прямо указано приглашение в полуфинал ВУЛ-2007 и поражение Станции Спортивной."
+    },
+    "vul2007_protocol": {
+      "url": "https://humorpedia.ru/kvn/vul/2007.html",
+      "kind": "legacy_protocol",
+      "supports": "Третий полуфинал: Станция Спортивная — 18,6; Астана — 17,0; Аляска и Политех — по 16,6. Сохраняется краткая подпись Астана."
+    },
+    "vul2010": {
+      "url": "https://www.kvner.ru/news/news_planet/44",
+      "kind": "contemporaneous_results",
+      "supports": "Финал ВУЛ-2010: Астана.KZ — 18,9; отдельная от старших Каzахов команда дошла до финала."
+    },
+    "vul2010_legacy": {
+      "url": "https://humorpedia.ru/kvn/vul/2010.html",
+      "kind": "legacy_protocol",
+      "supports": "Три результата Астана.KZ в ВУЛ-2010: 8,7; 10,4; 18,9. Баллы, места и проходы не меняются."
+    },
+    "first2010_announcement": {
+      "url": "https://kvn.ru/news/7798",
+      "kind": "organizer_announcement",
+      "supports": "На 26.03.2010 заявлена Сборная Астаны (Казахстан)."
+    },
+    "first2010_result": {
+      "url": "https://kvnby.by/board/7-1-0-1020",
+      "kind": "contemporaneous_report",
+      "supports": "Сборная Астаны: триатлон 0,4, приветствие 4,3, сумма 4,7. Школа битбоксеров совпадает с репортажем Сочи-2010."
+    },
+    "vul2009_cancelled": {
+      "url": "https://humorpedia.ru/kvn/vul/2009.html",
+      "kind": "legacy_republication_of_organizer_statement",
+      "supports": "Отменённый третий полуфинал: Астана.KZ перечислена в благодарности организаторов, сыгранного результата нет."
+    },
+    "vul2007_introduction": {
+      "url": "https://www.youtube.com/watch?v=4aAe4-jwy4I&t=186s",
+      "kind": "broadcast",
+      "supports": "Ведущий представляет «Астана.kz» как участника трёх сезонов Высшей лиги и обладателя трёх КиВиНов. Это старший состав. Архивный протокол сокращает название до «Астана»."
+    },
+    "vul2007_board": {
+      "url": "https://www.youtube.com/watch?v=4aAe4-jwy4I&t=5967s",
+      "kind": "broadcast",
+      "supports": "На табло третьего полуфинала указаны «Астана. KZ» и 17,00."
+    }
+  }
+}

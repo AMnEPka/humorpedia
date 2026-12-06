@@ -9,7 +9,22 @@ from unittest.mock import AsyncMock
 import pytest
 
 from scripts.repair_kvn_lineups import apply_lineup_plan, build_lineup_plan
+from scripts import repair_kvn_lineup_profiles as profiles
+from scripts.repair_astana_profiles import profile_changes
 from services.competitions import build_participations, legacy_to_season, TeamLookup
+
+
+def test_astana_removes_only_the_verified_generated_table():
+    table = {"id": "old-games", "data": {"auto_generated": True}}
+    story = {"id": "history", "data": {"text": "История команды"}}
+    doc = {"slug": "sbornaya-astany", "modules": [table, story]}
+    spec = {"edits": [], "obsolete_game_tables": [{"id": table["id"], "hash": profiles.fingerprint(table)}]}
+
+    assert profile_changes(doc, spec) == {"modules": [story]}
+    assert profile_changes({**doc, "modules": [story]}, spec) == {}
+    for modules in ([table, table, story], [{**table, "data": {"auto_generated": False}}, story]):
+        with pytest.raises(ValueError, match="архивная таблица игр"):
+            profile_changes({**doc, "modules": modules}, spec)
 
 
 CONFIG = json.loads((Path(__file__).resolve().parents[1] / "data" / "kvn_lineup_links.json").read_text(encoding="utf-8"))
@@ -200,3 +215,75 @@ def test_apply_cas_stops_if_game_name_slug_or_order_changed(tmp_path):
         assert current == untouched
         db.kvn.update_one.assert_not_awaited()
         assert json.loads((tmp_path / f"{field}.json").read_text(encoding="utf-8"))["status"] == "interrupted"
+
+
+def tatars_oul_profile_fixture(history_state="previous", timeline_state="previous"):
+    package = json.loads((Path(__file__).resolve().parents[1] / "data" / "kvn_lineup_profiles.json")
+                         .read_text(encoding="utf-8"))
+    spec = next(item for item in package["documents"] if item["slug"] == "4-tatarina")
+    edits = copy.deepcopy([edit for edit in spec["edits"] if "previous_after_hash" in edit])
+    assert len(edits) == 2
+    team = {"_id": spec["id"], "slug": spec["slug"], "modules": []}
+    for edit in edits:
+        key = edit["path"][-1]
+        state = history_state if key == "content" else timeline_state
+        value = copy.deepcopy(edit["value"])
+        if state == "before":
+            # Два исходных поля из снимка до миграции 2 декабря.
+            value = "<p>...</p>" if key == "content" else [
+                {"year": year, "date": "", "title": title, "description": ""}
+                for year, title in [("1995", "Полуфинал Первой лиги"), ("1998", "Финал Высшей лиги"),
+                                    ("1999", "Большой КиВиН в Золотом"), ("2001", "Четвертьфинал Высшей лиги"),
+                                    ("2003-2005", "Второй состав команды")]
+            ]
+        elif state == "previous":
+            if key == "content":
+                start = value.index("<p>Сведения об итоге ОУЛ-2000 расходятся.")
+                stop = value.index("<p>Позднее часть игроков", start)
+                value = (value[:start] + value[stop:]).replace(
+                    "в 2000-м выступила в полуфинале Открытой украинской лиги.",
+                    "в 2000-м стала финалистом Открытой Украинской лиги.")
+            else:
+                event = next(event for event in value if event["year"] == "2000")
+                event.update(title="Финал Открытой Украинской лиги", description="")
+        expected_hash = edit[{"before": "before_hash", "previous": "previous_after_hash", "current": "after_hash"}[state]]
+        assert profiles.fingerprint(value) == expected_hash
+        team["modules"].append({"id": edit["path"][1], "data": {key: value}})
+    team["modules"].append({"id": "unrelated", "data": {"content": "Редакторский текст"}})
+    return team, edits
+
+
+@pytest.mark.parametrize("states", [("before", "before"), ("previous", "previous"),
+                                   ("current", "current"), ("previous", "current")])
+def test_tatars_oul_profile_replay_accepts_original_previous_and_partial_states(states):
+    team, edits = tatars_oul_profile_fixture(*states)
+    before = copy.deepcopy(team)
+    changes = profiles.edit_document(team, edits)
+    updated = {**team, **changes}
+    assert team == before
+    assert updated["modules"][-1] == before["modules"][-1]
+    assert profiles.edit_document(updated, edits) == {}
+    for edit in edits:
+        module = next(module for module in updated["modules"] if module["id"] == edit["path"][1])
+        assert profiles.fingerprint(module["data"][edit["path"][-1]]) == edit["after_hash"]
+
+
+@pytest.mark.parametrize("mutation", ["content", "event", "identity", "path", "previous_hash", "duplicate_module"])
+def test_tatars_oul_profile_replay_rejects_unapproved_content_and_hash_exceptions(mutation):
+    team, edits = tatars_oul_profile_fixture()
+    if mutation == "content":
+        team["modules"][1]["data"]["content"] += "<p>Свежая правка редактора.</p>"
+    elif mutation == "event":
+        team["modules"][0]["data"]["events"][0]["title"] = "Свежая правка редактора"
+    elif mutation == "identity":
+        team["_id"] = "other-lineup"
+    elif mutation == "path":
+        edits[0]["path"][1] = "other-module"
+    elif mutation == "duplicate_module":
+        team["modules"].append(copy.deepcopy(team["modules"][0]))
+    else:
+        edits[0]["previous_after_hash"] = profiles.fingerprint("Посторонний текст")
+    before = copy.deepcopy(team)
+    with pytest.raises(ValueError):
+        profiles.edit_document(team, edits)
+    assert team == before

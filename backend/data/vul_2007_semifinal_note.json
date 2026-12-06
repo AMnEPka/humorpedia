@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "seasons": [
+    {
+      "key": "vul-2007-semifinal-tie",
+      "path": "kvn/vul/vul-2007",
+      "season_id": "014aad52-c142-53fe-b696-32008de24220",
+      "page_id": "18205d28-2efb-48ad-a4af-5d930d9fc555",
+      "games": [
+        {
+          "stage_index": 2,
+          "stage_id": "4a579a62-2f11-5fec-b56d-e3c282e3cdc6",
+          "stage_name": "1/2 финала",
+          "game_index": 0,
+          "game_id": "963117d4-e9c1-5be4-bbd2-7db14466f184",
+          "raw_game_id": null,
+          "game_name": "Первая 1/2 финала",
+          "sources": [
+            "https://www.youtube.com/watch?v=Zv9XNiAzJmc&t=6078s",
+            "https://www.youtube.com/watch?v=4aAe4-jwy4I&t=6012s"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«Ещё» и «В мужской бане женский день» из Рязани разделили второе место, набрав по 18,00. Из этого полуфинала в финал прошла только «Набла». <a href=\"https://www.youtube.com/watch?v=Zv9XNiAzJmc&amp;t=6078s\">Итоговое табло и объявление финалиста</a>.</p>",
+                "raw": "<p>«Ещё» и «В мужской бане женский день» из Рязани разделили второе место, набрав по 18,00. Из этого полуфинала в финал прошла только «Набла». <a href=\"https://www.youtube.com/watch?v=Zv9XNiAzJmc&amp;t=6078s\">Итоговое табло и объявление финалиста</a>.</p>"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

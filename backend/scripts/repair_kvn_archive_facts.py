@@ -277,8 +277,8 @@ def build_repair_plan(package, teams, seasons, pages, rows):
                 for update in game_spec["updates"]:
                     field = update["field"]
                     update_key = (field, game_spec["game_id"], update.get("row_index"))
-                    if field not in ("date", "results", "protocol_results", "contests") or update_key in seen_fields:
-                        raise ArchiveFactsError("Допустимы только неповторяющиеся date, contests, results и protocol_results")
+                    if field not in ("date", "notes", "results", "protocol_results", "contests") or update_key in seen_fields:
+                        raise ArchiveFactsError("Допустимы только неповторяющиеся date, notes, contests, results и protocol_results")
                     if field != "results" and "row_index" in update:
                         raise ArchiveFactsError("row_index допустим только для results")
                     seen_fields.add(update_key)
@@ -288,6 +288,10 @@ def build_repair_plan(package, teams, seasons, pages, rows):
                         after_date = update["after"]["canonical"]
                         if not isinstance(after_date, str) or update["after"]["raw"] != after_date or date.fromisoformat(after_date).isoformat() != after_date:
                             raise ArchiveFactsError("Подтверждённая дата должна быть одинаковой и иметь формат YYYY-MM-DD")
+                    elif field == "notes":
+                        note = update["after"]["canonical"]
+                        if not isinstance(note, str) or not note.strip() or update["after"]["raw"] != note:
+                            raise ArchiveFactsError("Подтверждённое примечание должно совпадать в обеих версиях")
                     elif field == "results":
                         targets.update(_result_guards(update, lookup, teams_by_id))
                     elif field == "protocol_results":

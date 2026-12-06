@@ -1,0 +1,1062 @@
+{
+  "sources": [
+    "https://kvn.ru/news/16282",
+    "https://kvn.ru/journal/8088",
+    "https://kvn.ru/journal/8355",
+    "https://kvn.ru/journal/9546",
+    "https://kvn.ru/news/14568",
+    "https://kvn.ru/news/15174",
+    "https://www.youtube.com/watch?v=Zv9XNiAzJmc&t=6078s"
+  ],
+  "documents": [
+    {
+      "collection": "teams",
+      "id": "af1de417-2d87-4b69-aa95-5402396f9834",
+      "slug": "sbornaya-astany",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "29ca5361-21ca-491d-a816-d5375859026b",
+            "data",
+            "content"
+          ],
+          "before_hash": "6cd558a1a5c2f0e960626d51530594a5420e26aea43d457b6d3d80902695bffc",
+          "after_hash": "8413515a82ed0eea19c295ecaeb74c7a97e1234296ed15a0a5ce35d2ae4835a9",
+          "value": "<p>Сборная Астаны играла в Высшей лиге в 2002–2004 годах. Дважды дошла до четвертьфинала и получила Малого КиВиНа в Юрмале. В 2005 году её участники вошли в объединённую команду <a href=\"/kvn/teams/kazahi\">«Астана.kz»</a>.</p><p>В <a href=\"/kvn/1l-kvn/1l-2010\">Первой лиге 2010 года</a> также играла команда под названием «Сборная Астаны». Связь участников той игры с составом 2002–2004 годов пока не установлена.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "24152866-51f6-554d-b93e-c94d3698f2fa"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "70b148bad7e559027b6b10ca7538ae225280898c01dc3be5fe92a6f5db6df278",
+          "value": {
+            "id": "24152866-51f6-554d-b93e-c94d3698f2fa",
+            "type": "timeline",
+            "visible": true,
+            "order": 10,
+            "title": null,
+            "data": {
+              "title": "Хронология",
+              "events": [
+                {
+                  "year": "2002",
+                  "date": "",
+                  "title": "Малый КиВиН",
+                  "description": "Музыкальный фестиваль в Юрмале."
+                },
+                {
+                  "year": "2003",
+                  "date": "",
+                  "title": "Четвертьфинал Высшей лиги",
+                  "description": ""
+                },
+                {
+                  "year": "2004",
+                  "date": "",
+                  "title": "Четвертьфинал Высшей лиги",
+                  "description": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "path": [
+            "facts",
+            "Высшая лига"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "7ae007b68647872fa455704c257da990f468aec871edb57b139afcc7d44b21e5",
+          "value": "Четвертьфинал (2003, 2004)"
+        },
+        {
+          "path": [
+            "facts",
+            "КиВиНы"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "181d81369e92208d75ff396334fd35c546a046936788aaa945d622016a3231b1",
+          "value": "Малый КиВиН (2002)"
+        },
+        {
+          "path": [
+            "facts_order"
+          ],
+          "before_hash": "5cc2f618e7809fd3bd74c9f3a3067e19fe72e62b040e46a588914e9d408702a5",
+          "after_hash": "f1f96157d993391cef76cf98a3449d757cd74b7e9ac740550f9739690a0d68f0",
+          "value": [
+            "Город",
+            "Год основания",
+            "Капитан",
+            "Высшая лига",
+            "КиВиНы"
+          ]
+        }
+      ],
+      "obsolete_game_tables": [
+        {
+          "id": "f1e3aa1c-c1ad-4d3b-9632-3a3a152bb230",
+          "hash": "efec3375f238efecb8009ca50ed860894536a6888ca3b4514b82e9ccbc22b0b9"
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "id": "e459f0fc-209e-596a-8775-e0e25dfec9ab",
+      "slug": "kazahi",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "ae42a2d6-6ade-5909-947d-6e6f532d6da2",
+            "data",
+            "content"
+          ],
+          "before_hash": "314accce2e479899de8ffd7afffb6add544711faed655fd94e5b1a380d981cf6",
+          "after_hash": "ebcbb94f20cfe76985fc95342d636edb23dd11cd04ccc029d0b84ac92bc89005",
+          "value": "<p>«Каzахи» — старший состав команды «Астана.kz». В 2005 году объединились игроки «Казахстанского проекта», <a href=\"/kvn/teams/sbornaya-astany\">Сборной Астаны</a> и «Голоса Азии». В 2008 году «Астана.kz» дошла до финала Высшей лиги. В 2010-м под названием «Каzахи» команда взяла серебро. Под прежним названием в это время играл <a href=\"/kvn/teams/astana-kz-molodoy-sostav\">молодой состав «Астана.kz»</a>.</p>"
+        },
+        {
+          "path": [
+            "facts",
+            "Год основания"
+          ],
+          "before_hash": "a68c9074d3cb1f819d9cb792c72d0c402d7e1032ed10ae23f86676c014dc6a23",
+          "after_hash": "6ca8851e919b3ae6577aff6819de62cc12ba6a0e2ccd2da7daa0a9e26aa69265",
+          "value": "2005"
+        },
+        {
+          "path": [
+            "facts",
+            "Высшая лига"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "398340f56ac97f0a059998c80930969953644be8afc6408b3b48e6f9b97ff3b4",
+          "value": "Вице-чемпион (2010), финалист (2008)"
+        },
+        {
+          "path": [
+            "facts",
+            "КиВиНы"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "a6d5d4cb3438834edb9c1c01a021fe308d454c1a7fe418a732a1f15ac36186e5",
+          "value": "Малый в золотом (2006), Малый в тёмном (2007), Большой в тёмном (2008)"
+        },
+        {
+          "path": [
+            "facts_order"
+          ],
+          "before_hash": "5cc2f618e7809fd3bd74c9f3a3067e19fe72e62b040e46a588914e9d408702a5",
+          "after_hash": "f1f96157d993391cef76cf98a3449d757cd74b7e9ac740550f9739690a0d68f0",
+          "value": [
+            "Город",
+            "Год основания",
+            "Капитан",
+            "Высшая лига",
+            "КиВиНы"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "87d55323-7d7f-5450-865a-701fc6691acb",
+            "data",
+            "events"
+          ],
+          "before_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_hash": "bfc8b8689c3ec272df769d280afed3fa6dc17393fe9d0ec78cf69d088a72ae8a",
+          "value": [
+            {
+              "year": "2005",
+              "date": "",
+              "title": "Дебют «Астана.kz» в Высшей лиге",
+              "description": "Команда дошла до четвертьфинала."
+            },
+            {
+              "year": "2006",
+              "date": "",
+              "title": "Малый КиВиН в золотом",
+              "description": "В Высшей лиге команда дошла до полуфинала."
+            },
+            {
+              "year": "2007",
+              "date": "",
+              "title": "Малый КиВиН в тёмном",
+              "description": "В Высшей лиге команда сыграла в четвертьфинале."
+            },
+            {
+              "year": "2008",
+              "date": "",
+              "title": "Большой КиВиН в тёмном и первый финал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2010",
+              "date": "",
+              "title": "Вице-чемпионы Высшей лиги",
+              "description": "В финале «Каzахи» заняли второе место с 17,0 балла."
+            },
+            {
+              "year": "2011",
+              "date": "",
+              "title": "Совместное выступление в Юрмале",
+              "description": "Старший и молодой составы выступили вместе под названием «Сборная Казахстана»."
+            },
+            {
+              "year": "2017",
+              "date": "",
+              "title": "Победа в Летнем кубке",
+              "description": "На игру в Астане под названием «Казахи» собрались участники разных поколений."
+            },
+            {
+              "year": "2018",
+              "date": "",
+              "title": "Встреча выпускников",
+              "description": "В Сочи «Казахи» сыграли с самарским «СОКом». Кубок выиграл «СОК»."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+      "slug": "sbornaya-kazahstana-2012",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "b150d5fe-5d72-542d-9d5c-67db4491722a",
+            "data",
+            "content"
+          ],
+          "before_hash": "ea1f32424784566e566328cb1c86cc00615534b89da4e0786cd634fb94a63139",
+          "after_hash": "cbabd95ff3435b3c73b93a6b90fd31d58f29191e0349a82eb6dca24424331646",
+          "value": "<p>В 2012 году за Сборную Казахстана в Высшей лиге выступили участники <a href=\"/kvn/teams/kazahi\">«Каzахов»</a>, <a href=\"/kvn/teams/astana-kz-molodoy-sostav\">молодого состава «Астана.kz»</a> и Данияр из «Спарты». Команда дошла до полуфинала.</p>"
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "id": "89337252-31c8-5adf-bdc6-f9563f499b04",
+      "slug": "astana-kz-molodoy-sostav",
+      "edits": [
+        {
+          "path": [
+            "facts",
+            "Высшая лига"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "c63136000a8ab007af3e221fff33c162a93ece8bb108751b4550a8776d93698e",
+          "value": "1/8 финала (2009, 2011)"
+        },
+        {
+          "path": [
+            "facts",
+            "Высшая украинская лига"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "5350c2b339e673d4844ae7afe65b3225a11ca870f38ab37e6ba5decf0bfdc8fb",
+          "value": "Финал (2010)"
+        },
+        {
+          "path": [
+            "facts",
+            "КиВиНы"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "0b85f4e1b8dfbea07da5204a6ac479c4a1674b6494974db247d3b7e5cee834f0",
+          "value": "Большой в светлом (2010)"
+        },
+        {
+          "path": [
+            "facts_order"
+          ],
+          "before_hash": "5cc2f618e7809fd3bd74c9f3a3067e19fe72e62b040e46a588914e9d408702a5",
+          "after_hash": "0fb0365ed73938bd6d777848db32e12103b138e568d49c3d360f762fb0f74285",
+          "value": [
+            "Город",
+            "Год основания",
+            "Капитан",
+            "Высшая лига",
+            "Высшая украинская лига",
+            "КиВиНы"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "d630f7db-4463-5b74-b78b-c48bcfe8fd7b",
+            "data",
+            "events"
+          ],
+          "before_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_hash": "ee36f2e06f3bc249f8b7e56cbcd3e61d3298127ebdcb10b87159c740d2fc7ddf",
+          "value": [
+            {
+              "year": "2009",
+              "date": "",
+              "title": "Дебют молодого состава в Высшей лиге",
+              "description": "Во второй игре 1/8 финала команда набрала 14,0 балла."
+            },
+            {
+              "year": "2010",
+              "date": "",
+              "title": "Большой КиВиН в светлом",
+              "description": "На фестивале в Юрмале молодая «Астана.kz» и <a href=\"/kvn/teams/kazahi\">«Каzахи»</a> выступили отдельно."
+            },
+            {
+              "year": "2010",
+              "date": "",
+              "title": "Финал Высшей украинской лиги",
+              "description": "В финале «Астана.kz» набрала 18,9 балла и заняла третье место."
+            },
+            {
+              "year": "2011",
+              "date": "",
+              "title": "Высшая лига и совместное выступление в Юрмале",
+              "description": "Команда сыграла во второй 1/8 финала Высшей лиги. На фестивале <a href=\"/kvn/golosyashiy-kivin\">«Голосящий КиВиН»</a> выступила вместе со старшим составом."
+            },
+            {
+              "year": "2012",
+              "date": "",
+              "title": "Участники вошли в Сборную Казахстана",
+              "description": "<a href=\"/kvn/teams/sbornaya-kazahstana-2012\">Объединённая команда</a> дошла до полуфинала Высшей лиги."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "cb724aab-c475-440a-baa7-df216da70f42",
+      "slug": "golosyashiy-kivin",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "d619f234-9e8c-4ce3-a45e-b9bc99a8ecfc",
+            "data",
+            "content"
+          ],
+          "before_hash": "94e6ba85a3baa4b0fd62faa46ba528fbe5c53f7c8e3da7b91c4c3b51aba95206",
+          "after_hash": "2165a4fdc6dbc364528483ef4cea99700b94ce6b959d00cd60acf515cdb4f9f3",
+          "replace": [
+            [
+              ">Сборная Астаны<",
+              "><a href=\"/kvn/teams/sbornaya-astany\">Сборная Астаны</a><",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "bb3b86fa-ba50-48bd-98e1-c54f9b776560",
+            "data",
+            "content"
+          ],
+          "before_hash": "3afcee2de704b3928266d4ae217f6dc86dfaf6123f6f31f81adb38e7f81c7e1b",
+          "after_hash": "554767de7c78120fa4c758d5c923717d5337ae8397a94b1c083380b4324660df",
+          "replace": [
+            [
+              ">Астана.kz<",
+              "><a href=\"/kvn/teams/astana-kz-molodoy-sostav\">Астана.kz</a><",
+              1
+            ],
+            [
+              ">Каzахи<",
+              "><a href=\"/kvn/teams/kazahi\">Астана.kz</a><",
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "68e60acd-d789-40f7-b41f-c23b66c1f4ad",
+      "slug": "letniy",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "24232fc1-945c-4ce9-ab55-0886f0b8371b",
+            "data",
+            "content"
+          ],
+          "before_hash": "42809ab2d358dbaf791f2c3277b4f3f6b56c96e9e2c3b9baf9e893eaca111223",
+          "after_hash": "83db0c310da6beb54201b9eedf8e5f402641e23420920fb46e506942ea310b47",
+          "replace": [
+            [
+              ">Казахи<",
+              "><a href=\"/kvn/teams/kazahi\">Казахи</a><",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "e6ee1912-38a3-4bc0-a281-99b56ac717c5",
+            "data",
+            "content"
+          ],
+          "before_hash": "369bbdc806e0c39a37fd151e01c6491dae7f310ce601a35eeeb98b779f71c124",
+          "after_hash": "753d4414df9e9a47db248d10edff3711168a4bd46b8341a071d46cfd58f01ad4",
+          "replace": [
+            [
+              "«Казахи»",
+              "<a href=\"/kvn/teams/kazahi\">«Казахи»</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "10b06495-f4de-4ede-9a09-a5f988c816a8",
+      "slug": "kvn-vstrecha",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "c96a8a24-ccb4-4b17-afcc-303f09e2b417",
+            "data",
+            "content"
+          ],
+          "before_hash": "813a947abdcc6ed4c00dff1fc07642b39e6b27722541db72f87c10e55a00d074",
+          "after_hash": "431bb5ce20dfd93ac68d4912110d8628000bc928eb34eaca4ce8babbc4725868",
+          "replace": [
+            [
+              ">Казахи<",
+              "><a href=\"/kvn/teams/kazahi\">Казахи</a><",
+              1
+            ],
+            [
+              "«Казахи»",
+              "<a href=\"/kvn/teams/kazahi\">«Казахи»</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "535d7b1f-689e-45f3-9012-c6c467a2562a",
+      "slug": "vl-stat",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "5253ca5c-c0af-47c3-9621-615361dabf24",
+            "data",
+            "content"
+          ],
+          "before_hash": "f8f20fdde4bf71318104f43f7d830b2e13b0b83b367c651981d502b99ccd9efd",
+          "after_hash": "fce74dac5cdf59f639053295597a6bac49db2ee6fb07ff15c21980c1eed62a1c",
+          "replace": [
+            [
+              "<tr> <td width=\"45\"> <div align=\"center\">91</div> </td> <td width=\"321\"> <div align=\"center\">Сборная Астаны</div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">5</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">1/4 финала</div> </td> </tr>",
+              "<tr> <td width=\"45\"> <div align=\"center\">91</div> </td> <td width=\"321\"> <div align=\"center\"><a href=\"/kvn/teams/sbornaya-astany\">Сборная Астаны</a></div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">5</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">1/4 финала</div> </td> </tr>",
+              1
+            ],
+            [
+              "<tr> <td width=\"55\"> <div align=\"center\">107</div> </td> <td width=\"321\"> <div align=\"center\">Каzахи</div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">5</div> </td> <td width=\"57\"> <div align=\"center\">11</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">9</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">Финалы (2008 и 2010)</div> </td> </tr>",
+              "<tr> <td width=\"55\"> <div align=\"center\">107</div> </td> <td width=\"321\"> <div align=\"center\"><a href=\"/kvn/teams/kazahi\">Астана.kz / Каzахи</a></div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">5</div> </td> <td width=\"57\"> <div align=\"center\">15</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">9</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">Финалы (2008 и 2010)</div> </td> </tr>",
+              1
+            ],
+            [
+              "<tr> <td width=\"55\"> <div align=\"center\">136</div> </td> <td width=\"321\"> <div align=\"center\">Астана.kz</div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">2</div> </td> <td width=\"57\"> <div align=\"center\">2</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"326\"> <div align=\"center\">1/8 финала</div> </td> </tr>",
+              "<tr> <td width=\"55\"> <div align=\"center\">136</div> </td> <td width=\"321\"> <div align=\"center\"><a href=\"/kvn/teams/astana-kz-molodoy-sostav\">Астана.kz (молодой состав)</a></div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">2</div> </td> <td width=\"57\"> <div align=\"center\">2</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"326\"> <div align=\"center\">1/8 финала</div> </td> </tr>",
+              1
+            ],
+            [
+              "<tr> <td width=\"55\"> <div align=\"center\">163</div> </td> <td width=\"321\"> <div align=\"center\">Сборная Казахстана</div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">1/2 финала</div> </td> </tr>",
+              "<tr> <td width=\"55\"> <div align=\"center\">163</div> </td> <td width=\"321\"> <div align=\"center\"><a href=\"/kvn/teams/sbornaya-kazahstana-2012\">Сборная Казахстана</a></div> </td> <td width=\"213\"> <div align=\"center\">Астана</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">3</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">0</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"57\"> <div align=\"center\">1</div> </td> <td width=\"326\"> <div align=\"center\">1/2 финала</div> </td> </tr>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "d93095c8-3d64-455d-94e8-e5ab097298a5",
+      "slug": "vl-2005",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "a22ba362-1d5d-4e72-a918-04a4ed7835d9",
+            "data",
+            "content"
+          ],
+          "before_hash": "30d4215354a4c1f67e00908aa35ee03b06d5fc90631c784a7d445ab999920807",
+          "after_hash": "983f66821ac0935813a8d1c8dea2762278627ce16fb3d8430da8373ec06713e5",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "688c7522-acb1-427d-af3b-2606c33c60dd",
+            "data",
+            "content"
+          ],
+          "before_hash": "043815df19c01e11140e3280316548ed51e4d7d25d1404abf4f355c03792cac9",
+          "after_hash": "41eba58e27f21c3ecd3b35a71ca5089bd330eef15ba5aa13dd09ed205001ce2c",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "6e7101ab-9d8a-486b-83ea-299903519a43",
+            "data",
+            "content"
+          ],
+          "before_hash": "379f3eb63c89f3c41043553eb9738e4b1f0ec06cb7501e67581e1a42813f99ce",
+          "after_hash": "47404408ff48da8065b47e7e034bfb5849b6e8d4762bd078a3fae23d6cae7e0b",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "b128f794-4542-4ab4-8ed4-3da6fae674bf",
+            "data",
+            "content"
+          ],
+          "before_hash": "2b125dc09b3ad7c7c60643dd5912ba330583fd81cc8f424a5ad1f51a6f203826",
+          "after_hash": "1567ccee7672a5524731081970ebda4d88f1b99fc4c6d27f945ed598a38b4b62",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "d3ae1d25-e551-40e3-8603-6874c0535874",
+            "data",
+            "content"
+          ],
+          "before_hash": "3740d7639a38dabcb4a5c8cb129562317f2b5e2da26503dceb679a2d82cb9056",
+          "after_hash": "2e4abbb0086a23960ada88ce4430b8a11b5107606baf5676e904d5bcd3f6fead",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "a62991c9-cd4e-4581-9827-2a51610376d0",
+      "slug": "vl-2006",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "b94f9976-f195-491f-a54b-37b05033ce7b",
+            "data",
+            "content"
+          ],
+          "before_hash": "5fd79b1657dc75cdee4cecfc509168b492dd7065803017ef35de65a8e832a3e2",
+          "after_hash": "8de04ec1407f5f531674a694dfcf972d768e3b47aaf3a589dc4651f2f4c3ef4d",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "fdbf4030-70cb-4b53-8cbd-0805b4431d23",
+            "data",
+            "content"
+          ],
+          "before_hash": "66d553bfd4cde141a79623a183a8d55a6e1362967573bc1ff6c544707f021b79",
+          "after_hash": "b2a143d9c2dd2eeba2d2c92cebdf4dc37021473f1a0c4fe2e38497f3e91cc964",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "1d693494-205e-4c66-a7db-fb40d9feec60",
+            "data",
+            "content"
+          ],
+          "before_hash": "10c4ab9bbd1b763ce1ff724c6589220f9e4fe28a96d21e59dec32b54f416cbba",
+          "after_hash": "11187960493a6b4dc4d6bb6548ebea05013f210a3197c946ce91d0f330563ba9",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "3ac00f12-2017-4d45-862d-1eb3fb30d971",
+            "data",
+            "content"
+          ],
+          "before_hash": "dd1b75d095729b29f147f364f3d4de942d43c962e09242a6f1823bc596552402",
+          "after_hash": "cf5cd50951c91ac018cbded47a21e3810eb521ae54f3a6043fdd28f4f4eea9dc",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "714b947c-cded-4a08-ac4c-8518749ce09c",
+            "data",
+            "content"
+          ],
+          "before_hash": "be520ffceed4df60f7768a67e67ac54c6362bc317a5dc7936474ace0080dfe89",
+          "after_hash": "2fbcf0384b772347215fdf441067538ed3cde3f02f9df5b9cf55ff25c3a0024e",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "56c8f4d7-959f-4c54-9b5e-919a455f17e8",
+            "data",
+            "content"
+          ],
+          "before_hash": "243a7871d8e9971560b386ca9f70afcf96c51ff9ef67faa844b2aa20d72ae58c",
+          "after_hash": "f66cc7f5fa744c05162a2d424295c667cffe1fb12cc394dd71fce278a8260381",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "ac60c6b9-583b-4451-8a16-bea7c1f6215c",
+            "data",
+            "content"
+          ],
+          "before_hash": "7ab461ba21d7bf9addb53c7541846f2c2ba6f59c4b378305f7a80907d164d76d",
+          "after_hash": "60331ca442744cfe5ecf3fc67e22fa7c75d86aa2c216bc1a0627d2b4d80bae1e",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "2857f896-1321-41ed-b71c-00b2f23c9206",
+      "slug": "vl-2007",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "08eb86db-176b-49f9-81b2-38ce640c051c",
+            "data",
+            "content"
+          ],
+          "before_hash": "964a547c6c9755aac1c968ae8d83220cbed0e507f7f1f672368ff20e42d34a77",
+          "after_hash": "bb673770ef2f9f4588b46a72ef25523d2b49fd85f9e774ff657a9b1201045ee2",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "5a64054e-e8e2-4369-8ae8-62adc8fcbeb3",
+            "data",
+            "content"
+          ],
+          "before_hash": "bc8d60b278ae95efaea1405da193825afa4092c4dab8302a2a3b262c634fa3df",
+          "after_hash": "08ea632b55d14cef7f11ccf18f321605ebaf47bd9080f63d317a69427c2ed656",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "64fe71c8-0069-47c8-9e22-68e48b7d79d0",
+            "data",
+            "content"
+          ],
+          "before_hash": "59407c05fe93082d87796026dfb11d26dd7e0d14e03755b50f07529a2cabbc75",
+          "after_hash": "88071d3a849e1731ab49c18310f7b9448698a4ec4deaf7a275f223f232c81275",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "a8448abb-af9e-4928-b925-b2009b2d8e82",
+            "data",
+            "content"
+          ],
+          "before_hash": "138c0fe8534b9681b43bccb45f9600c0116c1c09a51d7d07c36c4b647ff6871f",
+          "after_hash": "e46cb00c9ea77d3f04f2bcaa52d49b6566b430abc8cec4579e85b85c485cf1dd",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "dd6e3ba7-1234-4bd2-80a3-7e07ada543fc",
+      "slug": "vl-2008",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "b93eb0e2-0003-4e00-b540-f615a8732224",
+            "data",
+            "content"
+          ],
+          "before_hash": "a5c724955ef0188d9b3a9e072ec6f3c1e3c10c4580f88d6b3aa034486a12d1ee",
+          "after_hash": "1eb503fb11385f8f88f0c4ff43056fb5495c6d0b524c2b0637d480f7dd7d2243",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "5d71b9a9-9852-405b-a27d-a954b7d0f0ca",
+            "data",
+            "content"
+          ],
+          "before_hash": "36c8396ebb85f0e022c000d7a48315b5cd27dcdb69de08c2ef2d648cc8da6ed2",
+          "after_hash": "e55d9aecdc1aa9e12ebe581da9b4400abd12e0ffb5c8e8d491ebee4518d5fb96",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "90f717bb-bb0b-497b-8c5b-0f4ad9571501",
+            "data",
+            "content"
+          ],
+          "before_hash": "5455ef71e6bba1b2a62237b7a5aaf685fa7b6ddd75995d51107daf00e5037952",
+          "after_hash": "5b9c8652c9a7a14b1663665336292946bcb8f78639d8d74aea35b50a9128cb89",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "5b72261a-475d-4bed-8e31-5236130a4f72",
+            "data",
+            "content"
+          ],
+          "before_hash": "ba1ff0657a1bc7fa9fbb10bb056274722c8a90917275fb939e4927691cee0d7a",
+          "after_hash": "7b4a553a468412b0645c0fbb19bda92a850ea5cd4642b1fbdd3b06cd4679eaad",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "ac03d7fa-4815-4860-9d5c-1043c4661130",
+            "data",
+            "content"
+          ],
+          "before_hash": "6397b760ddcb91905223f79103d32b4508fc4e8087ea9fe85f0efd275868aeed",
+          "after_hash": "08cf067a4e46374dcbe5491713a32e50fb833a8b4b64f2f0851f2ea138c1c562",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "9767628e-82d8-4a8d-be5c-41d6199952af",
+            "data",
+            "content"
+          ],
+          "before_hash": "f5572f5895268c1a88250cd73799555dbec40307f78e9ef0f4a54c6b251928a5",
+          "after_hash": "d044ac650386c8182cfcd83d50713d74203dc57d6cb8a323ee90440d2269e522",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "dfe5aff1-dcb8-4cbd-bfe1-b9d58227cfb0",
+            "data",
+            "content"
+          ],
+          "before_hash": "fae54fdeb63b240f5d24b31793fb33298f5964698f75fa36b2331e7ff22d62d2",
+          "after_hash": "249be6598f0c1b0ff736b11e579fe967f8cdee7466981e3f95e9d306100c9c42",
+          "replace": [
+            [
+              "Каzахи",
+              "<a href=\"/kvn/teams/kazahi\">Астана.kz</a>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "29fc9479-5631-519e-ad9d-b37c3c7c80b1",
+      "slug": "sp-2021",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "2908892c-df19-5a4a-95e4-0a4e0fa56e2b",
+            "data",
+            "content"
+          ],
+          "before_hash": "ed5471a5abdbdba1c054a9c1b05cae30ae942d64468a12db95759e62691e94d9",
+          "after_hash": "3226b1470af6744e32f76e92943ab9c6b15f99ef6cf6a30d9233813d6f2ba9bf",
+          "replace": [
+            [
+              ">Казахи<",
+              "><a href=\"/kvn/teams/kazahi\">Казахи</a><",
+              1
+            ],
+            [
+              ">Казахи (Нур-Султан)<",
+              "><a href=\"/kvn/teams/kazahi\">Казахи</a> (Нур-Султан)<",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "9ea277b0-b799-4b11-8ef0-83134a402e7a",
+      "slug": "kvn-dobor",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "17603188-3397-4210-901d-f599097e6d74",
+            "data",
+            "content"
+          ],
+          "before_hash": "a12d170e82b8cc68cdac1c9016684dd5011fee998f6a51ed43b79cb135974d11",
+          "after_hash": "e59420dc75d228fdd1f599d288979bcc63105d135f75edb6acba65253d9b5792",
+          "replace": [
+            [
+              ">Сборная Астаны<",
+              "><a href=\"/kvn/teams/sbornaya-astany\">Сборная Астаны</a><",
+              1
+            ],
+            [
+              ">Астана.kz<",
+              "><a href=\"/kvn/teams/kazahi\">Астана.kz</a><",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "id": "18205d28-2efb-48ad-a4af-5d930d9fc555",
+      "slug": "vul-2007",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "d8dfaaf1-39d0-4c8d-af1a-65f93b7f2ac9",
+            "data",
+            "content"
+          ],
+          "before_hash": "e8e6e704992b92fb817d6efc3045ca670583890cc2759821d822430db381ec79",
+          "after_hash": "52d6781b5754cf2da769d324066639c182683f59d085e193669565af1771b0f8",
+          "replace": [
+            [
+              "3. «Еще», г. Симферополь — 18,00",
+              "2. «Ещё», г. Симферополь — 18,00",
+              1
+            ],
+            [
+              "17,4</p> <h3>Вторая игра",
+              "17,4</p> <p>«Ещё» и команда из Рязани разделили второе место. Прямой выход в финал получила «Набла». <a href=\"https://www.youtube.com/watch?v=Zv9XNiAzJmc&amp;t=6078s\">Итоговое табло и объявление финалиста</a>.</p> <h3>Вторая игра",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "id": "8f952830-d6e7-4bcc-ab79-0f68abedfa8f",
+      "slug": "4-tatarina",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "998d89df-9802-41ba-baec-2ce7b4c8df8c",
+            "data",
+            "events"
+          ],
+          "before_hash": "5a8987bf59bf2234cd3656c79ba0b47375e40e4229da2912f0cd64d4e405b3ad",
+          "after_hash": "9ede6a950d53e4a558d6f512a6e3ab9194835f816d612af708bf149b3a0fc5b9",
+          "value": [
+            {
+              "year": "1994",
+              "date": "",
+              "title": "Первый фестиваль в Сочи",
+              "description": "Команда КГМУ, предшественник сборной Татарстана."
+            },
+            {
+              "year": "1995",
+              "date": "",
+              "title": "Полуфинал Первой лиги",
+              "description": ""
+            },
+            {
+              "year": "1998",
+              "date": "",
+              "title": "Финал Высшей лиги",
+              "description": "Расширение сборной за счёт «Джентльменов удачи» и команды КГУ."
+            },
+            {
+              "year": "1999",
+              "date": "",
+              "title": "Большой КиВиН в Золотом",
+              "description": "<a href=\"/kvn/golosyashiy-kivin\">Музыкальный фестиваль «Голосящий КиВиН»</a>."
+            },
+            {
+              "year": "2000",
+              "date": "",
+              "title": "Полуфинал Открытой украинской лиги",
+              "description": "Подтверждено второе место во втором полуфинале по <a href=\"https://humorpedia.ru/kvn/vul/2000.html\">архиву сезона</a>. В <a href=\"https://kvn.ru/journal/6394\">обзоре АМиК</a> команда названа финалистом, но состав финала в источниках расходится."
+            },
+            {
+              "year": "2001",
+              "date": "",
+              "title": "Четвертьфинал Высшей лиги",
+              "description": "Последний сезон первого состава в Высшей лиге."
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "c75c6727-0168-4953-8f30-36065d736ff8",
+            "data",
+            "content"
+          ],
+          "before_hash": "d5b546ad6d30f5c270f93191b67014aed155763b699073338dfe2da9c03297e0",
+          "after_hash": "2f0080a91cb39fbc41e66d15d5d53a02e7b11e9d94af81d99d2ac1c9ddbfd778",
+          "value": "<p>Предшественником сборной была команда Казанского государственного медицинского университета. В 1994 году она приехала на фестиваль в Сочи, а в 1995-м дошла до полуфинала Первой лиги. В 1998 году коллектив объединился с «Джентльменами удачи» Казанского финансово-экономического института и сборной Казанского государственного университета.</p><p>В дебютном сезоне Высшей лиги сборная Татарстана добралась до <a href=\"/kvn/vl-kvn/vl-1998\">финала 1998 года</a>, где уступила <a href=\"/kvn/teams/dlsh\">«Детям лейтенанта Шмидта»</a>. В 1999 году команда получила Большого КиВиНа в Золотом, в 2000-м выступила в полуфинале Открытой украинской лиги. Возвращение в <a href=\"/kvn/vl-kvn/vl-2001\">Высшую лигу в 2001 году</a> завершилось четвертьфиналом.</p><p>Сведения об итоге ОУЛ-2000 расходятся. <a href=\"https://humorpedia.ru/kvn/vul/2000.html\" target=\"_blank\" rel=\"noopener noreferrer\">Архив сезона</a> указывает второе место «Четырёх татар» во втором полуфинале; в финале перечислены «ЧП» и «95-й квартал». В <a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">обзоре двух составов на сайте КВН</a> первый состав назван финалистом. Участие Казани в финале требует подтверждения протоколом или записью игры.</p><p>Позднее часть игроков и авторов продолжила работу в <a href=\"/kvn/teams/4-tatarina-2\">новом составе «Четырёх татар»</a>. Его выступления и награды начиная с 2003 года относятся к отдельной команде. Источник: <a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">история двух поколений на сайте КВН</a>.</p>"
+        }
+      ]
+    }
+  ]
+}

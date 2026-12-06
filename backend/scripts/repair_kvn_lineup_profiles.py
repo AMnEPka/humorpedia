@@ -38,6 +38,13 @@ NGU_1997_EVENT = {
     "year": "1997", "date": "", "title": "Участие в фестивале «Голосящий КиВиН»",
     "description": "2 августа — выступление на музыкальном фестивале в Юрмале.",
 }
+TATARS_1_ID = "8f952830-d6e7-4bcc-ab79-0f68abedfa8f"
+TATARS_OUL_PREVIOUS_HASHES = {
+    ("modules", "998d89df-9802-41ba-baec-2ce7b4c8df8c", "data", "events"):
+        "5a8987bf59bf2234cd3656c79ba0b47375e40e4229da2912f0cd64d4e405b3ad",
+    ("modules", "c75c6727-0168-4953-8f30-36065d736ff8", "data", "content"):
+        "d5b546ad6d30f5c270f93191b67014aed155763b699073338dfe2da9c03297e0",
+}
 
 
 def ngu_1997_changes(original):
@@ -98,6 +105,14 @@ def edit_document(original, edits):
     document = copy.deepcopy(original)
     for edit in edits:
         keys = edit["path"]
+        accepted_before_hashes = {edit["before_hash"]}
+        if "previous_after_hash" in edit:
+            expected = TATARS_OUL_PREVIOUS_HASHES.get(tuple(keys))
+            if (original.get("_id") != TATARS_1_ID or original.get("slug") != "4-tatarina"
+                    or expected is None or edit["previous_after_hash"] != expected
+                    or sum(module.get("id") == keys[1] for module in original.get("modules", [])) != 1):
+                raise ValueError("Не подтверждена предыдущая редакция поля ОУЛ-2000")
+            accepted_before_hashes.add(expected)
         parent = document
         for key in keys[:-1]:
             if isinstance(parent, list):
@@ -115,7 +130,7 @@ def edit_document(original, edits):
         # Подтверждённое позже участие не откатывается пакетом от 2 декабря.
         if fingerprint(_ngu_confirmed_profile_value(original, keys, value)) == edit["after_hash"]:
             continue
-        if fingerprint(value) != edit["before_hash"]:
+        if fingerprint(value) not in accepted_before_hashes:
             raise ValueError(f"Редакционное поле изменилось: {document['slug']} / {' / '.join(keys)}")
         if "replace" in edit:
             updated = value
