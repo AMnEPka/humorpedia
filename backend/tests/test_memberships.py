@@ -206,6 +206,45 @@ def test_show_roster_sections_keep_identity_years_and_rich_team_note():
     assert memberships_from_team({**team, "show_id": None}, PersonLookup()) == ([], [])
 
 
+def test_linked_roster_notes_and_explicit_context_do_not_become_person_names():
+    parsed = parse_roster_html('<ul><li class="roster-note"><a href="/people/elena">Елена Федотова</a> '
+        '(<a href="/kvn/teams/ip-bondarev">«ИП Бондарев»</a> и «Сборная ГУУ и МИСиС»)</li></ul>'
+        '<p class="roster-context">О том, кто был капитаном команды, рассказал участник.</p>'
+        '<ul><li class="roster-context">Авторская группа «ЧП».</li></ul>')
+    assert [(row["person_name"], row["note"]) for row in parsed["entries"]] == [
+        ("Елена Федотова", "«ИП Бондарев» и «Сборная ГУУ и МИСиС»"),
+    ]
+    assert parsed["complete"] is False
+
+
+@pytest.mark.parametrize("name", ["Юлия Архипенко (Никитина)", "Елена Кравец (Маляшенко)", "Варвара Голота (Чеботарь)"])
+def test_unmarked_surnames_keep_the_existing_roster_contract(name):
+    parsed = parse_roster_html(f'<li><a href="/people/person">{name.split(" (")[0]}</a>{name[name.index(" ("):]}</li>')
+    assert parsed["entries"][0]["person_name"] == name
+    assert parsed["entries"][0]["note"] == ""
+
+
+def test_roster_projection_preserves_ids_links_and_manual_rows_after_inserting_people():
+    from services.memberships import plan_roster_import
+    team = {"_id": "team", "modules": [{"id": "roster", "type": "text_block", "data": {
+        "title": "Состав команды", "content": '<p>Новый автор — автор</p><p><a href="/people/ivan">Иван Иванов</a></p><p>Ручной человек</p>',
+    }}]}
+    existing = [
+        {"_id": "keep-existing-id", "team_id": "team", "source_ref": "roster", "source": "roster_text",
+         "person_name": "Иван Иванов", "name_key": "иван иванов", "person_id": "chosen", "matched_by": "manual",
+         "link_review_status": "confirmed", "created_at": "original-time"},
+        {"_id": "manual", "team_id": "team", "source": "manual", "name_key": "ручной человек"},
+    ]
+    rows, _ = plan_roster_import(team, existing, PersonLookup([{"_id": "ivan", "slug": "ivan", "title": "Иван Иванов"}]))
+    assert len(rows) == 2
+    assert rows[1]["_id"] == "keep-existing-id"
+    assert rows[1]["person_id"] == "chosen"
+    assert rows[1]["matched_by"] == "manual"
+    assert rows[1]["created_at"] == "original-time"
+    again, _ = plan_roster_import(team, rows + existing[1:], PersonLookup())
+    assert [row["_id"] for row in again] == [row["_id"] for row in rows]
+
+
 def test_role_participations():
     page = {
         "_id": "page-1", "slug": "vl-2015", "title": "Сезон 2015", "full_path": "kvn/vl-kvn/vl-2015", "status": "published",

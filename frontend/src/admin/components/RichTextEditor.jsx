@@ -1,5 +1,5 @@
 import { useEditor, EditorContent } from '@tiptap/react';
-import { Extension } from '@tiptap/core';
+import { Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Underline } from '@tiptap/extension-underline';
 import { TextAlign } from '@tiptap/extension-text-align';
@@ -28,6 +28,28 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 
+// Архивные иллюстрации и сноски встречаются внутри обычного текстового блока.
+const InlineImage = Node.create({
+  name: 'inlineImage',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes() {
+    return {
+      src: { default: null }, alt: { default: null }, title: { default: null },
+      width: { default: null }, height: { default: null },
+    };
+  },
+  parseHTML: () => [{ tag: 'img[src]' }],
+  renderHTML: ({ HTMLAttributes }) => ['img', HTMLAttributes],
+});
+
+const Superscript = Mark.create({
+  name: 'superscript',
+  parseHTML: () => [{ tag: 'sup' }],
+  renderHTML: ({ HTMLAttributes }) => ['sup', HTMLAttributes, 0],
+});
+
 // Retain imported layout/backgrounds when a visual edit serializes the document.
 const PreserveEditorialFormatting = Extension.create({
   name: 'preserveEditorialFormatting',
@@ -35,7 +57,7 @@ const PreserveEditorialFormatting = Extension.create({
     return [{
       types: ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'listItem',
         'table', 'tableRow', 'tableCell', 'tableHeader', 'textStyle', 'bold', 'italic',
-        'underline', 'strike', 'link', 'highlight'],
+        'underline', 'strike', 'link', 'highlight', 'inlineImage', 'superscript'],
       attributes: {
         class: {
           default: null,
@@ -342,6 +364,8 @@ export default function RichTextEditor({ content, onChange, placeholder = "На�
         },
       }),
       Underline,
+      InlineImage,
+      Superscript,
       TextStyle,
       PreserveEditorialFormatting,
       Highlight.configure({

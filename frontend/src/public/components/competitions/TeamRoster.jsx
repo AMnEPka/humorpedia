@@ -22,9 +22,8 @@ function linkRosterName(element, member, doc) {
     offset = end;
   }
   const sourceLinks = [...new Set(nodes.map(({ node }) => node.parentElement.closest('a')).filter(Boolean))];
-  // В отдельных составах публичная карточка учитывает отказ, перепривязку и архивирование.
-  // Меняем только ссылки в диапазоне имени, оставляя ссылки редакционного пояснения.
-  if (member.roster_section) sourceLinks.forEach(link => {
+  // Ручное решение действует и в архивном HTML. Ссылки в пояснении остаются исходными.
+  if (member.roster_section || member.matched_by === 'manual' || member.person_link_disabled || (member.person_id && !member.person)) sourceLinks.forEach(link => {
     if (href) link.setAttribute('href', href);
     else link.replaceWith(...link.childNodes);
   });

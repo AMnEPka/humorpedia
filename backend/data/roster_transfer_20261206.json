@@ -116,7 +116,26 @@
     "id": "301cefd3-1679-57db-ac41-365ccefcb5d5",
     "group": "complete",
     "rows": 11,
-    "roster_hash": "dd4837f1317b50bf3741aa1a702ddccfecaa3e8a9267f46ca2e8425d861add03"
+    "roster_hash": "ba29fe6a0d021cd39717b0c1cc0855f98522ee8e0ef078c1d94d15c4f3453c6b",
+    "review_edits": [
+      {
+        "path": [
+          "modules",
+          "b6fd26e9-b668-5adf-a7e2-013fc60d4469",
+          "data",
+          "content"
+        ],
+        "before_hash": "1fd219bf61644b90b292e3a494938ffe9de582d8caef104b2a68643955745d9b",
+        "after_hash": "a9ac260718ca451ea363095adf6582e654e4b8df6a323ef1e5d8011dccaa2cc0",
+        "replace": [
+          [
+            "<li>Ирфан Хайдросс</li>",
+            "<li>Ирфан Хайдросси – звукооператор</li>",
+            1
+          ]
+        ]
+      }
+    ]
   },
   {
     "slug": "modern",
@@ -297,7 +316,26 @@
     "id": "b9c1c759-c9b4-42b7-8829-0801e8576998",
     "group": "mixed",
     "rows": 9,
-    "roster_hash": "9d2c751d774be116a379dc39026b87268a2da3e8a12e8876b7bd87c4aa892cb2"
+    "roster_hash": "fe10eb01f3107768b25edac1cb7ef494c3f6062e865e219ade84a4bcfe6937e7",
+    "review_edits": [
+      {
+        "path": [
+          "modules",
+          "d30aefb5-5bb1-5508-9cb7-c97a679ec061",
+          "data",
+          "content"
+        ],
+        "before_hash": "760d1fc39f5da3f6fac1fe551376b164c35b405fa25589d59bd9fad5e1ea88fc",
+        "after_hash": "f2b0afbfa90f320976730ffc97dfc5056f029ee9d050ad1a1d92e7237bcdd436",
+        "replace": [
+          [
+            "<li>Ольга Корнеева</li>",
+            "<li><a href=\"/people/olga-korneeva\">Ольга Корнеева</a></li>",
+            1
+          ]
+        ]
+      }
+    ]
   },
   {
     "slug": "ne-bespokoit",

@@ -80,6 +80,26 @@ it('при наборе исходника не закрывает незаве�
   expect(published).not.toContain('color:red');
 });
 
+it('после визуальной правки состава сохраняет шарж, подпись и надстрочную ссылку на источник', () => {
+  mount(mockHtml);
+  const editor = new Editor({
+    extensions: mockOptions.extensions,
+    content: '<p class="roster-context"><img src="/media/imported/images/news/nu-normalno.jpeg" alt="Шарж" width="930" height="646"></p><p>Продюсер<sup><a href="/source">[1]</a></sup></p>',
+  });
+  try {
+    editor.commands.insertContentAt(0, '<p>Правка</p>');
+    const doc = new DOMParser().parseFromString(editor.getHTML(), 'text/html');
+    const image = doc.querySelector('p.roster-context img');
+    expect(image).not.toBeNull();
+    expect(['src', 'alt', 'width', 'height'].map(key => image.getAttribute(key))).toEqual([
+      '/media/imported/images/news/nu-normalno.jpeg', 'Шарж', '930', '646',
+    ]);
+    expect(doc.querySelector('a[href="/source"] sup, sup a[href="/source"]').textContent).toBe('[1]');
+  } finally {
+    editor.destroy();
+  }
+});
+
 it('реальная схема TipTap сохраняет фон таблицы, выделение и ссылку после правки', () => {
   mount(mockHtml);
   const pasted = mockOptions.editorProps.transformPastedHTML('<table class="results-total" style="background:#fed7aa"><tbody><tr><td style="background-color:#fff;color:red"><p><a href="/people/author">Автор</a> <mark data-color="#fef08a" style="background-color:#fef08a">Метка</mark></p></td></tr></tbody></table>');

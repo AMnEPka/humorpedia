@@ -253,7 +253,9 @@ test.each([
   ['rejected', { person_link_disabled: true, person: null }, null],
   ['relinked', { person: { slug: 'chosen-person' } }, '/people/chosen-person'],
   ['archived', { person_id: 'archived-person', person: null }, null],
-])('a rich show roster follows the %s public person link and keeps its editorial note', (_state, fields, expectedHref) => {
+  ['rejected in KVN', { roster_section: undefined, matched_by: 'manual', person_link_disabled: true, person: null }, null],
+  ['relinked in KVN', { roster_section: undefined, matched_by: 'manual', person: { slug: 'chosen-person' } }, '/people/chosen-person'],
+])('a rich roster follows the %s public person link and keeps its editorial note', (_state, fields, expectedHref) => {
   const source = '<ul><li><a href="/people/old-person"><strong>Николай Михеев</strong></a> (команда КВН <a href="/kvn/teams/vizit">«ВиZиТ»</a>)</li></ul>';
   const members = { current: [{ person_name: 'Николай Михеев', source_ref: 'teams', roster_section: 'teams', ...fields }] };
   const doc = new DOMParser().parseFromString(rosterHtml(source, members, 'teams'), 'text/html');
