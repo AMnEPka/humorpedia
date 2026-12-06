@@ -11,6 +11,7 @@ from services.memberships import (
     membership_review_status, name_key, now_iso,
 )
 from services.show_teams import attach_show_info, team_id_or_kvn_slug_query, team_url
+from services.membership_tags import sync_membership_tags
 from utils.auth import require_admin, require_editor, require_editor_on_write, get_current_user, EDITOR_ROLES
 from utils.database import get_db
 
@@ -112,6 +113,7 @@ async def create_membership(data: MembershipIn):
     doc.update({"_id": str(uuid.uuid4()), "source": SOURCE_MANUAL, "created_at": now, "updated_at": now})
     await db.memberships.insert_one(doc)
     await _mark_package_edit(db, doc)
+    await sync_membership_tags(db, [doc["team_id"]])
     return doc
 
 
@@ -142,6 +144,8 @@ async def update_membership(membership_id: str, data: MembershipIn):
     doc.update({"source": SOURCE_MANUAL, "updated_at": now_iso()})
     await _mark_package_edit(db, existing)
     await db.memberships.update_one({"_id": membership_id}, {"$set": doc})
+    await _mark_package_edit(db, doc)
+    await sync_membership_tags(db, [existing.get("team_id"), doc["team_id"]])
     return {**existing, **doc}
 
 
@@ -154,6 +158,7 @@ async def delete_membership(membership_id: str):
     result = await db.memberships.delete_one({"_id": membership_id})
     if not result.deleted_count:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
+    await sync_membership_tags(db, [(existing or {}).get("team_id")])
     return {"success": True}
 
 
@@ -169,10 +174,12 @@ async def _prepare_membership(db, data: MembershipIn) -> dict:
         raise HTTPException(status_code=422, detail="status: current или former")
     if data.from_year and data.to_year and data.from_year > data.to_year:
         raise HTTPException(status_code=422, detail="Год начала позже года окончания")
-    await _find_team(db, data.team_id)
+    team = await _find_team(db, data.team_id)
     doc = data.model_dump()
+    doc["team_id"] = team["_id"]
     if data.person_id:
         person = await _find_person(db, data.person_id)
+        doc["person_id"] = person["_id"]
         doc["person_name"] = doc["person_name"] or person.get("full_name") or person.get("title") or ""
         doc["matched_by"] = "manual"
         doc["person_link_disabled"] = False
@@ -334,6 +341,7 @@ async def review_membership_link(
     })
     await _mark_package_edit(db, membership)
     await db.memberships.update_one({"_id": membership_id}, {"$set": changes})
+    await sync_membership_tags(db, [membership.get("team_id")])
     return {"ok": True, "review_status": changes["link_review_status"]}
 
 

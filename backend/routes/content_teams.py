@@ -32,6 +32,7 @@ from services.content_visibility import editor_can_view_archived, require_visibl
 from services.views_counter import views_counter
 from services.competitions import save_season
 from services.memberships import import_team_rosters
+from services.membership_tags import sync_membership_tags
 from services.catalog_filters import team_conditions, teams_filter_options
 from services.show_teams import (
     KVN_ONLY, attach_related_teams, attach_show_info, check_team_slug_free, get_team_show, kvn_team_query,
@@ -607,7 +608,7 @@ async def list_teams(
     result = await list_alphabetical_content(
         "teams", skip, limit, query, ["title", "name"],
         availability_query=availability_query,
-        sort=sort,
+        sort="kvn_popular" if sort == "popular" and team_type == "kvn" else sort,
     )
     items = result["items"]
     await attach_show_info(db, items, include_archived=editor)
@@ -1018,6 +1019,8 @@ async def update_team(id: str, data: TeamUpdate):
             {"_id": id, ROSTER_REFRESH_PENDING: roster_refresh},
             {"$unset": {ROSTER_REFRESH_PENDING: ""}},
         )
+    elif data.tags is not None and data.tags != (current_team.get("tags") or []):
+        await sync_membership_tags(db, [id])
 
     # The canonical writer is safe to repeat when a prior season CAS failed
     # after the team itself had already moved to its requested slug.

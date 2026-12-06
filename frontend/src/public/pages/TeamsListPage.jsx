@@ -33,8 +33,8 @@ const categories = [{
   retro: true
 }];
 const sortOptions = [{
-  value: 'popular',
-  label: 'По популярности'
+  value: 'alphabet',
+  label: 'По алфавиту'
 }];
 const retroProjectOrder = ['liga-gorodov', 'igra', 'improv-teams'];
 const pilotProjectLabel = category => category.slug === 'kvn' ? 'КВН' : category.title;
@@ -73,10 +73,10 @@ export default function TeamsListPage() {
   const year = searchParams.get('year') || '';
   const activeLeague = categorySlug === 'kvn' ? league : '';
   const activeYear = categorySlug === 'kvn' ? year : '';
-  const sort = searchParams.get('sort') || '';
+  const sort = searchParams.get('sort') || 'popular';
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 24;
-  const [pilotFiltersOpen, setPilotFiltersOpen] = useState(Boolean(letter || city || activeLeague || activeYear || sort));
+  const [pilotFiltersOpen, setPilotFiltersOpen] = useState(Boolean(letter || city || activeLeague || activeYear || searchParams.has('sort')));
   usePublicPageReady({
     loading,
     error: error
@@ -94,7 +94,7 @@ export default function TeamsListPage() {
       city: city || undefined,
       league: activeLeague || undefined,
       year: activeYear || undefined,
-      sort: sort || undefined
+      sort: sort === 'popular' ? 'popular' : undefined
     }).then(res => {
       if (cancelled) return;
       setTeams(res.data.items || []);
@@ -112,7 +112,7 @@ export default function TeamsListPage() {
   }, [categorySlug, page, query, letter, city, activeLeague, activeYear, sort]);
   useEffect(() => setSearch(query), [query]);
   useEffect(() => {
-    if (letter || city || activeLeague || activeYear || sort) setPilotFiltersOpen(true);
+    if (letter || city || activeLeague || activeYear || sort !== 'popular') setPilotFiltersOpen(true);
   }, [letter, city, activeLeague, activeYear, sort]);
   const totalPages = Math.ceil(total / limit);
   const updateParam = (name, value) => {
@@ -153,7 +153,8 @@ export default function TeamsListPage() {
     }] : []), {
       name: 'sort',
       label: 'Порядок',
-      defaultLabel: 'По алфавиту',
+      defaultLabel: 'По популярности',
+      defaultValue: 'popular',
       options: sortOptions
     }]} />
 
@@ -193,7 +194,7 @@ export default function TeamsListPage() {
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
         </div> : error ? <p role="alert" className="py-12 text-center text-gray-600">Не удалось загрузить команды. Обновите страницу и попробуйте ещё раз.</p> : teams.length === 0 ? <div className="text-center py-12 text-gray-600">
           <p>{query || letter || city || activeLeague || activeYear ? 'По этим условиям команды не найдены.' : 'В этом разделе пока нет команд.'}</p>
-          {(query || letter || city || activeLeague || activeYear || sort) && <Button variant="link" onClick={() => setSearchParams({})}>Сбросить фильтры</Button>}
+          {(query || letter || city || activeLeague || activeYear || sort !== 'popular') && <Button variant="link" onClick={() => setSearchParams({})}>Сбросить фильтры</Button>}
         </div> : <>
           <p className={'sr-only'} role={'status'}>{category.title}: {total}</p>
           {<ul className="hp-p4-catalog-grid" aria-labelledby="p4-teams-heading">

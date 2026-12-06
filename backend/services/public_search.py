@@ -47,7 +47,7 @@ SEASON_FIELDS = ('year', 'season_number', 'intro_html', 'hosts', 'host', 'editor
 NOTE_FIELDS = ('title', 'content', 'text', 'description', 'html', 'name', 'value')
 RESULT_FIELDS = (
     '_id', 'id', 'slug', 'full_path', 'title', 'name', 'full_name', 'status',
-    'photo', 'logo', 'poster', 'cover_image', 'excerpt', 'description', 'tags',
+    'photo', 'logo', 'poster', 'cover_image', 'important', 'excerpt', 'description', 'tags',
     'primary_tag', 'show_id', 'parent_id', 'facts', 'bio', 'show', 'url',
 )
 SEARCH_PROJECTION = {field: 1 for field in (*RESULT_FIELDS, 'aliases', 'modules', 'content',

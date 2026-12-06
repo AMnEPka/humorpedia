@@ -1,3 +1,4 @@
+import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -281,7 +282,7 @@ export default function HomePage() {
         {news.length > 0 ? <ul className="hp-p4-news-list" data-mode={homepage.news.mode} ref={newsRef}>{news.map(item => <li key={item.id || item.slug}>
           <Link to={`/news/${item.slug}`}>
             <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
-            <strong>{item.title}</strong>
+            <strong>{item.title}<ImportantNewsMark important={item.important} /></strong>
           </Link>
         </li>)}</ul> : <p>Нет новостей</p>}
       </section>}

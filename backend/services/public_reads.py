@@ -42,7 +42,13 @@ async def read_directory(database, kind, *, page=1, category="kvn", parameters=N
         if parameters.get(key): arguments[key] = parameters[key][:100]
     search = parameters.get("q") or (parameters.get("search") if kind == "cities" else None)
     if search: arguments["search"] = search[:200]
-    if parameters.get("sort"): arguments["sort"] = parameters["sort"]
+    if kind in {"people", "teams", "shows"}:
+        # API без sort сохраняет прежний алфавит; у сайта свой default.
+        sort = parameters.get("sort") or "popular"
+        if sort not in {"popular", "alphabet"}:
+            raise HTTPException(404, "Invalid catalog sorting")
+        if sort == "popular": arguments["sort"] = sort
+    elif parameters.get("sort"): arguments["sort"] = parameters["sort"]
     if parameters.get("year"):
         try: arguments["year"] = int(parameters["year"])
         except ValueError as exc: raise HTTPException(404, "Invalid catalog year") from exc

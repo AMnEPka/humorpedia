@@ -500,6 +500,7 @@ def _suggestion(item: dict, content_type: str, fields: list[str], query: str, or
     tier = 0 if entity and rank[0] == 0 else 1 if rank[0] == 0 else 2 if entity else 3
     return convert_objectids_to_strings({'id': str(item['_id']), 'title': title, 'type': content_type,
             'slug': item.get('slug'), 'path': path, 'image': image, 'context': context,
+            **({'important': True} if content_type == 'news' and item.get('important') is True else {}),
             '_relevance': (tier, *rank)})
 
 
@@ -546,7 +547,7 @@ async def search_autocomplete(
         projection = {
             "_id": 1, "slug": 1, "full_path": 1, "show_id": 1,
             "photo": 1, "logo": 1, "poster": 1, "cover_image": 1,
-            "facts": 1, "bio": 1, "seo": 1, "excerpt": 1, "parent_id": 1,
+            "facts": 1, "bio": 1, "seo": 1, "excerpt": 1, "parent_id": 1, "important": 1,
             "modules.type": 1, "modules.visible": 1,
             **{field: 1 for field in fields},
         }

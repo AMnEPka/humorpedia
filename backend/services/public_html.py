@@ -38,6 +38,7 @@ class HtmlPage:
     canonical_path: str
     unsupported_types: tuple[str, ...]
     requested_path: str | None = None
+    important_news: bool = False
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""
@@ -379,10 +380,12 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     supported = _TEXT_TYPES | {"table", "card_collection", "episode_archive", "poll", "video", "tags"} | ({"text"} if person else set())
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
-                    tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)))
+                    tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)),
+                    important_news=kind == "news" and document.get("important") is True)
 
 def render_html_page(page):
     meta = page.metadata
+    news_mark = ' <span role="img" aria-label="Важная новость" title="Важная новость">🔥</span>' if page.important_news else ''
     def tag(key, value, attribute="property"):
         return f'<meta {attribute}="{key}" content="{escape(value, quote=True)}">'
     head = [
@@ -394,7 +397,7 @@ def render_html_page(page):
         tag("og:url", meta.canonical_url), tag("og:type", meta.og_type),
         tag("og:image", meta.image_url), tag("og:image:alt", meta.image_alt),
         tag("og:locale", meta.locale), tag("og:site_name", "Humorpedia"),
-        '</head><body><main><article>', f'<h1>{escape(page.heading, quote=True)}</h1>',
+        '</head><body><main><article>', f'<h1>{escape(page.heading, quote=True)}{news_mark}</h1>',
     ]
     for block in page.blocks:
         anchor = f' id="{escape(str(block.anchor_id), quote=True)}"' if block.anchor_id is not None else ""

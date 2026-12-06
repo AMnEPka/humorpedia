@@ -1,3 +1,4 @@
+import ImportantNewsMark from './ImportantNewsMark';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
@@ -255,7 +256,7 @@ export default function Header() {
                   if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeSearch();
                 }} className="hp-p4-search-suggestion">
                         <PilotSearchIcon type={item.type} />
-                        <span><strong>{item.title}</strong><small>{pilotSearchLabel(item.type, item)}</small></span>
+                        <span><strong>{item.title}<ImportantNewsMark important={item.type === 'news' && item.important} /></strong><small>{pilotSearchLabel(item.type, item)}</small></span>
                       </Link>)}
                       <button type="button" onClick={openSearchResults} aria-label={`Показать все результаты по запросу «${searchQuery.trim()}»`} className={cn('w-full min-h-11 px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-blue-50 border-t transition-colors', 'hp-p4-search-all')}>
                         {<>Все результаты <ArrowRight size={16} aria-hidden="true" /></>}

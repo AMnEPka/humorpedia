@@ -481,6 +481,8 @@ async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = N
         await db.memberships.insert_many(list(merged.values()), ordered=False)
     roster_meta = [{"module_id": r["module_id"], "complete": r["complete"], "count": r["count"]} for r in report]
     await db.teams.update_one({"_id": team["_id"]}, {"$set": {"roster_import": roster_meta}})
+    from services.membership_tags import sync_membership_tags
+    await sync_membership_tags(db, [team["_id"]])
     return {"team_id": team["_id"], "memberships": len(merged), "blocks": report}
 
 
@@ -549,6 +551,8 @@ async def link_person(db, person: dict) -> int:
             "updated_at": now,
         }},
     )
+    from services.membership_tags import sync_person_membership_tags
+    await sync_person_membership_tags(db, person_id)
     return slug_result.modified_count + name_result.modified_count
 
 
@@ -562,6 +566,7 @@ def linkable_memberships_query(slugs: list[str], keys: list[str]) -> dict:
 
 
 async def unlink_person(db, person_id: str) -> int:
+    rows = await db.memberships.find({"person_id": person_id}, {"team_id": 1}).to_list(None)
     result = await db.memberships.update_many(
         {"person_id": person_id},
         {
@@ -569,6 +574,8 @@ async def unlink_person(db, person_id: str) -> int:
             "$unset": {"link_review_status": "", "candidate_person_id": ""},
         },
     )
+    from services.membership_tags import sync_membership_tags
+    await sync_membership_tags(db, [row.get("team_id") for row in rows])
     return result.modified_count
 
 

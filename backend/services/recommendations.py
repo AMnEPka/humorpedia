@@ -80,7 +80,7 @@ RELATION_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 PROJECTION = {
-    "title": 1, "name": 1, "full_name": 1, "slug": 1, "full_path": 1, "show_id": 1,
+    "important": 1, "title": 1, "name": 1, "full_name": 1, "slug": 1, "full_path": 1, "show_id": 1,
     "excerpt": 1, "description": 1, "cover_image": 1, "photo": 1, "logo": 1, "image": 1,
     "poster": 1, "header_image": 1, "published_at": 1, "created_at": 1, "tags": 1,
     "featured": 1, "rating": 1, "views": 1, "status": 1, "related_article_ids": 1,
@@ -449,6 +449,7 @@ def public_item(document: dict[str, Any], result_type: str, *, manual: bool = Fa
         "title": document.get("title") or document.get("name") or document.get("full_name") or "",
         "slug": document.get("slug") or "", "excerpt": _summary(document),
         "cover_image": _media(document, result_type), "published_at": document.get("published_at"),
+        **({"important": True} if result_type == "news" and document.get("important") is True else {}),
         "manual": manual, "url": url,
     }
 

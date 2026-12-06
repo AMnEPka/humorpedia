@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { Plus, Search, MoreHorizontal, Edit, Trash2, ChevronLeft, ChevronRight, Loader2, AlertTriangle, Eye, Copy } from 'lucide-react';
+import { Plus, Search, MoreHorizontal, Edit, Trash2, ChevronLeft, ChevronRight, Loader2, Flame, Eye, Copy } from 'lucide-react';
 
 const statusLabels = { draft: { label: 'Черновик', variant: 'secondary' }, published: { label: 'Опубликовано', variant: 'default' }, archived: { label: 'В архиве', variant: 'outline' } };
 
@@ -78,7 +78,7 @@ export default function NewsListPage() {
           <Table><TableHeader><TableRow><TableHead>Заголовок</TableHead><TableHead>Дата</TableHead><TableHead>Статус</TableHead><TableHead className="w-[100px]">Просмотр</TableHead><TableHead className="text-right">Просмотры</TableHead><TableHead className="w-[50px]"></TableHead></TableRow></TableHeader>
             <TableBody>{news.map((n) => (
               <TableRow key={n._id}>
-                <TableCell><Link to={`/admin/news/${n._id}`} className="font-medium hover:underline">{n.title}</Link>{n.important && <Badge variant="destructive" className="ml-2"><AlertTriangle className="h-3 w-3 mr-1" />Важно</Badge>}<div className="text-sm text-muted-foreground">/{n.slug}</div></TableCell>
+                <TableCell><Link to={`/admin/news/${n._id}`} className="font-medium hover:underline">{n.title}</Link>{n.important && <Badge variant="destructive" className="ml-2"><Flame className="h-3 w-3 mr-1" />Важно</Badge>}<div className="text-sm text-muted-foreground">/{n.slug}</div></TableCell>
                 <TableCell>{formatDate(n.published_at)}</TableCell>
                 <TableCell><Badge variant={statusLabels[n.status]?.variant}>{statusLabels[n.status]?.label}</Badge></TableCell>
                 <TableCell>

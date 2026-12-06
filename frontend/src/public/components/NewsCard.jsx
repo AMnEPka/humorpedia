@@ -1,3 +1,4 @@
+import ImportantNewsMark from './ImportantNewsMark';
 import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
@@ -18,7 +19,7 @@ export default function NewsCard({ news, compact = false }) {
       >
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
-            {news.title}
+            {news.title}<ImportantNewsMark important={news.important} />
           </h3>
           <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
             <span className="flex items-center gap-1">
@@ -44,7 +45,7 @@ export default function NewsCard({ news, compact = false }) {
       <div className="p-5">
         <Link to={`/news/${news.slug}`}>
           <h3 className="text-lg font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2">
-            {news.title}
+            {news.title}<ImportantNewsMark important={news.important} />
           </h3>
         </Link>
         {news.excerpt && (

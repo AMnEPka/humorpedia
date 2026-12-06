@@ -12,8 +12,8 @@ import { PilotCatalogSearch } from '../design-p4/PilotSearch';
 import './TeamsCatalogPilot.css';
 import './PeopleCatalogPilot.css';
 const sortOptions = [{
-  value: 'popular',
-  label: 'По популярности'
+  value: 'alphabet',
+  label: 'По алфавиту'
 }];
 export default function PeopleListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -30,8 +30,8 @@ export default function PeopleListPage() {
   const role = searchParams.get('role') || '';
   const team = searchParams.get('team') || '';
   const show = searchParams.get('show') || '';
-  const sort = searchParams.get('sort') || '';
-  const hasFilters = Boolean(letter || city || team || show || sort);
+  const sort = searchParams.get('sort') || 'popular';
+  const hasFilters = Boolean(letter || city || team || show || searchParams.has('sort'));
   const [filtersOpen, setFiltersOpen] = useState(hasFilters);
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 24;
@@ -54,7 +54,7 @@ export default function PeopleListPage() {
           role: role || undefined,
           team: team || undefined,
           show: show || undefined,
-          sort: sort || undefined
+          sort: sort === 'popular' ? 'popular' : undefined
         });
         if (cancelled) return;
         setPeople(res.data.items || []);
@@ -116,7 +116,8 @@ export default function PeopleListPage() {
   }, {
     name: 'sort',
     label: 'Порядок',
-    defaultLabel: 'По алфавиту',
+    defaultLabel: 'По популярности',
+    defaultValue: 'popular',
     options: sortOptions
   }]} />;
   return <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${' hp-p4-catalog hp-p4-people-catalog'}`}>

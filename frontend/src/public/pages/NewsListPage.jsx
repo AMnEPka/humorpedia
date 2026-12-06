@@ -1,3 +1,4 @@
+import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -191,7 +192,7 @@ export default function NewsListPage() {
               {Number.isFinite(Date.parse(item.published_at)) && <time dateTime={item.published_at}>
                 {dateFormat.format(new Date(item.published_at))}
               </time>}
-              <strong>{item.title}</strong>
+              <strong>{item.title}<ImportantNewsMark important={item.important} /></strong>
             </Link>
           </li>)}
         </ul>}

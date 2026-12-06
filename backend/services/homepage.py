@@ -14,7 +14,7 @@ COLLECTIONS = {
 CARD_FIELDS = {
     "_id": 1, "slug": 1, "full_path": 1, "title": 1, "name": 1, "full_name": 1,
     "cover_image": 1, "image": 1, "poster": 1, "photo": 1, "logo": 1,
-    "city": 1, "location": 1, "facts": 1, "excerpt": 1, "published_at": 1, "questions_count": 1,
+    "city": 1, "location": 1, "facts": 1, "excerpt": 1, "important": 1, "published_at": 1, "questions_count": 1,
 }
 HOME_POLL_QUERY = {
     "status": "published", "archive_mode": {"$ne": True}, "voting_closed": {"$ne": True},

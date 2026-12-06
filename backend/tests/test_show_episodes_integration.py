@@ -118,12 +118,13 @@ def test_reconstruction_requires_separate_confirmation_and_reconfirmation_after_
     assert 'reconstruction' not in question and 'evidence' not in question
 
 
-@pytest.mark.parametrize('role', ['user', 'moderator'])
-def test_non_editors_cannot_read_or_change_drafts(integration, role):
+# Публичный user не авторизуется; действующий staff без прав редактора получает 403.
+@pytest.mark.parametrize(('role', 'expected_status'), [('user', 401), ('moderator', 403)])
+def test_non_editors_cannot_read_or_change_drafts(integration, role, expected_status):
     from utils.auth import create_token
     client, _db = integration
     token, _ = create_token(role, role)
     client.headers['Authorization'] = 'Bearer ' + token
     for method, path in [('GET', '/drafts'), ('POST', '/drafts/import'),
                          ('PUT', '/drafts/x'), ('POST', '/drafts/x/publish')]:
-        assert client.request(method, '/api/show-episodes' + path, json={}).status_code == 403
+        assert client.request(method, '/api/show-episodes' + path, json={}).status_code == expected_status

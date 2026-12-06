@@ -171,10 +171,22 @@ async def update_tags_everywhere(
                 else:
                     sorted_tags = updated_tags
 
-                await collection.update_one(
-                    {"_id": doc_id},
-                    {"$set": {"tags": sorted_tags, "updated_at": datetime.now(timezone.utc).isoformat()}}
-                )
+                updates = {"tags": sorted_tags, "updated_at": datetime.now(timezone.utc).isoformat()}
+                if collection_name == "teams" and "membership_tags" in doc:
+                    managed = doc.get("membership_tags") or []
+                    owned_keys = {tag.casefold() for tag in managed}
+                    manual_new_tag = bool(new_primary_tag and any(
+                        tag.casefold() == new_primary_tag.casefold() and tag.casefold() not in owned_keys
+                        for tag in tags
+                    ))
+                    renamed = []
+                    for tag in managed:
+                        if tag.casefold() == old_primary_tag.casefold():
+                            tag = new_primary_tag if not manual_new_tag else None
+                        if tag and tag.casefold() not in {item.casefold() for item in renamed}:
+                            renamed.append(tag)
+                    updates["membership_tags"] = renamed
+                await collection.update_one({"_id": doc_id}, {"$set": updates})
                 await tag_service.sync_tags(sorted_tags)
                 updated_in_collection += 1
 
@@ -493,16 +505,27 @@ def build_alphabetical_pipeline(
     sort_fields: list[str],
     exclude_modules: bool = True,
     sort: str | None = None,
+    popular_team_ids: list[str] | None = None,
 ) -> list[dict]:
     """Build a stable Cyrillic -> Latin -> other-symbols list pipeline."""
     if not sort_fields:
         raise ValueError("sort_fields must not be empty")
 
     sort_value = _alphabet_sort_value_expression(sort_fields)
+    popularity = {}
+    if sort == "kvn_popular":
+        popularity["_catalog_popularity"] = {
+            "$cond": [{"$in": ["$_id", popular_team_ids or []]}, 1, 0]
+        }
+    elif sort == "popular":
+        popularity["_catalog_popularity"] = {
+            "$convert": {"input": "$views", "to": "double", "onError": 0, "onNull": 0}
+        }
 
     pipeline = [
         {"$match": query or {}},
         {"$set": {
+            **popularity,
             "_alphabet_sort_value": {
                 "$trim": {"input": {"$ifNull": [sort_value, ""]}}
             }
@@ -531,7 +554,7 @@ def build_alphabetical_pipeline(
             }
         }},
         {"$sort": {
-            **({"views": -1} if sort == "popular" else {}),
+            **({"_catalog_popularity": -1} if popularity else {}),
             "_alphabet_sort_group": 1,
             "_alphabet_sort_value": 1,
             "_id": 1,
@@ -540,6 +563,8 @@ def build_alphabetical_pipeline(
         {"$limit": limit},
     ]
     projection = {"_alphabet_sort_value": 0, "_alphabet_sort_group": 0}
+    if popularity:
+        projection["_catalog_popularity"] = 0
     if exclude_modules:
         projection["modules"] = 0
     pipeline.append({"$project": projection})
@@ -623,6 +648,16 @@ async def list_alphabetical_content(
     collection = getattr(db, collection_name)
     query = query or {}
     total = await collection.count_documents(query)
+    popular_team_ids = None
+    if collection_name == "teams" and sort == "kvn_popular":
+        # Итоговый этап иногда утешительный, поэтому учитываем и сыгранные игры.
+        popular_team_ids = [item for item in await db.participations.distinct("team_id", {
+            "tournament_slug": "vl-kvn", "season_status": {"$ne": "archived"},
+            "$or": [
+                {"kind": "game", "stage_code": {"$in": ["1/2", "final"]}},
+                {"kind": "season", "best_stage_code": {"$in": ["1/2", "final"]}},
+            ],
+        }) if item]
     pipeline = build_alphabetical_pipeline(
         query,
         skip,
@@ -630,6 +665,7 @@ async def list_alphabetical_content(
         sort_fields or ["title", "name"],
         exclude_modules,
         sort,
+        popular_team_ids,
     )
     cursor = await collection.aggregate(
         pipeline,

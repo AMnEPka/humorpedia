@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Save, ArrowLeft, Loader2, ExternalLink } from 'lucide-react';
 import TagSelector from '../components/TagSelector';
 import PersonSelector from '../components/PersonSelector';
@@ -222,11 +222,11 @@ export default function NewsEditPage() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch
-                    checked={news.important}
+                  <Checkbox id="important-news"
+                    checked={news.important === true}
                     onCheckedChange={(v) => setNews(p => ({ ...p, important: v }))}
                   />
-                  <Label>Важная новость</Label>
+                  <Label htmlFor="important-news">Важная новость</Label>
                 </div>
                 <MediaSelector
                   value={news.cover_image}

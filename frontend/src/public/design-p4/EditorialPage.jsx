@@ -1,3 +1,4 @@
+import ImportantNewsMark from '../components/ImportantNewsMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -31,21 +32,21 @@ function PublicationDate({ value }) {
 
 function EditorialRelated({ kind }) {
   const other = kind === 'article' ? 'news' : 'article';
-  const [title, setTitle] = useState('');
+  const [linked, setLinked] = useState(null);
   useEffect(() => {
     let active = true;
     const request = other === 'article' ? publicApi.getArticle(EDITORIAL_SLUGS.article) : publicApi.getNewsItem(EDITORIAL_SLUGS.news);
-    request.then(({ data }) => { if (active) setTitle(data.title || ''); }).catch(() => {});
+    request.then(({ data }) => { if (active) setLinked({ title: data.title, important: other === 'news' && data.important }); }).catch(() => {});
     return () => { active = false; };
   }, [other]);
 
   const otherMaterial = RELATED_MATERIAL[other];
   return <section className="hp-editorial-related" aria-labelledby="editorial-related-title">
     <h2 id="editorial-related-title">По теме</h2>
-    <ul>{[{ ...otherMaterial, title: title || otherMaterial.title }, RELATED_SEASON].map(entry => <li key={entry.href}>
+    <ul>{[{ ...otherMaterial, important: linked?.important, title: linked?.title || otherMaterial.title }, RELATED_SEASON].map(entry => <li key={entry.href}>
       <Link to={entry.href}>
         <span>{entry.label}</span>
-        <strong>{entry.title}</strong>
+        <strong>{entry.title}<ImportantNewsMark important={entry.important} /></strong>
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </li>)}</ul>
@@ -72,7 +73,7 @@ function RecentNews({ slug }) {
     {news.length > 0 && <ul>{news.map(item => <li key={item.slug}>
       <Link to={`/news/${item.slug}`}>
         <PublicationDate value={item.published_at || item.created_at} />
-        <span>{item.title}</span>
+        <span>{item.title}<ImportantNewsMark important={item.important} /></span>
       </Link>
     </li>)}</ul>}
     <Link className="hp-editorial-all-news" to="/news">Все новости <span aria-hidden="true">→</span></Link>
@@ -137,7 +138,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
     <article ref={article} className="hp-editorial-layout hp-team-article" aria-labelledby="material-title"
       data-toc={hasToc}>
       <header className="hp-editorial-masthead">
-        <TeamTitle title={material.title} id="material-title" />
+        <TeamTitle title={material.title} id="material-title" marker={!isArticle && <ImportantNewsMark important={material.important} />} />
         <div className="hp-editorial-meta">
           <PublicationDate value={material.published_at || material.created_at} />
           {author ? <a ref={authorLink} href="#material-author">{author.name}</a>

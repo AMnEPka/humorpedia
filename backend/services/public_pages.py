@@ -65,7 +65,8 @@ def public_link(kind, document):
         target = "/" + str(document["full_path"]).strip("/")
     else:
         return None
-    return (plain_text(document.get("title") or document.get("name") or document.get("full_name") or "Материал"), target)
+    label = plain_text(document.get("title") or document.get("name") or document.get("full_name") or "Материал")
+    return (label + (" 🔥" if kind == "news" and document.get("important") is True else ""), target)
 
 
 def directory_path(path):
@@ -179,7 +180,7 @@ async def static_page(db, path, query, *, options):
             for document in documents:
                 link = public_link(kind, document)
                 if link: links.append(link)
-                blocks.append(TextBlock(plain_text(document.get("title")), plain_text(document.get("excerpt") or "")))
+                blocks.append(TextBlock(link[0] if link else plain_text(document.get("title")), plain_text(document.get("excerpt") or "")))
         if homepage["random_enabled"]:
             cards = []
             kinds = {"team": "teams", "person": "people", "show": "shows", "quiz": "quizzes"}

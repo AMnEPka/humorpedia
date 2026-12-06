@@ -49,12 +49,58 @@ def test_popular_sort_keeps_alphabetical_ties_before_pagination():
     pipeline = build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular")
 
     assert pipeline[3]["$sort"] == {
-        "views": -1,
+        "_catalog_popularity": -1,
         "_alphabet_sort_group": 1,
         "_alphabet_sort_value": 1,
         "_id": 1,
     }
     assert pipeline[4] == {"$skip": 24}
+    assert pipeline[1]["$set"]["_catalog_popularity"] == {
+        "$convert": {"input": "$views", "to": "double", "onError": 0, "onNull": 0}
+    }
+    assert pipeline[-1]["$project"]["_catalog_popularity"] == 0
+
+
+def test_kvn_popularity_groups_semifinalists_without_using_views():
+    pipeline = build_alphabetical_pipeline(
+        {}, 24, 24, ["title", "name"], sort="kvn_popular", popular_team_ids=["finalist", "semifinalist"]
+    )
+    assert pipeline[1]["$set"]["_catalog_popularity"] == {
+        "$cond": [{"$in": ["$_id", ["finalist", "semifinalist"]]}, 1, 0]
+    }
+    assert pipeline[3]["$sort"] == {
+        "_catalog_popularity": -1, "_alphabet_sort_group": 1,
+        "_alphabet_sort_value": 1, "_id": 1,
+    }
+    assert pipeline[4] == {"$skip": 24}
+
+
+def test_kvn_popularity_reads_any_major_league_semifinal_or_final(monkeypatch):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from services import crud
+
+    cursor = SimpleNamespace(to_list=AsyncMock(return_value=[]))
+    teams = SimpleNamespace(count_documents=AsyncMock(return_value=0), aggregate=AsyncMock(return_value=cursor))
+    participations = SimpleNamespace(distinct=AsyncMock(return_value=["team-1", None]))
+    db = SimpleNamespace(teams=teams, participations=participations)
+    monkeypatch.setattr(crud, "get_db", AsyncMock(return_value=db))
+
+    result = asyncio.run(crud.list_alphabetical_content("teams", 0, 24, sort="kvn_popular"))
+
+    participations.distinct.assert_awaited_once_with("team_id", {
+        "tournament_slug": "vl-kvn", "season_status": {"$ne": "archived"},
+        "$or": [
+            {"kind": "game", "stage_code": {"$in": ["1/2", "final"]}},
+            {"kind": "season", "best_stage_code": {"$in": ["1/2", "final"]}},
+        ],
+    })
+    pipeline = teams.aggregate.call_args.args[0]
+    assert pipeline[1]["$set"]["_catalog_popularity"] == {
+        "$cond": [{"$in": ["$_id", ["team-1"]]}, 1, 0]
+    }
+    assert result["items"] == []
 
 
 def test_alphabetical_pipeline_requires_a_display_field():

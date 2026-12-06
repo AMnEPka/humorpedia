@@ -108,6 +108,35 @@ test('show deep link sends popularity sorting to the API', async () => {
   expect(publicApi.getShows).toHaveBeenCalledWith(expect.objectContaining({ sort: 'popular' }));
 });
 
+test.each([
+  ['/people', PeopleListPage, 'getPeople'],
+  ['/teams', TeamsListPage, 'getTeamsByCategory'],
+  ['/shows', ShowsListPage, 'getShows'],
+])('catalog %s defaults to popularity and keeps an explicit alphabet choice', async (path, Page, method) => {
+  await renderCatalog(path, path, Page);
+  const lastArguments = () => publicApi[method].mock.calls.at(-1).at(-1);
+  expect(lastArguments().sort).toBe('popular');
+  const select = host.querySelector('#catalog-filter-sort');
+  expect([...select.options].map(option => option.textContent)).toEqual(['По популярности', 'По алфавиту']);
+  expect(select.options[select.selectedIndex].textContent).toBe('По популярности');
+
+  await act(async () => {
+    select.value = 'alphabet';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await act(async () => select.closest('form').querySelector('button[type=submit]').click());
+  expect(lastArguments().sort).toBeUndefined();
+  const alphabetical = host.querySelector('#catalog-filter-sort');
+  expect(alphabetical.options[alphabetical.selectedIndex].textContent).toBe('По алфавиту');
+
+  await act(async () => {
+    alphabetical.value = 'popular';
+    alphabetical.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await act(async () => alphabetical.closest('form').querySelector('button[type=submit]').click());
+  expect(lastArguments().sort).toBe('popular');
+});
+
 test('the P4 show catalog keeps filters and renders canonical links with contained posters', async () => {
   const withPoster = { id: 'show-1', slug: 'stars', full_path: 'zvezdy-ntv', title: 'Звёзды', poster: '/media/stars.png' };
   const missing = { id: 'show-2', slug: 'missing', title: 'Шоу без постера' };

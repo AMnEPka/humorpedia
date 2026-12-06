@@ -75,6 +75,24 @@ def test_homepage_manual_settings_are_ordered_and_hide_unpublished_items():
     assert any('/about' in (block.body_html or '') for block in page.blocks)
 
 
+@pytest.mark.parametrize("important", [True, False])
+def test_homepage_native_news_heading_and_link_keep_the_importance_mark(monkeypatch, important):
+    from services import public_pages
+    from services.public_html import render_html_page
+
+    document = {"_id": "news", "slug": "marked", "title": "Заметная новость", "status": "published", "important": important}
+    monkeypatch.setattr(public_pages, "public_homepage", AsyncMock(return_value={
+        "title": "Главная", "links": [], "random_enabled": False,
+        "news": {"enabled": True, "mode": "manual", "items": [document], "title": "Новости", "more_label": "Все новости"},
+        "articles": {"enabled": False},
+    }))
+
+    page = asyncio.run(public_pages.static_page(Database(), "/", "", options=OPTIONS))
+    label = "Заметная новость 🔥" if important else "Заметная новость"
+    assert (label, "/news/marked") in page.links
+    assert f"<h2>{label}</h2>" in render_html_page(page)
+
+
 def test_public_redirect_lookup_hides_archived_destinations(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient

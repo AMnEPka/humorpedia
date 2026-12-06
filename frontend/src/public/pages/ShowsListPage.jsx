@@ -11,8 +11,8 @@ import CatalogFilters from '../components/CatalogFilters';
 import { PilotCatalogSearch } from '../design-p4/PilotSearch';
 import './ShowsCatalogPilot.css';
 const sortOptions = [{
-  value: 'popular',
-  label: 'По популярности'
+  value: 'alphabet',
+  label: 'По алфавиту'
 }];
 export default function ShowsListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -24,8 +24,8 @@ export default function ShowsListPage() {
   const [search, setSearch] = useState(searchParams.get('q') || '');
   const query = searchParams.get('q') || '';
   const letter = searchParams.get('letter') || '';
-  const sort = searchParams.get('sort') || '';
-  const [filtersOpen, setFiltersOpen] = useState(Boolean(letter || sort));
+  const sort = searchParams.get('sort') || 'popular';
+  const [filtersOpen, setFiltersOpen] = useState(Boolean(letter || searchParams.has('sort')));
   const page = Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1);
   const limit = 12;
   usePublicPageReady({
@@ -43,7 +43,7 @@ export default function ShowsListPage() {
           limit,
           search: query || undefined,
           letter: letter || undefined,
-          sort: sort || undefined
+          sort: sort === 'popular' ? 'popular' : undefined
         });
         if (cancelled) return;
         setShows(res.data.items || []);
@@ -64,7 +64,7 @@ export default function ShowsListPage() {
   }, [page, query, letter, sort]);
   useEffect(() => setSearch(query), [query]);
   useEffect(() => {
-    if (letter || sort) setFiltersOpen(true);
+    if (letter || sort !== 'popular') setFiltersOpen(true);
   }, [letter, sort]);
   const totalPages = Math.ceil(total / limit);
   const applySearch = value => {
@@ -91,7 +91,8 @@ export default function ShowsListPage() {
   const filters = <CatalogFilters key={searchParams.toString()} searchParams={searchParams} setSearchParams={setSearchParams} fields={[{
     name: 'sort',
     label: 'Порядок',
-    defaultLabel: 'По алфавиту',
+    defaultLabel: 'По популярности',
+    defaultValue: 'popular',
     options: sortOptions
   }]} />;
   return <div className={'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' + ' hp-p4-catalog hp-p4-show-catalog'}>

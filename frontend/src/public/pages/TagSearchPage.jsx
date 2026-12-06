@@ -1,3 +1,4 @@
+import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
 import { useState, useEffect } from 'react';
@@ -90,7 +91,7 @@ export default function TagSearchPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 {data.items.map(item => <Link key={item._id} to={getItemPath(item, type)} className="block p-4 rounded-lg border hover:bg-gray-50 transition-colors">
                     <h3 className="font-medium text-gray-900 mb-2">
-                      {getItemTitle(item, type)}
+                      {getItemTitle(item, type)}<ImportantNewsMark important={type === 'news' && item.important} />
                     </h3>
                     {item.excerpt && <p className="text-sm text-gray-600 line-clamp-2">
                         {item.excerpt}

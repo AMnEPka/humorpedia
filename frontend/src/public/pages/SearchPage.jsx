@@ -1,3 +1,4 @@
+import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -143,7 +144,7 @@ export default function SearchPage() {
                     <PilotSearchIcon type={type} />
                     <span>
                       <small>{pilotSearchLabel(type, item)}</small>
-                      <strong>{getItemTitle(item, type)}</strong>
+                      <strong>{getItemTitle(item, type)}<ImportantNewsMark important={type === 'news' && item.important} /></strong>
                       {item.search_excerpt && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
                     </span>
                   </Link>

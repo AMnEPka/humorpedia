@@ -1,3 +1,4 @@
+import ImportantNewsMark from './ImportantNewsMark';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
@@ -57,7 +58,7 @@ export default function RelatedArticles({ contentType, contentId, className = ''
                 </div>
               )}
               <h3 className="font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
-                {item.title}
+                {item.title}<ImportantNewsMark important={item.type === 'news' && item.important} />
               </h3>
               {!compact && item.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.excerpt}</p>}
             </div>
