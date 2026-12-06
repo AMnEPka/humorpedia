@@ -47,8 +47,13 @@ test('opens a plain-text correction form for the current page', async () => {
 
   const trigger = host.querySelector('button[aria-label="Предложить исправление"]');
   expect(trigger).not.toBeNull();
+  expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(trigger.querySelector('svg').getAttribute('aria-hidden')).toBe('true');
+  trigger.focus();
+  expect(document.activeElement).toBe(trigger);
   await act(async () => trigger.click());
 
+  expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
   expect(document.body.textContent).toContain('Укажите раздел и опишите, что нужно исправить');
   expect(document.body.textContent).toContain('Тестовый человек');
   expect(document.body.querySelector('textarea')).not.toBeNull();
@@ -58,6 +63,22 @@ test('opens a plain-text correction form for the current page', async () => {
   expect(consent.checked).toBe(false);
   expect(consent.required).toBe(true);
   expect(consent.labels[0].textContent).toContain('Даю согласие на обработку персональных данных');
+});
+
+test('opens the form with one tap on a wide touch screen', async () => {
+  window.matchMedia = jest.fn().mockImplementation(query => ({ matches: query === '(pointer: coarse)' }));
+  await act(async () => {
+    root.render(
+      <MemoryRouter>
+        <CorrectionSuggestionButton />
+      </MemoryRouter>
+    );
+  });
+
+  const trigger = host.querySelector('button[aria-label="Предложить исправление"]');
+  await act(async () => trigger.click());
+  expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+  expect(document.body.querySelector('textarea')).not.toBeNull();
 });
 
 test('reveals the label on the first mobile tap and opens the form on the second', async () => {

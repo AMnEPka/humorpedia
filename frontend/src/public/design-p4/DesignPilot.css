@@ -297,6 +297,13 @@
 @media (max-width: 359px) {
   .hp-p4 .hp-p4-article-links { grid-template-columns: 1fr; }
 }
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .hp-p4 .hp-correction-trigger { width: 2.25rem; padding-inline: 0; }
+  .hp-p4 .hp-correction-trigger > svg { margin-right: 0; }
+  .hp-p4 .hp-correction-trigger > span { display: none; }
+  .hp-p4 .hp-correction-trigger:is(:hover, :focus-visible) { width: auto; padding-inline: 1rem; }
+  .hp-p4 .hp-correction-trigger:is(:hover, :focus-visible) > span { display: inline; }
+}
 @media (prefers-reduced-motion: reduce) {
   .hp-p4 *, .hp-p4 *::before, .hp-p4 *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

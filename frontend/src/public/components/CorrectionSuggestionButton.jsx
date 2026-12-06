@@ -99,8 +99,8 @@ export default function CorrectionSuggestionButton() {
     }
   };
   return <>
-      <Button type="button" className={`fixed bottom-4 right-4 z-40 h-11 rounded-full shadow-lg sm:bottom-6 sm:right-6 sm:h-9 ${mobileExpanded ? 'w-auto px-4' : 'w-11 p-0 sm:w-auto sm:px-4'}`} onClick={handleTriggerClick} aria-label="Предложить исправление">
-        <PencilLine className={`h-4 w-4 shrink-0 ${mobileExpanded ? 'mr-2' : 'sm:mr-2'}`} />
+      <Button type="button" className={`hp-correction-trigger fixed bottom-4 right-4 z-40 h-11 rounded-full shadow-lg sm:bottom-6 sm:right-6 sm:h-9 ${mobileExpanded ? 'w-auto px-4' : 'w-11 p-0 sm:w-auto sm:px-4'}`} onClick={handleTriggerClick} aria-label="Предложить исправление" aria-haspopup="dialog">
+        <PencilLine aria-hidden="true" className={`h-4 w-4 shrink-0 ${mobileExpanded ? 'mr-2' : 'sm:mr-2'}`} />
         <span className={mobileExpanded ? '' : 'hidden sm:inline'}>Предложить исправление</span>
       </Button>
 
