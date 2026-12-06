@@ -264,6 +264,13 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
 
         team_data = document.get("team_data") or {}
 
+        def team_link(name, slug):
+            # Сохранённый slug может пережить карточку. Доступные команды уже
+            # загружены; непривязанные исторические названия остаются текстом.
+            if isinstance(slug, str) and slug and (database is None or slug in team_data):
+                return '<a href="/kvn/teams/' + quote(slug, safe="") + '">' + escape(name) + '</a>'
+            return escape(name)
+
         def team_slug(team):
             return team if isinstance(team, str) else team.get("team_slug") or team.get("slug")
 
@@ -279,17 +286,14 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
                 name = current.get("name") or team
             else:
                 name = _text(team.get("team_name") or team.get("name") or team.get("title") or current.get("name") or slug)
-            if isinstance(slug, str) and slug:
-                return '<a href="/kvn/teams/' + quote(slug, safe="") + '">' + escape(name) + '</a>'
-            return escape(name)
+            return team_link(name, slug)
 
         def game_team_label(team):
             name = _clean_game_team_name(team.get("team_name"))
             slug = team.get("team_slug")
             if slug:
                 name = name or _clean_game_team_name((team_data.get(slug) or {}).get("name")) or str(slug)
-                return '<a href="/kvn/teams/' + quote(str(slug), safe="") + '">' + escape(name) + '</a>'
-            return escape(name)
+            return team_link(name, slug)
 
         teams = season.get("all_teams") or []
         stages = season.get("stages") or []

@@ -150,10 +150,47 @@ def edit_document(original, edits):
     return {field: document[field] for field in sorted(fields) if document.get(field) != original.get(field)}
 
 
-async def run(report, apply):
+async def run_selected_profile(package, report, apply, slug, revisions_only=False):
+    """Only guarded editorial fields; no historical card/roster/tag side effects."""
+    documents = [item for item in package["documents"] if item["slug"] == slug]
+    if not documents:
+        raise ValueError(f"Не найден slug в редакционном пакете: {slug}")
+    if revisions_only:
+        documents = [{**item, "edits": [edit for edit in item["edits"] if "previous_after_hash" in edit]}
+                     for item in documents]
+        documents = [item for item in documents if item["edits"]]
+        if not documents:
+            raise ValueError(f"Для slug нет поздних редакций с previous_after_hash: {slug}")
+    db = await get_db()
+    try:
+        plan = []
+        for item in documents:
+            original = await db[item["collection"]].find_one({"_id": item["id"], "slug": slug})
+            if not original:
+                raise ValueError(f"Отсутствует {item['collection']}/{slug}")
+            changes = edit_document(original, item["edits"])
+            if changes:
+                if "primary_tag" in changes:
+                    await check_primary_tag_duplicate(item["collection"], changes["primary_tag"], item["id"])
+                plan.append({"collection": item["collection"], "slug": slug, "id": item["id"],
+                             "before": {key: original.get(key) for key in changes}, "after": changes})
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Правки документов: {len(plan)}. Новая карточка: 0.")
+        if apply and plan:
+            await apply_plan(report)
+    finally:
+        await close_db()
+
+
+async def run(report, apply, slug=None, revisions_only=False):
     data_dir = ROOT / "data"
-    profkom = Team.model_validate_json((data_dir / "kvn_profkom_team.json").read_text(encoding="utf-8"))
     package = json.loads((data_dir / "kvn_lineup_profiles.json").read_text(encoding="utf-8"))
+    if revisions_only and slug is None:
+        raise ValueError("--revisions-only требует явный --slug")
+    if slug is not None:
+        return await run_selected_profile(package, report, apply, slug, revisions_only)
+    profkom = Team.model_validate_json((data_dir / "kvn_profkom_team.json").read_text(encoding="utf-8"))
     db = await get_db()
     try:
         existing = await db.teams.find_one({"$or": [{"slug": profkom.slug}, {"_id": profkom.id},
@@ -217,5 +254,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--slug", help="Проверить только редакционные поля выбранной страницы, без создания карточек и переноса составов.")
+    parser.add_argument("--revisions-only", action="store_true", help="Только поздние редакции с previous_after_hash; требуется --slug.")
     args = parser.parse_args()
-    asyncio.run(run(args.report, args.apply))
+    asyncio.run(run(args.report, args.apply, args.slug, args.revisions_only))

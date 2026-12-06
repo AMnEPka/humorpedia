@@ -16,7 +16,8 @@ test('публичная таблица сортируется по числов
     Object.freeze({ team_name: 'Вторая Б', place: 2, total: 5, is_additional: true, passed: true }),
     Object.freeze({ team_name: 'Пустое место', place: '', total: null }),
   ]);
-  const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', teams }} stageName="1/4 финала" />);
+  const html = renderToStaticMarkup(<GameTable game={{ name: 'Игра', teams }}
+    stageName="1/4 финала" teamData={{ first: { name: 'Первая' } }} />);
   const expected = ['Первая', 'Вторая А', 'Вторая Б', 'Десятая', 'Без места', 'Пустое место'];
   expected.slice(1).forEach((name, index) => {
     expect(html.indexOf(expected[index])).toBeLessThan(html.indexOf(name));

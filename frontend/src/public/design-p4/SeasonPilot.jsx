@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { StageSection, formatSeasonScore } from '../components/StageSection';
 import { selectVisibleModules } from '../components/moduleSelection';
 import { containsHTML, sanitizeHTML } from '../utils/sanitize';
-import { seasonParticipantLabel } from '../utils/seasonParticipant';
+import { seasonParticipantLabel, seasonTeamPath } from '../utils/seasonParticipant';
 import { normalizeKvnStageName } from '@/utils/kvnGames';
 import PilotTags from './PilotTags';
 import { TeamTitle } from './TeamProfile';
@@ -40,7 +40,7 @@ function SeasonFacts({ season, data, games }) {
   </section>;
 }
 
-function SeasonWinners({ winners, final, teamNames, finalLink }) {
+function SeasonWinners({ winners, final, teamNames, teamData, finalLink }) {
   if (!winners.length) return null;
   const results = final?.games?.flatMap(game => game.teams || []) || [];
   return <div className="hp-season-winner" id="p4-season-winners">
@@ -49,13 +49,14 @@ function SeasonWinners({ winners, final, teamNames, finalLink }) {
       <h2>{winners.length === 1 ? 'Чемпион сезона' : 'Чемпионы сезона'}</h2>
       {winners.map((winner, index) => {
         const slug = typeof winner === 'string' ? winner : winner.slug;
+        const path = seasonTeamPath(slug, teamData);
         const result = results.find(team => (slug && team.team_slug === slug) || (!slug && team.team_name === winner.name));
         const name = winner.name || result?.team_name || teamNames[slug]?.name || slug;
         const city = winner.city || result?.city || teamNames[slug]?.city;
         const score = formatSeasonScore(result?.total);
         const detail = [city && !name?.includes(`(${city})`) ? city : '', score ? `${score} балла в финале` : ''].filter(Boolean).join(' · ');
         return <div key={slug || index}>
-          <p className="hp-season-winner-name">{slug ? <Link to={`/kvn/teams/${encodeURIComponent(slug)}`}>{name}</Link> : name}</p>
+          <p className="hp-season-winner-name">{path ? <Link to={path}>{name}</Link> : name}</p>
           {detail && <p className="hp-season-winner-detail">{detail}</p>}
         </div>;
       })}
@@ -132,8 +133,9 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
     {teams.map((team, index) => {
       const slug = typeof team === 'string' ? team : team.slug;
       const label = seasonParticipantLabel(team, teamNames[slug]);
+      const path = seasonTeamPath(slug, season.team_data);
       return <li key={`${slug || label}-${index}`}>
-        {slug ? <Link to={`/kvn/teams/${encodeURIComponent(slug)}`}>{label}</Link> : label}
+        {path ? <Link to={path}>{label}</Link> : label}
       </li>;
     })}
   </ul>;
@@ -156,7 +158,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
         <TeamProfileToc items={toc} article={article} page={page} manageFragmentScroll linkedAnchor={finalLink} />
       </div>
       <article className="hp-team-article" ref={article} aria-labelledby="season-title">
-        <SeasonWinners winners={winners} final={final} teamNames={teamNames} finalLink={finalLink} />
+        <SeasonWinners winners={winners} final={final} teamNames={teamNames} teamData={season.team_data} finalLink={finalLink} />
         <SeasonNeighbors previous={previous} next={next} />
         {(overview || editors) && <SeasonSection id="p4-season-about" title="О сезоне">
           {overview && <div className="hp-team-prose" dangerouslySetInnerHTML={{ __html: sanitizeHTML(overview) }} />}
@@ -168,6 +170,7 @@ export default function SeasonPilot({ season, leagueName, teamNames, previous, n
         </SeasonSection>}
         {stageSections.map(({ id, alias, title: stageTitle, stage }) => <SeasonSection key={id} id={id} title={stageTitle} alias={alias}>
           <StageSection stage={stage} collapsible defaultOpen={id === 'final'} seasonHost={facts.Ведущий || data.host}
+            teamData={season.team_data}
             protocolGameIds={season.protocol_game_ids?.[stages.indexOf(stage)] || []} />
         </SeasonSection>)}
         {extraSections.map(({ id, title: sectionTitle, html }) => <SeasonSection key={id} id={id} title={sectionTitle}>

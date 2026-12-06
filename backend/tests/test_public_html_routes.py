@@ -205,4 +205,8 @@ def test_enabled_dispatch_reserved_unknowns_are_404_without_database_reads(monke
                 assert result.status_code==404 and "noindex" in result.headers["x-robots-tag"]
                 head=await client.head("/_internal/public-html/dispatch",headers={"X-Humorpedia-Original-URI":path})
                 assert head.status_code==404 and not head.content
+            for release_header in ({}, {"X-Humorpedia-Release": "previous-build"}):
+                request = httpx.Request("GET", "http://test/api/comments/recent", headers=release_header)
+                result = await client.send(request)
+                assert result.status_code == 404 and result.json()["detail"] == "Not Found"
     asyncio.run(check())

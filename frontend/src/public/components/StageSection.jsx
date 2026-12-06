@@ -13,7 +13,7 @@ export function formatSeasonScore(value) {
     ? scoreFormat.format(value) : '';
 }
 
-function SeasonGame({ game, stageName, seasonHost, index, defaultOpen, protocolId }) {
+function SeasonGame({ game, stageName, seasonHost, index, defaultOpen, protocolId, teamData }) {
   const details = useRef(null);
   const anchor = gameProtocolAnchor(protocolId);
   useEffect(() => {
@@ -37,11 +37,11 @@ function SeasonGame({ game, stageName, seasonHost, index, defaultOpen, protocolI
       {total && !game.is_cancelled && <span className="hp-season-game-score"><span>{leader.team_name}</span><strong>{total}</strong></span>}
       <ChevronDown size={17} aria-hidden="true" />
     </summary>
-    <GameTable game={game} stageName={stageName} seasonHost={seasonHost} compact />
+    <GameTable game={game} stageName={stageName} seasonHost={seasonHost} teamData={teamData} compact />
   </details>;
 }
 
-export function StageSection({ stage, collapsible = false, defaultOpen = false, seasonHost, protocolGameIds = [] }) {
+export function StageSection({ stage, collapsible = false, defaultOpen = false, seasonHost, protocolGameIds = [], teamData }) {
   const { name, comment = '', games = [], additional_teams = [], additional_notes = '', notes = '' } = stage;
 
   // Проверяем, является ли notes HTML контентом (для Кубка мэра и т.п.)
@@ -75,10 +75,10 @@ export function StageSection({ stage, collapsible = false, defaultOpen = false, 
           )}
           
           {games.map((game, gameIdx) => collapsible ? (
-            <SeasonGame key={gameIdx} game={game} stageName={name} seasonHost={seasonHost} index={gameIdx} defaultOpen={defaultOpen} protocolId={protocolGameIds[gameIdx]} />
+            <SeasonGame key={gameIdx} game={game} stageName={name} seasonHost={seasonHost} index={gameIdx} defaultOpen={defaultOpen} protocolId={protocolGameIds[gameIdx]} teamData={teamData} />
           ) : (
             <div key={gameIdx} id={gameProtocolAnchor(protocolGameIds[gameIdx]) || undefined} tabIndex={protocolGameIds[gameIdx] ? -1 : undefined} className="mb-8 last:mb-0 scroll-mt-24">
-              <GameTable game={game} stageName={name} />
+              <GameTable game={game} stageName={name} teamData={teamData} />
             </div>
           ))}
 

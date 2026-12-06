@@ -14,6 +14,20 @@ jest.mock('../utils/teamStorage', () => ({ teamStorage: { getTeams: jest.fn(() =
 jest.mock('../design-p4/DesignPilot', () => ({ useDesignPilot: jest.fn() }));
 beforeEach(() => useDesignPilot.mockReturnValue({ enabled: false }));
 
+test('в заявке, протоколе и победителях ссылка ведёт только на существующую карточку', () => {
+  const teams = [{ name: 'ИНЭКА', slug: 'ineka2' }, { name: 'Союз', slug: 'soyuz' }];
+  const season = {
+    title: 'Первая лига', team_data: { soyuz: { name: 'Союз' } },
+    season_data: { all_teams: teams, winners: teams, stages: [{ name: 'Финал', games: [
+      { name: 'Игра', teams: teams.map(team => ({ team_name: team.name, team_slug: team.slug })) },
+    ] }] },
+  };
+  const html = renderToStaticMarkup(<SeasonDetailPage seasonData={season} />);
+  expect(html.match(/ИНЭКА/g)).toHaveLength(3);
+  expect(html).not.toContain('href="/kvn/teams/ineka2"');
+  expect(html.match(/href="\/kvn\/teams\/soyuz"/g)).toHaveLength(3);
+});
+
 test('страница сезона показывает факты и места, скрывая редакционные заметки', () => {
   const privateNote = 'Состав финала не подтверждён; passed оставлен false';
   const season = {

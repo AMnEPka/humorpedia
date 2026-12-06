@@ -143,6 +143,8 @@ def register_public_html(app: FastAPI, settings) -> None:
 
     @router.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def public_route(path: str, request: Request):
+        if path.partition("/")[0].lower() == "api":
+            raise HTTPException(404, "Not Found")
         if not matching(request):
             result = public_error(503)
         else:

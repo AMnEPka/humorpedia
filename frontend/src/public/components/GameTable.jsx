@@ -7,6 +7,7 @@ import publicApi from '../utils/api';
 import { formatDecimalTrim } from '@/utils/number';
 import { cleanTeamName } from '@/utils/team';
 import { teamStorage } from '../utils/teamStorage';
+import { seasonTeamPath } from '../utils/seasonParticipant';
 import { normalizeKvnGameName } from '@/utils/kvnGames';
 import { containsHTML, sanitizeHTML } from '../utils/sanitize';
 
@@ -38,7 +39,7 @@ function isDuplicateJury(line, jury) {
   return matches.every(indices => indices.length === 1) && new Set(matches.flat()).size === structured.length;
 }
 
-export function GameTable({ game, stageName = '', compact = false, seasonHost }) {
+export function GameTable({ game, stageName = '', compact = false, seasonHost, teamData }) {
   const { name, date, date_raw, teams = [], contests = [], jury = [], host = '', notes = '', is_cancelled = false, video_links = [] } = game;
   const [teamNames, setTeamNames] = useState({}); // Кэш названий команд по slug
   const gameNotes = typeof notes === 'string' ? notes.split(/\r?\n/)
@@ -185,6 +186,8 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost })
             </TableHeader>
             <TableBody>
               {orderedTeams.map((team, idx) => {
+                const path = seasonTeamPath(team.team_slug, teamData);
+                const label = cleanTeamName(team.team_name) || cleanTeamName(teamNames[team.team_slug]) || team.team_slug;
                 const isPassed = team.passed || team.is_winner;
                 const isWinner = team.is_winner;
                 const isAdditional = team.is_additional;  // Добор
@@ -202,18 +205,16 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost })
                     <TableCell className="font-medium">{resultPlace(team.place) ?? '—'}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        {team.team_slug ? (
+                        {path ? (
                           <Link 
-                            to={`/kvn/teams/${team.team_slug}`}
+                            to={path}
                             className={`font-medium hover:underline ${textColor}`}
                           >
-                            {/* ВАЖНО: Сначала используем team_name из данных игры (он обновляется при изменении команды),
-                                затем строковое название из кэша, затем slug. Это гарантирует актуальность данных. */}
-                            {cleanTeamName(team.team_name) || cleanTeamName(teamNames[team.team_slug]) || team.team_slug}
+                            {label}
                           </Link>
                         ) : (
                           <span className={`font-medium ${textColor}`}>
-                            {cleanTeamName(team.team_name)}
+                            {label}
                           </span>
                         )}
                         {isWinner && !compact && (
