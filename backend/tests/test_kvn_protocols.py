@@ -81,8 +81,11 @@ def qualification_fixture():
     teams = [{"_id": "id-" + slug, "slug": slug, "title": slug} for game in spec["games"] for slug in game["slugs"]]
     games = []
     for game_spec in spec["games"]:
-        games.append({"id": game_spec["id"], "date": game_spec["date"], "name": "Полуфинал", "teams": [
-            {"team_slug": slug, "team_name": slug, "place": ri + 1, "total": 22.6, "scores": {"Конкурс": 4.8},
+        protocol = game_spec.get("protocol")
+        games.append({"id": game_spec["id"], "date": game_spec["date"], "name": "Полуфинал",
+                      "contests": protocol["contests"] if protocol else ["Конкурс"], "teams": [
+            {"team_slug": slug, "team_name": slug, "place": ri + 1,
+             "total": protocol["results"][ri]["total"] if protocol else 22.6, "scores": {} if protocol else {"Конкурс": 4.8},
              "passed": slug == "leon-killer", "is_additional": slug == "leon-killer", "is_winner": False}
             for ri, slug in enumerate(game_spec["slugs"]) ]})
     page = {"_id": spec["page_id"], "full_path": spec["path"], "status": "published", "season_data": {
@@ -94,6 +97,82 @@ def qualification_fixture():
     return package, teams, season, page, build_participations(season)
 
 
+def second_semifinal_protocol():
+    contests = ["Приветствие", "Разминка", "Музыкальный номер", "10 шуток про", "Домашнее задание"]
+    return {"contests": contests, "results": [
+        {"slug": "negoden", "place": 1, "total": 24.2, "scores": dict(zip(contests, [5, 4.8, 4.8, 4.8, 4.8]))},
+        {"slug": "karakuz", "place": 2, "total": 23.7, "scores": dict(zip(contests, [4.7, 4.5, 5, 5, 4.5]))},
+        {"slug": "ne-bespokoit", "place": 3, "total": 21.6, "scores": dict(zip(contests, [4.8, 4.2, 3.8, 4.5, 4.3]))},
+    ]}
+
+
+def second_semifinal_fixture():
+    package, teams, season, page, _ = qualification_fixture()
+    protocol = second_semifinal_protocol()
+    package["seasons"][1]["games"][1]["protocol"] = protocol
+    for stage, legacy in ((season["stages"][2], False), (page["season_data"]["stages"][2], True)):
+        game = stage["games"][1]
+        game["contests"] = protocol["contests"][:]
+        for row, approved in zip(game["teams" if legacy else "results"], protocol["results"]):
+            row.update(place=approved["place"], total=approved["total"], scores={})
+    return package, teams, season, page, build_participations(season)
+
+
+def test_second_semifinal_fills_fifteen_scores_in_both_layers_and_derived_records():
+    package, teams, season, page, rows = second_semifinal_fixture()
+    original = copy.deepcopy((season, page, rows))
+    plan = build_protocol_plan(package, teams, [season], [page], rows)
+    canonical, raw = fixed(plan, "seasons"), fixed(plan, "kvn")
+    for layer, field in ((canonical["stages"][2], "results"), (raw["season_data"]["stages"][2], "teams")):
+        assert [list(row["scores"].values()) for row in layer["games"][1][field]] == [
+            [5, 4.8, 4.8, 4.8, 4.8], [4.7, 4.5, 5, 5, 4.5], [4.8, 4.2, 3.8, 4.5, 4.3],
+        ]
+        assert [row["total"] for row in layer["games"][1][field]] == [24.2, 23.7, 21.6]
+        assert [row["passed"] for row in layer["games"][1][field]] == [True, False, False]
+    assert canonical["stages"][2]["games"][0]["results"][0]["scores"] == season["stages"][2]["games"][0]["results"][0]["scores"]
+    changed = [row for change in plan["derived"] for row in change["upserts"]
+               if row.get("game_id") == "7506d390-295f-520c-b030-c8098c0dc0f3"]
+    assert len(changed) == 3 and all(len(row["scores"]) == 5 for row in changed)
+    assert (season, page, rows) == original
+
+
+def test_second_semifinal_foreign_score_total_or_contest_blocks_the_plan():
+    for mode in ("score", "total", "contest", "sum"):
+        package, teams, season, page, rows = second_semifinal_fixture()
+        if mode == "score": season["stages"][2]["games"][1]["results"][0]["scores"] = {"Приветствие": 4}
+        elif mode == "total": page["season_data"]["stages"][2]["games"][1]["teams"][0]["total"] = 25
+        elif mode == "contest": season["stages"][2]["games"][1]["contests"] = ["Другой конкурс"]
+        else: package["seasons"][1]["games"][1]["protocol"]["results"][0]["scores"]["Приветствие"] = 4
+        plan = build_protocol_plan(package, teams, [season], [page], rows)
+        assert not plan["sources"] and not plan["derived"], mode
+        assert any(item["path"] == "kvn/vl-kvn/vl-2026" for item in plan["report"]["unresolved"]), mode
+
+
+def test_second_semifinal_accepts_intermediate_fingerprint_repeats_and_resumes_canonical_only():
+    package, teams, season, page, rows = second_semifinal_fixture()
+    spec = package["seasons"][1]
+    package["seasons"] = [spec]
+    intermediate = spec["import_source"]["intermediate_fingerprints"][0]
+    season["extra"]["import_source"]["fingerprint"] = intermediate
+    page["season_data"]["import_source"]["fingerprint"] = intermediate
+    first = build_protocol_plan(package, teams, [season], [page], rows)
+    assert not first["report"]["unresolved"]
+    canonical, raw = fixed(first, "seasons"), fixed(first, "kvn")
+    final_rows = {row["_id"]: row for row in rows}
+    for change in first["derived"]:
+        final_rows.update({row["_id"]: row for row in change["upserts"]})
+    repeated = build_protocol_plan(package, teams, [canonical], [raw], list(final_rows.values()))
+    assert not repeated["report"]["unresolved"] and not repeated["sources"] and not repeated["derived"]
+    partial = build_protocol_plan(package, teams, [canonical], [page], rows)
+    assert not partial["report"]["unresolved"]
+    assert [change["collection"] for change in partial["sources"]] == ["kvn"]
+    previous = copy.deepcopy(package)
+    previous["seasons"][0]["import_source"]["after_fingerprint"] = intermediate
+    previous["seasons"][0]["games"][1].pop("protocol")
+    blocked = build_protocol_plan(previous, teams, [canonical], [raw], list(final_rows.values()))
+    assert blocked["report"]["unresolved"] and not blocked["sources"] and not blocked["derived"]
+
+
 def test_three_semifinals_keep_nine_rows_places_scores_losers_and_win_flags():
     package, teams, season, page, rows = qualification_fixture()
     plan = build_protocol_plan(package, teams, [season], [page], rows)
@@ -103,10 +182,12 @@ def test_three_semifinals_keep_nine_rows_places_scores_losers_and_win_flags():
     assert {r["slug"] for r in results if r["passed"]} == {"eto-oni", "negoden", "oborovich", "leon-killer"}
     assert {r["slug"] for r in results if r["is_additional"]} == {"leon-killer"}
     assert not any(r["is_winner"] for r in results)
-    for old_game, new_game in zip(season["stages"][2]["games"], updated["stages"][2]["games"]):
+    for gi, (old_game, new_game) in enumerate(zip(season["stages"][2]["games"], updated["stages"][2]["games"])):
         assert old_game["date"] == new_game["date"]
-        for old, new in zip(old_game["results"], new_game["results"]):
-            assert (old["place"], old["total"], old["scores"]) == (new["place"], new["total"], new["scores"])
+        for ri, (old, new) in enumerate(zip(old_game["results"], new_game["results"])):
+            assert (old["place"], old["total"]) == (new["place"], new["total"])
+            expected_scores = package["seasons"][1]["games"][gi].get("protocol")
+            assert new["scores"] == (expected_scores["results"][ri]["scores"] if expected_scores else old["scores"])
     after = package["seasons"][1]["import_source"]["after_fingerprint"]
     assert updated["extra"]["import_source"] == {"fingerprint": after, "as_of": "2026-10-01", "url": "keep"}
     assert fixed(plan, "kvn")["season_data"]["import_source"]["fingerprint"] == after

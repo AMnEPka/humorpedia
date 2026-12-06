@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Точечное восстановление протоколов Премьер-2025 и проходов ВЛ-2026.
+"""Точечное восстановление протоколов Премьер-2025 и ВЛ-2026.
 
 По умолчанию dry-run; запись — только --apply. --snapshot-dir читает BSON-снимок.
 После записи общий кэш обновляется автоматически.
@@ -12,6 +12,7 @@ import copy
 import gzip
 import hashlib
 import json
+import math
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -107,6 +108,29 @@ def _editorial_notes(current, spec):
     return current
 
 
+def _score_protocol(spec, game):
+    protocol = spec.get("protocol")
+    if protocol is None:
+        return None
+    if spec["id"] != "7506d390-295f-520c-b030-c8098c0dc0f3":
+        raise ProtocolError("Оценки разрешено дополнять только второму полуфиналу ВЛ-2026")
+    contests, results = protocol.get("contests"), protocol.get("results") or []
+    if not contests or game.get("contests") != contests or len(set(contests)) != len(contests):
+        raise ProtocolError("Изменились конкурсы второго полуфинала")
+    if [row.get("slug") for row in results] != spec["slugs"]:
+        raise ProtocolError("Изменился порядок строк подтверждённого протокола")
+    for row in results:
+        scores = row.get("scores")
+        if not isinstance(scores, dict) or set(scores) != set(contests):
+            raise ProtocolError("Подтверждённый протокол должен содержать все конкурсные оценки")
+        values = [row.get("total"), *scores.values()]
+        if any(type(value) not in (int, float) or not math.isfinite(value) or value < 0 for value in values):
+            raise ProtocolError("Оценки и итог должны быть конечными неотрицательными числами")
+        if abs(sum(scores.values()) - row["total"]) > 0.001:
+            raise ProtocolError("Сумма конкурсных оценок не совпала с итогом второго полуфинала")
+    return results
+
+
 def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
     if package.get("version") != 1:
         raise ValueError("Неподдерживаемый пакет протоколов")
@@ -195,6 +219,7 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
                         results = game.get(field) or []
                         if [r.get(slug_field) for r in results] != game_spec["slugs"]:
                             raise ProtocolError("Изменился состав или порядок участников полуфинала")
+                        protocol = _score_protocol(game_spec, game)
                         for ri, result in enumerate(results):
                             slug = result[slug_field]
                             target_id = lookup.by_slug.get(slug)
@@ -206,8 +231,15 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
                             if result.get("is_winner"):
                                 raise ProtocolError(f"В полуфинале у {slug} появилась отдельная отметка победителя")
                             local_targets.add(target_id)
+                            path = f"{raw_path if legacy else stage_path}.games.{gi}.{field}.{ri}"
+                            if protocol:
+                                approved = protocol[ri]
+                                if result.get("place") != approved["place"] or result.get("total") != approved["total"]:
+                                    raise ProtocolError(f"Место или итог второго полуфинала изменились у {slug}")
+                                if result.get("scores") not in ({}, approved["scores"]):
+                                    raise ProtocolError(f"У {slug} уже есть другие конкурсные оценки")
+                                put("kvn" if legacy else "seasons", result, path, "scores", approved["scores"])
                             if slug in game_spec["direct"] or slug in game_spec["additional"]:
-                                path = f"{raw_path if legacy else stage_path}.games.{gi}.{field}.{ri}"
                                 put("kvn" if legacy else "seasons", result, path, "passed", True)
                                 put("kvn" if legacy else "seasons", result, path, "is_additional", slug in game_spec["additional"])
                             elif result.get("passed") or result.get("is_additional"):
@@ -223,7 +255,7 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
                 for collection, document, path in (("seasons", season.get("extra") or {}, "extra.import_source"),
                                                    ("kvn", page["season_data"], "season_data.import_source")):
                     imported = document.get("import_source") or {}
-                    if imported.get("fingerprint") not in (metadata["before_fingerprint"], metadata["after_fingerprint"]):
+                    if imported.get("fingerprint") not in {metadata["before_fingerprint"], metadata["after_fingerprint"], *metadata.get("intermediate_fingerprints", [])}:
                         raise ProtocolError("Изменился импортированный fingerprint; требуется сверка пакета")
                     put(collection, imported, path, "fingerprint", metadata["after_fingerprint"])
                 for collection, document, path in (("seasons", season["extra"], "extra"), ("kvn", page["season_data"], "season_data")):
@@ -258,6 +290,10 @@ def build_protocol_plan(package, teams, seasons, pages, rows, people=None):
 
 async def main(args):
     package = json.loads(args.package.read_text(encoding="utf-8"))
+    if getattr(args, "key", None):
+        package["seasons"] = [spec for spec in package["seasons"] if spec["key"] == args.key]
+        if not package["seasons"]:
+            raise ValueError(f"Не найден ключ пакета: {args.key}")
     db, people = None, None
     if args.snapshot_dir:
         if args.apply:
@@ -316,4 +352,5 @@ if __name__ == "__main__":
     parser.add_argument("--report", required=True, type=Path)
     parser.add_argument("--snapshot-dir", type=Path)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--key", help="Проверить или применить только один сезонный ключ из пакета.")
     asyncio.run(main(parser.parse_args()))

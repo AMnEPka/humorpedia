@@ -542,6 +542,8 @@ function LeagueChampionsBlock({
   if (!normalizeSeasons || normalizeSeasons.length === 0) return null;
   const defaultTitle = LEAGUE_NAMES_GENITIVE[leagueSlug] ? `Чемпионы ${LEAGUE_NAMES_GENITIVE[leagueSlug]}` : 'Чемпионы лиги';
   const heading = title || defaultTitle;
+  const isHigherLeague = leagueSlug === 'vl-kvn';
+  const rows = isHigherLeague ? [...normalizeSeasons].reverse() : normalizeSeasons;
 
   // Колонка «Город проведения» показывается только для Первой лиги
   const showCityColumn = leagueSlug === '1l-kvn';
@@ -559,10 +561,11 @@ function LeagueChampionsBlock({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {normalizeSeasons.map(season => <TableRow key={season.id}>
+                {rows.map(season => <TableRow key={season.id}>
                     <TableCell className="font-medium">
-                      <Link to={season.full_path ? `/${season.full_path}` : `/kvn/${leagueSlug}/${season.slug}`} className="text-blue-600 hover:underline">
-                        {season.year}
+                      <Link to={season.full_path ? `/${season.full_path}` : `/kvn/${leagueSlug}/${season.slug}`}
+                        className={isHigherLeague ? 'whitespace-nowrap text-blue-600 underline underline-offset-2' : 'text-blue-600 hover:underline'}>
+                        {isHigherLeague ? `Сезон ${season.year}` : season.year}
                       </Link>
                     </TableCell>
                     {showCityColumn && <TableCell>

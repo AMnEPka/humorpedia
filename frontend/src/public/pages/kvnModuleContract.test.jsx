@@ -47,6 +47,24 @@ test('a league without a champions marker retains its automatic champions table'
   expect(html).toContain('Чемпионы Высшей лиги КВН');
 });
 
+test('Высшая лига показывает последнюю страницу сезона первой, даже пока чемпион не определён', () => {
+  const archive = [
+    ...seasons,
+    { id: 'latest', slug: 'vl-2026', full_path: 'kvn/vl-kvn/vl-2026', season_data: { year: 2026, winners: [] } },
+    { id: 'previous', slug: 'vl-2025', season_data: { year: 2025, winners: ['Чемпион 2025'] } },
+  ];
+  const html = renderToStaticMarkup(<MemoryRouter>
+    <LeagueSeasonsPage section={{ modules: [] }} seasons={archive} leagueSlug="vl-kvn" />
+  </MemoryRouter>);
+  const table = html.slice(html.indexOf('<tbody'), html.indexOf('</tbody>'));
+  const seasonLinks = [...table.matchAll(/href="(\/kvn\/vl-kvn\/[^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  expect(seasonLinks.map(match => match.slice(1))).toEqual([
+    ['/kvn/vl-kvn/vl-2026', 'Сезон 2026'],
+    ['/kvn/vl-kvn/vl-2025', 'Сезон 2025'],
+    ['/kvn/vl-kvn/vl-2020', 'Сезон 2020'],
+  ]);
+});
+
 test('a visible champions marker controls its title and position among content modules', () => {
   const html = renderLeague([
     { id: 'after', type: 'quote', order: 3, data: { text: 'После чемпионов' } },
