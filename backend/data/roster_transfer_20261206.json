@@ -1,0 +1,380 @@
+[
+  {
+    "slug": "al-dente",
+    "id": "79ccdf7d-c573-55ce-93b6-5f25efa073bf",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "93869929e9032c116dfebd3ce9f93d275b97d266f22f00cf01a72963ac42133c"
+  },
+  {
+    "slug": "armyanim",
+    "id": "0b777921-77f2-5321-8a53-d48929a2e8a1",
+    "group": "complete",
+    "rows": 12,
+    "roster_hash": "c954ae1810ddb8d0fc819c94ddf198fd797620378f20dbc7b3c5c262a8ca86c9"
+  },
+  {
+    "slug": "arzamalchiki",
+    "id": "b4b9a038-bab8-54a0-a22e-f40caa0f4a14",
+    "group": "complete",
+    "rows": 7,
+    "roster_hash": "a5e1c336c08808d63c4ecdec2c84e89eb0b3122639e594645479975d39a5b506"
+  },
+  {
+    "slug": "attention",
+    "id": "ac8b2308-8dbb-5799-b77c-a8faaa8b5c22",
+    "group": "complete",
+    "rows": 4,
+    "roster_hash": "eec962d9ffcb39446724e49c67a8f346d48ad1cd200b6ff4825c2f44b0e64329"
+  },
+  {
+    "slug": "aviarezhim",
+    "id": "d17d68c7-6cbc-5233-b7b4-5541019e7fdf",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "db81e357ebea6be47f237b25c9b07097ea306b74f797226366ce01ca1efd156a"
+  },
+  {
+    "slug": "b",
+    "id": "6add68fb-41b7-558a-8559-672d30e5417f",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "f1b25b0e20e7712755b3b916398c05f8e607988a11d598023238fd9112f4214d"
+  },
+  {
+    "slug": "bez-obid",
+    "id": "02f0aedb-4a6f-54b7-8a11-b4ca8cbcd173",
+    "group": "complete",
+    "rows": 10,
+    "roster_hash": "23d342553fb9fe2e7adb99a52bd56edfc0a5252b19ea4156df35ce5f740bf425"
+  },
+  {
+    "slug": "chernoe-zoloto",
+    "id": "32836b5e-52df-539a-af7f-032d69c954f4",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "9d369def791af370fb5d54a5f914a42853f029522b841833fa17fd2e7c224ebd"
+  },
+  {
+    "slug": "effekt-lomonosova",
+    "id": "e0c0413c-8c88-52d7-ab49-f6ca8f8aa899",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "feb0753759d20335563d309d034e1faa98709b47b138d4a653a7f360d97c9812"
+  },
+  {
+    "slug": "eto-samoe",
+    "id": "a0977ec7-f953-5e63-85e8-4e48e2d8c9fe",
+    "group": "complete",
+    "rows": 10,
+    "roster_hash": "5779dffb63e4a278ce3e9460d511b8f3b2d6bd90f0ff146ff3980ffc3fd0e3f4"
+  },
+  {
+    "slug": "geoid",
+    "id": "6b6b1abd-9896-58d5-ba31-f8ab1a641edf",
+    "group": "complete",
+    "rows": 7,
+    "roster_hash": "fec3c7c7f6dfc0fc36a445dc40cb6bb1a8c38c930494b1f92f4a0578b88f3a4a"
+  },
+  {
+    "slug": "goodwin",
+    "id": "153b569c-38f9-5abd-8bac-32f43835eb32",
+    "group": "complete",
+    "rows": 11,
+    "roster_hash": "cec799886feb1376c7a64dc0892c2f593f90c679c1b54c6c2f55158aef3b9da3"
+  },
+  {
+    "slug": "gruppa-dveri",
+    "id": "fe0527ba-2184-541c-927d-a2823daa9c96",
+    "group": "complete",
+    "rows": 10,
+    "roster_hash": "bc5bec049a53793f6f45bc2c94a9822441f32d4eed4af418f17f01317acb2d7d"
+  },
+  {
+    "slug": "hochu-pogladit",
+    "id": "dd1dcb13-e4fb-5b55-90c4-9a9476260cc0",
+    "group": "complete",
+    "rows": 5,
+    "roster_hash": "c5ede6a03a3af19061b40b923a2514143582f6a3f98f680d1352d9000870c697"
+  },
+  {
+    "slug": "ivan-mihaylovich",
+    "id": "2cadd401-25e8-581b-b73a-3d8dea8d991f",
+    "group": "complete",
+    "rows": 4,
+    "roster_hash": "52fcddce004ced9a245af692e9190d86df8eb79a07f773cbe6a7b5615e88994d"
+  },
+  {
+    "slug": "khozyain",
+    "id": "08cfb2a9-8eed-59fe-9abe-8777dc342f7a",
+    "group": "complete",
+    "rows": 9,
+    "roster_hash": "5687737011277798ed3c76e537b4435a7de12e1bb4bc4a6ed2fa2c7331c5e6a7"
+  },
+  {
+    "slug": "lesya-ovsyannikova",
+    "id": "301cefd3-1679-57db-ac41-365ccefcb5d5",
+    "group": "complete",
+    "rows": 11,
+    "roster_hash": "dd4837f1317b50bf3741aa1a702ddccfecaa3e8a9267f46ca2e8425d861add03"
+  },
+  {
+    "slug": "modern",
+    "id": "8865d19e-0165-54cd-b2d2-16b3da2913c3",
+    "group": "complete",
+    "rows": 4,
+    "roster_hash": "cbe321b22eb3f0f5dd7f4b02ecd79d81e62b240f146d29438ea17dd79d037056"
+  },
+  {
+    "slug": "navernoe",
+    "id": "c7f9163c-c27f-5a88-b58d-23f4abbff16a",
+    "group": "complete",
+    "rows": 3,
+    "roster_hash": "01b891fb6dc891202940753b79798fc122bf80c077fd7c0909450f87be7da299"
+  },
+  {
+    "slug": "panda",
+    "id": "9243084a-e07d-5aab-9ab3-9948d9440f7b",
+    "group": "complete",
+    "rows": 13,
+    "roster_hash": "2ea4fdf2f720543c8a85f28f3630e55b30a201728cec64c7d1652dedae668066"
+  },
+  {
+    "slug": "plus-minus",
+    "id": "31462b57-43b2-59c0-bcb9-df727221f129",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "c913850149a003235f1d886f61febcd1a797cf02fc60b0a7072dfaf4a6489ebe"
+  },
+  {
+    "slug": "raz-i-navsegda",
+    "id": "f4dea59c-3cb2-591a-8fe4-6153c9aa88c7",
+    "group": "complete",
+    "rows": 7,
+    "roster_hash": "edc8795509f6a21066638111e25b3257b3f765858591af4e2ac22b35b9543742"
+  },
+  {
+    "slug": "rovnaya-sbornaya",
+    "id": "e435a49e-82f9-5d73-b235-c1d6ac52b4bf",
+    "group": "complete",
+    "rows": 11,
+    "roster_hash": "7e8e336545855a3723731ac0adc3168d03a0ccd45f225be125bbaafe3f6f00f9"
+  },
+  {
+    "slug": "ruka-v-sinitse",
+    "id": "1dae5fbd-a17a-5702-996e-fe9b4b0fa719",
+    "group": "complete",
+    "rows": 16,
+    "roster_hash": "163e860a24a4a3f2b9aca22e5c58d426a24fbf33c40397af7513eded83560be9"
+  },
+  {
+    "slug": "sbornaya-misis-stary-oskol",
+    "id": "ba6781b1-6c19-510b-ac23-b5e820232a44",
+    "group": "complete",
+    "rows": 12,
+    "roster_hash": "98acd89b36875733d2ef50d880a0d1eee7feabd30045753d59a6e6170f78ac1e"
+  },
+  {
+    "slug": "sbornaya-permskogo-politeha",
+    "id": "c125ecf4-f81d-5b0b-a7b3-200a2e9448f6",
+    "group": "complete",
+    "rows": 18,
+    "roster_hash": "39df92b55d315a03679290d78af0ea751b7d6779dab3a26bd5cdf31ef787ed9a"
+  },
+  {
+    "slug": "sbornaya-sevgu",
+    "id": "5bf4c2e3-689e-5d6f-a435-d1eee94fa04f",
+    "group": "complete",
+    "rows": 12,
+    "roster_hash": "4f992aab6d0b0831d9fbd7d91db9d32902385beaa6d50cc3e092193e46acbded"
+  },
+  {
+    "slug": "shantrapa",
+    "id": "deda3adb-00cb-5116-8d9c-b663f0291cc8",
+    "group": "complete",
+    "rows": 5,
+    "roster_hash": "19cf332588666bad6980a295931e7e42e791e17a65de5436be462bc86a093261"
+  },
+  {
+    "slug": "shipovnik",
+    "id": "d6b46ca6-39d2-5dce-9979-d6c8b169c828",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "1aba3227ef6964d9ce0b26dbef01a8d8c9d1599ebf5de8058f3ff483f9ac85bd"
+  },
+  {
+    "slug": "so-zvezdy",
+    "id": "52239a6c-b1d5-5eb1-aced-d09e953cf1f7",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "bda03daa9e7b90fa33b9cdb1ce889d4ab18cac48398e2df09d5ed99781199d43"
+  },
+  {
+    "slug": "svetofor",
+    "id": "1aa57d44-57c9-5e79-ada7-a3e903fdc947",
+    "group": "complete",
+    "rows": 6,
+    "roster_hash": "15c8e36c316bc95f7874f47e05b8501299897b89d6c3378a4772dc15a81b6b4e"
+  },
+  {
+    "slug": "tipu",
+    "id": "1f28afbf-72f6-5562-8266-eae523dc2ef0",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "e5e292da5a6e89ee0de021ec3d0ddcc32013a0eba2725fa4739fc3d3f9c69c6b",
+    "edits": [
+      {
+        "path": [
+          "modules",
+          "7e7c97f0-ede9-568e-a3ad-869c1a0e3ec0",
+          "data",
+          "content"
+        ],
+        "before_hash": "ca86fbd01d74c1a66aa65ca3a41eea5f742ea606e3c106036c52d79ef04cc6fd",
+        "after_hash": "421f1925f6b41bd911a93818bed307bcaed7479fdf5b54be70bcd0eafbd05d36",
+        "value": "<ul>\n<li>Максим Пронин – капитан</li>\n<li>Карина Сурнина</li>\n<li>Андрей Бадма-Гаряев</li>\n<li>Вячеслав Жиров</li>\n<li>Матвей Горобец</li>\n<li><a href=\"/people/artur-kehvaev\">Артур Кехваев</a> – художественный руководитель</li>\n<li>Дарья Ляпина – администратор</li>\n<li>Елизавета Евдокимова – звукач</li>\n</ul>"
+      }
+    ]
+  },
+  {
+    "slug": "trankvilizator",
+    "id": "04e24c43-24f2-5439-8001-dedac3687b20",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "6953b04fd2f85ed3d9e5469439da714c02ba659f31d0376442c96eb94e9e7b2a"
+  },
+  {
+    "slug": "treugolnik-olegicha",
+    "id": "769d5902-379f-5cd4-bfe2-7d7f210f0ef3",
+    "group": "complete",
+    "rows": 10,
+    "roster_hash": "1670abe8a3af1f1c3251f39ace1da31eb1fb6c6eca2db345f45e63ac53bb59e0"
+  },
+  {
+    "slug": "vgek",
+    "id": "520a19ea-a4f2-5ae8-93f4-7db3eed201d4",
+    "group": "complete",
+    "rows": 5,
+    "roster_hash": "773e2d05348ba0c75f06d0c80835a3e0bbc98742a5dd6eb4c5006766ef29810d"
+  },
+  {
+    "slug": "zdes-ne-gollivud",
+    "id": "ccda6e34-b73b-511f-a4f1-952a8cc1332b",
+    "group": "complete",
+    "rows": 7,
+    "roster_hash": "777d643ae774595547a66568f52a6088b6da2ad6d1eab33ddc8cd2ba98c54f38"
+  },
+  {
+    "slug": "zelenka",
+    "id": "9702d5de-b009-59e2-8714-cfb2cc38a76a",
+    "group": "complete",
+    "rows": 8,
+    "roster_hash": "36f34728be737dcad16d19a9f8247d46d5f8cc6159bde46ea722759f832e075e"
+  },
+  {
+    "slug": "egoza",
+    "id": "ccb20a25-9b3f-4a38-a6c4-f83f74865d66",
+    "group": "mixed",
+    "rows": 12,
+    "roster_hash": "f02a294e1bd6102913dd4f96554d574696a5ccc74c07190946cdb0dc08a21030"
+  },
+  {
+    "slug": "izhau",
+    "id": "4e187359-abb7-4777-b2f9-76ec3ffc9e8e",
+    "group": "mixed",
+    "rows": 7,
+    "roster_hash": "d8bae6ae5bbc414fdb9b657bb27abc038f0debd420a7330f6f1f239933103898"
+  },
+  {
+    "slug": "kventin-taranbekov",
+    "id": "d2f62b0e-95bf-4705-8c19-9103e0284403",
+    "group": "mixed",
+    "rows": 8,
+    "roster_hash": "c5f6ede5a760a44d3e79ce22912684785fd613f3e8abbcc5c11b09fc670c9340"
+  },
+  {
+    "slug": "mify-drevney-gretsii",
+    "id": "b9c1c759-c9b4-42b7-8829-0801e8576998",
+    "group": "mixed",
+    "rows": 9,
+    "roster_hash": "9d2c751d774be116a379dc39026b87268a2da3e8a12e8876b7bd87c4aa892cb2"
+  },
+  {
+    "slug": "ne-bespokoit",
+    "id": "9c4184db-5e64-4876-ab0d-e896676aa23c",
+    "group": "mixed",
+    "rows": 9,
+    "roster_hash": "a42d567a361a4227e5bd38a8af425adc6ec00df2cbd902a8e72073984baefdf4"
+  },
+  {
+    "slug": "ne-sut",
+    "id": "a89c542f-00dc-4c17-a7bf-50559963d385",
+    "group": "mixed",
+    "rows": 8,
+    "roster_hash": "eb9047103c7b84a7edbc016a793b772d7d7930789159d5df6c88b93752953b09"
+  },
+  {
+    "slug": "s-privkusom",
+    "id": "50da9a54-a6b0-4b41-a032-95b498f19670",
+    "group": "mixed",
+    "rows": 6,
+    "roster_hash": "38215a3c9a393a7123139d306efd79c8003b982e7cd639e57bc194c3cd457262"
+  },
+  {
+    "slug": "svetochka",
+    "id": "b870763e-cf45-4b67-a7ab-096d4789f3f6",
+    "group": "mixed",
+    "rows": 6,
+    "roster_hash": "235502167ffc132200cb7aa0621c02da230858551d039e4437a38e83cd4ecd7e"
+  },
+  {
+    "slug": "moskva",
+    "id": "9873e434-1cb7-43ab-99a9-ae46232f786f",
+    "group": "moscow",
+    "rows": 18,
+    "roster_hash": "bd55e1805abcde05b5bd8a26253946b5d9721deb7cc989693bf7164f43d781f0",
+    "edits": [
+      {
+        "path": [
+          "modules",
+          "76425334-6e4c-4a30-beaa-0baca30485ea",
+          "data",
+          "content"
+        ],
+        "before_hash": "df10aa2b69d565d5348795edb17d6ac33d163dc4991d2c6287ddd00ad914b95a",
+        "after_hash": "df4b7af95fa7ccfb4cb1c3610f7fffcc5ff2f53d21840133fc9f53dba36e78dc",
+        "value": "<ul>\n<li><a href=\"/people/gar-dmitriev\">Гар Дмитриев</a></li>\n<li><a href=\"/people/ararat-keschyan\">Арарат Кещян</a></li>\n<li><a href=\"/people/tatyana-tyimchik\">Татьяна Тымчик</a></li>\n<li><a href=\"/people/renat-fatkhullin\">Ренат Фатхуллин</a></li>\n<li>Николай Гигани</li>\n<li><a href=\"/people/nadezhda-sysoeva\">Надежда Сысоева</a></li>\n<li><a href=\"/people/valentina-timoschuk\">Валентина Тимощук</a></li>\n<li><a href=\"/people/ilya-kocheshkov\">Илья Кочешков</a></li>\n<li><a href=\"/people/evgenij-czoj\">Евгений Цой</a></li>\n<li><a href=\"/people/elizaveta-morozova\">Елизавета Морозова</a></li>\n<li>Илья Дыркач</li>\n</ul>"
+      },
+      {
+        "path": [
+          "modules",
+          "9bab83ef-3e78-59c1-aaab-37daaef6188a"
+        ],
+        "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+        "after_hash": "8f28c032f9a07a4293cd7078fa63d841cd974ab8d52a386a84be51530fed6a0b",
+        "value": {
+          "id": "9bab83ef-3e78-59c1-aaab-37daaef6188a",
+          "type": "text_block",
+          "title": "История команды",
+          "order": 7,
+          "visible": true,
+          "data": {
+            "title": "История команды",
+            "content": "<p style=\"text-align: justify;\">В конце 2022 года появилась информация о проверочных концертах новой команды под названием «Москва». Основу «Москвы» составляют участники команда КВН «Юра», дополненные различными московскими (и не только) квнщиками.</p>\n<div style=\"text-align: justify;\">Первые проверочные концерты состоялись в новогодние праздники. А уже в марте 2023 года прошла съёмка второго сезона шоу «Концерты».</div>\n<div style=\"text-align: justify;\">В 2025 году коллектив обновил состав и под названием «Сборная Москвы» стал участником проекта <a href=\"/shows/komandy\">«Команды»</a> на Первом канале.</div>"
+          }
+        }
+      },
+      {
+        "path": [
+          "modules",
+          "615e86e8-f916-4711-afba-735b95572850",
+          "data",
+          "content"
+        ],
+        "before_hash": "ed74b04dbf152ecbe02bde9f822c6ca87f947bc2388c530246238c64e1920b38",
+        "after_hash": "2a0600055d8104c73fb08d41bf854e95a1548fbf511de8b6767fab5be82eb3b2",
+        "value": "<ul>\n<li><a href=\"/people/gar-dmitriev\">Гар Дмитриев</a></li>\n<li><a href=\"/people/elizaveta-morozova\">Елизавета Морозова</a></li>\n<li><a href=\"/people/ivan-pyshnenko\">Иван Пышненко</a></li>\n<li><a href=\"/people/dmitry-kozhoma\">Дмитрий Кожома</a></li>\n<li><a href=\"/people/petr-shevlokov\">Петя Шевлоков</a></li>\n<li>\n<div><a href=\"/people/liza-konovalenko\">Елизавета Коноваленко</a></div>\n</li>\n<li>Николай Михеев (команда КВН <a href=\"/kvn/teams/vizit\">«ВиZиТ»</a>)</li>\n</ul>"
+      }
+    ]
+  }
+]

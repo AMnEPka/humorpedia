@@ -94,7 +94,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
     lead, firstRoster, otherRosters, history, projects, timelines, extras,
   } = getTeamContent(modules, team, members);
   const otherRosterIds = new Set(otherRosters.map(module => module.id));
-  const primaryMember = member => member.source === 'manual' || !otherRosterIds.has(member.source_ref);
+  const primaryMember = member => member.roster_section
+    ? member.source_ref === firstRoster?.id
+    : member.source === 'manual' || !otherRosterIds.has(member.source_ref);
   const primaryMembers = {
     current: members?.current?.filter(primaryMember) || [],
     former: members?.former?.filter(primaryMember) || [],
@@ -132,6 +134,14 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
 
   const extraModules = [...otherRosters, ...extras].sort((a, b) => (a.order || 0) - (b.order || 0));
   const extraSections = extraModules.map(module => {
+    const rosterBlock = members?.roster_blocks?.find(block => block.module_id === module.id);
+    const sectionMembers = {
+      current: members?.current?.filter(member => member.source_ref === module.id) || [],
+      former: members?.former?.filter(member => member.source_ref === module.id) || [],
+    };
+    if (rosterBlock?.roster_section && rosterBlock.complete && (sectionMembers.current.length || sectionMembers.former.length)) {
+      return { id: `section-${module.id}`, title: moduleTitle(module), content: <StructuredRoster members={sectionMembers} /> };
+    }
     const { title, html, members: extraMembers } = otherRosters.includes(module)
       ? rosterExtra(module, members) : { title: moduleTitle(module), html: moduleBody(module) };
     return {
@@ -141,7 +151,12 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
           className={otherRosters.includes(module) ? 'team-roster-text' : ''} />,
     };
   });
-  const displayed = [...sections, ...extraSections];
+  const adjacentRosterIds = new Set(isShowTeam && rosterBlock?.roster_section
+    ? (members.roster_blocks || []).filter(block => block.roster_section).map(block => `section-${block.module_id}`) : []);
+  const displayed = [
+    ...sections.slice(0, 1), ...extraSections.filter(section => adjacentRosterIds.has(section.id)),
+    ...sections.slice(1), ...extraSections.filter(section => !adjacentRosterIds.has(section.id)),
+  ];
   const toc = isShowTeam ? displayed.filter(section => section.title) : sections;
   const richModules = modules.filter(module => module.type !== 'text_block' && module.type !== 'timeline');
   const fallbackLead = team.description || team.seo?.meta_description;

@@ -184,6 +184,28 @@ def test_memberships_from_team():
     assert docs[0]["_id"] != docs[1]["_id"] and all(d["source"] == "roster_text" for d in docs)
 
 
+def test_show_roster_sections_keep_identity_years_and_rich_team_note():
+    team = {"_id": "moscow", "show_id": "igra", "modules": [
+        {"id": "concerts", "type": "text_block", "data": {
+            "title": "Состав в шоу «Концерты»", "content": "<ul><li>Гар Дмитриев — капитан (2023-2024)</li></ul>",
+        }},
+        {"id": "teams", "type": "text_block", "data": {
+            "title": "Состав в шоу «Команды»", "content": '<ul><li>Гар Дмитриев — автор (с 2025)</li>'
+            '<li>Николай Михеев (команда КВН <a href="/kvn/teams/vizit">«ВиZиТ»</a>)</li></ul>',
+        }},
+    ]}
+    docs, report = memberships_from_team(team, PersonLookup())
+    assert [(d["person_name"], d["roster_section"], d["from_year"], d["to_year"], d["roles"]) for d in docs] == [
+        ("Гар Дмитриев", "concerts", 2023, 2024, ["капитан"]),
+        ("Гар Дмитриев", "teams", 2025, None, ["автор"]),
+        ("Николай Михеев", "teams", None, None, []),
+    ]
+    assert docs[2]["note"] == "команда КВН «ВиZиТ»"
+    assert docs[2]["person_id"] is None
+    assert [r["complete"] for r in report] == [True, False], "Rich note must keep its original link in HTML"
+    assert memberships_from_team({**team, "show_id": None}, PersonLookup()) == ([], [])
+
+
 def test_role_participations():
     page = {
         "_id": "page-1", "slug": "vl-2015", "title": "Сезон 2015", "full_path": "kvn/vl-kvn/vl-2015", "status": "published",

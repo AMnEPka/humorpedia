@@ -24,6 +24,7 @@ from typing import Iterable, Optional
 logger = logging.getLogger(__name__)
 
 ROSTER_TITLES = ("Состав команды", "Состав команды КВН", "Состав участников")
+SHOW_ROSTER_SECTIONS = {"Состав в шоу «Концерты»": "concerts", "Состав в шоу «Команды»": "teams"}
 SOURCE_ROSTER = "roster_text"
 SOURCE_MANUAL = "manual"
 STATUS_CURRENT = "current"
@@ -208,7 +209,7 @@ def _header_context(text: str) -> Optional[dict]:
     return ctx
 
 
-def parse_roster_html(content: str) -> dict:
+def parse_roster_html(content: str, *, roster_section: Optional[str] = None) -> dict:
     """
     Разобрать HTML текстового блока состава.
     Возвращает {"entries": [...], "complete": bool, "unparsed": [строки, которые не удалось разобрать]}.
@@ -221,6 +222,7 @@ def parse_roster_html(content: str) -> dict:
     entries: list[dict] = []
     unparsed: list[str] = []
     context = {"status": STATUS_CURRENT, "role": "", "from_year": None}
+    preserve_html = False
 
     for block in collector.blocks:
         text = html_lib.unescape(block["text"]).strip()
@@ -233,8 +235,13 @@ def parse_roster_html(content: str) -> dict:
 
         # Пометки в скобках с годами/событиями: «(с 2022)», «(2017-2019)», «(до 2021)», «(играла в сезонах 2010-2011)».
         # Скобки без цифр — прозвища («Ольга (Лёля) Климентьева») — остаются частью имени.
-        notes = [m.group(1).strip() for m in _PAREN.finditer(text) if re.search(r"\d|покинул|вернул", m.group(1))]
-        clean = _PAREN.sub(lambda m: " " if re.search(r"\d|покинул|вернул", m.group(1)) else m.group(0), text)
+        def is_note(value):
+            return bool(re.search(r"\d|покинул|вернул", value) or (
+                roster_section and re.match(r"команда\s+КВН\b", value, re.I)
+            ))
+
+        notes = [m.group(1).strip() for m in _PAREN.finditer(text) if is_note(m.group(1))]
+        clean = _PAREN.sub(lambda m: " " if is_note(m.group(1)) else m.group(0), text)
         clean = re.sub(r"\s+", " ", clean).strip()
 
         name, role_text = _split_name_and_role(clean)
@@ -277,6 +284,8 @@ def parse_roster_html(content: str) -> dict:
             if match:
                 person_slug = match.group(1).lower()
                 break
+        if roster_section and any(not _PERSON_LINK.search(link["href"] or "") for link in block["links"]):
+            preserve_html = True
 
         entries.append({
             "person_name": name,
@@ -290,13 +299,17 @@ def parse_roster_html(content: str) -> dict:
             "raw": text,
         })
 
-    return {"entries": entries, "complete": bool(entries) and not unparsed, "unparsed": unparsed}
+    return {"entries": entries, "complete": bool(entries) and not unparsed and not preserve_html, "unparsed": unparsed}
 
 
 def find_roster_modules(team: dict) -> list[dict]:
     return [
         m for m in team.get("modules") or []
-        if m.get("type") == "text_block" and (m.get("data") or {}).get("title") in ROSTER_TITLES
+        if m.get("type") == "text_block" and (
+            (m.get("data") or {}).get("title") in ROSTER_TITLES or (
+                team.get("show_id") and (m.get("data") or {}).get("title") in SHOW_ROSTER_SECTIONS
+            )
+        )
     ]
 
 
@@ -382,6 +395,14 @@ def membership_review_status(membership: dict, lookup: PersonLookup) -> str:
 
 def preserve_pending_public_link(doc: dict, existing: Optional[dict], lookup: PersonLookup) -> dict:
     """Не скрывать старую сомнительную связь при повторном импорте до решения редактора."""
+    if doc.get("roster_section") and existing and existing.get("matched_by") == "manual" and (
+        existing.get("link_review_status") in (LINK_CONFIRMED, LINK_REJECTED)
+    ):
+        for field in ("person_id", "candidate_person_id", "rejected_person_id", "person_link_disabled",
+                      "matched_by", "link_review_status", "reviewed_by", "reviewed_at"):
+            if field in existing:
+                doc[field] = existing[field]
+        return doc
     if existing and membership_review_status(existing, lookup) == LINK_CANDIDATE and existing.get("person_id"):
         doc.update({
             "person_id": existing["person_id"],
@@ -405,10 +426,14 @@ def memberships_from_team(team: dict, lookup: PersonLookup) -> tuple[list[dict],
 
     docs, report = [], []
     for module in find_roster_modules(team):
-        parsed = parse_roster_html((module.get("data") or {}).get("content") or "")
+        data = module.get("data") or {}
+        section = SHOW_ROSTER_SECTIONS.get(data.get("title")) if team.get("show_id") else None
+        section_fields = {"roster_section": section} if section else {}
+        parsed = parse_roster_html(data.get("content") or "", roster_section=section)
         report.append({
             "module_id": module.get("id"), "complete": parsed["complete"],
             "unparsed": parsed["unparsed"], "count": len(parsed["entries"]),
+            **section_fields,
         })
         for order, entry in enumerate(parsed["entries"]):
             resolved_person_id, matched_by = lookup.resolve(entry["person_slug"], entry["person_name"])
@@ -433,6 +458,7 @@ def memberships_from_team(team: dict, lookup: PersonLookup) -> tuple[list[dict],
                 "source": SOURCE_ROSTER,
                 "source_ref": module.get("id"),
                 "order": order,
+                **section_fields,
             })
     return docs, report
 
@@ -441,26 +467,26 @@ async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = N
     """
     Перезаписать записи состава команды, импортированные из текста.
     Ручные записи не трогаются; люди, уже заведённые вручную, из текста не дублируются.
-    Один человек в нескольких блоках состава объединяется в одну запись (роли складываются).
+    Обычные блоки объединяются по имени; составы в разных шоу остаются отдельными.
     """
     lookup = lookup or await load_person_lookup(db)
     docs, report = memberships_from_team(team, lookup)
 
     existing_roster = {
-        m["name_key"]: m async for m in db.memberships.find(
+        (m["name_key"], m.get("roster_section")): m async for m in db.memberships.find(
             {"team_id": team["_id"], "source": SOURCE_ROSTER}
         ) if m.get("name_key")
     }
 
     manual_keys = {
-        m["name_key"] async for m in db.memberships.find(
-            {"team_id": team["_id"], "source": {"$ne": SOURCE_ROSTER}}, {"name_key": 1}
+        (m["name_key"], m.get("roster_section")) async for m in db.memberships.find(
+            {"team_id": team["_id"], "source": {"$ne": SOURCE_ROSTER}}, {"name_key": 1, "roster_section": 1}
         )
     }
-    merged: dict[str, dict] = {}
+    merged: dict[tuple, dict] = {}
     for doc in docs:
-        key = doc["name_key"]
-        if not key or key in manual_keys:
+        key = (doc["name_key"], doc.get("roster_section"))
+        if not key[0] or key in manual_keys:
             continue
         preserve_pending_public_link(doc, existing_roster.get(key), lookup)
         if key in merged:
@@ -479,7 +505,7 @@ async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = N
         for doc in merged.values():
             doc["created_at"] = doc["updated_at"] = now
         await db.memberships.insert_many(list(merged.values()), ordered=False)
-    roster_meta = [{"module_id": r["module_id"], "complete": r["complete"], "count": r["count"]} for r in report]
+    roster_meta = [{k: r[k] for k in ("module_id", "complete", "count", "roster_section") if k in r} for r in report]
     await db.teams.update_one({"_id": team["_id"]}, {"$set": {"roster_import": roster_meta}})
     from services.membership_tags import sync_membership_tags
     await sync_membership_tags(db, [team["_id"]])
@@ -489,8 +515,13 @@ async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = N
 async def import_all_rosters(db, query: Optional[dict] = None) -> dict:
     lookup = await load_person_lookup(db)
     stats = {"teams": 0, "memberships": 0, "complete_blocks": 0, "blocks": 0, "errors": []}
-    base = {"modules": {"$elemMatch": {"type": "text_block", "data.title": {"$in": list(ROSTER_TITLES)}}}}
-    async for team in db.teams.find({"$and": [base, query]} if query else base, {"modules": 1, "slug": 1}):
+    base = {"$or": [
+        {"modules": {"$elemMatch": {"type": "text_block", "data.title": {"$in": list(ROSTER_TITLES)}}}},
+        {"show_id": {"$exists": True, "$nin": [None, ""]}, "modules": {"$elemMatch": {
+            "type": "text_block", "data.title": {"$in": list(SHOW_ROSTER_SECTIONS)},
+        }}},
+    ]}
+    async for team in db.teams.find({"$and": [base, query]} if query else base, {"modules": 1, "slug": 1, "show_id": 1}):
         try:
             result = await import_team_rosters(db, team, lookup)
         except Exception as e:

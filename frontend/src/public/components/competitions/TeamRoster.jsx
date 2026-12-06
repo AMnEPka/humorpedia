@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Users } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { isPlaceholderMedia, mediaUrl } from '@/utils/media';
 import { personHref, yearsLabel } from './labels';
 
 function linkRosterName(element, member, doc) {
   const href = personHref(member.person);
-  if (!href) return;
   const namePattern = member.person_name.trim().split(/\s+/)
     .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
   const match = new RegExp(`^\\s*(${namePattern})`).exec(element.textContent);
@@ -21,8 +21,14 @@ function linkRosterName(element, member, doc) {
     if (end > from && offset < to) nodes.push({ node, start: offset, end });
     offset = end;
   }
-  // Исходная редакционная ссылка уже подтверждена публичным API; сохраняем её.
-  if (!nodes.length || nodes.some(({ node }) => node.parentElement.closest('a'))) return;
+  const sourceLinks = [...new Set(nodes.map(({ node }) => node.parentElement.closest('a')).filter(Boolean))];
+  // В отдельных составах публичная карточка учитывает отказ, перепривязку и архивирование.
+  // Меняем только ссылки в диапазоне имени, оставляя ссылки редакционного пояснения.
+  if (member.roster_section) sourceLinks.forEach(link => {
+    if (href) link.setAttribute('href', href);
+    else link.replaceWith(...link.childNodes);
+  });
+  if (!href || !nodes.length || sourceLinks.length) return;
   const range = doc.createRange();
   range.setStart(nodes[0].node, from - nodes[0].start);
   const last = nodes[nodes.length - 1];
@@ -59,6 +65,19 @@ export function rosterHtml(content, members, moduleId) {
     marker.className = 'team-roster-marker';
     marker.setAttribute('aria-hidden', 'true');
     marker.textContent = personHref(member.person) ? '' : '○';
+    if (member.roster_section) {
+      element.classList.add('team-roster-section-entry');
+      const photo = mediaUrl(member.person?.photo);
+      if (personHref(member.person) && photo && !isPlaceholderMedia(photo)) {
+        const portrait = doc.createElement('img');
+        portrait.setAttribute('src', photo);
+        portrait.setAttribute('alt', '');
+        portrait.setAttribute('width', '36');
+        portrait.setAttribute('height', '36');
+        portrait.setAttribute('loading', 'lazy');
+        marker.appendChild(portrait);
+      }
+    }
     element.classList.add('team-roster-entry');
     const owningListItem = element.closest('li');
     if (owningListItem && owningListItem !== element) owningListItem.classList.add('team-roster-owner');

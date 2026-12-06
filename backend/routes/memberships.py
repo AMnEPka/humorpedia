@@ -372,6 +372,7 @@ async def person_career(id_or_slug: str, request: Request = None):
 
     tournaments = await _tournament_cards(db, {r["tournament_id"] for r in team_seasons})
     team_items = []
+    section_teams = {}
     for membership in memberships:
         team = teams.get(membership["team_id"])
         if not team or team.get("status") == "archived":
@@ -381,7 +382,18 @@ async def person_career(id_or_slug: str, request: Request = None):
             for row in team_seasons
             if row["team_id"] == team["_id"] and _years_overlap(membership, row.get("season_year"))
         ]
-        team_items.append({"membership": membership, "team": _team_card(team), "seasons": seasons})
+        if membership.get("roster_section") and team.get("show_id"):
+            previous = section_teams.get(team["_id"])
+            if previous:
+                previous["membership_sections"].append(membership)
+                season_ids = {row["_id"] for row in previous["seasons"]}
+                previous["seasons"].extend(row for row in seasons if row["_id"] not in season_ids)
+                continue
+        item = {"membership": membership, "team": _team_card(team), "seasons": seasons}
+        if membership.get("roster_section") and team.get("show_id"):
+            item["membership_sections"] = [membership]
+            section_teams[team["_id"]] = item
+        team_items.append(item)
 
     roles = await db.participations.find({
         "kind": "role", "season_status": {"$ne": "draft"}, "person_id": person_id,

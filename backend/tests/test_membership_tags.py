@@ -35,6 +35,9 @@ class Cursor:
     async def to_list(self, *_args):
         return self.rows
 
+    def sort(self, *_args):
+        return self
+
     def __aiter__(self):
         self.iterator = iter(self.rows)
         return self
@@ -211,6 +214,72 @@ def test_roster_import_and_person_unlink_sync_tags(monkeypatch):
         assert db.teams.rows[0]["tags"][-1] == "Иван Иванов"
 
     asyncio.run(scenario())
+
+
+def test_show_sections_reimport_keeps_each_membership_and_editor_link_decisions(monkeypatch):
+    db = _db(monkeypatch)
+    team = db.teams.rows[1]
+    team["modules"] = [{"id": section, "type": "text_block", "data": {
+        "title": title, "content": '<ul><li><a href="/people/person">Иван Иванов</a> — ' + role + '</li></ul>',
+    }} for section, title, role in (
+        ("concerts", "Состав в шоу «Концерты»", "капитан"),
+        ("teams", "Состав в шоу «Команды»", "автор"),
+    )]
+
+    async def scenario():
+        await import_team_rosters(db, team)
+        assert len(db.memberships.rows) == 2
+        for row in db.memberships.rows:
+            row.update({"matched_by": "manual", "link_review_status": "confirmed"})
+        await import_team_rosters(db, team)
+        assert all(row["matched_by"] == "manual" for row in db.memberships.rows)
+        originals = {row["source_ref"]: row["_id"] for row in db.memberships.rows}
+        await routes.review_membership_link(originals["concerts"], routes.MembershipLinkReviewIn(action="reject"), {"_id": "editor"})
+        await routes.review_membership_link(originals["teams"], routes.MembershipLinkReviewIn(action="confirm"), {"_id": "editor"})
+        for _ in range(2):
+            await import_team_rosters(db, team)
+            assert len(db.memberships.rows) == 2
+            rows = {row["source_ref"]: row for row in db.memberships.rows}
+            assert rows["concerts"]["person_id"] is None
+            assert rows["concerts"]["person_link_disabled"] is True
+            assert rows["teams"]["person_id"] == "person"
+            assert rows["teams"]["matched_by"] == "manual"
+            assert rows["teams"]["roles"] == ["автор"]
+            assert {row["source_ref"]: row["_id"] for row in db.memberships.rows} == originals
+
+    asyncio.run(scenario())
+
+
+def test_regular_roster_blocks_still_merge_roles_and_respect_manual_names(monkeypatch):
+    db = _db(monkeypatch)
+    team = db.teams.rows[0]
+    team["modules"] = [{"id": role, "type": "text_block", "data": {
+        "title": "Состав команды", "content": f"<p>Иван Иванов — {role}</p><p>Ручной человек</p>",
+    }} for role in ("капитан", "автор")]
+    db.memberships.rows = [{"_id": "manual", "team_id": "kvn", "source": "manual", "name_key": "ручной человек"}]
+    asyncio.run(import_team_rosters(db, team))
+    assert len(db.memberships.rows) == 2
+    assert db.memberships.rows[1]["roles"] == ["капитан", "автор"]
+
+
+def test_career_groups_show_sections_without_mixing_roles_or_years(monkeypatch):
+    db = _db(monkeypatch)
+    db.shows = Collection()
+    db.participations = Collection()
+    db.tournaments = Collection()
+    db.memberships.rows = [
+        {"_id": "concerts", "team_id": "show-team", "person_id": "person", "roster_section": "concerts",
+         "roles": ["капитан"], "from_year": 2023, "to_year": 2024},
+        {"_id": "teams", "team_id": "show-team", "person_id": "person", "roster_section": "teams",
+         "roles": ["автор"], "from_year": 2025, "to_year": None},
+        {"_id": "unconfirmed", "team_id": "show-team", "person_id": None, "candidate_person_id": "person"},
+    ]
+    result = asyncio.run(routes.person_career("person"))
+    assert len(result["teams"]) == 1
+    assert [(row["roster_section"], row["roles"], row["from_year"], row["to_year"])
+            for row in result["teams"][0]["membership_sections"]] == [
+        ("concerts", ["капитан"], 2023, 2024), ("teams", ["автор"], 2025, None),
+    ]
 
 
 def test_manual_tag_casing_is_preserved_and_archived_people_are_skipped(monkeypatch):

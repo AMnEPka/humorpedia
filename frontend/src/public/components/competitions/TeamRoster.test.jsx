@@ -115,6 +115,22 @@ test('links only a confirmed leading roster name when the legacy list had plain 
   expect(rows[2].querySelector('a[href="/people/anna-efanova"]').textContent).toBe('Анна Ефанова');
 });
 
+test.each([
+  ['rejected', { person_link_disabled: true, person: null }, null],
+  ['relinked', { person: { slug: 'chosen-person' } }, '/people/chosen-person'],
+  ['archived', { person_id: 'archived-person', person: null }, null],
+])('a rich show roster follows the %s public person link and keeps its editorial note', (_state, fields, expectedHref) => {
+  const source = '<ul><li><a href="/people/old-person"><strong>Николай Михеев</strong></a> (команда КВН <a href="/kvn/teams/vizit">«ВиZиТ»</a>)</li></ul>';
+  const members = { current: [{ person_name: 'Николай Михеев', source_ref: 'teams', roster_section: 'teams', ...fields }] };
+  const doc = new DOMParser().parseFromString(rosterHtml(source, members, 'teams'), 'text/html');
+  expect(doc.querySelector('a[href="/people/old-person"]')).toBeNull();
+  expect(doc.querySelector('strong').textContent).toBe('Николай Михеев');
+  expect(doc.querySelector('a[href="/kvn/teams/vizit"]').outerHTML).toBe('<a href="/kvn/teams/vizit">«ВиZиТ»</a>');
+  const personLinks = doc.querySelectorAll('a[href^="/people/"]');
+  expect(personLinks).toHaveLength(expectedHref ? 1 : 0);
+  if (expectedHref) expect(personLinks[0].getAttribute('href')).toBe(expectedHref);
+});
+
 test('reserves the same marker column and shows a hollow circle only without a person page', () => {
   const html = renderToStaticMarkup(<MemoryRouter><TeamRoster members={{
     current: [

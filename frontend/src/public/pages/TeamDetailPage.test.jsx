@@ -132,6 +132,65 @@ test('P4 show team keeps a second seasonal roster, its editorial caption and a w
   expect(publicApi.getTeamProjects).not.toHaveBeenCalled();
 });
 
+test('show roster sections keep repeated people, portraits, years and a linked editorial note', async () => {
+  await renderPilot({ _id: 'moscow', show_id: 'igra', title: 'Сборная Москвы', modules: [
+    textModule('concerts', 'Состав в шоу «Концерты»', '<ul><li>Гар Дмитриев — капитан (2023–2024)</li></ul>'),
+    textModule('teams', 'Состав в шоу «Команды»', '<ul><li>Гар Дмитриев — автор (с 2025)</li><li>Николай Михеев (команда КВН <a href="/kvn/teams/vizit">«ВиZиТ»</a>)</li></ul>'),
+    textModule('history', 'История команды', '<p>История московской команды.</p>'),
+  ] }, {
+    total: 3, roster_blocks: [
+      { module_id: 'concerts', complete: true, roster_section: 'concerts' },
+      { module_id: 'teams', complete: false, roster_section: 'teams' },
+    ],
+    former: [{ _id: 'gar-concerts', source: 'roster_text', source_ref: 'concerts', roster_section: 'concerts', person_name: 'Гар Дмитриев',
+      roles: ['капитан'], from_year: 2023, to_year: 2024, person: { slug: 'gar', photo: '/media/gar.jpg' } }],
+    current: [
+      { _id: 'gar-teams', source: 'manual', source_ref: 'teams', roster_section: 'teams', person_name: 'Гар Дмитриев',
+        roles: ['автор'], from_year: 2025, person: { slug: 'gar', photo: '/media/gar.jpg' } },
+      { _id: 'nikolay', source_ref: 'teams', roster_section: 'teams', person_name: 'Николай Михеев', note: 'команда КВН «ВиZиТ»' },
+    ],
+  });
+  const concerts = host.querySelector('#roster');
+  const teams = host.querySelector('#section-teams');
+  expect(concerts.querySelectorAll('a[href="/people/gar"]')).toHaveLength(1);
+  expect(concerts.textContent).toContain('2023–2024');
+  expect(concerts.textContent).not.toContain('автор');
+  expect(teams.querySelector('a[href="/people/gar"]')).not.toBeNull();
+  expect(teams.querySelector('img').getAttribute('src')).toBe('/media/gar.jpg');
+  expect(teams.textContent).toContain('с 2025');
+  expect(teams.querySelector('a[href="/kvn/teams/vizit"]').textContent).toBe('«ВиZиТ»');
+  expect(teams.textContent.match(/Николай Михеев/g)).toHaveLength(1);
+  expect(teams.querySelectorAll('.team-roster-marker')[1].textContent).toBe('○');
+  expect([...host.querySelectorAll('#team-content > [data-team-section]')].map(section => section.id)).toEqual([
+    'roster', 'section-teams', 'history',
+  ]);
+  expect([...host.querySelectorAll('nav[aria-label="Оглавление"] a')].map(link => link.getAttribute('href'))).toEqual([
+    '#roster', '#section-teams', '#history',
+  ]);
+});
+
+test('a complete secondary show roster renders its own structured roles and years', async () => {
+  await renderPilot({ _id: 'moscow', show_id: 'igra', title: 'Сборная Москвы', modules: [
+    textModule('concerts', 'Состав в шоу «Концерты»', '<ul><li>Гар Дмитриев</li></ul>'),
+    textModule('teams', 'Состав в шоу «Команды»', '<ul><li>Гар Дмитриев</li></ul>'),
+  ] }, {
+    total: 2, roster_blocks: [
+      { module_id: 'concerts', complete: true, roster_section: 'concerts' },
+      { module_id: 'teams', complete: true, roster_section: 'teams' },
+    ],
+    current: [
+      { _id: 'gar-concerts', source_ref: 'concerts', roster_section: 'concerts', person_name: 'Гар Дмитриев', roles: ['капитан'], from_year: 2023 },
+      { _id: 'gar-teams', source_ref: 'teams', roster_section: 'teams', person_name: 'Гар Дмитриев', roles: ['автор'], from_year: 2025 },
+    ],
+  });
+  const teams = host.querySelector('#section-teams');
+  expect(teams.querySelectorAll('.hp-team-roster li')).toHaveLength(1);
+  expect(teams.textContent).toContain('автор');
+  expect(teams.textContent).toContain('2025');
+  expect(teams.textContent).not.toContain('капитан');
+  expect(teams.textContent).not.toContain('2023');
+});
+
 
 test('public profile groups achievements by person and result and marks unlinked roster names', async () => {
   publicApi.getTeamProjects.mockResolvedValue({ data: { items: [
