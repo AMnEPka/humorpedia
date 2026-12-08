@@ -117,9 +117,13 @@ def test_module_visibility_order_and_article_fallback(monkeypatch):
         assert "<b>Цитата</b>" in body
         assert "2020" in body and "Событие" in body
         assert "SECRET" not in body and "SIDE" not in body
-        for modules, expected in [([], True), ([hidden], False), ([module("image", url="/a.png")], True), ([module("text_block", content="Main")], False)]:
+        cover = module("image", url="/a.png")
+        for modules, expected in [([], True), ([hidden], False), ([cover], True), ([cover, hidden], False),
+                                  ([hidden, cover], False), ([module("text_block", content="Main")], False)]:
             page = await load(monkeypatch, {"slug": "a", "title": "А", "modules": modules, "content": "<p>Legacy text</p>"}, "articles")
-            assert ("Legacy text" in " ".join(b.body_text for b in page.blocks)) is expected
+            body = " ".join(b.body_text for b in page.blocks)
+            assert ("Legacy text" in body) is expected
+            assert "SECRET" not in body
     asyncio.run(check())
 
 def test_semantic_html_head_text_and_escaping(monkeypatch):

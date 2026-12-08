@@ -109,7 +109,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     raw = document.get("modules") or []
     visible = sorted((m for m in raw if m.get("visible") is not False), key=lambda m: m.get("order") or 0)
     header_image = kind == "articles" and visible and visible[0].get("type") == "image"
-    basis = visible[1:] if header_image else raw
+    basis = [module for module in raw if module is not visible[0]] if header_image else raw
     selected = visible[1:] if header_image else visible
     selected = [m for m in selected if m.get("type") not in _SIDEBAR]
     if database is None and any(module.get("type") in {"poll", "episode_archive"} for module in selected):

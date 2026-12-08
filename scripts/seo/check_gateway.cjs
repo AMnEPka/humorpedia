@@ -33,9 +33,14 @@ async function main(){
  const code=async(p,status,options)=>{const r=await request(p,options);assert.equal(r.status,status,p);checks.push(p+':'+status);return r;};
  assert.equal((await code('/api/health',200)).headers.get('content-type').includes('json'),true);
  await code('/api/page-packages/preview',401,{method:'POST'});
- const user=await (await code('/api/auth/login',200,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'pilot@example.invalid',password:'Pilot-only-2026'})})).json();
- await code('/api/page-packages/preview',403,{method:'POST',headers:{Authorization:'Bearer '+user.access_token}});
+ const rejectedUser=await (await code('/api/auth/login',401,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'pilot@example.invalid',password:'Pilot-only-2026'})})).json();
+ assert.equal(rejectedUser.access_token,undefined);
+ await code('/api/auth/me',401);
+ const moderator=await (await code('/api/auth/login',200,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'gateway-moderator@example.invalid',password:'Gateway-moderator-only-2026'})})).json();
+ const limitedStaff=await (await code('/api/auth/me',200,{headers:{Authorization:'Bearer '+moderator.access_token}})).json();assert.equal(limitedStaff.role,'moderator');
+ await code('/api/page-packages/preview',403,{method:'POST',headers:{Authorization:'Bearer '+moderator.access_token}});
  const admin=await (await code('/api/auth/login',200,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'gateway@example.invalid',password:'Gateway-only-2026'})})).json();
+ const staff=await (await code('/api/auth/me',200,{headers:{Authorization:'Bearer '+admin.access_token}})).json();assert.equal(staff.role,'admin');
  await code('/api/competitions/seasons/gateway-season',409,{method:'PUT',headers:{Authorization:'Bearer '+admin.access_token,'Content-Type':'application/json'},body:'{"description":"missing version"}'});
  await code('/api/echo',413,{method:'POST',body:Buffer.alloc(21*1024*1024)});
  const form=new FormData();form.append('file',new Blob([Buffer.alloc(21*1024*1024)]),'gateway.zip');

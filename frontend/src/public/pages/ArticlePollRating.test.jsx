@@ -84,3 +84,30 @@ test('P4 builds an article contents from existing module titles and HTML heading
   expect(links.slice(0, 2).map(a => a.getAttribute('href'))).toEqual(['#old-intro', '#legacy-heading']);
   expect(document.getElementById(links[2].getAttribute('href').slice(1)).textContent).toBe('Подробности');
 });
+
+test('hidden article modules do not restore the previous legacy body', async () => {
+  await mount({ content: '<p>Предыдущая редакция</p>', modules: [
+    { ...text, visible: false, data: { content: '<p>Снятый с публикации раздел</p>' } },
+  ] });
+  expect(host.querySelector('h1').textContent).toBe('Пример');
+  expect(host.textContent).not.toContain('Предыдущая редакция');
+  expect(host.textContent).not.toContain('Снятый с публикации раздел');
+});
+
+test('an article with only a cover retains its legacy body', async () => {
+  await mount({ content: '<p>Текст архивной статьи</p>', modules: [
+    { id: 'cover', type: 'image', order: 0, data: { url: '/media/cover.jpg' } },
+  ] });
+  expect(host.textContent).toContain('Текст архивной статьи');
+  expect(host.querySelector('.hp-editorial-cover img').getAttribute('src')).toBe('/media/cover.jpg');
+});
+
+test.each([true, false])('a cover and hidden body do not revive legacy text (cover ID: %s)', async hasId => {
+  await mount({ content: '<p>Предыдущая редакция</p>', modules: [
+    { ...text, visible: false, order: -1, data: { content: '<p>Снятый с публикации раздел</p>' } },
+    { ...(hasId ? { id: 'cover' } : {}), type: 'image', order: 0, data: { url: '/media/cover.jpg' } },
+  ] });
+  expect(host.querySelector('.hp-editorial-cover img').getAttribute('src')).toBe('/media/cover.jpg');
+  expect(host.textContent).not.toContain('Предыдущая редакция');
+  expect(host.textContent).not.toContain('Снятый с публикации раздел');
+});

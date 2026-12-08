@@ -32,6 +32,7 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 from pilot_server import PNG, _Commands
 from react_pilot_fixtures import seed_react_records
+from routes.auth import hash_password
 from gateway_ownership import assert_owner as verify_owner, create_owner, drop_owned_database
 
 commands = _Commands(database_name)
@@ -59,6 +60,9 @@ async def owned(application):
                 await db[kind].insert_one({"_id":slug,"slug":slug,"title":f"Fixture {kind} {kib} KiB",
                     "status":"published","modules":[{"type":"text_block","data":{"content":f"<p>{text}</p>"}}]})
         await seed_react_records(db)
+        await db.users.insert_one({"_id": "gateway-moderator", "username": "gateway-moderator",
+            "email": "gateway-moderator@example.invalid", "role": "moderator", "active": True,
+            "password_hash": hash_password("Gateway-moderator-only-2026"), "profile": {}})
         families=json.loads((ROOT/"backend/tests/fixtures/public_families.json").read_text(encoding="utf-8"))
         for kind, records in families.items():
             await db[kind].insert_many(deepcopy(records))

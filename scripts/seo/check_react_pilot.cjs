@@ -64,18 +64,36 @@ async function main(){
       assert.equal((await fetch(url('/media/pilot-share.png'))).status,200);assert.equal(api,0);
       assert.deepEqual((await control('flush')).views,before.views);await ctx.close();
     });
-    for(const width of [1280,390])await test('JS on '+width+': one GET/view, title stable, real widgets',async()=>{
+    const pollVisitors=new Set();
+    for(const width of [1280,390])await test('JS on '+width+': one GET/view per load, anonymous vote persists on reload, real widgets',async()=>{
       const before=await control('flush');const ctx=await context({viewport:{width,height:900}});const page=await ctx.newPage();let content=0;page.on('request',r=>{if(new URL(r.url()).pathname==='/api/content/people/alpha'){content++;assert.equal(new URL(r.url()).searchParams.get('include_page_metadata'),'1');}});
       await page.goto('/people/alpha');await ready(page);assert.equal(content,1);assert.equal(await page.title(),'Альфа — карточка | humorpedia.ru');assert.equal(await page.locator('h1').count(),1);
       await page.getByRole('button',{name:'Поставить оценку 8 из 10',exact:true}).click();await page.getByText('Ваша оценка: 8',{exact:true}).waitFor();
-      await page.locator('#section-career-teams').getByRole('link',{name:'Команда пилота'}).waitFor();await page.getByText('Участник проекта «Шоу пилота»',{exact:true}).waitFor();
-      const login=await json('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'pilot@example.invalid',password:'Pilot-only-2026'})});
-      await page.evaluate(token=>localStorage.setItem('admin_token',token),login.access_token);
-      if(width===1280){await page.getByRole('radio',{name:'Подходит',exact:true}).check();await page.getByRole('button',{name:'Проголосовать',exact:true}).click();await page.getByText('Всего голосов: 1',{exact:true}).waitFor();}
+      await page.locator('#section-career-teams').getByRole('link',{name:'Команда пилота',exact:true}).waitFor();
+      const project=page.locator('#section-shows [data-project-role="Участник"]');
+      const showLink=project.getByRole('link',{name:'Шоу пилота',exact:true});
+      await showLink.waitFor();assert.equal(await showLink.getAttribute('href'),'/shows/show-demo');
+      assert.equal((await project.innerText()).replace(/\s+/g,' ').trim(),'Участник: «Шоу пилота»');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('admin_token')),null);
+      const poll=page.getByRole('region',{name:'Как вам пилот?',exact:true});
+      const option=width===1280?'Подходит':'Нужно доработать';
+      await poll.getByRole('radio',{name:option,exact:true}).check();
+      assert.equal(await poll.getByText('Ваш выбор',{exact:true}).count(),0);
+      const voter=(await ctx.cookies()).find(cookie=>cookie.name==='hp_poll_voter'&&cookie.path==='/api/polls');
+      assert(voter,'Anonymous poll identity was not issued');assert(!pollVisitors.has(voter.value),'New browser context reused a voter');pollVisitors.add(voter.value);
+      await poll.getByRole('button',{name:'Проголосовать',exact:true}).click();
+      const total='Всего голосов: '+(width===1280?1:2);
+      await poll.getByText(total,{exact:true}).waitFor();
+      await poll.locator('li[data-selected="true"]').getByText(option,{exact:true}).waitFor();
+      await page.reload();await ready(page);assert.equal(content,2);assert.equal(await page.title(),'Альфа — карточка | humorpedia.ru');
+      await poll.getByText(total,{exact:true}).waitFor();await poll.locator('li[data-selected="true"]').getByText(option,{exact:true}).waitFor();
+      assert.equal(await poll.getByRole('button',{name:'Проголосовать',exact:true}).count(),0);
+      assert.equal((await ctx.cookies()).find(cookie=>cookie.name==='hp_poll_voter'&&cookie.path==='/api/polls')?.value,voter.value);
       await page.getByRole('button',{name:'Предложить исправление',exact:true}).click();if(width===390)await page.getByRole('button',{name:'Предложить исправление',exact:true}).click();
-      await page.getByRole('combobox').click();await page.getByRole('option',{name:'Основная информация',exact:true}).click();await page.getByLabel('Предлагаемое исправление',{exact:true}).fill('Проверка пилота '+width);
+      await page.getByRole('combobox',{name:'Раздел страницы',exact:true}).click();await page.getByRole('option',{name:'Основная информация',exact:true}).click();await page.getByLabel('Предлагаемое исправление',{exact:true}).fill('Проверка пилота '+width);
+      await page.getByRole('checkbox',{name:'Даю согласие на обработку персональных данных',exact:true}).check();
       await page.getByRole('button',{name:/Отправить предложение/}).click();await page.getByText('Предложение отправлено',{exact:true}).waitFor();await page.getByRole('button',{name:'Закрыть',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
-      const after=await control('flush');assert.equal(after.views.people['person-alpha']-before.views.people['person-alpha'],1);
+      const after=await control('flush');assert.equal(after.views.people['person-alpha']-before.views.people['person-alpha'],2);
       await page.screenshot({path:path.join(output,'person-'+width+'.png'),fullPage:true});await ctx.close();
     });
     await test('React parity: legacy, anchors, notice; refresh and uncovered navigation',async()=>{

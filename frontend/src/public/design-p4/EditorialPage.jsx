@@ -106,7 +106,8 @@ function FinalResults({ results }) {
   </section>;
 }
 
-export default function EditorialPage({ kind, material, modules, cover, showRating = false }) {
+export default function EditorialPage({ kind, material, modules, cover, showRating = false,
+  allowLegacyContent = !material.modules?.length }) {
   const page = useRef(null);
   const article = useRef(null);
   const authorLink = useRef(null);
@@ -114,10 +115,13 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
   // These two articles have an approved editorial layout and a curated cross-link.
   const featured = material.slug === EDITORIAL_SLUGS[kind];
   const content = useMemo(() => {
-    if (isArticle) return featured ? buildEditorialArticle(material, modules) : buildEditorialModules(material, modules, true);
-    const news = buildEditorialNews(material, modules);
-    return featured || news.results.length ? news : buildEditorialModules(material, modules, false);
-  }, [featured, isArticle, material, modules]);
+    // An empty visible list can mean that configured modules were hidden.
+    // Legacy text is only a source when the page has no module-based content.
+    const source = allowLegacyContent ? material : { ...material, content: null };
+    if (isArticle) return featured ? buildEditorialArticle(source, modules) : buildEditorialModules(source, modules, true);
+    const news = buildEditorialNews(source, modules);
+    return featured || news.results.length ? news : buildEditorialModules(source, modules, false);
+  }, [featured, isArticle, material, modules, allowLegacyContent]);
   const author = material.author_name && /^https:\/\/[\w.-]+(?::\d+)?(?:[/?#]|$)/iu.test(material.author_url || '')
     ? { name: material.author_name, href: material.author_url, label: 'Страница автора' } : content.author;
   const hasResults = !isArticle && (featured || content.results?.length > 0);

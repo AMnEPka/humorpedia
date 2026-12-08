@@ -32,6 +32,9 @@ module.exports = async function runEditorSmoke({ context, base, output, status }
       // The initial collision confirms activation AND measured droppable geometry.
       // Sending ArrowUp immediately can run before the keyboard sensor is ready.
       await announcement('Draggable item ' + activeId + ' was moved over droppable area ' + activeId + '.').waitFor();
+      // dnd-kit attaches its document keydown listener in a zero-delay task
+      // after activation. Yield that task and a render frame before the move.
+      await page.evaluate(() => new Promise(resolve => setTimeout(() => requestAnimationFrame(resolve), 0)));
       await handle.press('ArrowUp');
       await announcement('Draggable item ' + activeId + ' was moved over droppable area ' + targetId + '.').waitFor();
       await handle.press('Space');

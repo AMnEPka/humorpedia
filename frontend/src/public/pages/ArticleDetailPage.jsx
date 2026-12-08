@@ -88,10 +88,13 @@ export default function ArticleDetailPage() {
   const headerImageModule = visibleModules[0]?.type === 'image' ? visibleModules[0] : null;
   const featuredImageUrl = headerImageModule?.data?.url || article.cover_image?.url || article.image;
   const visibleContentModules = headerImageModule ? visibleModules.slice(1) : visibleModules;
-  const contentModules = headerImageModule ? visibleContentModules : article.modules;
+  const contentModules = headerImageModule
+    ? (article.modules || []).filter(module => module !== headerImageModule)
+    : article.modules;
   const standalonePoll = isStandalonePoll(article, visibleContentModules);
   {
     const cover = headerImageModule?.data?.url ? headerImageModule.data : article.cover_image?.url ? article.cover_image : article.image;
-    return <EditorialPage key={slug} kind="article" material={article} cover={cover} modules={visibleContentModules} showRating={!standalonePoll} />;
+    return <EditorialPage key={slug} kind="article" material={article} cover={cover} modules={visibleContentModules}
+      allowLegacyContent={!contentModules?.length} showRating={!standalonePoll} />;
   }
 }

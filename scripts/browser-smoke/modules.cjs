@@ -40,7 +40,8 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
     assert.equal(await scope.getByText('R9 text A ' + kind, { exact: true }).count(), 1);
     assert.equal(await scope.getByText('R9 text B ' + kind, { exact: true }).count(), 1);
     assert.equal(await scope.getByText('R9 hidden ' + kind, { exact: true }).count(), 0);
-    assert.equal(await scope.getByText('R9 gallery ' + kind, { exact: true }).count(), 1);
+    assert.equal(await scope.getByRole('heading', { level: 3, name: 'R9 gallery ' + kind, exact: true }).count(), 1);
+    assert.equal(await scope.getByRole('img', { name: 'R9 picture ' + kind, exact: true }).count(), 1);
     assert.equal(await scope.getByText('R9 cell ' + kind, { exact: true }).count(), 1);
     await scope.waitForFunction(alt => {
       const img = Array.from(document.images).find(item => item.alt === alt);
@@ -54,7 +55,7 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
     assert.ok(order[0] < order[1] && order[1] < order[2], kind + ': content order changed');
     if (preview) assert.equal(await scope.getByText('Оценка', { exact: true }).count(), 0);
     if (!preview) {
-      assert.equal(await scope.getByRole('heading', { name: 'R9 video ' + kind, exact: true }).count(), 1);
+      assert.equal(await scope.getByRole('heading', { level: 3, name: 'R9 video ' + kind, exact: true }).count(), 1);
       assert.equal(await scope.locator('a[href="https://example.invalid/r9-video"]').count(), 1);
     }
     if (kind === 'show') {
@@ -65,27 +66,35 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
       await details.locator('summary').click();
     }
     if (kind === 'person' || kind === 'team') {
-      const target = kind === 'person' ? 'timeline-2-event-0' : 'section-text-b';
-      assert.equal(await scope.locator('[id="' + target + '"]').count(), 1, 'TOC target is unique');
-      const button = kind === 'person'
-        ? scope.getByRole('button', { name: /2031.*R9 event/ })
-        : scope.getByRole('button', { name: 'R9 title B', exact: true });
-      await scope.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-      await button.click();
-      // The preview intentionally forbids scripts. Chromium can suppress the
-      // frame's rAF callbacks, so poll from Node instead of waitForFunction(rAF).
-      const deadline = Date.now() + 5000;
-      let geometry;
-      do {
-        geometry = await scope.evaluate(id => {
-          const rect = document.getElementById(id)?.getBoundingClientRect();
-          return { top: rect?.top, bottom: rect?.bottom, viewport: document.documentElement.clientHeight };
-        }, target);
-        if (geometry.top >= -1 && geometry.bottom <= geometry.viewport + 1) break;
-        await pause(50);
-      } while (Date.now() < deadline);
-      assert.ok(geometry.top >= -1 && geometry.bottom <= geometry.viewport + 1,
-        'TOC did not reveal ' + target + ': ' + JSON.stringify(geometry));
+      const toc = scope.getByRole('navigation', { name: 'Оглавление', exact: true });
+      // Person profiles navigate to events (title, date or ordinal fallback).
+      // KVN teams group their timeline under the History section.
+      const destinations = kind === 'person' ? [
+        ['timeline-2-event-0', 'R9 event'],
+        ['timeline-2-event-1', '2032'],
+        ['timeline-2-event-2', 'Событие 3'],
+      ] : [['history', 'История команды']];
+      for (const [target, title] of destinations) {
+        assert.equal(await scope.locator('[id="' + target + '"]').count(), 1, 'TOC target is unique');
+        const link = toc.getByRole('link', { name: title, exact: true });
+        assert.equal(await link.getAttribute('href'), '#' + target);
+        await scope.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await link.click();
+        // The preview intentionally forbids scripts. Chromium can suppress the
+        // frame's rAF callbacks, so poll from Node instead of waitForFunction(rAF).
+        const deadline = Date.now() + 5000;
+        let geometry;
+        do {
+          geometry = await scope.evaluate(id => {
+            const rect = document.getElementById(id)?.getBoundingClientRect();
+            return { top: rect?.top, bottom: rect?.bottom, viewport: document.documentElement.clientHeight };
+          }, target);
+          if (geometry.top >= -1 && geometry.bottom <= geometry.viewport + 1) break;
+          await pause(50);
+        } while (Date.now() < deadline);
+        assert.ok(geometry.top >= -1 && geometry.bottom <= geometry.viewport + 1,
+          'TOC did not reveal ' + target + ': ' + JSON.stringify(geometry));
+      }
     }
     const layout = await scope.evaluate(() => ({
       width: document.documentElement.clientWidth,
@@ -104,6 +113,10 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
         block('rating', 'rating_widget', 0, {}),
         block('timeline', 'timeline', 40, { title: 'R9 timeline', events: [
           { year: '2031', title: 'R9 event', description: '<b>R9 chronology</b>' },
+          ...(kind === 'person' ? [
+            { date: '2032', description: 'R9 dated chronology' },
+            { description: 'R9 untitled chronology' },
+          ] : []),
         ] }),
         block('gallery', 'gallery', 50, { title: 'R9 gallery ' + kind, images: [{ url: image, caption: 'R9 picture ' + kind }] }),
         block('text-a', 'text_block', 10, { title: 'R9 title A', content: '<p>R9 text A ' + kind + '</p>' }),
@@ -186,8 +199,8 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
       assert.ok(await page.evaluate(() => document.body.textContent.indexOf('R9 quiz before') < document.body.textContent.indexOf('R9 quiz after')));
       await page.getByRole('button', { name: 'Начать квиз' }).click();
       await page.getByRole('button', { name: /R9 correct/ }).click();
-      await page.getByRole('button', { name: 'Завершить' }).click();
-      await page.getByText('R9 result', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Показать результат', exact: true }).click();
+      await page.getByRole('heading', { level: 2, name: 'R9 result', exact: true }).waitFor();
       await page.screenshot({ path: path.join(output, 'r9-quiz-' + width + '.png'), fullPage: true });
     }
     assert.deepEqual(errors, []);
