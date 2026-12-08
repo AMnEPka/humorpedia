@@ -11,7 +11,10 @@ from services.memberships import (
     membership_review_status, name_key, now_iso,
 )
 from services.show_teams import attach_show_info, team_id_or_kvn_slug_query, team_url
-from services.membership_tags import sync_membership_tags
+from services.membership_tags import (
+    MembershipTagContext, TAG_DECISION_FIELDS, membership_tag_guard,
+    membership_tag_snapshot, sync_membership_tags,
+)
 from utils.auth import require_admin, require_editor, require_editor_on_write, get_current_user, EDITOR_ROLES
 from utils.database import get_db
 
@@ -37,6 +40,8 @@ class MembershipIn(BaseModel):
     season_ids: List[str] = Field(default_factory=list)
     note: str = ""
     order: int = 0
+    tag_name: Optional[str] = Field(None, max_length=200)
+    tag_disabled: bool = False
 
 
 async def _find_team(db, id_or_slug: str) -> dict:
@@ -95,6 +100,8 @@ async def team_members(id_or_slug: str, request: Request = None):
     for member in members:
         person = people.get(member.get("person_id"))
         member["person"] = _person_card(person) if person and person.get("status") != "archived" else None
+        for field in TAG_DECISION_FIELDS:
+            member.pop(field, None)
 
     return {
         "team": _team_card(team),
@@ -113,7 +120,7 @@ async def create_membership(data: MembershipIn):
     doc.update({"_id": str(uuid.uuid4()), "source": SOURCE_MANUAL, "created_at": now, "updated_at": now})
     await db.memberships.insert_one(doc)
     await _mark_package_edit(db, doc)
-    await sync_membership_tags(db, [doc["team_id"]])
+    await sync_membership_tags(db, [doc["team_id"]], changed_rows=[doc])
     return doc
 
 
@@ -125,6 +132,10 @@ async def update_membership(membership_id: str, data: MembershipIn):
     if not existing:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
     doc = await _prepare_membership(db, data)
+    # Old clients do not know tag decisions and must preserve them on PUT.
+    for field in ("tag_name", "tag_disabled"):
+        if field not in data.model_fields_set:
+            doc.pop(field, None)
     if data.person_id:
         doc.update({
             "candidate_person_id": None,
@@ -145,7 +156,7 @@ async def update_membership(membership_id: str, data: MembershipIn):
     await _mark_package_edit(db, existing)
     await db.memberships.update_one({"_id": membership_id}, {"$set": doc})
     await _mark_package_edit(db, doc)
-    await sync_membership_tags(db, [existing.get("team_id"), doc["team_id"]])
+    await sync_membership_tags(db, [existing.get("team_id"), doc["team_id"]], changed_rows=[existing, doc])
     return {**existing, **doc}
 
 
@@ -158,7 +169,7 @@ async def delete_membership(membership_id: str):
     result = await db.memberships.delete_one({"_id": membership_id})
     if not result.deleted_count:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
-    await sync_membership_tags(db, [(existing or {}).get("team_id")])
+    await sync_membership_tags(db, [(existing or {}).get("team_id")], changed_rows=[existing] if existing else [])
     return {"success": True}
 
 
@@ -192,6 +203,8 @@ async def _prepare_membership(db, data: MembershipIn) -> dict:
     doc["person_name"] = doc["person_name"].strip()
     doc["name_key"] = name_key(doc["person_name"])
     doc["roles"] = [r.strip() for r in doc["roles"] if r.strip()]
+    if doc.get("tag_name") is not None:
+        doc["tag_name"] = " ".join(doc["tag_name"].split()) or None
     return doc
 
 
@@ -208,6 +221,84 @@ async def import_rosters(team: Optional[str] = Query(None, description="id ил�
 
 
 # ─── Редакторская проверка связей ─────────────────────────────────────────────
+
+class MembershipTagReviewIn(BaseModel):
+    action: Literal["assign", "disable", "reset"]
+    tag: Optional[str] = Field(None, max_length=200)
+    review_token: str
+
+
+@router.get("/membership-tags/review", dependencies=[Depends(require_editor)])
+async def membership_tags_review(
+    q: str = "",
+    status: Literal["pending", "resolved", "all"] = "pending",
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+):
+    db = await get_db()
+    snapshot = await membership_tag_snapshot(db)
+    teams = {team["_id"]: team for team in snapshot["teams"]}
+    context = MembershipTagContext(**snapshot)
+    decisions = [context.decision(row) for row in snapshot["memberships"]]
+    grouped = {}
+    for decision in decisions:
+        membership = decision["membership"]
+        team = teams.get(membership.get("team_id")) or {}
+        related = {
+            "membership_id": membership["_id"], "team_id": membership.get("team_id"),
+            "team_name": team.get("name") or team.get("title") or membership.get("team_id"),
+            "person_name": membership.get("person_name"), "tag_name": decision["tag_name"],
+            "tag_source": decision["tag_source"], "reason": decision["reason"],
+        }
+        grouped.setdefault(name_key(membership.get("person_name") or ""), []).append(related)
+    rows, counts = [], {"pending": 0, "resolved": 0}
+    for decision in decisions:
+        membership = decision["membership"]
+        team = teams.get(membership.get("team_id"))
+        counts[decision["review_status"]] += 1
+        if status != "all" and decision["review_status"] != status:
+            continue
+        haystack = " ".join(filter(None, [membership.get("person_name"), decision["tag_name"],
+                                          (team or {}).get("name"), (team or {}).get("title")])).casefold()
+        if q.strip().casefold() not in haystack:
+            continue
+        rows.append({**decision, "team": _team_card(team) if team else None,
+                     "related": grouped[name_key(membership.get("person_name") or "")]})
+    rows.sort(key=lambda row: ((row["membership"].get("person_name") or "").casefold(),
+                               ((row.get("team") or {}).get("name") or "").casefold(),
+                               row["membership"]["_id"]))
+    return {"items": rows[skip:skip + limit], "total": len(rows), "skip": skip, "limit": limit, "counts": counts}
+
+
+@router.patch("/membership-tags/review/{membership_id}")
+async def review_membership_tag(
+    membership_id: str,
+    data: MembershipTagReviewIn,
+    user: dict = Depends(require_editor),
+):
+    db = await get_db()
+    membership = await db.memberships.find_one({"_id": membership_id})
+    if not membership:
+        raise HTTPException(404, "Запись состава не найдена")
+    snapshot = await membership_tag_snapshot(db)
+    context = MembershipTagContext(**snapshot)
+    if data.review_token != context.decision(membership)["review_token"]:
+        raise HTTPException(409, "Запись состава изменилась; обновите список перед решением")
+    tag = " ".join((data.tag or "").split())
+    if data.action == "assign" and (not tag or any(ord(char) < 32 for char in tag)):
+        raise HTTPException(422, "Укажите непустое имя тега")
+    changes = {"tag_name": tag if data.action == "assign" else None,
+               "tag_disabled": data.action == "disable", "tag_reviewed_by": user["_id"],
+               "tag_reviewed_at": now_iso(), "updated_at": now_iso()}
+    result = await db.memberships.update_one(membership_tag_guard(membership), {"$set": changes})
+    if not result.matched_count:
+        raise HTTPException(409, "Запись состава изменилась; обновите список перед решением")
+    await _mark_package_edit(db, membership)
+    await sync_membership_tags(db, [membership.get("team_id")], changed_rows=[membership])
+    current = await membership_tag_snapshot(db)
+    decision = MembershipTagContext(**current).decision({**membership, **changes})
+    return {"ok": True, "tag_name": changes["tag_name"], "tag_disabled": changes["tag_disabled"],
+            "review_token": decision["review_token"]}
 
 class MembershipLinkReviewIn(BaseModel):
     action: Literal["confirm", "reject", "link"]
@@ -341,7 +432,7 @@ async def review_membership_link(
     })
     await _mark_package_edit(db, membership)
     await db.memberships.update_one({"_id": membership_id}, {"$set": changes})
-    await sync_membership_tags(db, [membership.get("team_id")])
+    await sync_membership_tags(db, [membership.get("team_id")], changed_rows=[membership])
     return {"ok": True, "review_status": changes["link_review_status"]}
 
 
@@ -374,6 +465,8 @@ async def person_career(id_or_slug: str, request: Request = None):
     team_items = []
     section_teams = {}
     for membership in memberships:
+        for field in TAG_DECISION_FIELDS:
+            membership.pop(field, None)
         team = teams.get(membership["team_id"])
         if not team or team.get("status") == "archived":
             continue

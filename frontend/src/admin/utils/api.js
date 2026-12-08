@@ -223,6 +223,8 @@ export const contentApi = {
   deleteMembership: (id) => api.delete(`/competitions/memberships/${id}`),
   importTeamRoster: (teamIdOrSlug) => api.post('/competitions/memberships/import-rosters', null, { params: { team: teamIdOrSlug } }),
   listMembershipLinkReviews: (params) => api.get('/competitions/membership-links/review', { params }),
+  listMembershipTagReviews: (params) => api.get('/competitions/membership-tags/review', { params }),
+  reviewMembershipTag: (id, data) => api.patch(`/competitions/membership-tags/review/${id}`, data),
   reviewMembershipLink: (id, data) => api.patch(`/competitions/membership-links/review/${id}`, data),
 
   // Duplicate content

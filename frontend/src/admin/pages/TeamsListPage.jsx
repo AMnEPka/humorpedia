@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { contentApi } from '../utils/api';
+import { useAuth } from '../hooks/useAuth';
 import { teamUrl } from '@/utils/teams';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -82,6 +83,7 @@ const parseTeamLine = (rawLine) => {
 };
 
 export default function TeamsListPage() {
+  const { isEditor } = useAuth();
   const [teams, setTeams] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -332,6 +334,9 @@ export default function TeamsListPage() {
           <Button variant="outline" asChild>
             <Link to="/admin/membership-links">Проверить связи</Link>
           </Button>
+          {isEditor && <Button variant="outline" asChild>
+            <Link to="/admin/membership-tags">Теги участников</Link>
+          </Button>}
           <Button asChild data-testid="add-team-btn">
             <Link to="/admin/teams/new">
               <Plus className="mr-2 h-4 w-4" /> Добавить

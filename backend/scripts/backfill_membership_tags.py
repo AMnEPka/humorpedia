@@ -1,11 +1,11 @@
-"""Backfill confirmed roster tags. Dry-run by default; --apply requires a new backup file.
+"""Backfill roster tags, including unique names without cards. Dry-run by default.
 
   python scripts/backfill_membership_tags.py --report /app/backups/membership-tags-dry-run.json
   python scripts/backfill_membership_tags.py --apply --backup /app/backups/membership-tags-before.json --report /app/backups/membership-tags-apply.json
 
-The backup contains the exact source snapshot (teams, memberships and people).
-Previously editorial tags retain their ownership. Candidate/name-only and rejected
-links never create tags. An offline --snapshot accepts a previous backup, read-only.
+The backup contains the exact source snapshot (teams, memberships, people, tags).
+Editorial tags retain their ownership; ambiguous names wait for per-row decisions.
+An offline --snapshot accepts a previous backup, read-only.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from bson import json_util
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from services.membership_tags import plan_membership_tags, sync_membership_tags
+from services.membership_tags import membership_tag_snapshot, plan_membership_tags, sync_membership_tags
 
 DEFAULT_DATABASE = "humorpedia_unified"
 
@@ -41,7 +41,7 @@ async def main(args):
         if args.apply:
             raise ValueError("--snapshot доступен только для dry-run")
         snapshot = json_util.loads(args.snapshot.read_text(encoding="utf-8"))
-        report = plan_membership_tags(snapshot["teams"], snapshot["memberships"], snapshot["people"])
+        report = plan_membership_tags(**snapshot)
         report["mode"] = "dry-run"
         write_json(args.report, report)
     else:
@@ -53,29 +53,31 @@ async def main(args):
             expected_db = getattr(args, "expected_db", DEFAULT_DATABASE)
             if db.name != expected_db:
                 raise ValueError(f"Подключена БД {db.name}, ожидалась {expected_db}")
-            snapshot = {name: await db[name].find({}).to_list(None) for name in ("teams", "memberships", "people")}
-            report = plan_membership_tags(snapshot["teams"], snapshot["memberships"], snapshot["people"])
+            snapshot = await membership_tag_snapshot(db, full=True)
+            report = plan_membership_tags(**snapshot)
             report["mode"] = "dry-run"
-            write_json(args.report, report)
             if args.apply:
-                if report["changes"]:
+                has_work = bool(report["changes"] or report["registry_missing"])
+                if has_work:
                     write_json(args.backup, snapshot, exclusive=True)
-                report.update(mode="apply", backup=str(args.backup) if report["changes"] else None, applied=[])
+                report.update(mode="apply", backup=str(args.backup) if has_work else None, applied=[], registry_applied=[])
                 write_json(args.report, report)
                 try:
-                    for change in report["changes"]:
-                        actual = await sync_membership_tags(db, [change["team_id"]])
-                        report["applied"].extend(actual)
-                        write_json(args.report, report)
+                    await sync_membership_tags(db, applied=report["applied"], registry_applied=report["registry_applied"])
+                    current = await membership_tag_snapshot(db)
+                    report["remaining"] = plan_membership_tags(**current, include_review=False)["summary"]
+                except BaseException as error:
+                    report["error"] = f"{type(error).__name__}: {error}"
+                    raise
                 finally:
                     # Also on replay or an interruption between a DB write and
                     # recording its result in the report.
                     from services.cache import cache_service
-                    await cache_service.invalidate_everywhere(db)
-                current_teams = await db.teams.find({}).to_list(None)
-                current_memberships = await db.memberships.find({}).to_list(None)
-                current_people = await db.people.find({}).to_list(None)
-                report["remaining"] = plan_membership_tags(current_teams, current_memberships, current_people)["summary"]
+                    try:
+                        await cache_service.invalidate_everywhere(db)
+                    finally:
+                        write_json(args.report, report)
+            else:
                 write_json(args.report, report)
         finally:
             await close_db()
