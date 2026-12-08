@@ -44,3 +44,13 @@ def test_webp_static_files_use_image_mime_without_changing_other_types(tmp_path)
 
         missing = client.get("/media/missing.webp")
         assert missing.status_code == 404
+
+
+def test_real_upload_mount_uses_webp_aware_static_files(tmp_path, monkeypatch):
+    # Import the real route table without starting its DB-dependent lifespan.
+    # A standalone run must not create the default /app/uploads directory.
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path))
+    from server import app
+
+    uploads = next(route for route in app.routes if getattr(route, "path", None) == "/uploads")
+    assert isinstance(uploads.app, MediaStaticFiles)

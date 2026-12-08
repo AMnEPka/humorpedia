@@ -116,6 +116,7 @@ export const publicApi = {
     return api.get(`/content/kvn/by-path/${cleanPath}`);
   },
   getKvnChildren: (parentSlug) => api.get(`/content/kvn/${parentSlug}/children`),
+  getKvnSeasonsNav: (parentSlug) => api.get(`/content/kvn/${parentSlug}/seasons-nav`),
   getKvnJuryStats: (params) => api.get('/content/kvn/jury-stats', { params }),
   
   // Cities (Geography)

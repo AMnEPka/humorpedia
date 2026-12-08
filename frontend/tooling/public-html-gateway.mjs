@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { renderRuntimeConfig } from './runtime-config.mjs';
 export function renderGatewayConfigs({releaseId, backendOrigin}) {
   if (!/^[a-f0-9]{64}$/.test(releaseId)) throw new Error('Invalid release ID');
   if (!/^http:\/\/[a-zA-Z0-9][a-zA-Z0-9.-]*:[0-9]{1,5}$/.test(backendOrigin) || Number(backendOrigin.split(':').at(-1)) > 65535 || Number(backendOrigin.split(':').at(-1)) === 0) throw new Error('Invalid fixed backend origin');
@@ -63,7 +64,7 @@ export async function writeGatewayBundle(buildDir,outputDir,{backendOrigin}) {
   await mkdir(configs);
   for (const [mode,config] of Object.entries(variants)) {
     await writeFile(path.join(configs,mode+'.conf'),config);
-    await writeFile(path.join(configs,mode+'.js'),'window.__PUBLIC_HTML_ENABLED__ = '+(mode!=='disabled')+';\nwindow.__BACKEND_URL__ = window.location.origin;\n');
+    await writeFile(path.join(configs,mode+'.js'),await renderRuntimeConfig({publicHtmlEnabled:mode!=='disabled',backendSameOrigin:true}));
   }
   await writeFile(path.join(configs,'release.env'),"HTML_RELEASE_ID='"+manifest.release_id+"'\nHTML_BACKEND_ORIGIN='"+backendOrigin+"'\n");
 }

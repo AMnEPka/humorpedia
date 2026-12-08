@@ -1,7 +1,9 @@
 """Combine a trusted built React template with a safe, independently readable fallback."""
 from html import escape
 from html.parser import HTMLParser
-from services.public_design_shell import DESIGN_THEME_SCRIPT, render_native_design
+import json
+from services.public_design_shell import DESIGN_THEME_SCRIPT, render_native_design, render_home_design
+from services.public_home import render_home
 from services.public_html import render_html_page
 
 class _Template(HTMLParser):
@@ -91,9 +93,16 @@ def render_react_shell(page, template_html, *, section_links=()):
     metadata = rendered.split("<head>", 1)[1].split("</head>", 1)[0].replace('<meta charset="utf-8">', "", 1)
     body = rendered.split("<body>", 1)[1].rsplit("</body>", 1)[0]
     requested = page.requested_path or page.canonical_path
-    body = render_native_design(body, requested, section_links=section_links)
+    home = page.home_data is not None
+    if home:
+        body = render_home_design(render_home(page.home_data), section_links=section_links)
+        payload = json.dumps({**page.home_data, "navigation": [{"name": label, "href": href} for label, href in section_links]}, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
+        body += f'<script id="hp-home-data" type="application/json">{payload}</script>'
+    else:
+        body = render_native_design(body, requested, section_links=section_links)
     metadata += DESIGN_THEME_SCRIPT
-    fallback = f'<div id="html-pilot-fallback" class="hp-p4 hp-native" data-path="{escape(requested, quote=True)}">{body}</div>'
+    classes = 'hp-p4 hp-native hp-native-home' if home else 'hp-p4 hp-native'
+    fallback = f'<div id="html-pilot-fallback" class="{classes}" data-path="{escape(requested, quote=True)}">{body}</div>'
     root_attrs = [(key, value) for key, value in attrs if key not in {"hidden", "aria-hidden"}] + [("hidden", None), ("aria-hidden", "true")]
     html_start, html_end, html_attrs = parser.html
     edits = parser.edits + [

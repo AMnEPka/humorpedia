@@ -707,6 +707,48 @@ async def get_kvn_by_path(path: str, request: Request = None):
     return kvn
 
 
+@router.get("/kvn/{parent_slug}/seasons-nav", response_model=dict)
+async def get_kvn_seasons_nav(parent_slug: str, request: Request = None):
+    """Годы и ссылки для навигации без текстов и протоколов всех сезонов."""
+    db = await get_db()
+    parent = await db.kvn.find_one(
+        {"slug": parent_slug}, {"_id": 0, "id": 1, "title": 1, "status": 1},
+    )
+    editor = await editor_can_view_archived(request, get_current_user)
+    require_visible(parent, editor, "Parent KVN page not found")
+
+    cache_key = ("seasons-nav", parent_slug)
+    cached = cache_service.get_kvn_children(cache_key) if not editor else None
+    if cached is not None:
+        return cached
+
+    parent_id = parent.get("id")
+    children = await db.kvn.find(
+        visible_query({"parent_id": parent_id, "season_data": {"$type": "object"}}, editor),
+        {"_id": 0, "id": 1, "slug": 1, "full_path": 1, "season_data.year": 1},
+    ).to_list(None) if parent_id else []
+    items = []
+    for child in children:
+        slug = child.get("slug") or ""
+        try:
+            year = int((child.get("season_data") or {}).get("year") or 0)
+        except (TypeError, ValueError):
+            year = 0
+        if not year:
+            match = re.search(r"\d{4}", slug)
+            year = int(match.group()) if match else 0
+        if year:
+            items.append({
+                "id": child.get("id") or slug, "slug": slug,
+                "full_path": child.get("full_path"), "year": year,
+            })
+    items.sort(key=lambda season: season["year"])
+    result = {"items": items, "total": len(items), "parent": parent.get("title")}
+    if not editor:
+        cache_service.set_kvn_children(cache_key, result)
+    return result
+
+
 @router.get("/kvn/{parent_slug}/children", response_model=dict)
 async def get_kvn_children(parent_slug: str, request: Request = None):
     """Get children of a KVN page"""

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import publicApi from '../utils/api';
+import { readHomeBootstrap } from '../utils/homeBootstrap';
 import { PilotLogo, ThemeControl } from '../design-p4/DesignPilot';
 import { PilotSearchActions, PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
 const staticNavigation = [{
@@ -39,6 +40,7 @@ const staticNavigation = [{
 const pilotSearchExamples = [['Карим Курмангалиев', 'Екатерина Моргунова', 'Дмитрий Пермяков'], ['Регион-13', 'ЛУНа', 'Городъ Пятигорскъ'], ['Открытый микрофон', 'Чувство юмора', 'Теория']];
 const pilotSearchPlaceholder = 'Поиск по humorpedia';
 export default function Header() {
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
@@ -46,14 +48,13 @@ export default function Header() {
   const [suggestionError, setSuggestionError] = useState(false);
   const [suggestionAttempt, setSuggestionAttempt] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [menuSections, setMenuSections] = useState([]);
+  const [menuSections, setMenuSections] = useState(() => readHomeBootstrap(location.pathname + location.search)?.navigation || []);
   const [searchExample, setSearchExample] = useState('');
   const [searchFormFocused, setSearchFormFocused] = useState(false);
   const exampleGroup = useRef(null);
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
   const suggestionsRef = useRef(null);
-  const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     if (searchFormFocused || searchQuery) return undefined;

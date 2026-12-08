@@ -1,5 +1,6 @@
 """Public route identity, visibility and projection without writers or a database."""
 import asyncio
+import json
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -73,6 +74,74 @@ def test_homepage_manual_settings_are_ordered_and_hide_unpublished_items():
     assert page.heading == "Редакторская главная"
     assert [block.heading for block in page.blocks if block.heading] == ["Выбор редакции", "Вторая", "Первая"]
     assert any('/about' in (block.body_html or '') for block in page.blocks)
+
+
+def test_home_first_render_uses_public_feed_cards_and_safe_bootstrap(monkeypatch):
+    from services import public_pages
+    from services.html_react_shell import render_react_shell
+    from test_html_react_shell import TEMPLATE
+    settings = {
+        "title": "Главная", "links": [{"label": "Люди", "path": "/people"}],
+        "random_enabled": False, "cards": [],
+        "news": {"enabled": True, "mode": "auto", "title": "Новости", "more_label": "Все новости"},
+        "articles": {"enabled": True, "mode": "auto", "title": "Статьи", "more_label": "Все статьи"},
+    }
+    reads = []
+    async def feed(db, kind, **parameters):
+        reads.append((kind, parameters["limit"]))
+        if kind == "news":
+            return {"items": [{"slug": "fresh", "title": "Новость", "important": True,
+                                "published_at": "2026-12-07T22:30:00Z", "status": "published"}]}
+        return {"items": [
+            {"slug": "empty", "title": "Без фото", "status": "published"},
+            {"slug": "cover", "title": "Статья </script><script>bad()</script>", "status": "published",
+             "cover_image": {"url": "/images/cover.jpg"}, "excerpt": "Описание", "private_note": "SECRET"},
+            {"slug": "hidden", "title": "SECRET", "status": "draft"},
+        ]}
+    monkeypatch.setattr(public_pages, "public_homepage", AsyncMock(return_value=settings))
+    monkeypatch.setattr(public_pages, "invoke_public_read", feed)
+    page = asyncio.run(public_pages.static_page(Database(), "/", "", options=OPTIONS))
+    rendered = render_react_shell(page, TEMPLATE)
+    assert reads == [("news", 12), ("articles", 6)]
+    assert 'class="hp-p4-home-grid"' in rendered
+    assert 'class="hp-p4-global-nav"' in rendered
+    assert 'class="hp-p4-theme' in rendered
+    assert 'hp-p4-home-cover">' in rendered
+    assert 'src="/images/cover.jpg"' in rendered
+    assert '<time datetime="2026-12-07T22:30:00Z">08.12.2026</time>' in rendered
+    assert 'aria-label="Важная новость"' in rendered
+    assert rendered.index('href="/articles/cover"') < rendered.index('href="/articles/empty"')
+    assert 'id="hp-home-data" type="application/json"' in rendered
+    assert '<script>bad()' not in rendered and "SECRET" not in rendered
+
+
+@pytest.mark.parametrize("fields,count,label", [
+    ({}, 0, "Квиз"), ({"questions_count": None}, 0, "Квиз"),
+    ({"questions_count": "неизвестно"}, 0, "Квиз"), ({"questions_count": float("inf")}, 0, "Квиз"),
+    ({"questions_count": float("nan")}, 0, "Квиз"), ({"questions_count": -2}, 0, "Квиз"),
+    ({"questions_count": 2.5}, 0, "Квиз"), ({"questions_count": "2.5"}, 0, "Квиз"),
+    ({"questions_count": True}, 0, "Квиз"), ({"questions_count": []}, 0, "Квиз"),
+    ({"questions_count": 2}, 2, "Квиз · 2 вопроса"), ({"questions_count": 2.0}, 2, "Квиз · 2 вопроса"),
+    ({"questions_count": "5"}, 5, "Квиз · 5 вопросов"), ({"questions_count": " 5 "}, 5, "Квиз · 5 вопросов"),
+])
+def test_home_quiz_legacy_question_count_cannot_break_the_document(fields, count, label):
+    from services.public_home import _card, render_home
+
+    item = _card({"slug": "old-quiz", "title": "Архивный квиз", **fields})
+    assert type(item.get("questions_count", 0)) is int
+    assert item.get("questions_count", 0) == count
+    data = {
+        "settings": {"title": "Главная", "links": [], "news": {"enabled": False},
+                     "articles": {"enabled": False}, "random_enabled": True, "random_title": "Наугад",
+                     "cards": [{"kind": "quiz", "enabled": True}]},
+        "news": [], "articles": [], "poll": None,
+        "random": [["quiz", item]],
+    }
+    restored = json.loads(json.dumps(data, ensure_ascii=False, allow_nan=False))
+    html = render_home(restored)
+    assert html == render_home(data)
+    assert f'<small>{label}</small>' in html
+    assert '<h3>Архивный квиз</h3>' in html
 
 
 @pytest.mark.parametrize("important", [True, False])

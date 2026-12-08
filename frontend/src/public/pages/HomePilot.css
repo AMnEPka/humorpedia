@@ -2,6 +2,36 @@
   padding-block-start: 12px;
 }
 
+/* Серверная главная использует общие классы P4 без текстовых стилей других native-страниц. */
+.hp-native-home .hp-p4-home-card,
+.hp-native-home .hp-p4-news-list a { color: var(--hp-text); }
+.hp-native-home .hp-p4-footer a { color: inherit; }
+.hp-native-home .hp-p4-news-list[data-mode="auto"] li:nth-child(n + 11) { display: none; }
+.hp-native-home .hp-native-home-menu { display: none; }
+.hp-native-home .hp-native-sun { display: none; }
+.hp-native-home .hp-native-home-menu summary { list-style: none; cursor: pointer; width: 44px; height: 44px; border-radius: .35rem; }
+.hp-native-home .hp-native-home-menu summary::-webkit-details-marker { display: none; }
+.hp-native-home .hp-native-home-menu:not([open]) nav { display: none; }
+
+html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-logo { background: var(--hp-brand); mask: url('/design-p4/logo.svg') center / contain no-repeat; }
+html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-logo img { visibility: hidden; }
+html[data-hp-native-theme='dark'] .hp-native-home .hp-native-moon { display: none; }
+html[data-hp-native-theme='dark'] .hp-native-home .hp-native-sun { display: block; }
+html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-global-nav { background: var(--hp-raised); }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-hp-native-theme]) .hp-native-home .hp-p4-logo { background: var(--hp-brand); mask: url('/design-p4/logo.svg') center / contain no-repeat; }
+  html:not([data-hp-native-theme]) .hp-native-home .hp-p4-logo img { visibility: hidden; }
+  html:not([data-hp-native-theme]) .hp-native-home .hp-native-moon { display: none; }
+  html:not([data-hp-native-theme]) .hp-native-home .hp-native-sun { display: block; }
+  html:not([data-hp-native-theme]) .hp-native-home .hp-p4-global-nav { background: var(--hp-raised); }
+}
+
+@media (max-width: 1023px) {
+  .hp-native-home .hp-native-home-menu { display: block; grid-column: 3; grid-row: 1; }
+  .hp-native-home .hp-native-home-theme { grid-column: 2; grid-row: 1; }
+}
+
 .hp-p4 .hp-p4-home .hp-p4-home-section-heading {
   margin-bottom: 10px;
 }

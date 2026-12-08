@@ -63,6 +63,11 @@
   width: 100%;
 }
 
+.hp-p4 .hp-p4-header-search input::placeholder {
+  color: var(--hp-muted);
+  opacity: 1;
+}
+
 .hp-p4 .hp-p4-search-example {
   position: absolute;
   inset: 0 12px;
