@@ -25,6 +25,12 @@ export default function SectionDetailPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const latestLocation = useRef(location);
+  // Переживает размонтирование сезона на время загрузки следующего года.
+  const seasonsNavCache = useRef(null);
+  const seasonNavigationLeague = (() => {
+    const parts = location.pathname.split('/').filter(Boolean);
+    return parts[0] === 'kvn' && parts.length >= 3 ? parts[1] : '';
+  })();
   const [section, setSection] = useState(null);
   const [children, setChildren] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,6 +69,10 @@ export default function SectionDetailPage() {
     latestLocation.current = location;
   }, [location]);
   useEffect(() => {
+    // После выхода из сезонных страниц возвращаемся к свежей редакционной видимости.
+    if (seasonsNavCache.current?.leagueSlug !== seasonNavigationLeague) seasonsNavCache.current = null;
+  }, [seasonNavigationLeague]);
+  useEffect(() => {
     let cancelled = false;
     const fetchSection = async () => {
       setLoading(true);
@@ -89,6 +99,7 @@ export default function SectionDetailPage() {
         }
         if (cancelled) return;
         const data = res.data;
+        if (data.page_format === 'modules' || !data.season_data) seasonsNavCache.current = null;
         setSection(data);
 
         // Если есть season_data - используем новый формат
@@ -115,6 +126,7 @@ export default function SectionDetailPage() {
         }
       } catch (err) {
         if (cancelled) return;
+        seasonsNavCache.current = null;
         console.error('Error fetching section:', err);
         // Пробуем найти редирект для старых URL
         try {
@@ -391,7 +403,7 @@ export default function SectionDetailPage() {
   // Если есть season_data - показываем новый формат
   if (section.page_format !== 'modules' && section.season_data) {
     // Передаём данные через location.state, чтобы SeasonDetailPage не делал повторный запрос
-    return <SeasonDetailPage seasonData={section} />;
+    return <SeasonDetailPage seasonData={section} seasonsNavCache={seasonsNavCache} />;
   }
 
   // Иначе - старый формат

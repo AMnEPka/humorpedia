@@ -1,6 +1,6 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import SeasonPilot from '../design-p4/SeasonPilot';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -8,32 +8,47 @@ import publicApi from '../utils/api';
 import { LeagueSeasonsNav } from '../components/LeagueSeasonsNav';
 import { usePageTitle } from '@/utils/pageTitle';
 import { teamStorage } from '../utils/teamStorage';
+const EMPTY_SEASONS = [];
 // Вспомогательная функция для извлечения города из facts
 // Поддерживает поля "Город", "город", "Города", "города"
 // Обрабатывает случаи, когда городов несколько (разделенных новой строкой или запятой)
 // Удаляет HTML-теги (особенно <br>) из значения
 
 export default function SeasonDetailPage({
-  seasonData: initialSeasonData = null
+  seasonData: initialSeasonData = null,
+  seasonsNavCache = null
 }) {
   const location = useLocation();
   const [season, setSeason] = useState(initialSeasonData);
   const [loading, setLoading] = useState(!initialSeasonData);
   const [error, setError] = useState('');
   const [teamNames, setTeamNames] = useState({}); // Кэш полных названий команд по slug
-  const [leagueSeasons, setLeagueSeasons] = useState([]); // Список сезонов лиги для блока «Все сезоны»
-  const [computedPrevNext, setComputedPrevNext] = useState({
-    prev: null,
-    next: null
-  }); // Реальные соседи по списку сезонов лиги
+  const localSeasonsNavCache = useRef(null);
+  const navigationCache = seasonsNavCache || localSeasonsNavCache;
+  const [leagueNavigation, setLeagueNavigation] = useState({ leagueSlug: '', items: [] });
 
   usePageTitle(season?.name || season?.title || (loading ? 'Сезон' : error ? 'Сезон не найден' : 'Сезон'));
-  const currentSeasonSlugFromUrl = useMemo(() => {
+  const seasonRoute = useMemo(() => {
     const parts = (location.pathname || '').split('/').filter(Boolean);
     // /kvn/<league>/<season>
-    if (parts.length >= 3 && parts[0] === 'kvn') return parts[2];
-    return '';
+    if (parts.length >= 3 && parts[0] === 'kvn') return { leagueSlug: parts[1], slug: parts[2] };
+    return { leagueSlug: '', slug: '' };
   }, [location.pathname]);
+  const navigationLeagueSlug = seasonRoute.leagueSlug;
+  const leagueSeasons = leagueNavigation.leagueSlug === navigationLeagueSlug ? leagueNavigation.items : EMPTY_SEASONS;
+  const computedPrevNext = useMemo(() => {
+    const normalizePath = path => String(path || '').replace(/^\/+|\/+$/g, '');
+    const currentFullPath = normalizePath(location.pathname);
+    // При смене URL данные предыдущего сезона ещё могут оставаться в состоянии.
+    const currentSeason = normalizePath(season?.full_path) === currentFullPath ? season : null;
+    let index = leagueSeasons.findIndex(item => item.slug === seasonRoute.slug);
+    if (index < 0) index = leagueSeasons.findIndex(item =>
+      normalizePath(item.full_path) === currentFullPath || (currentSeason?.slug && item.slug === currentSeason.slug));
+    return {
+      prev: index > 0 ? leagueSeasons[index - 1] : null,
+      next: index >= 0 && index < leagueSeasons.length - 1 ? leagueSeasons[index + 1] : null
+    };
+  }, [leagueSeasons, location.pathname, season, seasonRoute.slug]);
   usePublicPageReady({
     loading,
     error: error,
@@ -123,67 +138,36 @@ export default function SeasonDetailPage({
     }
   }, [season]);
 
-  // Для сезонов Первой и Высшей лиги — загружаем список сезонов лиги для блока «Все сезоны»
+  // Список общий для всех сезонов лиги; смена года только пересчитывает соседей.
   useEffect(() => {
-    // Для корректных "пред/след" стрелок в лигах с пропусками (например vul)
-    // подгружаем реальный список сезонов текущей лиги и вычисляем соседей по нему.
-    const pathParts = (location.pathname || '').split('/').filter(Boolean);
-    const leagueSlug = pathParts[0] === 'kvn' && pathParts[1] ? pathParts[1] : '';
-    const isSeasonPage = pathParts.length >= 3 && pathParts[0] === 'kvn' && Boolean(pathParts[2]);
-    if (!leagueSlug || !isSeasonPage) {
-      setLeagueSeasons([]);
-      setComputedPrevNext({
-        prev: null,
-        next: null
-      });
+    if (!navigationLeagueSlug) {
+      navigationCache.current = null;
+      setLeagueNavigation({ leagueSlug: '', items: [] });
       return;
     }
     let cancelled = false;
-    publicApi.getKvnSeasonsNav(leagueSlug).then(res => {
-      if (cancelled) return;
-      const normalized = res.data.items || [];
-      setLeagueSeasons(normalized);
-      const currentSlug = season?.slug || currentSeasonSlugFromUrl;
-      if (!currentSlug) {
-        setComputedPrevNext({
-          prev: null,
-          next: null
-        });
-        return;
-      }
-      const idx = normalized.findIndex(s => s.slug === currentSlug);
-      if (idx < 0) {
-        // Если вдруг slug не совпал (например, открыли по full_path без slug) — пытаемся сопоставить по full_path.
-        const currentFullPath = season?.full_path ? String(season.full_path).replace(/^\/+/, '') : '';
-        const idxByPath = currentFullPath ? normalized.findIndex(s => s.full_path && String(s.full_path).replace(/^\/+/, '') === currentFullPath) : -1;
-        if (idxByPath < 0) {
-          setComputedPrevNext({
-            prev: null,
-            next: null
-          });
-          return;
-        }
-        setComputedPrevNext({
-          prev: idxByPath > 0 ? normalized[idxByPath - 1] : null,
-          next: idxByPath < normalized.length - 1 ? normalized[idxByPath + 1] : null
-        });
-        return;
-      }
-      setComputedPrevNext({
-        prev: idx > 0 ? normalized[idx - 1] : null,
-        next: idx < normalized.length - 1 ? normalized[idx + 1] : null
-      });
+    let request = navigationCache.current;
+    if (request?.leagueSlug !== navigationLeagueSlug) {
+      request = {
+        leagueSlug: navigationLeagueSlug,
+        promise: publicApi.getKvnSeasonsNav(navigationLeagueSlug).then(res => res.data.items || [])
+      };
+      navigationCache.current = request;
+    }
+    request.promise.then(items => {
+      if (!cancelled) setLeagueNavigation({ leagueSlug: navigationLeagueSlug, items });
     }).catch(() => {
-      setLeagueSeasons([]);
-      setComputedPrevNext({
-        prev: null,
-        next: null
+      // Ошибка старого запроса не должна удалить уже загруженную другую лигу.
+      if (navigationCache.current === request) navigationCache.current = null;
+      if (!cancelled) setLeagueNavigation({
+        leagueSlug: navigationLeagueSlug,
+        items: []
       });
     });
     return () => {
       cancelled = true;
     };
-  }, [location.pathname, season?.slug, season?.full_path, currentSeasonSlugFromUrl]);
+  }, [navigationLeagueSlug, navigationCache]);
   if (loading) {
     return <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
