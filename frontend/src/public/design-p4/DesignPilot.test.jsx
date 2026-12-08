@@ -7,6 +7,8 @@ import Header from '../components/Header';
 import publicApi from '../utils/api';
 import { tocIcon } from './PageToc';
 import { HeartHandshake } from 'lucide-react';
+import fs from 'fs';
+import path from 'path';
 
 jest.mock('../utils/api', () => ({ __esModule: true, default: { getSectionNavigation: jest.fn(), searchAutocomplete: jest.fn() } }));
 
@@ -151,4 +153,15 @@ test('pilot search is already available and reaches existing search results', as
   });
   await act(async () => input.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   expect(host.querySelector('[data-testid="path"]').textContent).toBe('/search?q=%D0%9A%D0%B0%D1%80%D0%B8%D0%BC');
+});
+
+test('header and footer reserve the logo ratio before its SVG has loaded', async () => {
+  const svg = new DOMParser().parseFromString(fs.readFileSync(path.join(__dirname, '../../../public/design-p4/logo.svg'), 'utf8'), 'image/svg+xml');
+  const [, , width, height] = svg.documentElement.getAttribute('viewBox').split(/\s+/).map(Number);
+  await act(async () => root.render(<MemoryRouter>
+    <DesignPilotProvider><DesignPilotFrame header={<Header />}><Page toc={false} /></DesignPilotFrame></DesignPilotProvider>
+  </MemoryRouter>));
+  const images = host.querySelectorAll('.hp-p4-logo img');
+  expect(images).toHaveLength(2);
+  for (const image of images) expect(Number(image.getAttribute('width')) / Number(image.getAttribute('height'))).toBeCloseTo(width / height, 2);
 });

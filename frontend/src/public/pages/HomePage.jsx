@@ -104,6 +104,8 @@ function fitNewsToArticles(editorial, newsList, articleGrid) {
       showRows(minimumNews);
       return;
     }
+    // До раскрытия React root нулевые размеры не являются результатом подбора.
+    if (!articleGrid.getBoundingClientRect().height || !newsList.getBoundingClientRect().width) return;
     editorial.classList.add('hp-p4-home-grid--measuring');
     showRows(rows.length);
     const listStyle = window.getComputedStyle(newsList);
@@ -290,7 +292,7 @@ export default function HomePage() {
     {!metadataError && (homepage.news.enabled || homepage.articles.enabled) && <div className={`hp-p4-home-grid${homepage.news.enabled && homepage.articles.enabled ? '' : ' hp-p4-home-grid--single'}`} ref={editorialRef}>
       {homepage.news.enabled && <section aria-labelledby="p4-home-news">
         <HomeSectionHeading id="p4-home-news" title={homepage.news.title} to="/news" linkLabel={homepage.news.more_label} />
-        {news.length > 0 ? <ul className="hp-p4-news-list" data-mode={homepage.news.mode} ref={newsRef}>{news.map(item => <li key={item.id || item.slug}>
+        {news.length > 0 ? <ul className="hp-p4-news-list" data-mode={homepage.news.mode} ref={newsRef}>{news.map((item, index) => <li key={item.id || item.slug} hidden={homepage.news.mode !== 'manual' && homepage.articles.enabled && articles.length > 0 && index >= minimumNews}>
           <Link to={`/news/${item.slug}`}>
             <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
             <strong>{item.title}<ImportantNewsMark important={item.important} /></strong>

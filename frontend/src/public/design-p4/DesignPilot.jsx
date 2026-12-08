@@ -64,7 +64,7 @@ export function usePageToc(items, { disabled = false } = {}) {
 export function PilotLogo() {
   const { theme } = useDesignPilot();
   return <span className={`hp-p4-logo${theme === 'dark' ? ' hp-p4-logo--orange' : ''}`}>
-    <img src="/design-p4/logo.svg" alt="Humorpedia — энциклопедия юмора" width="236" height="48" />
+    <img src="/design-p4/logo.svg" alt="Humorpedia — энциклопедия юмора" width="307" height="44" />
   </span>;
 }
 

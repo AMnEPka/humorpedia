@@ -62,6 +62,54 @@ test('bare home uses the complete public design and its feeds', async () => {
   expect(publicApi.getHomePoll).toHaveBeenCalled();
 });
 
+test('an unmeasurable home keeps the ten initial auto news rows', async () => {
+  const previousMatchMedia = window.matchMedia;
+  window.matchMedia = jest.fn(() => ({ matches: true }));
+  host.hidden = true;
+  publicApi.getNews.mockResolvedValue({ data: { items: Array.from({ length: 12 }, (_, index) => ({
+    id: `news-${index}`, slug: `news-${index}`, title: `Новость ${index}`,
+    published_at: '2026-11-01T10:00:00Z',
+  })) } });
+  try {
+    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
+    const rows = [...host.querySelectorAll('.hp-p4-news-list li')];
+    expect(rows).toHaveLength(12);
+    expect(rows.map(row => row.hidden)).toEqual([...Array(10).fill(false), true, true]);
+  } finally {
+    window.matchMedia = previousMatchMedia;
+  }
+});
+
+test.each([
+  ['news only', false, [], 'auto'],
+  ['empty articles', true, [], 'auto'],
+  ['manual news', true, [{ slug: 'article', title: 'Статья' }], 'manual'],
+])('%s retains all news rows without an automatic article fit', async (_name, enabled, articles, mode) => {
+  const fallback = document.createElement('div');
+  fallback.id = 'html-pilot-fallback';
+  fallback.dataset.path = '/';
+  const data = document.createElement('script');
+  data.id = 'hp-home-data';
+  data.type = 'application/json';
+  data.textContent = JSON.stringify({
+    settings: { title: 'Главная', links: [], random_enabled: false, cards: [],
+      news: { enabled: true, mode, title: 'Новости' },
+      articles: { enabled, mode: 'auto', title: 'Статьи' } },
+    news: Array.from({ length: 12 }, (_, index) => ({ slug: `news-${index}`, title: `Новость ${index}` })),
+    articles, random: [], poll: null,
+  });
+  fallback.appendChild(data);
+  document.body.appendChild(fallback);
+  try {
+    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
+    const rows = [...host.querySelectorAll('.hp-p4-news-list li')];
+    expect(rows).toHaveLength(12);
+    expect(rows.every(row => !row.hidden)).toBe(true);
+  } finally {
+    fallback.remove();
+  }
+});
+
 test('the server home snapshot supplies the first React frame while public feeds are unavailable', async () => {
   window.__HTML_PILOT__ = true;
   host.id = 'root';
