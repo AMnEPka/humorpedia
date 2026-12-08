@@ -554,7 +554,7 @@ uploads_dir = Path(os.environ.get("UPLOAD_DIR", "/app/uploads"))
 uploads_dir.mkdir(parents=True, exist_ok=True)
 from routes.page_packages import media_router as page_package_media_router
 app.include_router(page_package_media_router)
-app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
+app.mount("/uploads", MediaStaticFiles(directory=str(uploads_dir)), name="uploads")
 
 # Импортированные из MODX картинки: /media/imported/images/...
 # Основной источник — docker volume imported_images_volume (/app/media/imported/images),

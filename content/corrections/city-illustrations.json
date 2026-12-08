@@ -1,0 +1,450 @@
+{
+  "cities": [
+    {
+      "slug": "armavir",
+      "title": "Армавир",
+      "old_file": "armavir.jpg",
+      "file": "armavir.webp",
+      "sha256": "e2f009074f7e146e6fc6b01cdfb5a2443e310bc17115a829c2fe444f69455cb9",
+      "old_sha256": "a16ffe9cce620c925b0a9be57253c8685726c09eaebddd48f81a81806974c1af"
+    },
+    {
+      "slug": "astrakhan",
+      "title": "Астрахань",
+      "old_file": "astrakhan.jpg",
+      "file": "astrakhan.webp",
+      "sha256": "c9f708ab825516ee20552db5076c9da790c2106be49a924ea2256d1783ff728b",
+      "old_sha256": "ca43a960bac0ecd6f25fea9d33719314b59fbc3fe48ecdc22184c1942dfd42ca"
+    },
+    {
+      "slug": "belgorod",
+      "title": "Белгород",
+      "old_file": "belgorod.png",
+      "file": "belgorod.webp",
+      "sha256": "f1cb1ecbf2e2406c38d1668e424e98080e6e59152121fc450c48ec067146a10b",
+      "old_sha256": "5f0454bef71e3859c1ef1424cc7bc0a920ab8b87ca6afe8cf936bb0b33b67b0b"
+    },
+    {
+      "slug": "bishkek",
+      "title": "Бишкек",
+      "old_file": "bishkek.png",
+      "file": "bishkek.webp",
+      "sha256": "5d403333651059deb2fece37239ec81be8f0ca293d23c84d7e0fe8663d047c88",
+      "old_sha256": "b7360285ab0c0ba7e04abba933da1e3d0471068f5d4945fed1b7ec00239badd4"
+    },
+    {
+      "slug": "blagoveshchensk",
+      "title": "Благовещенск",
+      "old_file": "blagoveshchensk.jpg",
+      "file": "blagoveshchensk.webp",
+      "sha256": "55aba42e9d2528c62461b1ada30034a56b3cbbf572b8ea7ef922fc558f2b222b",
+      "old_sha256": "8ac8ef5a50993c1206b2bbd0f887c3fcecb4b24c93bfa73df261ca22236b2bc5"
+    },
+    {
+      "slug": "bryuxoveczkaya",
+      "title": "Брюховецкая",
+      "old_file": "bryuxoveczkaya.png",
+      "file": "bryuxoveczkaya.webp",
+      "sha256": "717dfb64529be72e5e4dcb6a098b80f51e05a4c134a620dd0a8d19cbec33526b",
+      "old_sha256": "61ea59818e2c61a929a9535267a111aa84970f2f7ff16e59b60bff53839e1d11"
+    },
+    {
+      "slug": "bryansk",
+      "title": "Брянск",
+      "old_file": "bryansk2.png",
+      "file": "bryansk.webp",
+      "sha256": "08004f2124668bb51470dd525a4ec0b2706fabf32997c7cd10b4f33979cf4466",
+      "old_sha256": "01b433e6e3edf6948b42c3d144ae2325244587b9b97be8610033d608366ce7c4"
+    },
+    {
+      "slug": "vladivostok",
+      "title": "Владивосток",
+      "old_file": "vladivostok.jpg",
+      "file": "vladivostok.webp",
+      "sha256": "41a6e7fcba0f2913440eca1b779979538b0d61f894660de5e96b610bc8981497",
+      "old_sha256": "c2e0afa2c254eb2a7b21d20bbe7ffcf23c1c6812e035224cfd602b46de2aeff1"
+    },
+    {
+      "slug": "vladikavkaz",
+      "title": "Владикавказ",
+      "old_file": "vladikavkaz.jpg",
+      "file": "vladikavkaz.webp",
+      "sha256": "93e6fa08de433a0ef260f55f45c4584e27b992ab82cb5eaa9feb9a7ea70732cd",
+      "old_sha256": "d439d633df4fcd4d784c77842de208577b2da89d2018b8a5adbc2904c4ec6f59"
+    },
+    {
+      "slug": "volgograd",
+      "title": "Волгоград",
+      "old_file": "volgograd.jpg",
+      "file": "volgograd.webp",
+      "sha256": "49707670a67d42b5ee7eb49b0cf41b33127f11c69bcc9ca4e68de8ac7791af16",
+      "old_sha256": "8148709f1feb4c39b8c236b465c1bd512ee34a1668817fe73ad39e68b16ebaf4"
+    },
+    {
+      "slug": "voronezh",
+      "title": "Воронеж",
+      "old_file": "voronezh.jpg",
+      "file": "voronezh.webp",
+      "sha256": "59048d8dc77ef43285161389e8485dedcbd6aeb661b2e50fda2ecf90a7fa7f17",
+      "old_sha256": "6b520c60709e2819595be972dfc56bb3e61df0cadefd1bc968b43a38032b931a"
+    },
+    {
+      "slug": "gomel",
+      "title": "Гомель",
+      "old_file": "gomel.jpg",
+      "file": "gomel.webp",
+      "sha256": "b2e24ece5e7bf05399ab2314072f271e1309bb2d4fdf0e9683858d4d2001a77b",
+      "old_sha256": "e30b3b8841bf6c3f09cba5cb616886f50d1d7e3452d2bdeef4c1f2e804c891d0"
+    },
+    {
+      "slug": "donetsk",
+      "title": "Донецк",
+      "old_file": null,
+      "file": "donetsk.webp",
+      "sha256": "b21d995b3f7a42877d25e782bacd4120467b4d99b50ffdc647c86c5b1ab51a3b"
+    },
+    {
+      "slug": "ekb",
+      "title": "Екатеринбург",
+      "old_file": "ekb.jpg",
+      "file": "ekb.webp",
+      "sha256": "15af220ec060696c730f910deb4e11ceedee7d351a5374734f4a69fdcbfd3759",
+      "old_sha256": "816a9d54a5650c09b26abdc34ba95e1f6e89849127ad2be12afb30dbf5d9133c"
+    },
+    {
+      "slug": "erevan",
+      "title": "Ереван",
+      "old_file": "erevan.jpg",
+      "file": "erevan.webp",
+      "sha256": "4b3ab4c4fb325d2599fd3e8bdbda84682fd727d6996dba42de75daf793c59445",
+      "old_sha256": "08a445bd5c21a0dd4360506dae51a5034faa0c7b08f129b4754ef527992bfdd8"
+    },
+    {
+      "slug": "irkutsk",
+      "title": "Иркутск",
+      "old_file": "irkutsk.jpg",
+      "file": "irkutsk.webp",
+      "sha256": "e4623cf61c1306612904e60193837e61b0840ecede4881a485fb45abe9da743f",
+      "old_sha256": "bf2603fb266341f03f2e76416527abfebcbac3e83a87cde37be55971c0a55b66"
+    },
+    {
+      "slug": "kazan",
+      "title": "Казань",
+      "old_file": "kazan.jpg",
+      "file": "kazan.webp",
+      "sha256": "2b70b85a00509d60c5ac9e4350d8e0aca0cf3724568b70b5b74f2f5b9e29ec8b",
+      "old_sha256": "3099efce28c7d718616c9e2a9d62700541fd71ba80a21c3ec36db274534551ce"
+    },
+    {
+      "slug": "kemerovo",
+      "title": "Кемерово",
+      "old_file": "kemerovo.jpg",
+      "file": "kemerovo.webp",
+      "sha256": "b190d988292c778f358350ac1f31fbe6802c8799071d7aec08b44258f1f3c262",
+      "old_sha256": "c0d85bf8e471be196e4bf28c27cdfcbd016a50f2a87d64d3f5c7a20b7eb40dad"
+    },
+    {
+      "slug": "kyiv",
+      "title": "Киев",
+      "old_file": "kiyv.jpg",
+      "file": "kyiv.webp",
+      "sha256": "2800fbc47f12fc58ba5240d15457f661a669cf0f94708071dd4d230756bef935",
+      "old_sha256": "a6796808cfde8a264b1ba28f8e4d7f1635379d1d4fa1bb66c7c4296881dc2127"
+    },
+    {
+      "slug": "kirov",
+      "title": "Киров",
+      "old_file": "kirov.jpg",
+      "file": "kirov.webp",
+      "sha256": "9ad708a4d08faef03e9894e712be85ecf5275f087ef38140b6d02bf72a739117",
+      "old_sha256": "ab541a4c2cfffd8606a6a804c6cea992efe06543ffb0485d016314fa9b70d141"
+    },
+    {
+      "slug": "krasnodar",
+      "title": "Краснодар",
+      "old_file": "krasnodar.jpg",
+      "file": "krasnodar.webp",
+      "sha256": "0ace8ace4643f59c2774b37b700a569b3896281426fa51aec951835382fd2430",
+      "old_sha256": "fa75634d5d59d7f03017358586b039ec4727f81fab5d0f940b5546725e12836b"
+    },
+    {
+      "slug": "krasnoyarsk",
+      "title": "Красноярск",
+      "old_file": "krasnoyarsk.jpg",
+      "file": "krasnoyarsk.webp",
+      "sha256": "ea37ae423f1d49b784618f1c1422631aedfd27c808df9d2a914591e0a51e9958",
+      "old_sha256": "9dbf2e1f6010fba890feb66b85c4b7f99ca7191df10b97e0d846db5aa59d9e1b"
+    },
+    {
+      "slug": "krivoy-rog",
+      "title": "Кривой Рог",
+      "old_file": "krivoy-rog.jpg",
+      "file": "krivoy-rog.webp",
+      "sha256": "ba942c7fc28383aabec001d5425267ce979fa7468229b208df23c8581946ec67",
+      "old_sha256": "7e7adc95f1a5ccbf5488b35484c36d1dc92d4a8ad6246e78032252fd2428ab4f"
+    },
+    {
+      "slug": "kursk",
+      "title": "Курск",
+      "old_file": "kursk.jpg",
+      "file": "kursk.webp",
+      "sha256": "88570f112e6467debad767a5ebc458236a4f327e32352a02b8618451a9084886",
+      "old_sha256": "fe20bca31676d9cd80bb64fc6d86875814096e6add61e77e7014c642788e3b29"
+    },
+    {
+      "slug": "lipetsk",
+      "title": "Липецк",
+      "old_file": "lipetsk.jpg",
+      "file": "lipetsk.webp",
+      "sha256": "20cddbcd4a29a9536c308848d2c6425587cd2615ff590cb320b9fc4cbe42230f",
+      "old_sha256": "16da8b8ba3557336e276917d78cf47dd87a884f8be68d52ad79f1b074bc80585"
+    },
+    {
+      "slug": "lugansk",
+      "title": "Луганск",
+      "old_file": null,
+      "file": "lugansk.webp",
+      "sha256": "c26dc25ee07dfd6fd99c59dfd217cfecdd9bd8e16eb87dc352e5a3196171aeb8"
+    },
+    {
+      "slug": "minsk",
+      "title": "Минск",
+      "old_file": "minsk.jpg",
+      "file": "minsk.webp",
+      "sha256": "48ddacbe90ed12afd060b7e56bab5bc1b917e4ab01883c5fc63d077a27e4c47e",
+      "old_sha256": "88f7a54954579476b1094e1841d7a84e21fe8d96e2dc6c0e8809496f528fb2a0"
+    },
+    {
+      "slug": "moscow",
+      "title": "Москва",
+      "old_file": "moskva.jpg",
+      "file": "moscow.webp",
+      "sha256": "760fcf2a4470b5d706eae5bd520de4b319062be53126a6251e30e02ddba1b2b2",
+      "old_sha256": "f1ffcaae63d1dc73c1bc9578dbe1d93dfd23b59185a7f42e3e933a004e952ea2"
+    },
+    {
+      "slug": "murmansk",
+      "title": "Мурманск",
+      "old_file": "murmansk.jpg",
+      "file": "murmansk.webp",
+      "sha256": "f4819cd8ad8e323741c145870a5369089e75e568ea7743146558614c826d01aa",
+      "old_sha256": "b953e98232de1db3304d7ae3b7c48db1944e1c158ff691da1b833cf8e95d9281",
+      "old_referenced": false
+    },
+    {
+      "slug": "neryungri",
+      "title": "Нерюнгри",
+      "old_file": "neryungri.jpg",
+      "file": "neryungri.webp",
+      "sha256": "392c0e405d6eaf41caa57ef67b02f516eede3c6a809d2fa339ff7cee0ee589e5",
+      "old_sha256": "3e2b763e94d0d663eb294a75022ad83981346248ca95d7926646dafb84bcc625"
+    },
+    {
+      "slug": "n-novgorod",
+      "title": "Нижний Новгород",
+      "old_file": "n-novgorod.jpg",
+      "file": "n-novgorod.webp",
+      "sha256": "33a3bc37ebd55ff8727ea454a70ef826b4a4d81b68399fa907a8cafccbf5757f",
+      "old_sha256": "3040eaed14ebb9dd860912a8b0489cb9dac62c6a098b1ce0bce2964090402293"
+    },
+    {
+      "slug": "novosibirsk",
+      "title": "Новосибирск",
+      "old_file": "novosibirsk.jpg",
+      "file": "novosibirsk.webp",
+      "sha256": "ad278bd1f9762e95404e4f31a6dca940ac54d2bf3a67465a0381871933926e99",
+      "old_sha256": "e0176c316f09c7137f7f16d333f156b6ef318eb979c54c172c98a8f49e2fce03"
+    },
+    {
+      "slug": "nyagan",
+      "title": "Нягань",
+      "old_file": "nyagan.jpg",
+      "file": "nyagan.webp",
+      "sha256": "ec88f3a41a7c99664f03f9d0109e53c22d82a13feb7841aeea2c6aa96ba9a187",
+      "old_sha256": "778dc4fe4221af6a6584acd0892cc4f4418bef04b54aca5af5173a9334da6ed0"
+    },
+    {
+      "slug": "odessa",
+      "title": "Одесса",
+      "old_file": "odessa.jpg",
+      "file": "odessa.webp",
+      "sha256": "a9f5995af7045fa7cb6e7e2a2b071fe9a1bb62b3faed326c9b9d4ed571960479",
+      "old_sha256": "e658f71cab415cbb6fa34fe08692df9b185eaed6bc16dc6621c2b18bf181b62a"
+    },
+    {
+      "slug": "omsk",
+      "title": "Омск",
+      "old_file": "omsk.jpg",
+      "file": "omsk.webp",
+      "sha256": "46c0e9f4210383a053b06b213939ee76354b1ed83adc592f3641b30ed70e1b07",
+      "old_sha256": "242bb3cc44d83f7e0601c7dc68c4a8c410242e2c1e2e223dfc6ab9b44909edc2"
+    },
+    {
+      "slug": "orel",
+      "title": "Орёл",
+      "old_file": "orel.jpg",
+      "file": "orel.webp",
+      "sha256": "6a771f3dbfebbb63c156cf65d384fff5b408a995abe145a7b0c9bbb598d2a246",
+      "old_sha256": "549e9ab7847b8e5227a70988364cd845c6fdb4870531e7f144747b45cd1dcb1d"
+    },
+    {
+      "slug": "penza",
+      "title": "Пенза",
+      "old_file": "penza.jpg",
+      "file": "penza.webp",
+      "sha256": "3146af299e31d71707e66808c11b7ddefa09c62b78fcea0ae85e55de7fdf8046",
+      "old_sha256": "a767c09f034e9ac140658daabc5b9301c1509821f4ac99ef560995935cb4a7ef"
+    },
+    {
+      "slug": "perm",
+      "title": "Пермь",
+      "old_file": "perm.jpg",
+      "file": "perm.webp",
+      "sha256": "a2b559f3195d6d7b8b98347bff9b01626568f66c782198e5027b95ab5829b532",
+      "old_sha256": "1d59df6c1a83f053694d886fee9676177e5943e2a8c29755a33abe4a2fc13f42"
+    },
+    {
+      "slug": "rostov-on-don",
+      "title": "Ростов-на-Дону",
+      "old_file": "rostov.jpeg",
+      "file": "rostov-on-don.webp",
+      "sha256": "fc7056467abc1304f4b9a2c7a41e2800232fda481dd44d409b2802c96ca90313",
+      "old_sha256": "b0234242a308cafaf183952a74b26de2485eebe6c25a38c5926d74a79c8cda69"
+    },
+    {
+      "slug": "ryazan",
+      "title": "Рязань",
+      "old_file": "ryazan.jpg",
+      "file": "ryazan.webp",
+      "sha256": "0d7b42a37dda9ccec3d093b88961bd48f80aeed4778424ca620577e543bf665b",
+      "old_sha256": "899c3a10b7d5e9d9ad22d0801e61e8e59e851bfaec9dd1cdcbaac3a8a69b3555"
+    },
+    {
+      "slug": "samara",
+      "title": "Самара",
+      "old_file": "samara.jpg",
+      "file": "samara.webp",
+      "sha256": "572e04ec4b3c2e2f6c15af8c54595c105c0a659f8c2bd7945a86c9529d256664",
+      "old_sha256": "fe67ab21ea3e065ee0459725fa50c6afa67c2eafae262daf806d7e018a80f496"
+    },
+    {
+      "slug": "spb",
+      "title": "Санкт-Петербург",
+      "old_file": "spb.jpeg",
+      "file": "spb.webp",
+      "sha256": "a7f4d13316d29f3901f7ba296d164c5a5e1cb9c6dcf5d5659af9cc82e66bbe91",
+      "old_sha256": "97fa02e1da54db11a8c1d2d877b5ccdbf2d59bc82b8f6e15a4d26eb2485c686c"
+    },
+    {
+      "slug": "saratov",
+      "title": "Саратов",
+      "old_file": "saratov.jpg",
+      "file": "saratov.webp",
+      "sha256": "84254f5e936ec02a8a4762a8401b2d2119a83d5b8786abe8da4cb78e7ac93327",
+      "old_sha256": "d3062327638974fc57b99e97bbc2fb59ce1dc303dce479d591588a8ad96d9d14"
+    },
+    {
+      "slug": "stavropol",
+      "title": "Ставрополь",
+      "old_file": "stavropol.jpg",
+      "file": "stavropol.webp",
+      "sha256": "77dc1373edf3c1783772ae6beb853ec59cbc7767a030beb6ba20bb72a777c2c7",
+      "old_sha256": "88c7c3b46c70232ab119aef2243e6caa18cece7967e0457297176edc1e141dd8"
+    },
+    {
+      "slug": "tambov",
+      "title": "Тамбов",
+      "old_file": "tambov.jpg",
+      "file": "tambov.webp",
+      "sha256": "2449fd474bddfa31e2d1128f1bf6ca0a3051802f7707b1742da466d72373d307",
+      "old_sha256": "f4b7d68680ac85b357d48d117d529b61daa8ec96da6db2ac14b103ae4799a021"
+    },
+    {
+      "slug": "tbilisi",
+      "title": "Тбилиси",
+      "old_file": "tbilisi.jpg",
+      "file": "tbilisi.webp",
+      "sha256": "f87975c4192f45e1c00f500ae31a47f83a2f2ea0c2f1b0e6c14011eb804bf496",
+      "old_sha256": "0972c797f4bfd8656f4d78480e3d4b3e6053c4c2f9c9e0377427a2471028640d"
+    },
+    {
+      "slug": "tver",
+      "title": "Тверь",
+      "old_file": "tver.jpg",
+      "file": "tver.webp",
+      "sha256": "836ff35f5fd120ec7ba187cab72bd919f2a5017ff513206533811424ff885fb1",
+      "old_sha256": "a0cd25091ef80f62c5ca9de0f43baebeb7de8cd74ca1e7dced0fda81313e48e2"
+    },
+    {
+      "slug": "tomsk",
+      "title": "Томск",
+      "old_file": "tomsk.jpg",
+      "file": "tomsk.webp",
+      "sha256": "ce594238d5aa09804d5885e78e965c3f6b5a75c0038904cbe3b1bb49e93f8956",
+      "old_sha256": "92981c12e225ab15501990a04e77d58bad832b42dec8ac1c529ccadaebeae275"
+    },
+    {
+      "slug": "tyumen",
+      "title": "Тюмень",
+      "old_file": "tyumen.jpg",
+      "file": "tyumen.webp",
+      "sha256": "643b0f15586d2e8c56688a5c8160cbe4e9d3850d3028679472c5125df1963ee3",
+      "old_sha256": "cbef1f45bb9c3e9cfb05bcec64ffca6d0f874926740e0dadd824f312f663ab3b"
+    },
+    {
+      "slug": "ulan-ude",
+      "title": "Улан-Удэ",
+      "old_file": "ulan-ude.jpeg",
+      "file": "ulan-ude.webp",
+      "sha256": "9e525c474ab70893ca89b43c32a5afe04c27920405f5de49830c87475c2b4db5",
+      "old_sha256": "6dc41f0c4baa5c1c9775ae3b5fdf6a9ea1f42ce297392ddf3cff47b5cc65ccb2"
+    },
+    {
+      "slug": "ufa",
+      "title": "Уфа",
+      "old_file": "ufa.jpg",
+      "file": "ufa.webp",
+      "sha256": "bb430d552bce797987fa520abc036ff9c8acd22ec98fc9ebcee8c64e6990b1e4",
+      "old_sha256": "9fe8dfbbd1aaf0b4211407aae75cfd1332863aae47b59a47d01680710454f265"
+    },
+    {
+      "slug": "khabarovsk",
+      "title": "Хабаровск",
+      "old_file": "khabarovsk.jpg",
+      "file": "khabarovsk.webp",
+      "sha256": "0e4dfd57a8c55f483315251640b9a0390f810f9783bf9fadc33a5a9626a10b48",
+      "old_sha256": "60bb21fe039c12795a2ca035334c399d233caa508749ebcabb598e90b1f9b356"
+    },
+    {
+      "slug": "kharkiv",
+      "title": "Харьков",
+      "old_file": null,
+      "file": "kharkiv.webp",
+      "sha256": "7472f728e3dac1762621b00aebbaba69e4fbf90009e8d55a82f8bfe2a76ab2f3"
+    },
+    {
+      "slug": "chelyabinsk",
+      "title": "Челябинск",
+      "old_file": "chelyabinsk.jpg",
+      "file": "chelyabinsk.webp",
+      "sha256": "78e66e84be1f2bff0c4bbce183113081643a8f87c32b4ac924b257ca7f002886",
+      "old_sha256": "9c00aac607e20b7724216c44041da2a90f44384679d988d8d2a5e9371b7698b0"
+    },
+    {
+      "slug": "chita",
+      "title": "Чита",
+      "old_file": "chita.png",
+      "file": "chita.webp",
+      "sha256": "e393f600e58acb3afc10fd1681b2d73ad66b7e5449e811f3f25e0bbb8c40337f",
+      "old_sha256": "fd44901e86bec7da3a3a1edec9e8bc84adc10f85323c366491254f39175a1727"
+    },
+    {
+      "slug": "yaroslavl",
+      "title": "Ярославль",
+      "old_file": "yaroslavl.jpg",
+      "file": "yaroslavl.webp",
+      "sha256": "4387c7b54568a5bd357f770cd0a03988225ee6ae180d8c837a07eb3c60ed9ff8",
+      "old_sha256": "9ce8d830b2c56aa2232259e941b4b9ae6a566450b38c0fe724589a9eecd97953"
+    }
+  ]
+}
