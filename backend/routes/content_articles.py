@@ -14,8 +14,24 @@ from services.crud import (
 from services.link_resolver import LinkResolver
 from services.foreign_agent_notices import decorate_document
 from services.page_response_metadata import attach_page_metadata
+from services.service_pages import ARTICLE_FEED_QUERY, SUPPORT_SLUG
 
 router = APIRouter(prefix="/content", tags=["articles"], dependencies=[Depends(require_editor_on_write)])
+
+
+@router.get("/pages/support", response_model=dict)
+async def get_support_page(request: Request, include_page_metadata: bool = False):
+    """Read the service page without article counters or article presentation data."""
+    article = await get_by_id_or_slug("articles", SUPPORT_SLUG, "Page not found", increment_views=False, editor=False)
+    if article.get("status") not in {None, "", "published", "draft"}:
+        raise HTTPException(404, "Page not found")
+    await LinkResolver.resolve_document(article)
+    await decorate_document(article)
+    response = {key: article[key] for key in ("title", "excerpt", "content", "modules") if key in article}
+    enriched = attach_page_metadata("articles", article, request, enabled=include_page_metadata is True)
+    if "page_metadata" in enriched:
+        response["page_metadata"] = enriched["page_metadata"]
+    return response
 
 
 @router.get("/articles/random", response_model=dict)
@@ -23,7 +39,7 @@ async def get_random_article(request: Request):
     """Return a random non-archived article."""
     db = await get_db()
     pipeline = [
-        {"$match": {"status": {"$ne": "archived"}}},
+        {"$match": {"status": {"$ne": "archived"}, **ARTICLE_FEED_QUERY}},
         {"$sample": {"size": 1}},
     ]
     result = await (await db.articles.aggregate(pipeline)).to_list(1)
@@ -67,6 +83,8 @@ async def list_articles(
     if exclude_archived:
         query = {"$and": [query, {"status": {"$ne": "archived"}}]}
     editor = await editor_can_view_archived(request, get_current_user)
+    if not editor:
+        query = {"$and": [query, ARTICLE_FEED_QUERY]}
     return await list_content("articles", skip, limit, query, sort_field=sort[1:], editor=editor)
 
 

@@ -3,6 +3,7 @@ from xml.sax.saxutils import escape
 from services.page_metadata import canonical_document_url
 from services.public_static_pages import STATIC_CONTENT_PATHS
 from fastapi import HTTPException
+from services.service_pages import is_removed_path
 
 PUBLIC_KINDS = ("people", "articles", "news", "teams", "shows", "quizzes", "cities", "kvn", "sections")
 PUBLISHED_STATIC_PATHS = (
@@ -32,6 +33,8 @@ async def render_sitemap(db, *, settings) -> bytes:
             for kind in PUBLIC_KINDS:
                 cursor = db[kind].find({"status":"published"}, SITEMAP_FIELDS).sort("_id",1).batch_size(500)
                 async for doc in cursor:
+                    if is_removed_path(doc.get("full_path")):
+                        continue
                     try:
                         if kind == "kvn" and doc.get("page_format") == "modules":
                             from services.kvn_page_format import validate_modules_page

@@ -4,6 +4,7 @@ from fastapi import HTTPException
 
 from models.homepage import HomepageSettings
 from services.show_teams import KVN_ONLY
+from services.service_pages import ARTICLE_FEED_QUERY, is_removed_path
 
 
 SETTINGS_ID = "homepage"
@@ -28,6 +29,8 @@ async def load_homepage_settings(db) -> HomepageSettings:
 
 
 def available_home_item(kind):
+    if kind == "articles":
+        return {"status": "published", **ARTICLE_FEED_QUERY}
     if kind == "poll":
         return dict(HOME_POLL_QUERY)
     if kind == "team":
@@ -51,6 +54,7 @@ async def manual_feed(db, kind, feed):
 async def public_homepage(db):
     settings = await load_homepage_settings(db)
     result = settings.model_dump(exclude={"news": {"ids"}, "articles": {"ids"}, "cards": {"__all__": {"selected_id"}}})
+    result["links"] = [link for link in result["links"] if not is_removed_path(link["path"])]
     for kind in ("news", "articles"):
         feed = getattr(settings, kind)
         if feed.enabled and feed.mode == "manual":

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import re
 from urllib.parse import quote, urljoin, urlsplit
 from services.html_text import plain_text, safe_url
+from services.service_pages import is_support_article
 
 @dataclass(frozen=True)
 class PageMetadata:
@@ -60,6 +61,8 @@ def build_page_metadata(kind, document, *, site_origin, indexing_enabled, defaul
         title += " | humorpedia.ru"
     label = {"people": "Человек", "articles": "Статья", "news": "Новость", "teams": "Команда",
              "shows": "Шоу", "kvn": "КВН", "quizzes": "Квиз", "cities": "Город"}.get(kind, "Страница")
+    if kind == "articles" and is_support_article(document):
+        label = "Страница"
     description = _value(seo.get("meta_description")) or plain_text(document.get("excerpt")) or f"{label}: {heading}."
     candidates = [seo.get("og_image")]
     if kind == "people":
@@ -86,5 +89,5 @@ def build_page_metadata(kind, document, *, site_origin, indexing_enabled, defaul
         raise ValueError("Public default image required")
     return PageMetadata(
         title=title, description=description, canonical_url=canonical,
-        og_type="article" if kind in {"articles", "news"} else "website", image_url=urljoin(origin + "/", image),
+        og_type="article" if kind in {"articles", "news"} and not (kind == "articles" and is_support_article(document)) else "website", image_url=urljoin(origin + "/", image),
         image_alt=plain_text(heading), robots="index,follow" if indexing_enabled and document.get("status") == "published" else "noindex,follow")

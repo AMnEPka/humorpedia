@@ -55,3 +55,21 @@ test('disabled public HTML does not make metadata requests', async () => {
   render({loading:false}); await flush();
   expect(fetch).not.toHaveBeenCalled();
 });
+
+test('waits for content from the current pathname before starting query metadata', async () => {
+  render({contentPath: 'news/previous'}); await flush();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(document.getElementById('html-pilot-fallback')).not.toBeNull();
+  render({contentPath: '/news/one/'}); await flush();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(document.title).toBe('News SEO');
+  expect(document.querySelector('link[rel="canonical"]').href).toBe('https://humorpedia.ru/news/one?page=2');
+});
+
+test('a failed content read can still confirm missing metadata without a loaded content path', async () => {
+  fetch.mockResolvedValue({ok:false, status:404});
+  render({contentPath:null, error:'missing'}); await flush();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(document.querySelector('meta[name="robots"]').content).toBe('noindex,follow');
+  expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+});

@@ -10,6 +10,7 @@ from models.base import ContentStatus
 from utils.auth import require_editor_on_write
 from services.cache import cache_service
 from services.link_resolver import direct_query
+from services.service_pages import public_article_url, is_removed_path, SUPPORT_ALIASES, SUPPORT_PATH
 from services.show_teams import KVN_ONLY, team_url
 from utils.database import get_db
 
@@ -31,6 +32,8 @@ async def lookup_redirect(path: str = Query(..., description="Old URL path (e.g.
     # Убираем trailing slash кроме корня
     if clean != "/" and clean.endswith("/"):
         clean = clean.rstrip("/")
+    if is_removed_path(clean):
+        return {"found": False}
 
     # ─── Кэш ──────────────────────────────────────────────────────────
     cached = cache_service.get_redirect(clean)
@@ -45,7 +48,7 @@ async def lookup_redirect(path: str = Query(..., description="Old URL path (e.g.
         ("teams",    team_url),
         ("people",   lambda doc: "/people/" + doc.get("slug", "")),
         ("shows",    lambda doc: "/shows/" + (doc.get("full_path") or doc.get("slug", ""))),
-        ("articles", lambda doc: "/articles/" + doc.get("slug", "")),
+        ("articles", public_article_url),
         ("news",     lambda doc: "/news/" + doc.get("slug", "")),
         ("quizzes",  lambda doc: "/quizzes/" + doc.get("slug", "")),
     ]
@@ -74,7 +77,9 @@ async def lookup_redirect(path: str = Query(..., description="Old URL path (e.g.
             if kind == "teams" and field == "slug":
                 query.update(KVN_ONLY)
             document = await db[kind].find_one(query, {"status": 1})
-            if document and document.get("status") == ContentStatus.ARCHIVED:
+            if (document and document.get("status") == ContentStatus.ARCHIVED) or (
+                fallback == SUPPORT_PATH and (not document or document.get("status") not in {None, "", "published", "draft"})
+            ):
                 result = not_found
     else:
         result = not_found
@@ -85,6 +90,8 @@ async def lookup_redirect(path: str = Query(..., description="Old URL path (e.g.
 
 def _try_pattern_redirect(path: str) -> str | None:
     """Пытаемся распознать старый URL по паттерну (без запроса в БД)."""
+    if path in SUPPORT_ALIASES:
+        return SUPPORT_PATH
     
     # /kvn/team/{slug}.html → /kvn/teams/{slug}
     m = re.match(r"^/kvn/team/([\w-]+)\.html$", path)

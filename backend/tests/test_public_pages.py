@@ -73,7 +73,7 @@ def test_homepage_manual_settings_are_ordered_and_hide_unpublished_items():
     page = asyncio.run(load_public_path(db, "/", options=OPTIONS))
     assert page.heading == "Редакторская главная"
     assert [block.heading for block in page.blocks if block.heading] == ["Выбор редакции", "Вторая", "Первая"]
-    assert any('/about' in (block.body_html or '') for block in page.blocks)
+    assert not any('/about' in (block.body_html or '') for block in page.blocks)
 
 
 def test_home_first_render_uses_public_feed_cards_and_safe_bootstrap(monkeypatch):
@@ -334,46 +334,52 @@ def test_legacy_static_targets_keep_main_content(legacy,canonical):
     if canonical=="/contacts":
         assert 'href="mailto:admin@humorpedia.ru"' in body
         assert 'href="mailto:marketing@humorpedia.ru"' in body
-        assert "vk.com/humorpedia" in body
+        assert "vk.com/humorpedia" not in body
+        assert "О проекте" not in body
     if canonical=="/policy":
         assert "Обращения в редакцию" in body and "Голоса и оценки" in body
         assert ("форму обратной связи", "/contacts") in parse_text(body)[1]
 
 
-def test_about_uses_registry_content_and_has_a_link_in_the_native_footer():
-    import json
-    from pathlib import Path
-
-    from services.html_react_shell import render_react_shell
-    from services.html_text import plain_text
+def test_removed_about_is_404_even_if_a_legacy_document_would_claim_it():
     from services.public_pages import load_public_path
+    for path in ('/about', '/about.html'):
+        with pytest.raises(HTTPException) as error:
+            asyncio.run(load_public_path(Database(sections=Collection([
+                {'_id': 'old-about', 'full_path': path, 'title': 'О проекте', 'status': 'published'}
+            ])), path, options=OPTIONS))
+        assert error.value.status_code == 404
 
-    page = asyncio.run(load_public_path(Database(), "/about", options=OPTIONS))
-    data_file = Path(__file__).resolve().parents[1] / "data" / "public_static_pages.json"
-    data = json.loads(data_file.read_text(encoding="utf-8"))["/about"]
+
+def test_native_footer_has_current_slogan_and_service_support_link():
+    from services.html_react_shell import render_react_shell
+    from services.public_pages import load_public_path
+    page = asyncio.run(load_public_path(Database(), "/contacts", options=OPTIONS))
     template = '<!doctype html><html><head></head><body><div id="root"></div></body></html>'
     body = render_react_shell(page, template)
-    assert page.canonical_path == "/about"
-    assert page.metadata.canonical_url == "https://humorpedia.ru/about"
-    assert page.metadata.description == data["description"]
-    assert page.metadata.robots == "index,follow"
-    assert page.blocks[0].body_text == plain_text(data["html"])
-    assert "<h1>О проекте</h1>" in body
     footer = body.split('<footer class="hp-native-footer">', 1)[1].split("</footer>", 1)[0]
-    assert '<a href="/about">О проекте</a>' in footer
-    assert '<a href="/articles/support">Поддержать проект</a>' in footer
+    assert '/about' not in footer
+    assert 'Энциклопедия нашего юмора' in footer
+    assert '<a href="/support">Поддержать проект</a>' in footer
 
 
-def test_legacy_support_path_resolves_to_the_existing_article():
+@pytest.mark.parametrize('path', ['/support', '/articles/support', '/support.html', '/articles/support.html'])
+def test_support_paths_resolve_to_the_existing_content_as_a_service_page(path):
     from services.public_pages import load_public_path
 
     article = {
         "_id": "support-import", "old_id": 3749, "slug": "support", "status": "published",
         "old_urls": ["/support.html"], "title": "Поддержать проект",
+        "modules": [{"type": "text_block", "data": {"content": "<p>Существующий авторский текст.</p>"}}],
     }
-    page = asyncio.run(load_public_path(Database(articles=Collection([article])), "/support.html", options=OPTIONS))
-    assert page.canonical_path == "/articles/support"
+    before = deepcopy(article)
+    page = asyncio.run(load_public_path(Database(articles=Collection([article])), path, options=OPTIONS))
+    assert page.canonical_path == "/support"
+    assert page.metadata.canonical_url == 'https://humorpedia.ru/support'
+    assert page.metadata.og_type == 'website'
     assert page.heading == "Поддержать проект"
+    assert any('Существующий авторский текст.' in block.body_text for block in page.blocks)
+    assert article == before
 
 
 def test_jury_page_reuses_the_actual_statistics_dto(monkeypatch):

@@ -105,11 +105,14 @@ export function useHtmlPilotReady(result, {preview = false} = {}) {
 
 
 /** Commit only after the actual page has finished its own public read. */
-export function usePublicPageReady({loading = false, error = null, enabled = true, serverRendered = false} = {}) {
+export function usePublicPageReady({loading = false, error = null, enabled = true, serverRendered = false, contentPath} = {}) {
   const {pathname, search, key} = useLocation();
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!enabled || loading || !isHtmlPilotEnabled() || /^\/(admin|preview|api)(\/|$)/.test(pathname)) return undefined;
+    // Новый URL может отрендериться раньше, чем эффект страницы сбросит старые данные.
+    if (!error && contentPath !== undefined
+      && String(contentPath || '').replace(/^\/+|\/+$/g, '') !== pathname.replace(/^\/+|\/+$/g, '')) return undefined;
     const token = beginPage(pathname + search, key);
     if (serverRendered && !error && hasHtmlFallback(pathname + search)) {
       // Проверенные метаданные текущего серверного документа уже находятся в head.
@@ -141,6 +144,6 @@ export function usePublicPageReady({loading = false, error = null, enabled = tru
       }
     }, 0);
     return () => { current = false; clearTimeout(timer); controller.abort(); };
-  }, [pathname, search, key, loading, error, enabled, serverRendered]);
+  }, [pathname, search, key, loading, error, enabled, serverRendered, contentPath]);
   useHtmlPilotReady(result);
 }

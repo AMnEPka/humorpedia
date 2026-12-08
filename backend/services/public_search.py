@@ -9,6 +9,7 @@ from services.html_text import plain_text, normalize_person_rich_text
 from services.page_metadata import canonical_document_url
 from services.crud import convert_objectids_to_strings
 from utils.search import literal_search_pattern, normalize_search_text
+from services.service_pages import is_support_article, is_removed_path
 
 
 PUBLIC_SEARCH_STATUS = {'status': {'$in': [None, '', 'published', 'draft']}}
@@ -157,6 +158,10 @@ def visible_text_matches(text, query):
 
 
 def search_result(document, kind, *, text='', query=''):
+    if kind == 'article' and is_support_article(document):
+        return None
+    if kind in {'section', 'wiki', 'kvn'} and is_removed_path(document.get('full_path')):
+        return None
     document = public_search_document(document, kind)
     result = {key: document[key] for key in RESULT_FIELDS if key in document}
     for key in ('title', 'name', 'full_name'):

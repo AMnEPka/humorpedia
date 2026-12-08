@@ -3,6 +3,7 @@ from html import escape
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from services.html_text import safe_url
+from services.service_pages import is_removed_path
 
 
 DESIGN_THEME_SCRIPT = '<script src="/design-p4/native-theme.js"></script>'
@@ -14,7 +15,7 @@ _NAVIGATION = (
 )
 
 _FOOTER = (
-    ("О проекте", "/about"), ("Поддержать проект", "/articles/support"), ("Контакты", "/contacts"),
+    ("Поддержать проект", "/support"), ("Контакты", "/contacts"),
     ("Конфиденциальность", "/policy"),
 )
 
@@ -32,7 +33,7 @@ async def load_section_navigation(db):
             continue
         href = href.rstrip("/")
         path = unquote(href)
-        if not path or path.startswith("//") or "?" in path or "#" in path or path in paths:
+        if not path or path.startswith("//") or "?" in path or "#" in path or path in paths or is_removed_path(path):
             continue
         if path.split("/")[1].lower() in {"admin", "api", "assets", "media", "preview", "static", "uploads", "_internal"}:
             continue
@@ -86,6 +87,7 @@ def render_native_design(body, path="/", *, section_links=()):
         '<div id="hp-native-content" class="hp-native-frame hp-native-content" tabindex="-1">',
         body,
         '</div><footer class="hp-native-footer">',
+        '<p>Энциклопедия нашего юмора</p>',
         '<a href="/" aria-label="Humorpedia — на главную">Humorpedia</a>',
         f'<nav aria-label="Информация">{_links(_FOOTER)}</nav></footer>',
     ))
@@ -115,6 +117,6 @@ def render_home_design(body, *, section_links=()):
         '</div></div></div></header>',
         f'<div class="hp-p4-body"><main id="hp-p4-main" class="hp-p4-content public-content" tabindex="-1">{body}</main></div>',
         '<footer class="hp-p4-footer">',
-        f'<a href="/" aria-label="На главную">{logo}</a><p>Энциклопедия российского юмора и КВН</p>',
+        f'<a href="/" aria-label="На главную">{logo}</a><p>Энциклопедия нашего юмора</p>',
         f'<nav aria-label="Информация">{_links(_FOOTER)}</nav></footer>',
     ))

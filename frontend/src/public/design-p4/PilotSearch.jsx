@@ -14,6 +14,7 @@ const typeInfo = {
   news: ['Новость', Newspaper],
   wiki: ['Вики', FileText],
   section: ['Раздел', PanelsTopLeft],
+  page: ['Страница', FileText],
   kvn: ['КВН', Trophy],
   city: ['Город', Building2],
   quiz: ['Квиз', Trophy],

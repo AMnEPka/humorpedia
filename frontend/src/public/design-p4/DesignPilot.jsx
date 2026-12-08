@@ -92,10 +92,9 @@ export function DesignPilotFrame({ children, header, footer, correction }) {
     {correction}
     {footer === undefined ? <footer className="hp-p4-footer">
       <Link to="/" aria-label="На главную"><PilotLogo /></Link>
-      <p>Энциклопедия российского юмора и КВН</p>
+      <p>Энциклопедия нашего юмора</p>
       <nav aria-label="Информация">
-        <Link to="/about">О проекте</Link>
-        <Link to="/articles/support">Поддержать проект</Link>
+        <Link to="/support">Поддержать проект</Link>
         <Link to="/contacts">Контакты</Link>
         <Link to="/policy">Конфиденциальность</Link>
       </nav>

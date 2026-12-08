@@ -12,6 +12,7 @@ from bson import ObjectId
 from fastapi import HTTPException
 
 from models.recommendation import RecommendationSettings
+from services.service_pages import ARTICLE_FEED_QUERY, is_support_article, is_removed_path
 from services.show_teams import team_url
 from utils.search import literal_search_pattern
 
@@ -440,6 +441,10 @@ def _url(document: dict[str, Any], result_type: str) -> str:
 
 
 def public_item(document: dict[str, Any], result_type: str, *, manual: bool = False) -> dict[str, Any] | None:
+    if result_type == "article" and is_support_article(document):
+        return None
+    if is_removed_path(document.get("full_path")):
+        return None
     url = _url(document, result_type)
     if not url:
         return None
@@ -456,6 +461,8 @@ def public_item(document: dict[str, Any], result_type: str, *, manual: bool = Fa
 
 def _candidate_query(result_type: str, service_show_paths: list[str] | None = None) -> dict[str, Any]:
     query: dict[str, Any] = {"status": {"$ne": "archived"}}
+    if result_type == "article":
+        query.update(ARTICLE_FEED_QUERY)
     if result_type == "kvn_team":
         query["show_id"] = None
     elif result_type == "show_team":
@@ -575,7 +582,7 @@ async def recommendations_for(
     if content_type not in SOURCE_COLLECTIONS:
         raise HTTPException(status_code=422, detail="Неподдерживаемый тип страницы")
     source, source_collection = await _resolve_source(db, content_type, content_id)
-    if not source or source.get("status") == "archived":
+    if not source or source.get("status") == "archived" or (content_type == "article" and is_support_article(source)) or is_removed_path(source.get("full_path")):
         raise HTTPException(status_code=404, detail="Страница не найдена")
 
     settings = await get_recommendation_settings(db)
