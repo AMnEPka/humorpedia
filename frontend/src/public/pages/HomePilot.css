@@ -1,3 +1,14 @@
+/* Медленный шрифт не должен менять переносы уже показанной главной. */
+@font-face {
+  font-family: 'Medeo Sans Home';
+  src: url('/design-p4/MedeoSansVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: optional;
+}
+
+.hp-p4-home { font-family: 'Medeo Sans Home', sans-serif; }
+
 .hp-p4 .hp-p4-body:has(.hp-p4-home) {
   padding-block-start: 12px;
 }
@@ -6,7 +17,7 @@
 .hp-native-home .hp-p4-home-card,
 .hp-native-home .hp-p4-news-list a { color: var(--hp-text); }
 .hp-native-home .hp-p4-footer a { color: inherit; }
-.hp-native-home .hp-p4-news-list[data-mode="auto"] li:nth-child(n + 11) { display: none; }
+.hp-native-home .hp-p4-home-grid:has(.hp-p4-article-links > a) .hp-p4-news-list[data-mode="auto"] li:nth-child(n + 11) { display: none; }
 .hp-native-home .hp-native-home-menu { display: none; }
 .hp-native-home .hp-native-sun { display: none; }
 .hp-native-home .hp-native-home-menu summary { list-style: none; cursor: pointer; width: 44px; height: 44px; border-radius: .35rem; }
@@ -252,6 +263,7 @@ html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-global-nav { background
   .hp-p4 .hp-p4-home .hp-p4-home-grid :is(.hp-p4-news-list, .hp-p4-article-links) { flex: 1 0 auto; }
   .hp-p4 .hp-p4-home .hp-p4-news-list li:not([hidden]) { display: flex; flex: 1 0 auto; }
   .hp-p4-home .hp-p4-news-list a { width: 100%; }
+  .hp-p4 .hp-p4-home .hp-p4-home-grid--measuring > section { align-self: start; }
   .hp-p4 .hp-p4-home .hp-p4-home-grid--measuring :is(.hp-p4-news-list, .hp-p4-news-list li:not([hidden]), .hp-p4-article-links) { flex: none; }
 }
 

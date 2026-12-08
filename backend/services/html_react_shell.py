@@ -95,6 +95,7 @@ def render_react_shell(page, template_html, *, section_links=()):
     requested = page.requested_path or page.canonical_path
     home = page.home_data is not None
     if home:
+        metadata += '<link rel="preload" href="/design-p4/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>'
         body = render_home_design(render_home(page.home_data), section_links=section_links)
         payload = json.dumps({**page.home_data, "navigation": [{"name": label, "href": href} for label, href in section_links]}, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
         body += f'<script id="hp-home-data" type="application/json">{payload}</script>'

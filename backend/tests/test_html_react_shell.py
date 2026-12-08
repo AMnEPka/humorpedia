@@ -23,6 +23,7 @@ def test_shell_has_one_root_and_preserves_assets():
     for url in ("/config.js","/assets/main.js","/assets/main.css","/assets/legacy.js"):assert url in html
     assert '<script>danger()' not in html and '&lt;/script&gt;' in html
     assert 'name="viewport"' in html and html.count('charset="utf-8"')==1
+    assert 'as="font"' not in html
 
 
 @pytest.mark.parametrize("query", ["", "?design=classic", "?design=off"])
