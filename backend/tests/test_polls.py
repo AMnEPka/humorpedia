@@ -431,13 +431,14 @@ def test_standalone_archive_keeps_historical_votes_and_rejects_writes(monkeypatc
 @pytest.mark.parametrize("has_wide_cookie", [False, True])
 def test_home_cookie_migration_shares_the_same_vote_with_standalone(monkeypatch, has_wide_cookie):
     from fastapi.testclient import TestClient
-    from utils.poll_visitor import COOKIE_NAME
+    from secrets import token_urlsafe
+    from utils.poll_visitor import COOKIE_NAME, _digest
 
     app, db = _poll_app(monkeypatch, {**POLL, "show_on_home": True})
     client = TestClient(app)
-    previous = TestClient(app)
-    previous.get(STANDALONE_POLL, headers=STANDALONE_HEADERS)
-    legacy = previous.cookies.get(COOKIE_NAME)
+    legacy_token = token_urlsafe(32)
+    legacy = f"{legacy_token}.{_digest('cookie', legacy_token)}"
+    previous = TestClient(app, cookies={COOKIE_NAME: legacy})
     assert previous.post("/api/polls/home/p1/vote", json={"option_id": "a"}, headers=HOME_HEADERS).status_code == 200
 
     client.get(STANDALONE_POLL, headers=STANDALONE_HEADERS)
@@ -445,7 +446,8 @@ def test_home_cookie_migration_shares_the_same_vote_with_standalone(monkeypatch,
         wide = client.cookies.get(COOKIE_NAME)
         assert client.post(STANDALONE_VOTE, json={"option_id": "b"}, headers=STANDALONE_HEADERS).status_code == 200
     else:
-        wide = legacy
+        voter = _digest('voter', legacy_token)
+        wide = f"{voter}.{_digest('identity-cookie', voter)}"
         client.cookies.clear()
     client.cookies.set(COOKIE_NAME, legacy, domain="testserver.local", path="/api/polls/home")
 
@@ -461,6 +463,25 @@ def test_home_cookie_migration_shares_the_same_vote_with_standalone(monkeypatch,
     assert client.delete(STANDALONE_VOTE, headers=STANDALONE_HEADERS).status_code == 200
     assert client.get("/api/polls/home", headers=HOME_HEADERS).json()["results_visible"] is False
     assert len(db.poll_votes.docs) == int(has_wide_cookie)
+
+
+def test_current_poll_cookie_keeps_flags_and_is_not_renewed_on_get(monkeypatch):
+    from fastapi.testclient import TestClient
+    from utils.poll_visitor import COOKIE_NAME
+
+    app, _ = _poll_app(monkeypatch, {**POLL, 'show_on_home': True})
+    monkeypatch.setenv('ENVIRONMENT', 'production')
+    client = TestClient(app, base_url='https://testserver')
+    welcome = client.get(STANDALONE_POLL, headers=STANDALONE_HEADERS)
+    assert welcome.status_code == 200
+    cookie = welcome.headers['set-cookie']
+    assert all(flag in cookie for flag in ('HttpOnly', 'Secure', 'SameSite=strict', 'Path=/api/polls'))
+    identity = client.cookies.get(COOKIE_NAME)
+    for url, headers in [(STANDALONE_POLL, STANDALONE_HEADERS), ('/api/polls/home', HOME_HEADERS)]:
+        refresh = client.get(url, headers=headers)
+        assert refresh.status_code == 200
+        assert 'set-cookie' not in refresh.headers
+        assert client.cookies.get(COOKIE_NAME) == identity
 
 
 @pytest.mark.parametrize("changes,status", [({"show_on_home": False}, 404), ({"status": "draft"}, 404),

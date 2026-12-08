@@ -75,7 +75,8 @@ module.exports = async function runKvnModulesSmoke({ browser, context, base, out
       }
     }
     await page.goto('/kvn/' + prefix);
-    await page.getByText(first.name, { exact: true }).click();
+    await page.getByRole('heading', { name: 'Подразделы', exact: true }).locator('..')
+      .getByText(first.name, { exact: true }).click();
     await page.waitForURL('**' + firstPath);
     await page.getByRole('link', { name: 'R13r authored next', exact: true }).click();
     await page.waitForURL('**' + secondPath);

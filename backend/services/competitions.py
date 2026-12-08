@@ -22,6 +22,7 @@ import logging
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
@@ -114,16 +115,36 @@ def next_version(expected: Optional[str] = None) -> str:
 
 # ─── Нормализация ──────────────────────────────────────────────────────────────
 
+_STAGE_DENOMINATOR = re.compile(r"\s*(\d+)")
+
+
+def _stage_fraction(text: str) -> str:
+    """Find the first numeric fraction without rescanning runs of digits."""
+    for slash, char in enumerate(text):
+        if char != '/':
+            continue
+        end = slash
+        while end and text[end - 1].isspace():
+            end -= 1
+        start = end
+        while start and text[start - 1].isdecimal():
+            start -= 1
+        denominator = _STAGE_DENOMINATOR.match(text, slash + 1)
+        if start < end and denominator:
+            return f"{text[start:end]}/{denominator.group(1)}"
+    return ""
+
+
 def stage_code(stage_name: str) -> str:
     """'1/8 финала' → '1/8', 'Полуфинал' → '1/2', 'Финал' → 'final', прочее → ''."""
     if not stage_name:
         return ""
     s = stage_name.strip().lower()
-    m = re.search(r"(\d+)\s*/\s*(\d+)", s)
-    if m:
+    fraction = _stage_fraction(s)
+    if fraction:
         if "+" in s:  # комбинированный этап («1/8 + 1/4 финала»)
             return ""
-        return f"{m.group(1)}/{m.group(2)}"
+        return fraction
     if "утешител" in s:
         return "consolation"
     if re.fullmatch(r"четвертьфинал(?:ы|а)?", s):
@@ -159,6 +180,21 @@ def to_number(value: Any) -> Optional[float]:
 
 def _extra(source: dict, known: set) -> dict:
     return {k: copy.deepcopy(v) for k, v in source.items() if k not in known}
+
+
+class _CityText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(' ')
+
+    def handle_endtag(self, tag):
+        self.parts.append(' ')
 
 
 class TeamLookup:
@@ -200,11 +236,15 @@ class TeamLookup:
         target = next(iter(slug_ids)) if len(slug_ids) == 1 else None
         matched_by = "name_or_alias"
         # Скобки убираются только при точном совпадении указанного города с карточкой.
-        suffix = re.fullmatch(r"(.*?)\s*\(([^()]*)\)\s*", str(name or ""))
-        if not name_ids and target and suffix:
-            city = re.sub(r"<[^>]*>", " ", html.unescape(suffix.group(2)))
+        candidate = str(name or "").rstrip()
+        prefix, opening, city = candidate[:-1].rpartition('(') if candidate.endswith(')') else ('', '', '')
+        if not name_ids and target and opening and not any(char in city for char in '()'):
+            parser = _CityText()
+            parser.feed(html.unescape(city))
+            parser.close()
+            city = ''.join(parser.parts)
             if self.city_by_id.get(target) and self.name_key(city) == self.city_by_id[target]:
-                name_ids = self.name_ids.get(self.name_key(suffix.group(1)), set())
+                name_ids = self.name_ids.get(self.name_key(prefix), set())
                 matched_by = "name_or_alias_and_exact_city"
         reason = ("unknown_slug" if not slug_ids else "ambiguous_slug" if len(slug_ids) > 1
                   else "name_not_found" if not name_ids else "ambiguous_name" if len(name_ids) > 1

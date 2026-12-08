@@ -7,6 +7,7 @@ import { isTeamProjectsModule, TeamProjectsContent } from '../components/TeamPro
 import { rosterHtml } from '../components/competitions/TeamRoster';
 import { hideBrokenRosterPortrait } from '../components/competitions/RosterPortrait';
 import { usePublicPreview } from '../utils/previewMode';
+import { htmlToText } from '@/utils/htmlText';
 import {
   TeamMemberList, TeamPortrait, TeamProfileFacts, TeamProfileRating, TeamTags, TeamTimeline, TeamTitle,
 } from './TeamProfile';
@@ -16,7 +17,7 @@ import './TeamProfile.css';
 const moduleTitle = module => String(module.data?.title ?? module.title ?? '').trim();
 const moduleBody = module => String(module.data?.content || '').trim();
 const meaningfulHtml = html => /<(?:img|video|iframe|audio|embed|object)\b/i.test(html) ||
-  Boolean(html?.replace(/<[^>]*>|&nbsp;|&#160;/gi, '').trim());
+  Boolean(htmlToText(html).trim());
 
 function RichText({ html, className = '' }) {
   return <div className={`hp-team-prose${className ? ` ${className}` : ''}`} onErrorCapture={hideBrokenRosterPortrait}
@@ -69,7 +70,7 @@ function rosterExtra(module, members) {
   const html = moduleBody(module);
   const heading = /^\s*<h[2-4][^>]*>(.*?)<\/h[2-4]>\s*/is.exec(html);
   if (!heading) return { title: moduleTitle(module), html };
-  const title = heading[1].replace(/<[^>]*>/g, '').trim().replace(/:$/, '') || moduleTitle(module);
+  const title = htmlToText(heading[1]).trim().replace(/:$/, '') || moduleTitle(module);
   const body = html.slice(heading[0].length);
   const list = /^<ul>\s*([\s\S]*?)\s*<\/ul>$/i.exec(body);
   if (!list) return { title, html: body };

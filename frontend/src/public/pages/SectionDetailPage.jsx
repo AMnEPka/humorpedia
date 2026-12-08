@@ -13,24 +13,13 @@ import SeasonDetailPage from './SeasonDetailPage';
 import { usePageTitle } from '@/utils/pageTitle';
 import { PageBreadcrumbs } from '../design-p4/PageFamily';
 import PilotTags from '../design-p4/PilotTags';
+import { htmlToText } from '@/utils/htmlText';
 function sectionPath(path) {
   return `/${String(path || '').replace(/^\/+/, '')}`;
 }
 function stripHtml(input) {
   if (typeof input !== 'string') return '';
-  // Prefer a real HTML parser instead of regex-based stripping.
-  // `textContent` yields a plain-text representation, avoiding tag re-introduction edge cases.
-  try {
-    if (typeof window !== 'undefined' && typeof window.DOMParser !== 'undefined') {
-      const doc = new window.DOMParser().parseFromString(String(input), 'text/html');
-      return (doc?.body?.textContent || '').replace(/\s+/g, ' ');
-    }
-  } catch {
-    // Fall through to minimal safe fallback.
-  }
-
-  // Non-browser / extremely constrained environments: ensure no tag delimiters remain.
-  return String(input).replace(/[<>]/g, '').replace(/\s+/g, ' ');
+  return htmlToText(input).replace(/\s+/g, ' ');
 }
 export default function SectionDetailPage() {
   const location = useLocation();
@@ -508,7 +497,7 @@ function getCityFromFactsForSeason(facts) {
   const cityValue = facts['Город'] || facts['город'] || facts['Города'] || facts['города'] || '';
   if (!cityValue) return '';
   if (typeof cityValue === 'string') {
-    let cleaned = cityValue.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+    const cleaned = htmlToText(cityValue, { lineBreaks: true }).trim();
     const cities = cleaned.split(/[\n,;/]/).map(c => c.trim()).filter(c => c.length > 0);
     return cities.length > 0 ? cities.join(', ') : '';
   }

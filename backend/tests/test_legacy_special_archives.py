@@ -37,6 +37,22 @@ def test_parse_chunk_calls_ignores_modx_looking_text_inside_scripts():
     assert [call["name"] for call in calls] == ["actual"]
 
 
+def test_script_span_uses_exact_html_tag_boundary():
+    for label in ('</script-template>', '</script:template>'):
+        source = ('<script type="text/javascript">const label = "' + label + '"; '
+                  'const example = "[[$example]]";</script>[[$actual]]')
+        assert [call['name'] for call in parse_chunk_calls(source)] == ['actual']
+    source = '<script-template>[[$actual]]</script-template>'
+    assert [call['name'] for call in parse_chunk_calls(source)] == ['actual']
+
+
+def test_script_span_accepts_html_whitespace_slash_and_eof():
+    for closing in ('</script>', '</script \t\r\n\f archive>', '</script/>'):
+        source = '<script>const example = "[[$example]]";' + closing + '[[$actual]]'
+        assert [call['name'] for call in parse_chunk_calls(source)] == ['actual']
+    assert parse_chunk_calls('<script>const example = "[[$example]]";') == []
+
+
 def test_parse_contacts_preserves_duplicate_numbers_and_question_gaps():
     chunks = {
         "kontakty": "[[$kontakt 1-20]][[$kontakt 21-40]]",

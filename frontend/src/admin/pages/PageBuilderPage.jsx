@@ -4,6 +4,7 @@ import { pageBuilderApi, getErrorMessage } from '../utils/api';
 import FactsEditor from '../components/FactsEditor';
 import ModuleEditor from '../components/ModuleEditor';
 import PageBuilderPreview from '../components/page-builder/PageBuilderPreview';
+import { htmlToText } from '@/utils/htmlText';
 
 const KIND_LABELS = { person: 'Человек', team: 'Команда КВН', show: 'Шоу' };
 const UNSUPPORTED_MODULES = { person: ['video'], team: ['video', 'team_members', 'tv_appearances', 'games_list'], show: ['video', 'episodes_list'] };
@@ -34,7 +35,7 @@ function updateField(document, field, value) {
 function moduleReviewText(module) {
   const data = module.data || {};
   if (module.type === 'text_block') {
-    return String(data.content || '').replace(/<br\s*\/?\s*>/gi, '\n').replace(/<\/p\s*>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+    return htmlToText(data.content, { lineBreaks: true, paragraphBreaks: true }).trim();
   }
   if (module.type === 'timeline') return (data.events || []).map((event) => `${event.date || event.year || ''} ${event.title || ''}${event.description ? ` — ${event.description}` : ''}`).join('\n');
   if (module.type === 'table') return (data.rows || []).map((row) => Array.isArray(row) ? row.join(' · ') : Object.values(row || {}).join(' · ')).join('\n');
@@ -48,7 +49,7 @@ function PageReviewSummary({ page = {} }) {
   return <div className="space-y-3 text-sm">
     <p><strong>{page.title || 'Без заголовка'}</strong>{page.slug ? ` · /${page.slug}` : ''}</p>
     {page.facts && Object.keys(page.facts).length > 0 && <div><strong>Факты</strong><ul className="list-inside list-disc">{(page.facts_order || Object.keys(page.facts)).map((key) => page.facts[key] !== undefined && <li key={key}>{key}: {page.facts[key]}</li>)}</ul></div>}
-    {page.description && <div><strong>Описание</strong><p className="whitespace-pre-wrap">{page.description.replace(/<br\s*\/?\s*>/gi, '\n').replace(/<\/p\s*>/gi, '\n').replace(/<[^>]*>/g, '')}</p></div>}
+    {page.description && <div><strong>Описание</strong><p className="whitespace-pre-wrap">{htmlToText(page.description, { lineBreaks: true, paragraphBreaks: true })}</p></div>}
     {modules.map((module, index) => <section key={module.id || index} className="rounded border p-2"><strong>{module.data?.title || module.type}</strong><p className="mt-1 whitespace-pre-wrap">{moduleReviewText(module) || 'Раздел без текста'}</p></section>)}
     {page.tags?.length > 0 && <p><strong>Теги:</strong> {page.tags.map((tag) => typeof tag === 'string' ? tag : tag.name).join(', ')}</p>}
   </div>;

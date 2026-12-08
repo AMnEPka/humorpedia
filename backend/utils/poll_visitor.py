@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import os
+import re
 import secrets
 
 from fastapi import HTTPException, Request, Response
@@ -38,21 +39,29 @@ def browser_poll_voter(request: Request, response: Response, *, surface: str) ->
     # value, which preserves the shared identity if both paths are present.
     value = request.cookies.get(COOKIE_NAME, "")
     token, separator, signature = value.partition(".")
-    valid = bool(separator and len(token) == 43 and len(signature) == 64 and
-                 signature.isascii() and hmac.compare_digest(signature, _digest("cookie", token)))
+    # v2 stores a server-derived voter digest rather than a browser-provided token.
+    # The legacy token still maps to exactly the same voter and existing votes.
+    legacy = bool(re.fullmatch(r"[A-Za-z0-9_-]{43}", token))
+    current = bool(re.fullmatch(r"[0-9a-f]{64}", token))
+    purpose = "cookie" if legacy else "identity-cookie"
+    valid = bool(separator and (legacy or current) and re.fullmatch(r"[0-9a-f]{64}", signature) and
+                 hmac.compare_digest(signature, _digest(purpose, token)))
     if request.method != "GET" and not valid:
         raise HTTPException(status_code=401, detail="Обновите опрос и попробуйте снова")
-    if not valid:
-        token = secrets.token_urlsafe(32)
 
     # Only a home URL receives cookies issued with the previous narrow path.
-    migrate_home_cookie = surface == "home" and request.method == "GET" and bool(value)
-    if not valid or migrate_home_cookie:
+    cookie_count = sum(part.partition('=')[0].strip() == COOKIE_NAME
+                       for part in request.headers.get('Cookie', '').split(';'))
+    migrate_home_cookie = surface == "home" and request.method == "GET" and (legacy or cookie_count > 1)
+    voter = token
+    if not valid or legacy or migrate_home_cookie:
         secure = os.environ.get("ENVIRONMENT") == "production"
-        response.set_cookie(COOKIE_NAME, f"{token}.{_digest('cookie', token)}",
-                            max_age=COOKIE_MAX_AGE, httponly=True, secure=secure,
-                            samesite="strict", path=COOKIE_PATH)
+        if not valid or legacy:
+            voter = _digest("voter", token if valid else secrets.token_urlsafe(32))
+            response.set_cookie(COOKIE_NAME, f"{voter}.{_digest('identity-cookie', voter)}",
+                                max_age=COOKIE_MAX_AGE, httponly=True, secure=secure,
+                                samesite="strict", path=COOKIE_PATH)
         if migrate_home_cookie:
             response.delete_cookie(COOKIE_NAME, path=LEGACY_HOME_COOKIE_PATH, secure=secure,
                                    httponly=True, samesite="strict")
-    return "anon-poll:" + _digest("voter", token)
+    return "anon-poll:" + voter

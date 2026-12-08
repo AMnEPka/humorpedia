@@ -242,6 +242,7 @@ def test_old_string_winners_format(lookup):
 @pytest.mark.parametrize("name,code", [
     ("1/8 финала", "1/8"), ("1/4 финала", "1/4"), ("1/2 финала", "1/2"), ("Полуфинал", "1/2"),
     ("Финал", "final"), ("Утешительная игра", "consolation"), ("1/8 + 1/4 финала", ""), ("Кубок мэра", ""),
+    ("Этап 1 / 8 финала", "1/8"), ("Обзор / 1 / 4 финала", "1/4"),
 ])
 def test_stage_code(name, code):
     assert stage_code(name) == code

@@ -30,7 +30,7 @@ function SuggestionCard({ item, busy, onReview, onRetentionCheck }) {
   const [comment, setComment] = useState(item.admin_comment || '');
   const isContact = item.page_path === '/contacts' && Boolean(item.sender_name);
   const emailSubject = encodeURIComponent(isContact ? `Re: ${item.section}` : `Предложение исправления на Humorpedia: ${item.page_title}`);
-  const emailAddress = item.email && encodeURIComponent(item.email).replace('%40', '@');
+  const emailAddress = item.email && encodeURIComponent(item.email).replace(/%40/g, '@');
   const pageHref = isContact ? null : getSameSitePath(item.page_path);
   const completedLabel = isContact ? 'Обработано' : STATUS_LABELS.fixed;
   const isOpen = item.status === 'new' || item.status === 'in_review';

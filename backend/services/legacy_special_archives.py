@@ -33,7 +33,10 @@ _EPISODE_ARCHIVES = {
     },
 }
 _PARAM_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
-_SCRIPT = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.IGNORECASE | re.DOTALL)
+_SCRIPT = re.compile(
+    r"<script(?=[\t\n\f\r />])[^>]*>.*?(?:</script(?=[\t\n\f\r />])[^>]*>|\Z)",
+    re.IGNORECASE | re.DOTALL,
+)
 _H4 = re.compile(r"<h4\b[^>]*>(.*?)</h4\s*>", re.IGNORECASE | re.DOTALL)
 _TAB_BUTTON = re.compile(
     r"<button\b[^>]*onclick\s*=\s*(['\"])\s*openCity\s*\(\s*event\s*,\s*"

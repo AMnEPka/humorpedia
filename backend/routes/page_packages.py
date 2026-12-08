@@ -1,6 +1,9 @@
 """Перенос одной страницы: закрытая проверка → явное создание редактором."""
+from stat import S_ISREG
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from starlette.staticfiles import StaticFiles
 from models.page_builder import ApplyPackage
 from services.page_builder import ValidatedRoute, enabled
 from services.page_packages import MAX_ZIP
@@ -24,8 +27,15 @@ async def published_asset(entity_key: str, asset_path: str):
     target = await db[COLLECTIONS[doc['kind']]].find_one({'_id': doc['target_id']}) if asset else None
     if not asset or not (doc['status'] == 'applied' or (target and target.get('page_package_state') == 'published')):
         raise HTTPException(404, 'Изображение не найдено')
-    path = service.storage() / 'published' / entity_key / asset_path
-    if not path.is_file():
+    storage = service.storage().resolve()
+    root = (storage / 'published').resolve()
+    if not root.is_relative_to(storage):
+        raise HTTPException(404, 'Изображение не найдено')
+    # Use the validated stored manifest, preserving even older UUID spellings.
+    # StaticFiles confines resolved files (including symlinks) to published/.
+    path, file_stat = StaticFiles(directory=root, check_dir=False).lookup_path(
+        f"{doc['entity_key']}/{asset['id']}.{asset['ext']}")
+    if file_stat is None or not S_ISREG(file_stat.st_mode):
         raise HTTPException(404, 'Изображение не найдено')
     return FileResponse(path, media_type=asset['mime'], headers={'X-Content-Type-Options': 'nosniff'})
 
