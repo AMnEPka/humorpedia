@@ -17,6 +17,7 @@
 | [docs/ai/FRONTEND.md](docs/ai/FRONTEND.md) | Маршруты React, страницы, ключевые компоненты, API-клиенты |
 | [docs/ai/MODULE_CONTRACT.md](docs/ai/MODULE_CONTRACT.md) | Реестр модулей, редакторы, владельцы публичного рендера и контрактные проверки |
 | [docs/ai/PAGE_BUILDER.md](docs/ai/PAGE_BUILDER.md) | Локальный конструктор через Codex CLI, редактируемые страницы и ZIP-перенос в админку |
+| [docs/ai/tasks/city-illustrations.md](docs/ai/tasks/city-illustrations.md) | Иллюстрации 56 городов, локальная очистка фотографий и перенос с общим выпуском |
 | [docs/ai/KNOWN_ISSUES.md](docs/ai/KNOWN_ISSUES.md) | Найденные баги, дыры безопасности, техдолг |
 | [docs/ai/tasks/production-release-execution-2026-11-06.md](docs/ai/tasks/production-release-execution-2026-11-06.md) | Подготовка выпуска П0–П3: утверждённый состав, локальные источники, отдельная data/media copy, интеграция и фактические проверки; дизайн — П4, свежая PHP-сверка до переключения |
 | [docs/ai/tasks/production-release-design-p4-2026-11-07.md](docs/ai/tasks/production-release-design-p4-2026-11-07.md) | П4: [элементы и состояния](docs/design/p4-components.md), утверждены общая шапка и [макет человека](docs/design/p4-person-2026-11-11/README.md). На его основе собран [макет команды](docs/design/p4-team-2026-11-11/README.md) с оглавлением по заполненным разделам. На телефоне оглавление под фактами, после трёх тегов — раскрытие. Авторский знак отложен |
