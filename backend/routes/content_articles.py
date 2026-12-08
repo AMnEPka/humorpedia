@@ -80,11 +80,11 @@ async def list_articles(
     """List articles with pagination."""
     extra = {"featured": featured} if featured is not None else None
     query = build_query(status, tag, search, ["title"], extra=extra)
-    if exclude_archived:
-        query = {"$and": [query, {"status": {"$ne": "archived"}}]}
     editor = await editor_can_view_archived(request, get_current_user)
     if not editor:
-        query = {"$and": [query, ARTICLE_FEED_QUERY]}
+        query.update(ARTICLE_FEED_QUERY)
+    if exclude_archived:
+        query = {"$and": [query, {"status": {"$ne": "archived"}}]}
     return await list_content("articles", skip, limit, query, sort_field=sort[1:], editor=editor)
 
 
