@@ -89,3 +89,32 @@ def render_native_design(body, path="/", *, section_links=()):
         '<a href="/" aria-label="Humorpedia — на главную">Humorpedia</a>',
         f'<nav aria-label="Информация">{_links(_FOOTER)}</nav></footer>',
     ))
+
+
+def render_home_design(body, *, section_links=()):
+    """Общий каркас P4; details сохраняет доступное меню без JavaScript."""
+    navigation = _links((*_NAVIGATION, *section_links))
+    logo = '<span class="hp-p4-logo"><img src="/design-p4/logo.svg" width="236" height="48" alt="Humorpedia — энциклопедия юмора"></span>'
+    return ''.join((
+        '<a class="hp-p4-skip" href="#hp-p4-main">Перейти к содержанию</a>',
+        '<header class="sticky top-0 z-50 border-b hp-p4-header"><div>',
+        '<div class="flex items-center justify-between hp-p4-header-row">',
+        f'<a href="/" aria-label="Humorpedia — на главную" class="flex items-center gap-2">{logo}</a>',
+        f'<nav class="hp-p4-global-nav" aria-label="Разделы сайта">{navigation}</nav>',
+        '<div class="flex items-center hp-p4-header-actions">',
+        '<div class="relative hp-p4-header-search"><div class="relative">',
+        '<form class="hp-p4-search-form" role="search" action="/search" method="get">',
+        '<div class="hp-p4-search-input"><input type="search" name="q" aria-label="Поиск по энциклопедии" placeholder="Поиск по humorpedia" minlength="2" maxlength="200"></div>',
+        '<button class="hp-p4-search-submit" type="submit" aria-label="Найти"><img src="/design-p4/search-mark.svg" alt="" width="21" height="24"></button></form></div></div>',
+        '<button type="button" class="hp-p4-theme hp-native-home-theme" aria-label="Переключить тему">',
+        '<svg class="hp-native-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.25 6.25 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>',
+        '<svg class="hp-native-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>',
+        '<details class="hp-native-home-menu"><summary class="hp-p4-mobile-menu" aria-label="Разделы сайта">',
+        '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>',
+        f'<nav class="hp-p4-global-nav hp-p4-global-nav--open" aria-label="Разделы сайта">{navigation}</nav></details>',
+        '</div></div></div></header>',
+        f'<div class="hp-p4-body"><main id="hp-p4-main" class="hp-p4-content public-content" tabindex="-1">{body}</main></div>',
+        '<footer class="hp-p4-footer">',
+        f'<a href="/" aria-label="На главную">{logo}</a><p>Энциклопедия российского юмора и КВН</p>',
+        f'<nav aria-label="Информация">{_links(_FOOTER)}</nav></footer>',
+    ))

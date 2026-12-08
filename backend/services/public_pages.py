@@ -12,6 +12,7 @@ from services.public_html import HtmlPage, TextBlock, load_html_page
 from services.show_teams import KVN_ONLY
 from services.html_projection import project_html
 from services.homepage import public_homepage
+from services.public_home import load_home_data
 from services.polls import home_poll
 from services.public_reads import read_directory, invoke_public_read
 from services.public_static_pages import STATIC_CONTENT_PATHS, read_static_pages
@@ -172,6 +173,7 @@ async def directory_page(db, path, query, *, options):
 
 
 async def static_page(db, path, query, *, options):
+    home_data = None
     if path in STATIC_CONTENT_PATHS:
         data = read_static_pages()[path]
         heading, description = data["title"], data["description"]
@@ -182,18 +184,17 @@ async def static_page(db, path, query, *, options):
     links = []
     if path == "/":
         homepage = await public_homepage(db)
+        home_data = await load_home_data(db, homepage, read_feed=invoke_public_read, read_poll=home_poll)
         heading = homepage["title"]
         quick_links = homepage["links"]
         if quick_links:
             markup = '<ul>' + ''.join(f'<li><a href="{escape(link["path"], quote=True)}">{escape(link["label"])}</a></li>' for link in quick_links) + '</ul>'
             blocks.append(TextBlock("", "", body_html=project_html(markup)))
-        for kind, limit in (("news", 10), ("articles", 4)):
+        for kind in ("news", "articles"):
             feed = homepage[kind]
             if not feed["enabled"]:
                 continue
-            documents = feed.get("items", []) if feed["mode"] == "manual" else (
-                await invoke_public_read(db, kind, skip=0, limit=limit, status="published", sort="-published_at")
-            ).get("items", [])
+            documents = home_data[kind]
             blocks.append(TextBlock(feed["title"], "", body_html=project_html(
                 f'<p><a href="/{kind}">{escape(feed["more_label"])}</a></p>')))
             for document in documents:
@@ -207,7 +208,7 @@ async def static_page(db, path, query, *, options):
                 if not card["enabled"]:
                     continue
                 if card["kind"] == "poll":
-                    poll = await home_poll(db, None)
+                    poll = home_data["poll"]
                     if poll:
                         cards.append(TextBlock(card.get("label") or "Опрос", plain_text(poll["question"])))
                 elif card.get("item") and (link := public_link(kinds[card["kind"]], card["item"])):
@@ -236,7 +237,7 @@ async def static_page(db, path, query, *, options):
         blocks.insert(0, TextBlock("Общая статистика", "", body_html=project_html(summary)))
     metadata = collection_metadata(path, heading, description, query, options=options)
     canonical_query, _ = normalized_query(query)
-    return HtmlPage(metadata, heading, tuple(blocks), tuple(links), (), path + ("?" + canonical_query if canonical_query else ""), ())
+    return HtmlPage(metadata, heading, tuple(blocks), tuple(links), (), path + ("?" + canonical_query if canonical_query else ""), (), home_data=home_data)
 
 
 async def load_public_path(db, path, query="", *, options, allow_legacy=True):

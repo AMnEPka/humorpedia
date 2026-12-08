@@ -105,12 +105,17 @@ export function useHtmlPilotReady(result, {preview = false} = {}) {
 
 
 /** Commit only after the actual page has finished its own public read. */
-export function usePublicPageReady({loading = false, error = null, enabled = true} = {}) {
+export function usePublicPageReady({loading = false, error = null, enabled = true, serverRendered = false} = {}) {
   const {pathname, search, key} = useLocation();
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!enabled || loading || !isHtmlPilotEnabled() || /^\/(admin|preview|api)(\/|$)/.test(pathname)) return undefined;
     const token = beginPage(pathname + search, key);
+    if (serverRendered && hasHtmlFallback(pathname + search)) {
+      // Проверенные метаданные текущего серверного документа уже находятся в head.
+      setResult({token, status: 'ready', metadata: null});
+      return undefined;
+    }
     const controller = new AbortController();
     let current = true;
     // Let the page's own navigation effect enter its loading state before reading metadata.
@@ -136,6 +141,6 @@ export function usePublicPageReady({loading = false, error = null, enabled = tru
       }
     }, 0);
     return () => { current = false; clearTimeout(timer); controller.abort(); };
-  }, [pathname, search, key, loading, error, enabled]);
+  }, [pathname, search, key, loading, error, enabled, serverRendered]);
   useHtmlPilotReady(result);
 }

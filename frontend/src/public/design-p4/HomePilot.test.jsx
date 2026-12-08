@@ -62,6 +62,79 @@ test('bare home uses the complete public design and its feeds', async () => {
   expect(publicApi.getHomePoll).toHaveBeenCalled();
 });
 
+test('the server home snapshot supplies the first React frame while public feeds are unavailable', async () => {
+  window.__HTML_PILOT__ = true;
+  host.id = 'root';
+  host.hidden = true;
+  document.title = 'Серверные метаданные';
+  const previousFetch = global.fetch;
+  global.fetch = jest.fn();
+  const fallback = document.createElement('div');
+  fallback.id = 'html-pilot-fallback';
+  fallback.dataset.path = '/';
+  const data = document.createElement('script');
+  data.id = 'hp-home-data';
+  data.type = 'application/json';
+  data.textContent = JSON.stringify({
+    settings: { title: 'Серверная главная', links: [], random_enabled: false, cards: [],
+      news: { enabled: true, mode: 'manual', title: 'Новости', more_label: 'Все новости' },
+      articles: { enabled: true, mode: 'manual', title: 'Статьи', more_label: 'Все статьи' } },
+    news: [{ slug: 'server-news', title: 'Серверная новость', published_at: '2026-12-08T10:00:00Z' }],
+    articles: [{ slug: 'server-cover', title: 'Серверная статья', cover_image: '/images/server.jpg' }],
+    random: [], poll: null,
+  });
+  fallback.appendChild(data);
+  document.body.appendChild(fallback);
+  publicApi.getNews.mockImplementation(() => new Promise(() => {}));
+  publicApi.getArticles.mockImplementation(() => new Promise(() => {}));
+  try {
+    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
+    expect(host.querySelector('.hp-p4-home')).not.toBeNull();
+    expect(host.querySelector('a[href="/news/server-news"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/articles/server-cover"] img')?.getAttribute('src')).toBe('/images/server.jpg');
+    expect(publicApi.getNews).not.toHaveBeenCalled();
+    expect(publicApi.getArticles).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(host.hidden).toBe(false);
+    expect(document.title).toBe('Серверные метаданные');
+    expect(document.getElementById('html-pilot-fallback')).toBeNull();
+  } finally {
+    fallback.remove();
+    global.fetch = previousFetch;
+    delete window.__HTML_PILOT__;
+  }
+});
+
+test('the anonymous server poll is disabled until the browser vote is restored', async () => {
+  const poll = { id: 'poll', question: 'Вопрос?', status: 'published', can_vote: true,
+    results_visible: false, options: [{ id: 'a', text: 'КВН' }, { id: 'b', text: 'Стендап' }] };
+  const fallback = document.createElement('div');
+  fallback.id = 'html-pilot-fallback';
+  fallback.dataset.path = '/';
+  const data = document.createElement('script');
+  data.id = 'hp-home-data';
+  data.type = 'application/json';
+  data.textContent = JSON.stringify({
+    settings: { title: 'Главная', links: [], random_enabled: true, random_title: 'Наугад',
+      cards: [{ kind: 'poll', enabled: true }], news: { enabled: false }, articles: { enabled: false } },
+    news: [], articles: [], random: [], poll,
+  });
+  fallback.appendChild(data);
+  document.body.appendChild(fallback);
+  let restoreVote;
+  publicApi.getHomePoll.mockImplementationOnce(() => new Promise(resolve => { restoreVote = resolve; }));
+  try {
+    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
+    expect(host.querySelector('.hp-home-poll-choice')?.getAttribute('aria-disabled')).toBe('true');
+    expect(publicApi.getRandomContent).not.toHaveBeenCalled();
+    await act(async () => restoreVote({ data: { ...poll, can_vote: false, selected_option_id: 'b', results_visible: true } }));
+    expect(host.querySelector('[data-selected="true"]')?.textContent).toContain('Стендап');
+    expect(host.querySelector('[aria-label="Отменить голос"]')).not.toBeNull();
+  } finally {
+    fallback.remove();
+  }
+});
+
 test('pilot sends one immediate vote, waits for the server, and restores the same choice after cancellation', async () => {
   const open = {
     id: 'poll', question: 'Что вы смотрите?', status: 'published', options: [

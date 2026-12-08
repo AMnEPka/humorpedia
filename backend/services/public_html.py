@@ -39,6 +39,7 @@ class HtmlPage:
     unsupported_types: tuple[str, ...]
     requested_path: str | None = None
     important_news: bool = False
+    home_data: dict | None = None
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""

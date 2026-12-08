@@ -1,13 +1,14 @@
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import publicApi from '../utils/api';
 import HomePollCard, { isActiveHomePoll } from '../design-p4/HomePollCard';
 import FittedImage from '@/components/FittedImage';
 import { contentImageUrl, isPlaceholderMedia, personPhotoUrl, teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
+import { readHomeBootstrap } from '../utils/homeBootstrap';
 import './HomePilot.css';
 const dateFormat = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit',
@@ -183,25 +184,29 @@ function HomeSectionHeading({
   </div>;
 }
 export default function HomePage() {
-  const [news, setNews] = useState([]);
-  const [articles, setArticles] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const location = useLocation();
+  const [initial] = useState(() => readHomeBootstrap(location.pathname + location.search));
+  const [news, setNews] = useState(initial?.news || []);
+  const [articles, setArticles] = useState(initial?.articles || []);
+  const [loading, setLoading] = useState(!initial);
   const [metadataError, setMetadataError] = useState(null);
-  const [pilotRandom, setPilotRandom] = useState([]);
-  const [homePoll, setHomePoll] = useState(null);
-  const [homepage, setHomepage] = useState(null);
+  const [pilotRandom, setPilotRandom] = useState(initial?.random || []);
+  const [homePoll, setHomePoll] = useState(initial?.poll ? { ...initial.poll, can_vote: false } : null);
+  const [homepage, setHomepage] = useState(initial?.settings || null);
   const editorialRef = useRef(null);
   const newsRef = useRef(null);
   const articleRef = useRef(null);
   usePublicPageReady({
     loading,
-    error: metadataError
+    error: metadataError,
+    serverRendered: Boolean(initial)
   });
   useLayoutEffect(() => {
     if (homepage?.news.mode === 'manual' || !editorialRef.current || !newsRef.current || !articleRef.current || !window.matchMedia) return undefined;
     return fitNewsToArticles(editorialRef.current, newsRef.current, articleRef.current);
   }, [loading, metadataError, news, articles, homepage]);
   useEffect(() => {
+    if (initial) return undefined;
     let active = true;
     const request = publicApi.getHomepage?.();
     Promise.resolve(request).then(response => response?.data || defaultHomepage, () => defaultHomepage).then(settings => {
@@ -210,7 +215,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initial]);
   useEffect(() => {
     if (!homepage?.random_enabled) return undefined;
     let active = true;
@@ -218,6 +223,11 @@ export default function HomePage() {
     const pollRequest = enabledCards.some(card => card.kind === 'poll') ? publicApi.getHomePoll().then(({
       data
     }) => isActiveHomePoll(data) ? data : null, () => null) : null;
+    if (initial) {
+      // Серверный снимок анонимен: сначала восстанавливаем голос этого браузера.
+      Promise.resolve(pollRequest).then(poll => { if (active) setHomePoll(poll); });
+      return () => { active = false; };
+    }
     const randomRequest = Promise.allSettled(enabledCards.filter(card => card.kind !== 'poll').map(card => card.mode === 'manual' ? card.item ? [card.kind, card.item] : null : randomHomeItem(card.kind)));
     Promise.all([pollRequest, randomRequest]).then(([poll, results]) => {
       if (!active) return;
@@ -227,9 +237,10 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [homepage]);
+  }, [homepage, initial]);
   useEffect(() => {
     if (!homepage) return undefined;
+    if (initial) return undefined;
     let active = true;
     const fetchData = async () => {
       setLoading(true);
@@ -261,7 +272,7 @@ export default function HomePage() {
     return () => {
       active = false;
     };
-  }, [homepage]);
+  }, [homepage, initial]);
   if (loading || !homepage) {
     return <div className="flex items-center justify-center min-h-[60vh]">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
