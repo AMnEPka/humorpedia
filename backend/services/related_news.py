@@ -85,7 +85,7 @@ async def related_news_for(db, entity_type: str, entity_id: str) -> dict[str, An
     projection = {
         "title": 1,
         "slug": 1,
-        "excerpt": 1,
+        "excerpt": 1, "important": 1,
         "cover_image": 1,
         "published_at": 1,
     }

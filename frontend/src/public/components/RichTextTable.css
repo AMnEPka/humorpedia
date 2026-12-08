@@ -1,0 +1,11 @@
+.hp-p4 .hp-show-table-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.hp-p4 .hp-show-table-scroll:focus-visible {
+  outline: 3px solid var(--hp-focus);
+  outline-offset: -3px;
+}

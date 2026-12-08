@@ -1,0 +1,64 @@
+{
+  "base_commit": "a55bdcb",
+  "approved_variant": 2,
+  "checks": [
+    {
+      "name": "selection-default",
+      "status": "passed",
+      "expected": "2"
+    },
+    {
+      "name": "selection-variant=unknown",
+      "status": "passed",
+      "expected": "2"
+    },
+    {
+      "name": "selection-variant=1",
+      "status": "passed",
+      "expected": "1"
+    },
+    {
+      "name": "selection-variant=2",
+      "status": "passed",
+      "expected": "2"
+    },
+    {
+      "name": "selection-variant=3",
+      "status": "passed",
+      "expected": "3"
+    },
+    {
+      "name": "1440-light",
+      "status": "passed",
+      "pageOverflow": false,
+      "localOverflow": false,
+      "stripe": "rgb(240, 245, 248)",
+      "normal": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "1440-dark",
+      "status": "passed",
+      "pageOverflow": false,
+      "localOverflow": false,
+      "stripe": "rgb(20, 45, 65)",
+      "normal": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "390-light",
+      "status": "passed",
+      "pageOverflow": false,
+      "localOverflow": true,
+      "stripe": "rgb(240, 245, 248)",
+      "normal": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "390-dark",
+      "status": "passed",
+      "pageOverflow": false,
+      "localOverflow": true,
+      "stripe": "rgb(20, 45, 65)",
+      "normal": "rgba(0, 0, 0, 0)"
+    }
+  ],
+  "errors": []
+}

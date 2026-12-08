@@ -7,25 +7,29 @@
 - participations  — производная таблица для перекрёстных ссылок, пересобирается при сохранении сезона:
                     kind="season" — итог участника в сезоне, kind="game" — результат в конкретной игре
 
-Переходный период (этапы 1–3): публичные страницы и старый редактор работают с kvn.season_data.
-Источник истины — seasons; синхронизация в обе стороны идёт через save_season():
-- PUT страницы КВН с season_data → sync_from_kvn_page() → seasons + participations;
-- PUT /api/competitions/seasons/{id} → seasons + participations + запись season_data обратно в страницу.
+Источник истины — seasons; kvn.season_data и participations — проекции.
+save_season фиксирует версию и журнал, season_projection безопасно повторяет проекции.
+sync_from_kvn_page только инициализирует отсутствующий сезон; существующий не перезаписывает.
+Старый PUT страницы — versioned адаптер, админка использует canonical season API.
 
 Функции без БД (legacy_to_season, season_to_legacy, build_participations) покрыты тестами.
 """
 from __future__ import annotations
 
 import copy
+import html
 import logging
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from html.parser import HTMLParser
 from typing import Any, Iterable, Optional
 
 from bson import ObjectId
+from fastapi import HTTPException
 
 from services.memberships import PersonLookup, load_person_lookup, name_key
+from services.editorial_colors import clean_editorial_fields
 from services.show_teams import KVN_ONLY
 
 logger = logging.getLogger(__name__)
@@ -48,8 +52,8 @@ _SEASON_KNOWN = {
 } | _LEGACY_COMPUTED_KEYS
 _STAGE_KNOWN = {"name", "order", "comment", "notes", "additional_teams", "additional_notes", "games"}
 _GAME_KNOWN = {"id", "name", "order", "date", "date_raw", "host", "jury", "contests", "notes", "is_cancelled", "teams"}
-_RESULT_KNOWN = {"team_id", "team_slug", "team_name", "city", "place", "total", "scores", "passed", "is_winner", "is_additional"}
-_TEAM_REF_KNOWN = {"slug", "name", "city"}
+_RESULT_KNOWN = {"team_id", "person_id", "team_slug", "team_name", "city", "place", "total", "scores", "passed", "is_winner", "is_additional"}
+_TEAM_REF_KNOWN = {"slug", "name", "city", "person_id"}
 
 KVN_LEAGUE_ORDER = {"vl-kvn": 10, "premier-liga": 20, "1l-kvn": 30, "ml-kvn": 40, "vul": 50}
 
@@ -62,20 +66,89 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+_NO_EXPECTED_VERSION = object()
+
+
+def _parse_version(value: Any) -> Optional[datetime]:
+    if isinstance(value, datetime):
+        parsed = value
+    elif isinstance(value, str):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    else:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def version_matches(document: dict, expected: Optional[str]) -> bool:
+    """Compare a client ISO version with a stored ISO string/BSON datetime."""
+    if "updated_at" not in document:
+        return expected is None
+    actual = document["updated_at"]
+    if expected is None:
+        return actual is None
+    actual_dt, expected_dt = _parse_version(actual), _parse_version(expected)
+    return actual_dt == expected_dt if actual_dt and expected_dt else actual == expected
+
+
+def version_filter(document: dict) -> dict:
+    """Build a CAS filter using the exact value read from storage, not its JSON form."""
+    if "updated_at" not in document:
+        return {"updated_at": {"$exists": False}}
+    if document["updated_at"] is None:
+        return {"updated_at": {"$eq": None, "$exists": True}}
+    return {"updated_at": document["updated_at"]}
+
+
+def next_version(expected: Optional[str] = None) -> str:
+    """Return a UTC ISO timestamp strictly newer than a supplied version."""
+    now = datetime.now(timezone.utc)
+    expected_dt = _parse_version(expected)
+    if expected_dt and now <= expected_dt:
+        now = expected_dt + timedelta(microseconds=1)
+    return now.isoformat()
+
+
 # ─── Нормализация ──────────────────────────────────────────────────────────────
+
+_STAGE_DENOMINATOR = re.compile(r"\s*(\d+)")
+
+
+def _stage_fraction(text: str) -> str:
+    """Find the first numeric fraction without rescanning runs of digits."""
+    for slash, char in enumerate(text):
+        if char != '/':
+            continue
+        end = slash
+        while end and text[end - 1].isspace():
+            end -= 1
+        start = end
+        while start and text[start - 1].isdecimal():
+            start -= 1
+        denominator = _STAGE_DENOMINATOR.match(text, slash + 1)
+        if start < end and denominator:
+            return f"{text[start:end]}/{denominator.group(1)}"
+    return ""
+
 
 def stage_code(stage_name: str) -> str:
     """'1/8 финала' → '1/8', 'Полуфинал' → '1/2', 'Финал' → 'final', прочее → ''."""
     if not stage_name:
         return ""
     s = stage_name.strip().lower()
-    m = re.search(r"(\d+)\s*/\s*(\d+)", s)
-    if m:
+    fraction = _stage_fraction(s)
+    if fraction:
         if "+" in s:  # комбинированный этап («1/8 + 1/4 финала»)
             return ""
-        return f"{m.group(1)}/{m.group(2)}"
+        return fraction
     if "утешител" in s:
         return "consolation"
+    if re.fullmatch(r"четвертьфинал(?:ы|а)?", s):
+        return "1/4"
     if "финал" in s:
         return "1/2" if "полу" in s else "final"
     return ""
@@ -109,6 +182,21 @@ def _extra(source: dict, known: set) -> dict:
     return {k: copy.deepcopy(v) for k, v in source.items() if k not in known}
 
 
+class _CityText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def handle_starttag(self, tag, attrs):
+        self.parts.append(' ')
+
+    def handle_endtag(self, tag):
+        self.parts.append(' ')
+
+
 class TeamLookup:
     """Сопоставление ссылок на команды из данных сезона с коллекцией teams."""
 
@@ -116,22 +204,105 @@ class TeamLookup:
         self.by_slug: dict[str, str] = {}
         self.slug_by_id: dict[str, str] = {}
         self.ids: set[str] = set()
+        self.slug_ids: dict[str, set[str]] = {}
+        self.name_ids: dict[str, set[str]] = {}
+        self.city_by_id: dict[str, str] = {}
         for team in teams:
+            if team.get("show_id"):
+                continue
             team_id = str(team["_id"])
             self.ids.add(team_id)
+            self.city_by_id[team_id] = self.name_key((team.get("facts") or {}).get("Город") or team.get("city"))
             if team.get("slug"):
-                self.by_slug[team["slug"]] = team_id
+                self.slug_ids.setdefault(team["slug"], set()).add(team_id)
                 self.slug_by_id[team_id] = team["slug"]
+            for name in [team.get("name"), team.get("title"), *(team.get("aliases") or [])]:
+                key = self.name_key(name)
+                if key:
+                    self.name_ids.setdefault(key, set()).add(team_id)
+        self.by_slug = {slug: next(iter(ids)) for slug, ids in self.slug_ids.items() if len(ids) == 1}
+
+    @staticmethod
+    def name_key(value: Any) -> str:
+        """Только регистр, ё/е, кавычки, пунктуация и пробелы; без догадок о переименовании."""
+        text = html.unescape(str(value or "")).casefold().replace("ё", "е")
+        text = re.sub(r"[«»\"'„“”]", "", text)
+        tokens = re.sub(r"[^\w]+", " ", text, flags=re.UNICODE).split()
+        return "".join(tokens) if tokens and all(len(t) == 1 for t in tokens) else " ".join(tokens)
+
+    def link_evidence(self, slug: str, name: str) -> dict:
+        slug_ids = self.slug_ids.get((slug or "").strip(), set())
+        name_ids = self.name_ids.get(self.name_key(name), set())
+        target = next(iter(slug_ids)) if len(slug_ids) == 1 else None
+        matched_by = "name_or_alias"
+        # Скобки убираются только при точном совпадении указанного города с карточкой.
+        candidate = str(name or "").rstrip()
+        prefix, opening, city = candidate[:-1].rpartition('(') if candidate.endswith(')') else ('', '', '')
+        if not name_ids and target and opening and not any(char in city for char in '()'):
+            parser = _CityText()
+            parser.feed(html.unescape(city))
+            parser.close()
+            city = ''.join(parser.parts)
+            if self.city_by_id.get(target) and self.name_key(city) == self.city_by_id[target]:
+                name_ids = self.name_ids.get(self.name_key(prefix), set())
+                matched_by = "name_or_alias_and_exact_city"
+        reason = ("unknown_slug" if not slug_ids else "ambiguous_slug" if len(slug_ids) > 1
+                  else "name_not_found" if not name_ids else "ambiguous_name" if len(name_ids) > 1
+                  else "name_slug_disagree" if name_ids != slug_ids else "name_and_slug")
+        return {"target_id": target if reason == "name_and_slug" else None, "reason": reason,
+                "slug_candidates": sorted(slug_ids), "name_candidates": sorted(name_ids), "matched_by": matched_by}
 
     def slug_for(self, team_id: str) -> Optional[str]:
         return self.slug_by_id.get(team_id)
 
-    def resolve(self, slug: str = "", team_id: str = "") -> Optional[str]:
+    def resolve(self, slug: str = "", team_id: str = "", name: str = "") -> Optional[str]:
+        target = self.link_evidence(slug, name)["target_id"]
+        if target:
+            return target
         if team_id and team_id in self.ids:
             return team_id
         if slug and slug in self.by_slug:
             return self.by_slug[slug]
         return None
+
+
+def plan_kvn_team_link_repairs(document: dict, lookup: TeamLookup, *, legacy: bool = False) -> tuple[dict, list, list]:
+    """Точечный план ID-правок; имена, адреса, результаты и прочий контент не изменяются."""
+    fixed = copy.deepcopy(document)
+    changes, issues = [], []
+
+    def check(ref: dict, path: str, *, result: bool = False):
+        slug_field, name_field = (("team_slug", "team_name") if legacy and result else ("slug", "name"))
+        slug, name = ref.get(slug_field) or "", ref.get(name_field) or ""
+        fields = [key for key in ("team_id", "legacy_team_id") if key in ref and ref[key]]
+        if not fields:
+            return
+        evidence = lookup.link_evidence(slug, name)
+        target = evidence["target_id"]
+        context = {"path": path, "slug": slug, "name": name, **evidence}
+        if target:
+            for field in fields:
+                if str(ref[field]) != target:
+                    changes.append({**context, "field": f"{path}.{field}", "before": ref[field], "after": target})
+                    ref[field] = target
+        elif slug and any(str(ref[field]) not in evidence["slug_candidates"] for field in fields):
+            issues.append({**context, "ids": {field: ref[field] for field in fields}, "conflict_type": "id_slug_conflict"})
+        elif slug and name and evidence["reason"] != "name_and_slug":
+            issues.append({**context, "ids": {field: ref[field] for field in fields}, "id_slug_agree": True,
+                           "conflict_type": "aligned_id_name_unconfirmed"})
+
+    root = fixed.get("season_data") or {} if legacy else fixed
+    prefix = "season_data." if legacy else ""
+    for field in (("all_teams", "winners") if legacy else ("teams", "winners")):
+        for index, ref in enumerate(root.get(field) or []):
+            if isinstance(ref, dict):
+                check(ref, f"{prefix}{field}.{index}")
+    for si, stage in enumerate(root.get("stages") or []):
+        for gi, game in enumerate(stage.get("games") or []):
+            field = "teams" if legacy else "results"
+            for ri, ref in enumerate(game.get(field) or []):
+                check(ref, f"{prefix}stages.{si}.games.{gi}.{field}.{ri}", result=True)
+    return fixed, changes, issues
 
 
 def _team_ref(raw: Any, lookup: TeamLookup) -> dict:
@@ -141,7 +312,8 @@ def _team_ref(raw: Any, lookup: TeamLookup) -> dict:
     raw = raw or {}
     slug = (raw.get("slug") or "").strip()
     return {
-        "team_id": lookup.resolve(slug=slug),
+        "team_id": None if raw.get("person_id") else lookup.resolve(slug=slug),
+        **({"person_id": raw["person_id"]} if raw.get("person_id") is not None else {}),
         "slug": slug,
         "name": raw.get("name") or slug,
         "city": raw.get("city") or "",
@@ -174,8 +346,8 @@ def legacy_to_season(page: dict, tournament: dict, lookup: TeamLookup) -> dict:
             for raw in raw_game.get("teams") or []:
                 slug = (raw.get("team_slug") or "").strip()
                 results.append({
-                    "team_id": lookup.resolve(slug=slug, team_id=raw.get("team_id") or ""),
-                    "person_id": None,
+                    "team_id": lookup.resolve(slug=slug, team_id=raw.get("team_id") or "", name=raw.get("team_name") or ""),
+                    "person_id": raw.get("person_id"),
                     "slug": slug,
                     "name": raw.get("team_name") or slug,
                     "city": raw.get("city") or "",
@@ -185,7 +357,8 @@ def legacy_to_season(page: dict, tournament: dict, lookup: TeamLookup) -> dict:
                     "passed": bool(raw.get("passed")),
                     "is_winner": bool(raw.get("is_winner")),
                     "is_additional": bool(raw.get("is_additional")),
-                    "legacy_team_id": raw.get("team_id"),
+                    "legacy_team_id": (lookup.link_evidence(slug, raw.get("team_name") or "")["target_id"]
+                                       or raw.get("team_id")) if raw.get("team_id") is not None else None,
                     "extra": _extra(raw, _RESULT_KNOWN),
                 })
             games.append({
@@ -258,6 +431,8 @@ def _legacy_team_ref(ref: dict) -> dict:
     if ref.get("city") or ref.get("had_city"):
         out["city"] = ref.get("city") or ""
     out.update(ref.get("extra") or {})
+    if ref.get("person_id") is not None:
+        out["person_id"] = ref["person_id"]
     return out
 
 
@@ -300,6 +475,8 @@ def season_to_legacy(season: dict, tournament_slug: Optional[str] = None) -> dic
                 if r.get("legacy_team_id") is not None:
                     entry["team_id"] = r["legacy_team_id"]
                 entry.update(r.get("extra") or {})
+                if r.get("person_id") is not None:
+                    entry["person_id"] = r["person_id"]
                 teams.append(entry)
             legacy_game = {
                 "name": game.get("name") or "",
@@ -346,7 +523,9 @@ _SIMPLE_UPDATE_FIELDS = (
 
 def _resolve_ref(ref: dict, lookup: TeamLookup, participant_type: str) -> dict:
     if participant_type == PARTICIPANT_TEAM:
-        ref["team_id"] = lookup.resolve(slug=ref.get("slug") or "", team_id=ref.get("team_id") or "")
+        ref["team_id"] = lookup.resolve(slug=ref.get("slug") or "", team_id=ref.get("team_id") or "", name=ref.get("name") or "")
+        if ref.get("legacy_team_id") and lookup.link_evidence(ref.get("slug"), ref.get("name"))["target_id"]:
+            ref["legacy_team_id"] = ref["team_id"]
         if ref["team_id"] and not ref.get("slug"):
             ref["slug"] = lookup.slug_for(ref["team_id"]) or ""
     return ref
@@ -433,6 +612,70 @@ def _participant_key(ref: dict) -> Optional[str]:
     if ref.get("name"):
         return f"name:{ref['name'].strip().lower()}"
     return None
+
+
+async def load_public_protocol_ids(db, page):
+    stages = (page.get("season_data") or {}).get("stages") or []
+    if not stages or not page.get("_id"):
+        return []
+    canonical = await db.seasons.find_one(
+        {"page_collection": "kvn", "page_id": str(page["_id"])},
+        {"stages.name": 1, "stages.games.id": 1, "stages.games.legacy_id": 1,
+         "stages.games.date": 1, "stages.games.name": 1},
+    )
+    return public_protocol_ids(stages, (canonical or {}).get("stages") or [])
+
+
+def public_protocol_ids(page_stages: list, season_stages: list) -> list[list]:
+    """Match the displayed protocols to their canonical IDs without changing legacy data."""
+    matrix = []
+    for stage_index, stage in enumerate(page_stages):
+        canonical_stage = season_stages[stage_index] if stage_index < len(season_stages) else {}
+        games = canonical_stage.get("games") or []
+        if stage.get("name") != canonical_stage.get("name"):
+            games = []
+        ids = []
+        for i, game in enumerate(stage.get("games") or []):
+            canonical = games[i] if i < len(games) else {}
+            matches = (
+                canonical.get("id")
+                and (game.get("name") or "") == (canonical.get("name") or "")
+                and (game.get("date") or "") == (canonical.get("date") or "")
+                and (not game.get("id") or game["id"] in (canonical.get("legacy_id"), canonical["id"]))
+            )
+            ids.append(canonical["id"] if matches else None)
+        matrix.append(ids)
+    return matrix
+
+
+def team_games_newest_first(games: list[dict], year) -> list[dict]:
+    """Use tournament stage order; within each stage leave undated games in schedule slots."""
+    # The stored order can be fractional (e.g. a consolation round between stages 2 and 3).
+    stages = {}
+    for game in games:
+        key = (to_number(game.get("stage_order")), game.get("stage_id") or game.get("stage_name"))
+        stages.setdefault(key, []).append(game)
+
+    result = []
+    year = to_int(year)
+    for key in sorted(stages, key=lambda k: (k[0] is not None, k[0]), reverse=True):
+        ordered = sorted(stages[key], key=lambda game: to_number(game.get("game_order")) or 0, reverse=True)
+        dated = []
+        slots = []
+        for i, game in enumerate(ordered):
+            try:
+                played = date.fromisoformat(game.get("date") or "")
+            except (ValueError, TypeError):
+                continue
+            # Some archive years are misprints. Real multi-year seasons can cross a calendar year.
+            if year is None or abs(played.year - year) <= 1:
+                dated.append((played, game))
+                slots.append(i)
+        dated.sort(key=lambda item: item[0], reverse=True)
+        for i, (_, game) in zip(slots, dated):
+            ordered[i] = game
+        result.extend(ordered)
+    return result
 
 
 def build_participations(season: dict, people: Optional["PersonLookup"] = None) -> list[dict]:
@@ -609,7 +852,8 @@ def page_filter(page_id: str) -> dict:
 
 
 async def load_team_lookup(db) -> TeamLookup:
-    teams = await db.teams.find(KVN_ONLY, {"_id": 1, "slug": 1}).to_list(None)  # сезоны КВН ссылаются на команды КВН
+    teams = await db.teams.find(KVN_ONLY, {"_id": 1, "slug": 1, "name": 1, "title": 1, "aliases": 1,
+                                          "facts": 1, "city": 1}).to_list(None)
     return TeamLookup(teams)
 
 
@@ -647,42 +891,43 @@ async def ensure_kvn_tournament(db, league_slug: str) -> Optional[dict]:
     return await db.tournaments.find_one({"_id": doc["_id"]})
 
 
-async def save_season(db, season: dict, *, write_page: bool, people: Optional[PersonLookup] = None) -> dict:
-    """Сохранить сезон, пересобрать participations; при write_page — записать season_data в страницу."""
-    now = now_iso()
-    existing = await db.seasons.find_one({"_id": season["_id"]}, {"created_at": 1})
-    season["created_at"] = (existing or {}).get("created_at") or now
-    season["updated_at"] = now
-    await db.seasons.replace_one({"_id": season["_id"]}, season, upsert=True)
+async def save_season(
+    db, season: dict, *, write_page: bool, people: Optional[PersonLookup] = None,
+    lookup: Optional[TeamLookup] = None,
+    expected_updated_at: Any = _NO_EXPECTED_VERSION,
+    page_patch: Optional[dict] = None,
+    expected_page_updated_at: Any = _NO_EXPECTED_VERSION,
+) -> dict:
+    """CAS-commit canonical season and persist an idempotent projection intent."""
+    from services.season_projection import save_season_with_projection
 
-    rows = build_participations(season, people or await load_person_lookup(db))
-    await db.participations.delete_many({"season_id": season["_id"]})
-    if rows:
-        await db.participations.insert_many(rows, ordered=False)
-
-    if write_page and season.get("page_collection") == "kvn" and season.get("page_id"):
-        page = await db.kvn.find_one(page_filter(season["page_id"]), {"season_data": 1})
-        if page is not None:
-            legacy = season_to_legacy(season)
-            old = page.get("season_data") or {}
-            for key in _LEGACY_COMPUTED_KEYS:
-                if key in old:
-                    legacy[key] = old[key]
-            await db.kvn.update_one(
-                {"_id": page["_id"]},
-                {"$set": {"season_data": legacy, "updated_at": now}},
-            )
-    return season
+    season = clean_editorial_fields(season)
+    if season.get("show") == SHOW_KVN and any(season.get(key) for key in ("teams", "winners", "stages")):
+        lookup = lookup or await load_team_lookup(db)
+        season, _, _ = plan_kvn_team_link_repairs(season, lookup)
+    return await save_season_with_projection(
+        db, season, write_page=write_page, people=people, team_lookup=lookup,
+        expected_updated_at=expected_updated_at, page_patch=page_patch,
+        expected_page_updated_at=expected_page_updated_at,
+    )
 
 
 async def sync_from_kvn_page(
     db, page: dict, lookup: Optional[TeamLookup] = None, people: Optional[PersonLookup] = None
 ) -> Optional[dict]:
-    """Синхронизировать сезон из страницы КВН. Страницы без season_data или вне лиги — удаляют сезон."""
+    """Initialize a missing canonical season from legacy data; never overwrite an existing one."""
+    from services.kvn_page_format import is_modules_page, validate_modules_page
+
+    if is_modules_page(page):
+        await validate_modules_page(db, page)
+        return None
     page_id = str(page["_id"])
+    season_id = stable_id("kvn-page", page_id)
+    existing = await db.seasons.find_one({"_id": season_id})
+    if existing is not None:
+        return existing
     league_slug = _league_slug_from_path(page.get("full_path", ""))
     if not page.get("season_data") or not league_slug:
-        await delete_season_for_page(db, page_id)
         return None
     tournament = await ensure_kvn_tournament(db, league_slug)
     if not tournament:
@@ -690,32 +935,66 @@ async def sync_from_kvn_page(
         return None
     lookup = lookup or await load_team_lookup(db)
     season = legacy_to_season(page, tournament, lookup)
-    return await save_season(db, season, write_page=False, people=people)
+    return await save_season(db, season, write_page=False, people=people, lookup=lookup)
 
 
-async def sync_kvn_pages(db, query: Optional[dict] = None) -> dict:
-    """Синхронизировать все (или отобранные) страницы КВН с season_data."""
+async def sync_kvn_pages(db, query: Optional[dict] = None, *, bootstrap: bool = False) -> dict:
+    """Rebuild canonical projections; legacy-to-canonical initialization is opt-in."""
+    from services.season_projection import rebuild_season_projection, retry_season_projection
+
     lookup = await load_team_lookup(db)
     people = await load_person_lookup(db)
     stats = {"pages": 0, "seasons": 0, "skipped": 0, "errors": []}
-    base_query = {"season_data": {"$exists": True}}
+    base_query = {"$or": [{"season_data": {"$exists": True}}, {"page_format": "modules"}]}
     if query:
         base_query = {"$and": [base_query, query]}
     async for page in db.kvn.find(base_query):
         stats["pages"] += 1
         try:
-            season = await sync_from_kvn_page(db, page, lookup, people)
+            season_id = stable_id("kvn-page", str(page["_id"]))
+            existing = await db.seasons.find_one({"_id": season_id})
+            if existing is None:
+                existing = await db.seasons.find_one({"page_collection": "kvn", "page_id": str(page["_id"])})
+                if existing is not None:
+                    season_id = existing["_id"]
+            if existing is not None:
+                if (existing.get("_projection")
+                        and existing["_projection"].get("state") != "ready"):
+                    season = await retry_season_projection(
+                        db, season_id, existing.get("updated_at"), people=people,
+                    )
+                else:
+                    season = await rebuild_season_projection(db, existing, people=people)
+            elif bootstrap:
+                season = await sync_from_kvn_page(db, page, lookup, people)
+            else:
+                season = None
         except Exception as e:  # одна битая страница не должна останавливать остальные
             stats["errors"].append(f"{page.get('full_path')}: {e}")
             logger.error(f"Competitions: ошибка синхронизации {page.get('full_path')}: {e}", exc_info=True)
             continue
-        stats["seasons" if season else "skipped"] += 1
+        if season and season.get("projection_status") == "error":
+            stats["errors"].append(f"{page.get('full_path')}: каноника сохранена, проекция требует retry")
+            stats["skipped"] += 1
+        else:
+            stats["seasons" if season else "skipped"] += 1
     return stats
 
 
 async def delete_season_for_page(db, page_id: str) -> None:
     season_id = stable_id("kvn-page", page_id)
-    await db.seasons.delete_one({"_id": season_id})
+    existing = await db.seasons.find_one({"_id": season_id})
+    if existing and (existing.get("_write_claim")
+                     or (existing.get("_projection") or {}).get("state") not in (None, "ready")):
+        raise HTTPException(status_code=409, detail="Сезон обрабатывается или ожидает восстановления; удаление отклонено.")
+    if existing:
+        result = await db.seasons.delete_one({
+            "_id": season_id,
+            **version_filter(existing),
+            "$or": [{"_write_claim": {"$exists": False}}, {"_write_claim": None}],
+        })
+        if result.deleted_count != 1:
+            raise HTTPException(status_code=409, detail="Сезон изменён; повторите удаление.")
     await db.participations.delete_many({"season_id": season_id})
 
 
@@ -726,7 +1005,7 @@ async def ensure_competitions_synced(db) -> None:
             return
         if not await db.kvn.find_one({"season_data": {"$exists": True}}, {"_id": 1}):
             return
-        stats = await sync_kvn_pages(db)
+        stats = await sync_kvn_pages(db, bootstrap=True)
         logger.info(f"Competitions: первичная синхронизация из страниц КВН: {stats}")
     except Exception as e:
         logger.error(f"Competitions: первичная синхронизация не удалась: {e}", exc_info=True)
@@ -736,6 +1015,10 @@ async def create_competition_indexes(ensure_index, db) -> None:
     await ensure_index(db.tournaments, [("show", 1), ("slug", 1)], unique=True)
     await ensure_index(db.seasons, [("tournament_id", 1), ("year", 1)])
     await ensure_index(db.seasons, "page_id")
+    # Each OR branch in team rename/detach must be indexed to avoid a collection scan.
+    for path in ("teams", "winners", "stages.games.results"):
+        for field in ("team_id", "slug"):
+            await ensure_index(db.seasons, f"{path}.{field}")
     await ensure_index(db.participations, "season_id")
     await ensure_index(db.participations, [("team_id", 1), ("kind", 1), ("season_year", -1)])
     await ensure_index(db.participations, [("person_id", 1), ("kind", 1), ("season_year", -1)])

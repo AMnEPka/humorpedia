@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "532e932",
+  "status": "awaiting-page-composition-feedback",
+  "generator": "built-in ImageGen",
+  "displayed_order": [
+    "01-person.png",
+    "02-team.png",
+    "03-show.png"
+  ],
+  "matrix": "3 detail page types x 3 orientations x 2 themes",
+  "product_code_changed": false,
+  "browser_layout_verified": false,
+  "artifacts": [
+    {
+      "file": "01-person.png",
+      "bytes": 1772678,
+      "sha256": "fc7408aada29240cc2318ad148bc857c1b3af758f8e3ea62418bc7a4c496212d",
+      "dimensions": [
+        1341,
+        1173
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-team.png",
+      "bytes": 1876770,
+      "sha256": "adffa6ee7fdc61451c5a4893262e107ffb45bfdc070d105d4a351fc7e6a6338b",
+      "dimensions": [
+        1341,
+        1173
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-show.png",
+      "bytes": 1811083,
+      "sha256": "30c3ce00372256190fa8ece25373e3272b09826b44ff743b1e39fb59dd5bda89",
+      "dimensions": [
+        1239,
+        1270
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 10268,
+      "sha256": "94ad5c931e90fd57ec27ae8c45af71c18ea96bac0ba17898945a62fe7da19ba9"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 25007,
+      "sha256": "56d6b6159187591c7a6e09de951d3dc0c67e5e99ae29c78f522b1c06733cb929"
+    }
+  ],
+  "hash_basis": "git blob bytes; text line endings normalized by Git"
+}

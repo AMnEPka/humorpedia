@@ -1,18 +1,23 @@
 # Фронтенд Humorpedia (`frontend/`)
 
-React 19, Create React App через **CRACO** (`craco start|build`), React Router 7, Tailwind 3 + shadcn/ui (`src/components/ui`, конфиг `components.json`), иконки lucide-react, тосты sonner.
+React 19, **Vite8.3.5** (`yarn start|build`), React Router 7, Tailwind 3 + shadcn/ui (`src/components/ui`, конфиг `components.json`), иконки lucide-react, тосты sonner.
+Docker builders и Node jobs CI: **Node24.22.1**, Yarn1.22.22, обязательный lockfile и frozen install. [Приёмка и границы R12a](tasks/r12a-runtime-2026-10-22.md).
 Импорт через алиас `@/` = `src/`. Пакеты — **yarn** (`yarn.lock`). Тесты: `yarn test --watchAll=false --runInBand`
-(Jest/React DOM, также job frontend в CI). Контракт модулей, форматы и специальные владельцы — [MODULE_CONTRACT.md](MODULE_CONTRACT.md).
+(standalone Jest27.5.1/React DOM, также job frontend в CI). Конфигурация — `jest.config.cjs`; исходные тесты сохранены.
+`yarn test:tooling` проверяет настоящий Vite (proxy, SPA, переменные и health recovery); `yarn lint` — прежние явные React Hooks rules.
+`yarn build` сначала запускает эти lint rules; ошибки останавливают сборку, предупреждения останавливают её при `CI=true`.
+HTML entry — `frontend/index.html`, выход сборки — `frontend/build` (или `BUILD_PATH`, каталог очищается как в CRA).
+`@vitejs/plugin-legacy` читает прежний production browserslist; lazy routes остаются отдельными чанками. [Приёмка R12c](tasks/r12c-vite-2026-10-22.md). Контракт модулей, форматы и специальные владельцы — [MODULE_CONTRACT.md](MODULE_CONTRACT.md).
 
 ## Структура `src/`
 
 ```
-index.js / index.css / App.css
-App.js                         BrowserRouter → AuthProvider → ScrollRestoration → AppRoutes (все маршруты)
+index.jsx / index.css / App.css
+App.jsx                         BrowserRouter → AuthProvider → ScrollRestoration → AppRoutes (все маршруты)
 lib/utils.js                   cn() (clsx + tailwind-merge)
 hooks/use-toast.js             shadcn toast
 utils/
-  pageTitle.js                 usePageTitle / buildPageTitle (обёртка <WithTitle> в App.js)
+  pageTitle.js                 usePageTitle / buildPageTitle (обёртка <WithTitle> в App.jsx)
   number.js                    formatDecimalTrim, roundTo (баллы КВН)
   team.js                      cleanTeamName
   media.js                     URL медиа, personPhotoUrl/teamLogoUrl/contentImageUrl, стабильный выбор одной из 4 фирменных заглушек, orderedFacts
@@ -36,6 +41,10 @@ public/                        ПУБЛИЧНЫЙ САЙТ
     AlphabetFilter.jsx         общий фильтр людей, команд, шоу и городов: показывает только буквы из `available_letters`; последний пункт `A–Z 0–9 #` объединяет латиницу, цифры и символы
     ForeignAgentNotice.jsx     динамическая звёздочка у имени и единое пояснение для людей, статей и новостей
     ModuleRenderer.jsx         рендер контентных модулей, включая poll (до/после голоса, доступная radio-group) и fallback неизвестного типа
+    moduleSelection.js         общий visible/order/sidebar/preview selection из backend registry; доменные исключения передаёт страница
+    TextModuleCard.jsx          общий каркас текста; якоря, HTML и CSS задаёт доменный renderer
+    PageLoading.jsx             общий loader с прежними размерами страниц
+    moduleNavigation.js        scrollToModule ищет якорь в ownerDocument кнопки, включая preview iframe
     RatingCard.jsx             среднее, веха числа голосов и 10 кнопок-смайликов
     RelatedArticles.jsx        общий смешанный блок «Читайте также» для detail-страниц; URL и подпись типа приходят из API
     RelatedNews.jsx            компактный блок ≤3 свежих новостей после первого контентного блока
@@ -58,13 +67,15 @@ public/                        ПУБЛИЧНЫЙ САЙТ
     SearchPage, TagSearchPage, ContactsPage, PolicyPage
 
 admin/                         АДМИНКА
-  hooks/useAuth.js             AuthProvider/useAuth: user из localStorage (admin_user), проверка /auth/me, тихий refresh каждые 6 ч; токен удаляется только при 401/403; STAFF_ROLES, isAdmin/isEditor/isModerator/isStaff
+  hooks/useAuth.jsx             AuthProvider/useAuth: user из localStorage (admin_user), проверка /auth/me, тихий refresh каждые 6 ч; токен удаляется только при 401/403; STAFF_ROLES, isAdmin/isEditor/isModerator/isStaff
   utils/api.js                 axios `api` с Bearer из localStorage.admin_token и refresh-интерсептором (очередь запросов на время refresh);
                                группы: authApi, contentApi, statsApi, usersApi, tagsApi, commentsApi, correctionSuggestionsApi, mediaApi, templatesApi, sectionsApi; getErrorMessage()
   components/
     AdminLayout.jsx            сайдбар навигации (предложения правок — editorOnly; пользователи, БД и настройки рекомендаций — adminOnly)
-    ModuleEditor.jsx           конструктор модулей страницы (dnd-kit), 1104 строки
-    SeasonDataEditor.jsx       редактор season_data: стадии/игры/команды/баллы/конкурсы, копирование, dnd — 2665 строк, самый сложный компонент
+    ModuleEditor.jsx           координатор списка модулей, добавления и dnd-kit; props modules/onChange прежние
+    module-editor/             ModuleEditDialog с локальным draft, ModuleFieldsEditor и конкретные формы; operations.js для JSON/table/timeline/DnD
+    SeasonDataEditor.jsx       координатор season_data, раскрытия, callbacks и подтверждения шаблона
+    season-editor/             StageEditor → GameEditor → TeamResultEditor; operations.js для immutable преобразований и identity
   pages/RelatedContentSettingsPage.jsx  глобальные настройки «Читайте также»: включение, лимит, типы результатов и страницы показа
     RichTextEditor.jsx         TipTap (таблицы, цвета, выравнивание) + LinkInserter
     LinkInserter.jsx           поиск контента и вставка внутренней ссылки (/content/search-for-links)
@@ -79,7 +90,7 @@ admin/                         АДМИНКА
                                RelatedNewsSettingsPage (adminOnly: включение, свежесть, лимит и области применения)
 ```
 
-## Маршруты (App.js)
+## Маршруты (App.jsx)
 
 Публичные (внутри `PublicLayout`):
 | Путь | Страница |
@@ -107,14 +118,21 @@ HomePage, SectionDetailPage и PublicLayout грузятся синхронно;
 
 ## Как фронт находит бэкенд
 
-`API_BASE` (в обоих api.js):
-1. `REACT_APP_USE_API_PROXY=true` → `/api` (dev в Docker, прокси CRA → `http://backend:8001`);
+Оба API-клиента используют `utils/apiBase.js:getApiBase()`:
+1. `REACT_APP_USE_API_PROXY=true` → `/api` (dev в Docker, прокси Vite → `http://backend:8001`);
 2. иначе `window.__BACKEND_URL__` (ставит `public/config.js` для localhost) → `REACT_APP_BACKEND_URL` → `${protocol}//${hostname}:8001`.
 
-Картинки: `/media/imported/...`, `/images/...`, `/uploads/...` — отдаёт бэкенд (в dev — через прокси CRA).
+К базе добавляется `/api`; завершающие слеши убираются, заданный префикс пути сохраняется. В админке `API_BASE` остаётся экспортируемой константой.
+
+Картинки: `/media/imported/...`, `/images/...`, `/uploads/...` — отдаёт бэкенд (в dev — через прокси Vite).
 Если ожидаемого изображения нет или файл не загрузился, `FittedImage` и функции `utils/media.js` показывают один из
 `/media/imported/images/pattern/{1..4}.jpg`; вариант стабильно выбирается по slug/id страницы.
-`SectionDetailPage` делает `fetch(\`${BACKEND_URL}/api/redirects/lookup\`)` напрямую, минуя `API_BASE`.
+`SectionDetailPage` ищет старые URL через `publicApi.lookupRedirect(path)` и общий API-клиент, включая proxy/runtime config. Путь передаётся query-параметром Axios; найденный `new_path` открывается с `replace: true`.
+`mediaUrl` сохраняет относительные, абсолютные и private `blob:` URL; адрес API к изображениям не добавляется.
+
+`KVNEditPage` при обновлении передаёт `expected_updated_at` из загруженной страницы (явный `null` для старых
+документов без версии). После успешного PUT версия обновляется из ответа до повторного GET; при `409`
+введённые данные остаются в форме, автоматического повтора с новой версией нет.
 
 ### Рекомендации и опросы
 
@@ -142,6 +160,19 @@ HomePage, SectionDetailPage и PublicLayout грузятся синхронно;
 - Все тексты интерфейса на русском.
 - Статус иностранного агента задаётся переключателем в `PersonEditPage`; звёздочку и поясняющий блок в HTML вручную не добавлять.
 - HTML из БД выводить только через `sanitizeHTML` (DOMPurify).
-- Заголовок вкладки — через `<WithTitle title="...">` в App.js или `usePageTitle`.
+- Заголовок вкладки — через `<WithTitle title="...">` в App.jsx или `usePageTitle`.
 - В Docker (`DOCKER_ENV=true`) изменения `frontend/src` отслеживаются polling-наблюдателем раз в секунду; тяжёлые каталоги и медиа исключены, HMR/live reload включены. После смены ветки или зависимостей запускать корневой `scripts/dev-sync.ps1`.
-- `plugins/health-check` подключается только при `ENABLE_HEALTH_CHECK=true`; старый неиспользуемый `plugins/visual-edits` удалён.
+- `plugins/health-check/vite-health-plugin.mjs` подключается только при `ENABLE_HEALTH_CHECK=true` в dev. Прежние шесть URL и HTTP-статусы сохранены; JSON содержит native Vite transforms/errors вместо Webpack compile/warnings/memory. Ready означает listening + наблюдённая трансформация + отсутствие известных ошибок, а не полную компиляцию графа. [Контракт](tasks/r12c-vite-2026-10-22.md#диагностика-dev).
+- Только используемые `REACT_APP_BACKEND_URL` и `REACT_APP_USE_API_PROXY` сохраняют прежние имена через Vite define; весь server env в клиент не передаётся. Стандартные публичные `VITE_*` также подчиняются правилам Vite.
+- Docker включает polling 1000 мс; native Windows использует файловые события. HMR `/ws` берёт hostname/port текущей страницы; явный `WDS_SOCKET_PORT>0` поддержан как совместимый override.
+
+## Optional HTML handoff (R13e, default-off)
+
+isHtmlPilotEnabled принимает строгий window.__PUBLIC_HTML_ENABLED__===true; прежний strict pilot flag сохранён для isolated harness. Disabled сохраняет прежний fetch/title. People/articles initial fallback расположен вне root, React выполняет штатный content GET с opt-in metadata; request token защищает head при повторном Back/A–B–A. Это createRoot + второй read, без bootstrap/SSR. scripts/build.mjs после strict lint/Vite build записывает manifest всех public assets; обе images получают один artifact. [R13e acceptance](tasks/r13e-html-integration-acceptance-2026-10-22.md). Main/VPS ещё не переключены.
+
+
+## Общий public HTML handoff — П3, 06.11.2026
+
+`usePublicPageReady` подключён ко всем остальным публичным страницам; people/articles сохраняют прежний opt-in DTO handoff. Оба пути используют pathname+query и navigation generation. Ready выставляется после собственного primary read страницы и успешного анонимного metadata GET; network error сохраняет совпадающий server fallback/head, подтверждённый 404 снимает fallback и canonical с `noindex,follow`. При A→B→A/Back старая generation не может применить результат; head detail-страницы сохраняется до свежего результата. SectionDetail передаёт readiness SeasonDetail при каноническом season_data. Начальный fallback использует requested URI, поэтому tracking и переставленные query-параметры не снимают его до успеха; canonical нормализуется отдельно.
+
+Каталоги повторяют API: articles/news/shows/quizzes — 12, people/teams/cities — 24; filters/sort/root-only shows и totals используются из тех же read DTO. Narrow `/assets/gallery/` proxy включён в Vite и во все gateway modes, остальные assets обслуживает Vite/Nginx. Disabled HTML по-прежнему сохраняет прежний SPA/fetch/title путь. Скрипты `scripts/seo/check_gateway.cjs` и `check_react_pilot.cjs` проверяют native HTML/React, fallback/privacy/query/real404; checker source монтируется read-only, артефакты отдельно.

@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "153e849",
+  "status": "provisionally-selected-direction-2",
+  "generator": "built-in ImageGen",
+  "generation_count": 3,
+  "displayed_order": [
+    "01-flourish.png",
+    "02-character.png",
+    "03-imprint.png"
+  ],
+  "matrix_per_direction": "desktop/mobile x light/dark = 4 author blocks; each accompanied by 3 static storyboard frames",
+  "total_author_blocks": 12,
+  "total_storyboard_frames": 36,
+  "requested_dimensions": [
+    1600,
+    1400
+  ],
+  "browser_verified": false,
+  "animation_implemented": false,
+  "fictional_author": true,
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "generation_sources": [
+    {
+      "file": "01-flourish.png",
+      "source_file": "exec-ef0fc539-7b25-4133-9abb-4bd6b156107e.png"
+    },
+    {
+      "file": "02-character.png",
+      "source_file": "exec-8ac499d1-7603-4446-aad3-19996c9843c5.png"
+    },
+    {
+      "file": "03-imprint.png",
+      "source_file": "exec-4e27edbf-0c10-4a14-a111-98885ef8591b.png"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "01-flourish.png",
+      "bytes": 1499355,
+      "sha256": "a4b6b19da467e5f2ef8d26e649aa0089a5f48af698e1b4cccbe886e40a57db36",
+      "dimensions": [
+        1341,
+        1173
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-character.png",
+      "bytes": 1634500,
+      "sha256": "9d5eb3af3002c45904c772b43812287a857c60aaceb55c860502b72f8dedd553",
+      "dimensions": [
+        1341,
+        1173
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-imprint.png",
+      "bytes": 1624038,
+      "sha256": "2dd0d2ddc1a4cf0be9fe5a1089d3d8c9e953a3ab514724f4e5687579a2ddf57a",
+      "dimensions": [
+        1073,
+        1466
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 9736,
+      "sha256": "14121fe45b4290ff8aeaa73e279314881e8c09d0f4f7d0a71c99d0acabbe6641"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 18741,
+      "sha256": "15fc98325799187800ab8d66bc1dac6602b354299f43bc1d03e84386e8e09c92"
+    },
+    {
+      "file": "source.json",
+      "bytes": 708,
+      "sha256": "052b127f408139f93f0f130f8712cac39bddf67a2fc99fbcd9a572a5a60bcea9"
+    }
+  ],
+  "provisional_direction": 2,
+  "selection_base_commit": "790bd64",
+  "final_approved": false,
+  "visualization_work": "deferred at user request; proceed with text component specification and page UX"
+}

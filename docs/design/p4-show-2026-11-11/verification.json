@@ -1,0 +1,48 @@
+{
+  "sourceHead": "e299cc3",
+  "checkedAt": "2026-11-11T12:43:00.738Z",
+  "browser": "Chromium (Chrome)",
+  "shows": [
+    "zvezdy-ntv",
+    "improv-teams",
+    "ubojnaya-liga"
+  ],
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "cases": 24,
+  "tocTransitions": 176,
+  "seasonLinks": 7,
+  "archive": {
+    "participants": 32,
+    "statisticRows": [
+      48,
+      45
+    ],
+    "episodeTables": [
+      14,
+      72,
+      39
+    ],
+    "inlineNotices": 61,
+    "sortingCases": 8,
+    "overflowChecks": 4
+  },
+  "teamRegressionCases": 24,
+  "errors": [],
+  "sha256": {
+    "index.html": "d8284548254aec5dab9ff87709285e57e2b749922d2728e8b9e8513f0d94379c",
+    "show.js": "397737aa93db839fcee47f3d547d3ff7e35e0c4985e3bbeb9b600e31770f7583",
+    "show.css": "d78523649ff1fabf729bcbb88e18de6fb036b9eb9dbbdf64f7a973762dc73fe4",
+    "show-data.js": "9b613a895244330886a9936dbbf17f2cbda56407f00838cc825347edf5cb1aab",
+    "archive-data.js": "f8852d1736d619eef3e6b957d4750178b43b96f73dac3939037b19c63be8fcc8",
+    "../p4-team-2026-11-11/profile-navigation.js": "cf05e0fe2c6eb834929c9cb8dc369320b07786886361b476c59dfeca89c694d4"
+  }
+}

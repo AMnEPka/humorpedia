@@ -1,0 +1,1909 @@
+{
+  "version": 1,
+  "description": "Первичные протоколы Первой лиги 2018 и итог «Ещё» в ВУЛ-2007; сверка 2026-12-06",
+  "seasons": [
+    {
+      "key": "1l-2018-remaining-20261206",
+      "path": "kvn/1l-kvn/1l-2018",
+      "season_id": "aec361ca-4c51-56d2-baca-ec629ec7e039",
+      "page_id": "66b20854-f7c0-4f0c-966a-a400bb24fd98",
+      "games": [
+        {
+          "stage_index": 1,
+          "stage_id": "c80c2118-8987-55c7-b78c-fe01ca1f189d",
+          "stage_name": "1/4 финала",
+          "game_index": 0,
+          "game_id": "61d15ad3-2584-5b55-bc90-c897370f4173",
+          "raw_game_id": null,
+          "game_name": "Первая 1/4 финала",
+          "sources": [
+            "https://kvn.ru/journal/15094",
+            "https://kvn.ru/journal/15096",
+            "https://kvn.ru/journal/15128"
+          ],
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "2018-05-17",
+                "raw": "2018-05-17"
+              }
+            },
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Биатлон",
+                  "Музыкальный фристайл"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Биатлон",
+                  "Музыкальный фристайл"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "4aa85eec-0889-49db-adbe-d27becaef961",
+                    "person_id": null,
+                    "slug": "tatneft",
+                    "name": "Сборная «Татнефти»",
+                    "city": "Альметьевск",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "7b94a9aa-7fab-4474-91e6-d02e28dd6d57",
+                    "person_id": null,
+                    "slug": "sbornaya-korgalzhino",
+                    "name": "Сборная Коргалжино (Нур-Султан)",
+                    "city": "",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "c80e657e-482d-48d9-9be1-73da605876ef",
+                    "person_id": null,
+                    "slug": "poluostrov",
+                    "name": "Полуостров (Симферополь)",
+                    "city": "Симферополь",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "5d4d852a-149c-463d-b447-9c98d444c88e",
+                    "person_id": null,
+                    "slug": "sbornaya-nao",
+                    "name": "Сборная НАО (Нарьян-Мар)",
+                    "city": "Нарьян-Мар",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "91a9bb99-c76d-4ed3-982d-e33f8a7d536b",
+                    "person_id": null,
+                    "slug": "aleksey-sergeevich",
+                    "name": "Алексей Сергеевич (Омск)",
+                    "city": "Омск",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "7856f955-3fd3-41ad-b65a-9a0811cfe226",
+                    "person_id": null,
+                    "slug": "hollywood",
+                    "name": "Голливуд",
+                    "city": "Воронеж",
+                    "place": 6,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "tatneft",
+                    "team_name": "Сборная «Татнефти»",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Альметьевск"
+                  },
+                  {
+                    "team_slug": "sbornaya-korgalzhino",
+                    "team_name": "Сборная Коргалжино (Нур-Султан)",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "poluostrov",
+                    "team_name": "Полуостров (Симферополь)",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Симферополь"
+                  },
+                  {
+                    "team_slug": "sbornaya-nao",
+                    "team_name": "Сборная НАО (Нарьян-Мар)",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Нарьян-Мар"
+                  },
+                  {
+                    "team_slug": "aleksey-sergeevich",
+                    "team_name": "Алексей Сергеевич (Омск)",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Омск"
+                  },
+                  {
+                    "team_slug": "hollywood",
+                    "team_name": "Голливуд",
+                    "place": 6,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Воронеж"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "4aa85eec-0889-49db-adbe-d27becaef961",
+                    "person_id": null,
+                    "slug": "tatneft",
+                    "name": "Сборная «Татнефти»",
+                    "city": "Альметьевск",
+                    "place": 3,
+                    "total": 9.5,
+                    "scores": {
+                      "Приветствие": 4.7,
+                      "Биатлон": 0.8,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "7b94a9aa-7fab-4474-91e6-d02e28dd6d57",
+                    "person_id": null,
+                    "slug": "sbornaya-korgalzhino",
+                    "name": "Сборная Коргалжино (Нур-Султан)",
+                    "city": "",
+                    "place": 1,
+                    "total": 9.8,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Биатлон": 1,
+                      "Музыкальный фристайл": 3.8
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "c80e657e-482d-48d9-9be1-73da605876ef",
+                    "person_id": null,
+                    "slug": "poluostrov",
+                    "name": "Полуостров (Симферополь)",
+                    "city": "Симферополь",
+                    "place": 4,
+                    "total": 9.2,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Биатлон": 0.7,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "5d4d852a-149c-463d-b447-9c98d444c88e",
+                    "person_id": null,
+                    "slug": "sbornaya-nao",
+                    "name": "Сборная НАО (Нарьян-Мар)",
+                    "city": "Нарьян-Мар",
+                    "place": 1,
+                    "total": 9.8,
+                    "scores": {
+                      "Приветствие": 4.8,
+                      "Биатлон": 1,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "91a9bb99-c76d-4ed3-982d-e33f8a7d536b",
+                    "person_id": null,
+                    "slug": "aleksey-sergeevich",
+                    "name": "Алексей Сергеевич (Омск)",
+                    "city": "Омск",
+                    "place": 5,
+                    "total": 7.9,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Биатлон": 0.6,
+                      "Музыкальный фристайл": 3.3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": null,
+                    "person_id": null,
+                    "slug": "",
+                    "name": "Сборная ВГАУ",
+                    "city": "Воронеж",
+                    "place": 6,
+                    "total": 7.7,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Биатлон": 0.5,
+                      "Музыкальный фристайл": 3.2
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "tatneft",
+                    "team_name": "Сборная «Татнефти»",
+                    "place": 3,
+                    "total": 9.5,
+                    "scores": {
+                      "Приветствие": 4.7,
+                      "Биатлон": 0.8,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Альметьевск"
+                  },
+                  {
+                    "team_slug": "sbornaya-korgalzhino",
+                    "team_name": "Сборная Коргалжино (Нур-Султан)",
+                    "place": 1,
+                    "total": 9.8,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Биатлон": 1,
+                      "Музыкальный фристайл": 3.8
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "poluostrov",
+                    "team_name": "Полуостров (Симферополь)",
+                    "place": 4,
+                    "total": 9.2,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Биатлон": 0.7,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": "Симферополь"
+                  },
+                  {
+                    "team_slug": "sbornaya-nao",
+                    "team_name": "Сборная НАО (Нарьян-Мар)",
+                    "place": 1,
+                    "total": 9.8,
+                    "scores": {
+                      "Приветствие": 4.8,
+                      "Биатлон": 1,
+                      "Музыкальный фристайл": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Нарьян-Мар"
+                  },
+                  {
+                    "team_slug": "aleksey-sergeevich",
+                    "team_name": "Алексей Сергеевич (Омск)",
+                    "place": 5,
+                    "total": 7.9,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Биатлон": 0.6,
+                      "Музыкальный фристайл": 3.3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Омск"
+                  },
+                  {
+                    "team_slug": "",
+                    "team_name": "Сборная ВГАУ",
+                    "place": 6,
+                    "total": 7.7,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Биатлон": 0.5,
+                      "Музыкальный фристайл": 3.2
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Воронеж"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "aa2d39fc-10fa-5c8e-9131-59bbb5c1fcea",
+          "stage_name": "1/2 финала",
+          "game_index": 0,
+          "game_id": "5b54a74a-7eab-5f32-86cc-b733d9281479",
+          "raw_game_id": null,
+          "game_name": "Первая 1/2 финала",
+          "sources": [
+            "https://kvn.ru/journal/15195",
+            "https://kvn.ru/journal/15196",
+            "https://kvn.ru/league/13"
+          ],
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "2018-09-19",
+                "raw": "2018-09-19"
+              }
+            },
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Разминка",
+                  "СТЭМ",
+                  "Музыкальный номер"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Разминка",
+                  "СТЭМ",
+                  "Музыкальный номер"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "4aa85eec-0889-49db-adbe-d27becaef961",
+                    "person_id": null,
+                    "slug": "tatneft",
+                    "name": "Сборная «Татнефти»",
+                    "city": "Альметьевск",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "9e6f1814-6c5c-4a48-ad6f-281d403d0891",
+                    "person_id": null,
+                    "slug": "gorod-313",
+                    "name": "Город 313 (Владикавказ)",
+                    "city": "",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "5d4d852a-149c-463d-b447-9c98d444c88e",
+                    "person_id": null,
+                    "slug": "sbornaya-nao",
+                    "name": "Сборная НАО (Нарьян-Мар)",
+                    "city": "Нарьян-Мар",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce",
+                    "person_id": null,
+                    "slug": "belarusy",
+                    "name": "BELARUSЫ (Минск)",
+                    "city": "Минск",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "tatneft",
+                    "team_name": "Сборная «Татнефти»",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Альметьевск"
+                  },
+                  {
+                    "team_slug": "gorod-313",
+                    "team_name": "Город 313 (Владикавказ)",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "sbornaya-nao",
+                    "team_name": "Сборная НАО (Нарьян-Мар)",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Нарьян-Мар"
+                  },
+                  {
+                    "team_slug": "belarusy",
+                    "team_name": "BELARUSЫ (Минск)",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "4aa85eec-0889-49db-adbe-d27becaef961",
+                    "person_id": null,
+                    "slug": "tatneft",
+                    "name": "Сборная «Татнефти»",
+                    "city": "Альметьевск",
+                    "place": 2,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 3.8
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "9e6f1814-6c5c-4a48-ad6f-281d403d0891",
+                    "person_id": null,
+                    "slug": "gorod-313",
+                    "name": "Город 313 (Владикавказ)",
+                    "city": "",
+                    "place": 4,
+                    "total": 16.4,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3.7
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "5d4d852a-149c-463d-b447-9c98d444c88e",
+                    "person_id": null,
+                    "slug": "sbornaya-nao",
+                    "name": "Сборная НАО (Нарьян-Мар)",
+                    "city": "Нарьян-Мар",
+                    "place": 3,
+                    "total": 16.5,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 3.3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce",
+                    "person_id": null,
+                    "slug": "belarusy",
+                    "name": "BELARUSЫ (Минск)",
+                    "city": "Минск",
+                    "place": 5,
+                    "total": 16.3,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 4.8,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "1a9fddae-d2b8-4fe7-850c-7bbbc3d4fbd9",
+                    "person_id": null,
+                    "slug": "buryati",
+                    "name": "Буряты (Иркутск, Улан-Удэ)",
+                    "city": "Иркутск/Улан-Удэ",
+                    "place": 1,
+                    "total": 17.5,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 5,
+                      "СТЭМ": 3.7,
+                      "Музыкальный номер": 3.8
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "tatneft",
+                    "team_name": "Сборная «Татнефти»",
+                    "place": 2,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 3.8
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Альметьевск"
+                  },
+                  {
+                    "team_slug": "gorod-313",
+                    "team_name": "Город 313 (Владикавказ)",
+                    "place": 4,
+                    "total": 16.4,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3.7
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "sbornaya-nao",
+                    "team_name": "Сборная НАО (Нарьян-Мар)",
+                    "place": 3,
+                    "total": 16.5,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.7,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 3.3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Нарьян-Мар"
+                  },
+                  {
+                    "team_slug": "belarusy",
+                    "team_name": "BELARUSЫ (Минск)",
+                    "place": 5,
+                    "total": 16.3,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 4.8,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  },
+                  {
+                    "team_slug": "buryati",
+                    "team_name": "Буряты (Иркутск, Улан-Удэ)",
+                    "city": "Иркутск/Улан-Удэ",
+                    "place": 1,
+                    "total": 17.5,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 5,
+                      "СТЭМ": 3.7,
+                      "Музыкальный номер": 3.8
+                    },
+                    "passed": true,
+                    "is_additional": false,
+                    "is_winner": false
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "aa2d39fc-10fa-5c8e-9131-59bbb5c1fcea",
+          "stage_name": "1/2 финала",
+          "game_index": 1,
+          "game_id": "2ad812cb-e2d1-5bf4-9ce3-e022f03a5bef",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/2 финала",
+          "sources": [
+            "https://kvn.ru/journal/15196",
+            "https://kvn.ru/league/13"
+          ],
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "2018-09-20",
+                "raw": "2018-09-20"
+              }
+            },
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Разминка",
+                  "СТЭМ",
+                  "Музыкальный номер"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Разминка",
+                  "СТЭМ",
+                  "Музыкальный номер"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "7b94a9aa-7fab-4474-91e6-d02e28dd6d57",
+                    "person_id": null,
+                    "slug": "sbornaya-korgalzhino",
+                    "name": "Сборная Коргалжино (Нур-Султан)",
+                    "city": "",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "73db1872-2c04-4f8d-81ac-3f88b2a41609",
+                    "person_id": null,
+                    "slug": "inyaz",
+                    "name": "ИН!ЯЗ! (Минск)",
+                    "city": "",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "ff0d94ff-9507-435d-acdb-02a98b69eaf2",
+                    "person_id": null,
+                    "slug": "surskiy-kray",
+                    "name": "Сурский край (Пенза)",
+                    "city": "Пенза",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d615760f-c008-474a-b7f0-07315ad85735",
+                    "person_id": null,
+                    "slug": "chikago",
+                    "name": "Чикаго (Казань)",
+                    "city": "Казань",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1",
+                    "person_id": null,
+                    "slug": "moya-sbornaya",
+                    "name": "Моя сборная (Москва)",
+                    "city": "Москва",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "c80e657e-482d-48d9-9be1-73da605876ef",
+                    "person_id": null,
+                    "slug": "poluostrov",
+                    "name": "Полуостров (Симферополь)",
+                    "city": "Симферополь",
+                    "place": 6,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "sbornaya-korgalzhino",
+                    "team_name": "Сборная Коргалжино (Нур-Султан)",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "inyaz",
+                    "team_name": "ИН!ЯЗ! (Минск)",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "surskiy-kray",
+                    "team_name": "Сурский край (Пенза)",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Пенза"
+                  },
+                  {
+                    "team_slug": "chikago",
+                    "team_name": "Чикаго (Казань)",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Казань"
+                  },
+                  {
+                    "team_slug": "moya-sbornaya",
+                    "team_name": "Моя сборная (Москва)",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "poluostrov",
+                    "team_name": "Полуостров (Симферополь)",
+                    "place": 6,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Симферополь"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "7b94a9aa-7fab-4474-91e6-d02e28dd6d57",
+                    "person_id": null,
+                    "slug": "sbornaya-korgalzhino",
+                    "name": "Сборная Коргалжино (Нур-Султан)",
+                    "city": "",
+                    "place": 2,
+                    "total": 17.5,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 4.5,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "73db1872-2c04-4f8d-81ac-3f88b2a41609",
+                    "person_id": null,
+                    "slug": "inyaz",
+                    "name": "ИН!ЯЗ! (Минск)",
+                    "city": "",
+                    "place": 1,
+                    "total": 18,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 5.3,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 3.7
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "ff0d94ff-9507-435d-acdb-02a98b69eaf2",
+                    "person_id": null,
+                    "slug": "surskiy-kray",
+                    "name": "Сурский край (Пенза)",
+                    "city": "Пенза",
+                    "place": 3,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 5.3,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3.5
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d615760f-c008-474a-b7f0-07315ad85735",
+                    "person_id": null,
+                    "slug": "chikago",
+                    "name": "Чикаго (Казань)",
+                    "city": "Казань",
+                    "place": 3,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.5,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1",
+                    "person_id": null,
+                    "slug": "moya-sbornaya",
+                    "name": "Моя сборная (Москва)",
+                    "city": "Москва",
+                    "place": 5,
+                    "total": 16.3,
+                    "scores": {
+                      "Приветствие": 4.8,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.3,
+                      "Музыкальный номер": 3.5
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "c80e657e-482d-48d9-9be1-73da605876ef",
+                    "person_id": null,
+                    "slug": "poluostrov",
+                    "name": "Полуостров (Симферополь)",
+                    "city": "Симферополь",
+                    "place": 6,
+                    "total": 16.1,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Разминка": 5.3,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "sbornaya-korgalzhino",
+                    "team_name": "Сборная Коргалжино (Нур-Султан)",
+                    "place": 2,
+                    "total": 17.5,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 4.5,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "inyaz",
+                    "team_name": "ИН!ЯЗ! (Минск)",
+                    "place": 1,
+                    "total": 18,
+                    "scores": {
+                      "Приветствие": 5,
+                      "Разминка": 5.3,
+                      "СТЭМ": 4,
+                      "Музыкальный номер": 3.7
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": ""
+                  },
+                  {
+                    "team_slug": "surskiy-kray",
+                    "team_name": "Сурский край (Пенза)",
+                    "place": 3,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 5.3,
+                      "СТЭМ": 3.5,
+                      "Музыкальный номер": 3.5
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Пенза"
+                  },
+                  {
+                    "team_slug": "chikago",
+                    "team_name": "Чикаго (Казань)",
+                    "place": 3,
+                    "total": 16.8,
+                    "scores": {
+                      "Приветствие": 4.5,
+                      "Разминка": 4.5,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Казань"
+                  },
+                  {
+                    "team_slug": "moya-sbornaya",
+                    "team_name": "Моя сборная (Москва)",
+                    "place": 5,
+                    "total": 16.3,
+                    "scores": {
+                      "Приветствие": 4.8,
+                      "Разминка": 4.7,
+                      "СТЭМ": 3.3,
+                      "Музыкальный номер": 3.5
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "poluostrov",
+                    "team_name": "Полуостров (Симферополь)",
+                    "place": 6,
+                    "total": 16.1,
+                    "scores": {
+                      "Приветствие": 4,
+                      "Разминка": 5.3,
+                      "СТЭМ": 3.8,
+                      "Музыкальный номер": 3
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Симферополь"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "0de35ddb-dd47-5182-aeeb-edc552e6f8d4",
+          "stage_name": "1/8 финала",
+          "game_index": 0,
+          "game_id": "73b57060-ed57-5fa2-af3a-24394c788fe1",
+          "raw_game_id": null,
+          "game_name": "Первая 1/8 финала",
+          "sources": [
+            "https://kvn.ru/news/14931",
+            "https://humorpedia.ru/kvn/pervaya-liga/2018.html"
+          ],
+          "updates": [
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "d615760f-c008-474a-b7f0-07315ad85735",
+                    "person_id": null,
+                    "slug": "chikago",
+                    "name": "Чикаго (Казань)",
+                    "city": "Казань",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "7856f955-3fd3-41ad-b65a-9a0811cfe226",
+                    "person_id": null,
+                    "slug": "hollywood",
+                    "name": "Голливуд",
+                    "city": "Воронеж",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1",
+                    "person_id": null,
+                    "slug": "moya-sbornaya",
+                    "name": "Моя сборная (Москва)",
+                    "city": "Москва",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce",
+                    "person_id": null,
+                    "slug": "belarusy",
+                    "name": "BELARUSЫ (Минск)",
+                    "city": "Минск",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf7acafa-652e-4540-8f0b-babdf09e28e1",
+                    "person_id": null,
+                    "slug": "podozritelnye-litsa",
+                    "name": "Подозрительные лица (Белореченск)",
+                    "city": "Белореченск",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "chikago",
+                    "team_name": "Чикаго (Казань)",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Казань"
+                  },
+                  {
+                    "team_slug": "hollywood",
+                    "team_name": "Голливуд",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Воронеж"
+                  },
+                  {
+                    "team_slug": "moya-sbornaya",
+                    "team_name": "Моя сборная (Москва)",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "belarusy",
+                    "team_name": "BELARUSЫ (Минск)",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  },
+                  {
+                    "team_slug": "podozritelnye-litsa",
+                    "team_name": "Подозрительные лица (Белореченск)",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Белореченск"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "d615760f-c008-474a-b7f0-07315ad85735",
+                    "person_id": null,
+                    "slug": "chikago",
+                    "name": "Чикаго (Казань)",
+                    "city": "Казань",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": null,
+                    "person_id": null,
+                    "slug": "",
+                    "name": "Сборная ВГАУ",
+                    "city": "Воронеж",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1",
+                    "person_id": null,
+                    "slug": "moya-sbornaya",
+                    "name": "Моя сборная (Москва)",
+                    "city": "Москва",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce",
+                    "person_id": null,
+                    "slug": "belarusy",
+                    "name": "BELARUSЫ (Минск)",
+                    "city": "Минск",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "cf7acafa-652e-4540-8f0b-babdf09e28e1",
+                    "person_id": null,
+                    "slug": "podozritelnye-litsa",
+                    "name": "Подозрительные лица (Белореченск)",
+                    "city": "Белореченск",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "chikago",
+                    "team_name": "Чикаго (Казань)",
+                    "place": 1,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Казань"
+                  },
+                  {
+                    "team_slug": "",
+                    "team_name": "Сборная ВГАУ",
+                    "place": 2,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Воронеж"
+                  },
+                  {
+                    "team_slug": "moya-sbornaya",
+                    "team_name": "Моя сборная (Москва)",
+                    "place": 3,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "belarusy",
+                    "team_name": "BELARUSЫ (Минск)",
+                    "place": 4,
+                    "total": 0,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  },
+                  {
+                    "team_slug": "podozritelnye-litsa",
+                    "team_name": "Подозрительные лица (Белореченск)",
+                    "place": 5,
+                    "total": 0,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Белореченск"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vul-2007-remaining-20261206",
+      "path": "kvn/vul/vul-2007",
+      "season_id": "014aad52-c142-53fe-b696-32008de24220",
+      "page_id": "18205d28-2efb-48ad-a4af-5d930d9fc555",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "d86dbd4f-893b-5552-b8ff-3b248176b785",
+          "stage_name": "1/8 финала",
+          "game_index": 0,
+          "game_id": "903ca291-4a4b-5312-a331-89111a246a98",
+          "raw_game_id": null,
+          "game_name": "Первая 1/8 финала",
+          "sources": [
+            "https://kvn.ru/news/4161"
+          ],
+          "updates": [
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "c8200b72-3017-4f71-af18-bf61d1caa6de",
+                    "person_id": null,
+                    "slug": "nabla",
+                    "name": "Набла (Львов)",
+                    "city": "Львов",
+                    "place": 1,
+                    "total": 10,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d38e382d-31c7-4e5f-8754-95ee4e102b54",
+                    "person_id": null,
+                    "slug": "prichem-zdes-my",
+                    "name": "Причем здесь мы (Мариуполь)",
+                    "city": "Мариуполь",
+                    "place": 2,
+                    "total": 8.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "52b59208-7be7-485b-b081-1dfee5fde97d",
+                    "person_id": null,
+                    "slug": "mymry",
+                    "name": "Мымры (Москва)",
+                    "city": "Москва",
+                    "place": 3,
+                    "total": 8.2,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "8edba823-7938-4855-8a94-38114bde1cba",
+                    "person_id": null,
+                    "slug": "eshchyo-simferopol",
+                    "name": "Ещё",
+                    "city": "Симферополь",
+                    "place": 4,
+                    "total": 8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": "8edba823-7938-4855-8a94-38114bde1cba",
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "daacd7ad-a1f2-479e-b8ab-80a2e116786d",
+                    "person_id": null,
+                    "slug": "mensk",
+                    "name": "Менск (Минск)",
+                    "city": "Минск",
+                    "place": 5,
+                    "total": 7.6,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "82ad3173-2821-4aa1-bcf4-1f9988d14e84",
+                    "person_id": null,
+                    "slug": "4-y-etazh",
+                    "name": "4-й этаж (Запорожье)",
+                    "city": "Запорожье",
+                    "place": 6,
+                    "total": 7.2,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "26537622-6df2-4eea-9586-b14d432df28f",
+                    "person_id": null,
+                    "slug": "erevan-elit",
+                    "name": "Ереван-Элит (Ереван)",
+                    "city": "Ереван",
+                    "place": 7,
+                    "total": 7,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "nabla",
+                    "team_name": "Набла (Львов)",
+                    "place": 1,
+                    "total": 10,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Львов"
+                  },
+                  {
+                    "team_slug": "prichem-zdes-my",
+                    "team_name": "Причем здесь мы (Мариуполь)",
+                    "place": 2,
+                    "total": 8.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Мариуполь"
+                  },
+                  {
+                    "team_slug": "mymry",
+                    "team_name": "Мымры (Москва)",
+                    "place": 3,
+                    "total": 8.2,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "eshchyo-simferopol",
+                    "team_name": "Ещё",
+                    "place": 4,
+                    "total": 8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": "Симферополь",
+                    "team_id": "8edba823-7938-4855-8a94-38114bde1cba"
+                  },
+                  {
+                    "team_slug": "mensk",
+                    "team_name": "Менск (Минск)",
+                    "place": 5,
+                    "total": 7.6,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  },
+                  {
+                    "team_slug": "4-y-etazh",
+                    "team_name": "4-й этаж (Запорожье)",
+                    "place": 6,
+                    "total": 7.2,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Запорожье"
+                  },
+                  {
+                    "team_slug": "erevan-elit",
+                    "team_name": "Ереван-Элит (Ереван)",
+                    "place": 7,
+                    "total": 7,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Ереван"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "c8200b72-3017-4f71-af18-bf61d1caa6de",
+                    "person_id": null,
+                    "slug": "nabla",
+                    "name": "Набла (Львов)",
+                    "city": "Львов",
+                    "place": 1,
+                    "total": 10,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d38e382d-31c7-4e5f-8754-95ee4e102b54",
+                    "person_id": null,
+                    "slug": "prichem-zdes-my",
+                    "name": "Причем здесь мы (Мариуполь)",
+                    "city": "Мариуполь",
+                    "place": 2,
+                    "total": 8.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "52b59208-7be7-485b-b081-1dfee5fde97d",
+                    "person_id": null,
+                    "slug": "mymry",
+                    "name": "Мымры (Москва)",
+                    "city": "Москва",
+                    "place": 3,
+                    "total": 8.2,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "8edba823-7938-4855-8a94-38114bde1cba",
+                    "person_id": null,
+                    "slug": "eshchyo-simferopol",
+                    "name": "Ещё",
+                    "city": "Симферополь",
+                    "place": 4,
+                    "total": 7.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": "8edba823-7938-4855-8a94-38114bde1cba",
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "daacd7ad-a1f2-479e-b8ab-80a2e116786d",
+                    "person_id": null,
+                    "slug": "mensk",
+                    "name": "Менск (Минск)",
+                    "city": "Минск",
+                    "place": 5,
+                    "total": 7.6,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "82ad3173-2821-4aa1-bcf4-1f9988d14e84",
+                    "person_id": null,
+                    "slug": "4-y-etazh",
+                    "name": "4-й этаж (Запорожье)",
+                    "city": "Запорожье",
+                    "place": 6,
+                    "total": 7.2,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "26537622-6df2-4eea-9586-b14d432df28f",
+                    "person_id": null,
+                    "slug": "erevan-elit",
+                    "name": "Ереван-Элит (Ереван)",
+                    "city": "Ереван",
+                    "place": 7,
+                    "total": 7,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "nabla",
+                    "team_name": "Набла (Львов)",
+                    "place": 1,
+                    "total": 10,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Львов"
+                  },
+                  {
+                    "team_slug": "prichem-zdes-my",
+                    "team_name": "Причем здесь мы (Мариуполь)",
+                    "place": 2,
+                    "total": 8.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Мариуполь"
+                  },
+                  {
+                    "team_slug": "mymry",
+                    "team_name": "Мымры (Москва)",
+                    "place": 3,
+                    "total": 8.2,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Москва"
+                  },
+                  {
+                    "team_slug": "eshchyo-simferopol",
+                    "team_name": "Ещё",
+                    "place": 4,
+                    "total": 7.8,
+                    "scores": {},
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": "Симферополь",
+                    "team_id": "8edba823-7938-4855-8a94-38114bde1cba"
+                  },
+                  {
+                    "team_slug": "mensk",
+                    "team_name": "Менск (Минск)",
+                    "place": 5,
+                    "total": 7.6,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Минск"
+                  },
+                  {
+                    "team_slug": "4-y-etazh",
+                    "team_name": "4-й этаж (Запорожье)",
+                    "place": 6,
+                    "total": 7.2,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Запорожье"
+                  },
+                  {
+                    "team_slug": "erevan-elit",
+                    "team_name": "Ереван-Элит (Ереван)",
+                    "place": 7,
+                    "total": 7,
+                    "scores": {},
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Ереван"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

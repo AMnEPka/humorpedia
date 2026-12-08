@@ -1,0 +1,96 @@
+.hp-season-profile-page .hp-p4-profile-tags { gap: 8px; margin: 10px 0 20px; }
+.hp-season-profile-page .hp-p4-profile-tags .hp-p4-profile-tag { font-size: 14px; font-weight: 500; }
+.hp-season-profile-page .hp-p4-profile-tags .hp-p4-profile-tags-toggle {
+  padding-inline: 10px;
+  border-radius: 4px;
+  background: var(--hp-team-stripe);
+  color: var(--hp-team-heading);
+  font-size: 14px;
+  font-weight: 650;
+}
+.hp-season-profile-page .hp-team-toc a::before { display: none; }
+.hp-season-profile-page .hp-team-toc a svg { flex: none; color: var(--hp-team-icon); }
+.hp-season-profile-page .hp-team-article { max-width: none; }
+.hp-season-neighbors { display: flex; gap: 12px; margin-bottom: 16px; }
+.hp-season-winner + .hp-season-neighbors { margin-top: 8px; }
+.hp-season-winner:has(+ .hp-season-neighbors) { margin-bottom: 0; }
+.hp-season-profile-page .hp-season-neighbors a { text-decoration: none; }
+.hp-season-neighbors a { min-width: 84px; min-height: 44px; }
+.hp-season-neighbors .hp-season-next { margin-inline-start: auto; }
+.hp-season-poster img { display: block; width: auto; max-width: 100%; max-height: 410px; margin-inline: auto; border-radius: 5px; }
+
+.hp-season-winner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  padding: 17px 20px;
+  border: 1px solid var(--hp-team-line);
+  border-inline-start: 3px solid var(--hp-brand);
+  border-radius: 6px;
+  background: var(--hp-champion-surface);
+  color: var(--hp-team-heading);
+}
+.hp-season-winner-icon { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid var(--hp-brand); border-radius: 50%; }
+.hp-season-winner h2 { margin-bottom: 3px; font-size: 15px; font-weight: 700; }
+.hp-season-winner-name { font-size: clamp(20px, 2.2vw, 27px); line-height: 1.18; font-weight: 700; }
+.hp-season-winner-detail { margin-top: 4px; font-size: 14px; }
+.hp-season-final-link { white-space: nowrap; font-size: 15px; font-weight: 650; }
+.hp-season-participants { padding-left: 1.45em; list-style: disc; }
+.hp-season-participants li + li { margin-top: 4px; }
+.hp-season-all-teams { margin-top: 16px; }
+.hp-season-all-teams summary { cursor: pointer; font-weight: 650; }
+.hp-season-all-teams[open] summary { margin-bottom: 8px; }
+
+.hp-season-game { margin-top: 8px; border: 1px solid var(--hp-team-line); border-radius: 6px; }
+.hp-season-game summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 12px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 5px;
+  color: var(--hp-team-heading);
+  background: var(--hp-team-stripe);
+}
+.hp-season-game summary::-webkit-details-marker { display: none; }
+.hp-season-game summary:hover { background: var(--hp-team-active); }
+.hp-season-game[open] summary { border-radius: 5px 5px 0 0; border-bottom: 1px solid var(--hp-team-line); }
+.hp-season-game[open] summary > svg { transform: rotate(180deg); }
+.hp-season-game summary > svg { grid-column: 3; }
+.hp-season-game summary > span:first-child strong { display: block; font-weight: 660; line-height: 1.28; }
+.hp-season-game summary small { display: block; margin-top: 3px; color: var(--hp-team-muted); font-size: 13px; line-height: 1.2; }
+.hp-season-game-score { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 2px 8px; max-width: 230px; }
+.hp-season-game-score span { font-size: 13px; line-height: 1.25; text-align: end; color: var(--hp-team-muted); }
+.hp-season-game-score strong { padding: 3px 8px; border: 1px solid var(--hp-team-line); border-radius: 4px; background: var(--hp-canvas); font-variant-numeric: tabular-nums; }
+.hp-season-game-detail { min-width: 0; padding: 12px; }
+.hp-season-game-meta .text-sm { font-size: inherit; line-height: inherit; }
+.hp-season-game-meta:has(> div:empty) { display: none; }
+.hp-season-table-scroll { max-width: 100%; overflow-x: auto; }
+.hp-p4 main .hp-season-table-scroll table { width: 100%; min-width: 550px; max-width: none; }
+.hp-season-table-scroll thead { color: var(--hp-team-heading); background: var(--hp-team-thead); }
+.hp-season-table-scroll thead th { font-size: 13px; overflow-wrap: normal; }
+.hp-season-table-scroll :is(th, td):nth-child(2) { min-width: 112px; overflow-wrap: normal; }
+.hp-season-table-scroll tbody tr:nth-child(even) { background: var(--hp-team-stripe); }
+.hp-season-table-scroll tbody tr[data-winner] { background: var(--hp-champion-surface); }
+.hp-season-table-scroll tbody tr[data-winner] td:first-child { box-shadow: inset 3px 0 var(--hp-brand); }
+.hp-season-table-scroll :is(th, td):nth-child(n+3) { text-align: end; font-variant-numeric: tabular-nums; }
+.hp-season-table-scroll td:nth-child(n+3) { white-space: nowrap; overflow-wrap: normal; }
+.hp-season-team-city { display: block; margin-top: 2px; color: var(--hp-team-muted); font-size: 13px; }
+.hp-season-scroll-hint { display: none; }
+
+@media (max-width: 680px) {
+  .hp-season-profile-page .hp-p4-profile-tags { margin-bottom: 16px; }
+  .hp-season-profile-page .hp-p4-profile-tags-toggle { flex-basis: max-content; }
+  .hp-season-winner { grid-template-columns: auto minmax(0, 1fr); gap: 4px 11px; padding: 12px; margin-bottom: 24px; }
+  .hp-season-winner-icon { width: 34px; height: 34px; }
+  .hp-season-winner-icon svg { width: 18px; height: 18px; }
+  .hp-season-final-link { grid-column: 2; }
+  .hp-season-game-score { max-width: min(32vw, 124px); }
+  .hp-season-game-score strong { padding: 2px 5px; }
+  .hp-season-scroll-hint { display: block; margin: 4px 0; color: var(--hp-team-muted); font-size: 13px; }
+}

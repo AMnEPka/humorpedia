@@ -1,0 +1,2141 @@
+{
+  "sources": {
+    "НГУ": [
+      "https://faces.nsu.ru/?p=1245",
+      "https://kvn.ru/news/4264",
+      "https://kvn.ru/news/14223",
+      "https://kvn.ru/news/14227",
+      "https://kvn.ru/news/14228",
+      "https://kvn.ru/news/13007"
+    ],
+    "Четыре татарина": [
+      "https://kvn.ru/journal/6394",
+      "https://humorpedia.ru/kvn/vul/2000.html",
+      "https://www.youtube.com/watch?v=ztgxYygzs1s",
+      "https://kvn.ru/journal/14674",
+      "https://kvn.ru/news/14234",
+      "https://kvn.ru/journal/9546",
+      "https://kvn.ru/news/14641",
+      "https://kitaphane.ru/Culture/2010/04/516.aspx"
+    ],
+    "Самара": [
+      "https://samgtu.ru/uploads/gazeta-file/INGR_03_2026.pdf#page=12"
+    ],
+    "Во все тяжкие": [
+      "https://kvn.ru/journal/14915",
+      "https://arirang.ru/archive/kore-ilbo/2024/16.KI.26.04.2024.pdf#page=11"
+    ]
+  },
+  "documents": [
+    {
+      "collection": "teams",
+      "slug": "4-tatarina",
+      "id": "8f952830-d6e7-4bcc-ab79-0f68abedfa8f",
+      "edits": [
+        {
+          "path": [
+            "title"
+          ],
+          "before_hash": "c9a57b785178bd4bca21e66ff261dde669d6091fab016ef43057cdcaa6de7ec3",
+          "after_hash": "12bed527eaf47bb02cffac2043e4417dc10b61fba2baa46f38a60db201bbef14",
+          "value": "Четыре татарина (1-й состав)"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "before_hash": "521474a1dda9a0842e68acfa7872646fbdfd9869cfe4ca00c77bf66aa9bd2abb",
+          "after_hash": "79114c118d34c2e524af7a2900d26e82f98d99461c45fa092305be7e515f2c2c",
+          "value": "Первый состав команды КВН «Четыре татарина» из Казани: финалисты Высшей лиги 1998 года, обладатели Большого КиВиНа в Золотом 1999 года."
+        },
+        {
+          "path": [
+            "seo"
+          ],
+          "before_hash": "b3616bff7576daa508651df74855cdd50ab192f058c1ba250871d9c3325e6371",
+          "after_hash": "12c06c8b1ec240719ec2e7738dd4a802e0649799ebe1562818b097b3713492fc",
+          "value": {
+            "meta_title": "Четыре татарина (1-й состав)",
+            "meta_description": "Первый состав команды КВН «Четыре татарина» из Казани: финалисты Высшей лиги 1998 года, обладатели Большого КиВиНа в Золотом 1999 года."
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "540d8c2e-e817-48ba-864b-40fca2f5d4d6",
+            "data",
+            "content"
+          ],
+          "before_hash": "396795c55ed75b8305e18e6c75c8867e529e8fd048287e54c935b2362018fb01",
+          "after_hash": "35a5fb01469c012da20e5d280ca66c6c10bd6abc70bf7e086978f40ba4f0a5a4",
+          "value": "<p style=\"text-align: justify;\">Первый состав команды КВН «Четыре татарина» (<a href=\"/city/kazan\">Казань</a>) — финалисты <a href=\"/kvn/vl-kvn/vl-1998\">Высшей лиги 1998 года</a>, обладатели «Большого КиВиНа в Золотом» на фестивале <a href=\"/kvn/golosyashiy-kivin\">«Голосящий КиВиН»</a> 1999 года.</p><p><a href=\"/kvn/teams/4-tatarina-2\">Второй состав</a>, выступавший в Высшей лиге в 2004–2005 годах, и <a href=\"/kvn/teams/chetyre-tatarina-3\">третий состав</a> имеют отдельные карточки.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "998d89df-9802-41ba-baec-2ce7b4c8df8c",
+            "data",
+            "events"
+          ],
+          "before_hash": "8362dc37b961ba2c967b2c57e587dfd90feab29e130b61db0ba923c94d05e694",
+          "previous_after_hash": "5a8987bf59bf2234cd3656c79ba0b47375e40e4229da2912f0cd64d4e405b3ad",
+          "after_hash": "9ede6a950d53e4a558d6f512a6e3ab9194835f816d612af708bf149b3a0fc5b9",
+          "value": [
+            {
+              "year": "1994",
+              "date": "",
+              "title": "Первый фестиваль в Сочи",
+              "description": "Команда КГМУ, предшественник сборной Татарстана."
+            },
+            {
+              "year": "1995",
+              "date": "",
+              "title": "Полуфинал Первой лиги",
+              "description": ""
+            },
+            {
+              "year": "1998",
+              "date": "",
+              "title": "Финал Высшей лиги",
+              "description": "Расширение сборной за счёт «Джентльменов удачи» и команды КГУ."
+            },
+            {
+              "year": "1999",
+              "date": "",
+              "title": "Большой КиВиН в Золотом",
+              "description": "<a href=\"/kvn/golosyashiy-kivin\">Музыкальный фестиваль «Голосящий КиВиН»</a>."
+            },
+            {
+              "year": "2000",
+              "date": "",
+              "title": "Полуфинал Открытой украинской лиги",
+              "description": "Подтверждено второе место во втором полуфинале по <a href=\"https://humorpedia.ru/kvn/vul/2000.html\">архиву сезона</a>. В <a href=\"https://kvn.ru/journal/6394\">обзоре АМиК</a> команда названа финалистом, но состав финала в источниках расходится."
+            },
+            {
+              "year": "2001",
+              "date": "",
+              "title": "Четвертьфинал Высшей лиги",
+              "description": "Последний сезон первого состава в Высшей лиге."
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "c75c6727-0168-4953-8f30-36065d736ff8",
+            "data",
+            "content"
+          ],
+          "before_hash": "ce8e5b19e094c7e6f0f6e5c986d5ffe70d5c0e3d16f322177288743023c794a1",
+          "previous_after_hash": "d5b546ad6d30f5c270f93191b67014aed155763b699073338dfe2da9c03297e0",
+          "after_hash": "2f0080a91cb39fbc41e66d15d5d53a02e7b11e9d94af81d99d2ac1c9ddbfd778",
+          "value": "<p>Предшественником сборной была команда Казанского государственного медицинского университета. В 1994 году она приехала на фестиваль в Сочи, а в 1995-м дошла до полуфинала Первой лиги. В 1998 году коллектив объединился с «Джентльменами удачи» Казанского финансово-экономического института и сборной Казанского государственного университета.</p><p>В дебютном сезоне Высшей лиги сборная Татарстана добралась до <a href=\"/kvn/vl-kvn/vl-1998\">финала 1998 года</a>, где уступила <a href=\"/kvn/teams/dlsh\">«Детям лейтенанта Шмидта»</a>. В 1999 году команда получила Большого КиВиНа в Золотом, в 2000-м выступила в полуфинале Открытой украинской лиги. Возвращение в <a href=\"/kvn/vl-kvn/vl-2001\">Высшую лигу в 2001 году</a> завершилось четвертьфиналом.</p><p>Сведения об итоге ОУЛ-2000 расходятся. <a href=\"https://humorpedia.ru/kvn/vul/2000.html\" target=\"_blank\" rel=\"noopener noreferrer\">Архив сезона</a> указывает второе место «Четырёх татар» во втором полуфинале; в финале перечислены «ЧП» и «95-й квартал». В <a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">обзоре двух составов на сайте КВН</a> первый состав назван финалистом. Участие Казани в финале требует подтверждения протоколом или записью игры.</p><p>Позднее часть игроков и авторов продолжила работу в <a href=\"/kvn/teams/4-tatarina-2\">новом составе «Четырёх татар»</a>. Его выступления и награды начиная с 2003 года относятся к отдельной команде. Источник: <a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">история двух поколений на сайте КВН</a>.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "8ea3c1a6-ca83-4878-bc0b-82f7a987f759",
+            "visible"
+          ],
+          "before_hash": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+          "after_hash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+          "value": false
+        },
+        {
+          "path": [
+            "modules",
+            "8ea3c1a6-ca83-4878-bc0b-82f7a987f759",
+            "data",
+            "content"
+          ],
+          "before_hash": "bc98e23b7f21ea3e506a7f70c4c05c06d7876058e7a21eb864e19e718ad85175",
+          "after_hash": "1fbb60c45236d759d91e8f9b0ad3b2a4fe27612c55e0f0d8844af23c449e8782",
+          "value": "<div style=\"text-align: justify;\"><div style=\"margin-bottom: 1rem;\"><strong>Обозначения:</strong> ВЛ – Высшая лига.</div>\n<table style=\"width: 100%; border-collapse: collapse;\">\n  <thead>\n    <tr>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Год</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Лига</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Стадия</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Результат</strong></th>\n    </tr>\n  </thead>\n  <tbody>\n<tr>\n      <td>1998</td>\n      <td>ВЛ</td>\n      <td>1/4</td>\n      <td>1 из 5</td>\n    </tr>\n<tr>\n      <td>1998</td>\n      <td>ВЛ</td>\n      <td>1/2</td>\n      <td>1 из 2</td>\n    </tr>\n<tr>\n      <td>1998</td>\n      <td>ВЛ</td>\n      <td>Финал</td>\n      <td>2 из 2</td>\n    </tr>\n<tr>\n      <td>2001</td>\n      <td>ВЛ</td>\n      <td>1/8</td>\n      <td>4 из 4</td>\n    </tr>\n<tr>\n      <td>2001</td>\n      <td>ВЛ</td>\n      <td>1/4</td>\n      <td>3 из 4</td>\n    </tr>\n  </tbody>\n</table></div>"
+        },
+        {
+          "path": [
+            "modules",
+            "9e8403b6-4544-5155-9e6f-c8c67d7de9df"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "1a17ea2519b69d7d3134099a7e73fb45b425f20e0ae5b880d15da44ab8e32735",
+          "value": {
+            "id": "9e8403b6-4544-5155-9e6f-c8c67d7de9df",
+            "type": "text_block",
+            "order": 11,
+            "title": "Фестивали и специальные игры",
+            "visible": true,
+            "data": {
+              "title": "Фестивали и специальные игры",
+              "content": "<table><thead><tr><th>Год</th><th>Событие</th><th>Результат</th></tr></thead><tbody><tr><td>1999</td><td><a href=\"/kvn/golosyashiy-kivin\">Голосящий КиВиН</a>, Юрмала</td><td>Большой КиВиН в Золотом</td></tr></tbody></table><p><a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">История команды и награды на сайте КВН</a>.</p>"
+            }
+          }
+        },
+        {
+          "path": [
+            "primary_tag"
+          ],
+          "before_hash": "c9a57b785178bd4bca21e66ff261dde669d6091fab016ef43057cdcaa6de7ec3",
+          "after_hash": "12bed527eaf47bb02cffac2043e4417dc10b61fba2baa46f38a60db201bbef14",
+          "value": "Четыре татарина (1-й состав)"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "12bed527eaf47bb02cffac2043e4417dc10b61fba2baa46f38a60db201bbef14",
+          "value": "Четыре татарина (1-й состав)"
+        },
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "c8e0948efec42f6af8f3f215e049ecf4a455836c1415c6cf239b10bbc11f3fea",
+          "after_hash": "3403d2a13fd3d51dc47e5ac765d7996b98a4dfc2674cc44c49a57376bc70b10d",
+          "value": [
+            "Четыре татарина",
+            "Казань",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "e36fc1d1-2e7c-4c3f-bb74-2a58ab016b8f",
+            "data",
+            "tags"
+          ],
+          "before_hash": "c8e0948efec42f6af8f3f215e049ecf4a455836c1415c6cf239b10bbc11f3fea",
+          "after_hash": "3403d2a13fd3d51dc47e5ac765d7996b98a4dfc2674cc44c49a57376bc70b10d",
+          "value": [
+            "Четыре татарина",
+            "Казань",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "4-tatarina-2",
+      "id": "0fad25da-e8da-4dfa-a1f6-3900b34e6642",
+      "edits": [
+        {
+          "path": [
+            "description"
+          ],
+          "before_hash": "341fff2cb909105ad382336a360b34693c18cdbd07aaef94446937f7cc68bf5b",
+          "after_hash": "e5f641f68dcb4c3104a6e8faa384e83012813bb5d23d537748b52380373c125d",
+          "value": "Второй состав «Четырёх татар» из Казани: чемпионы Первой лиги 2003 года, финалисты Высшей лиги 2005 года, Большой КиВиН в Золотом 2003 года и Большой КиВиН в Тёмном 2011 года."
+        },
+        {
+          "path": [
+            "seo"
+          ],
+          "before_hash": "d06789c8f84bf01b90cc369197fb672c3487734f27d30fafb2b42b053e77d2e2",
+          "after_hash": "6797eedb4629db3bd737af051979f0b3e5f7b776f147c2d1bd3dd52b1c1a4ee3",
+          "value": {
+            "meta_title": "Четыре татарина (2-й состав)",
+            "meta_description": "Второй состав «Четырёх татар» из Казани: чемпионы Первой лиги 2003 года, финалисты Высшей лиги 2005 года, Большой КиВиН в Золотом 2003 года и Большой КиВиН в Тёмном 2011 года."
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "b906aecd-cde4-468d-8573-51fa0349fa44",
+            "data",
+            "facts"
+          ],
+          "before_hash": "5bda5834a55c379dbe6a8fb024f2d8b7e5143246b0b157bb9a10bf2824353fba",
+          "after_hash": "140f406ebaec0178496214b99760ef697d5acd7ac8bc920b5da86522620e4396",
+          "value": {
+            "Город": "Казань",
+            "Год основания": "2003",
+            "Капитаны": "Дмитрий Черных<br>Екатерина Скулкина",
+            "Высшая лига": "Финал (2005)",
+            "Первая лига": "Чемпионы (2003)",
+            "КиВиНы": "Большой КиВиН в Золотом (2003)<br>Большой КиВиН в Тёмном (2011)"
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "7929f7f9-1e2b-4e10-b903-d3c3d01135ae",
+            "data",
+            "content"
+          ],
+          "before_hash": "aa741715f160fe73bbf08cc84972217a1e043a8403376583e0089062384b9301",
+          "after_hash": "9e77688f598b01a94915482611fe47c5391b3c412a979af99a40a00f1ea6e276",
+          "value": "<p>Второй состав команды КВН «Четыре татарина» (<a href=\"/city/kazan\">Казань</a>) — чемпионы <a href=\"/kvn/1l-kvn/1l-2003\">Первой лиги 2003 года</a>, финалисты <a href=\"/kvn/vl-kvn/vl-2005\">Высшей лиги 2005 года</a>, обладатели «Большого КиВиНа в Золотом» 2003 года и «Большого КиВиНа в Тёмном» 2011 года.</p><p>Команда продолжила традицию <a href=\"/kvn/teams/4-tatarina\">первого состава</a>, но имеет собственные состав и результаты. Молодой <a href=\"/kvn/teams/chetyre-tatarina-3\">третий состав</a>, игравший в Премьер-лиге в 2009–2010 годах, учитывается отдельно.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "8eb76972-006f-47c1-bea6-44e3f7c5f4e3",
+            "data",
+            "events"
+          ],
+          "before_hash": "15bd8f568cc1e8ba9c39efc71a11adb0f787aec39c1fb79ccd4bb50bf8e242b8",
+          "after_hash": "3c62403464e9a51acf8fcf6ed51269f1a0cc2e578f74d049a4478db006df534e",
+          "value": [
+            {
+              "year": "2003",
+              "date": "",
+              "title": "Чемпионы Первой лиги",
+              "description": ""
+            },
+            {
+              "year": "2003",
+              "date": "",
+              "title": "Большой КиВиН в Золотом",
+              "description": "<a href=\"/kvn/golosyashiy-kivin\">Музыкальный фестиваль в Юрмале</a>."
+            },
+            {
+              "year": "2004",
+              "date": "",
+              "title": "Полуфинал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2005",
+              "date": "",
+              "title": "Финал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2011",
+              "date": "",
+              "title": "Большой КиВиН в Тёмном",
+              "description": "<a href=\"/kvn/golosyashiy-kivin\">Юбилейный музыкальный фестиваль</a>."
+            },
+            {
+              "year": "2017",
+              "date": "",
+              "title": "Участие во Встрече выпускников",
+              "description": "<a href=\"/kvn/kvn-vstrecha\">Специальная игра</a> в Сочи 26 августа 2017 года."
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "c606c9fd-779c-44d8-be50-4551437a98fa",
+            "data",
+            "content"
+          ],
+          "before_hash": "ce8e5b19e094c7e6f0f6e5c986d5ffe70d5c0e3d16f322177288743023c794a1",
+          "after_hash": "e92d08bb94e4d996e556fda865fb5c518b984ed7d2daef842d4ed0148bd5addf",
+          "value": "<p>История нового поколения началась с «Казанских сирот», выступавших в Первой лиге в 2002 году. В 2003-м к ним присоединились игроки и авторы <a href=\"/kvn/teams/4-tatarina\">первого состава «Четырёх татар»</a>. Так сложилась новая сборная Татарстана.</p><p>В 2003 году команда выиграла <a href=\"/kvn/1l-kvn/1l-2003\">Первую лигу</a> и получила Большого КиВиНа в Золотом в Юрмале. В <a href=\"/kvn/vl-kvn/vl-2004\">Высшей лиге 2004 года</a> дошла до полуфинала, а в <a href=\"/kvn/vl-kvn/vl-2005\">2005-м</a> — до финала. Возвращения команды состоялись на музыкальном фестивале 2011 года и Встрече выпускников 2017 года.</p><p>Источники: <a href=\"https://kvn.ru/journal/6394\" target=\"_blank\" rel=\"noopener noreferrer\">преемственность двух составов</a>, <a href=\"https://kvn.ru/journal/4136\" target=\"_blank\" rel=\"noopener noreferrer\">история команды и её результаты</a>.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "749124b2-0371-4e00-aec2-853402a2a35f",
+            "visible"
+          ],
+          "before_hash": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+          "after_hash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+          "value": false
+        },
+        {
+          "path": [
+            "modules",
+            "749124b2-0371-4e00-aec2-853402a2a35f",
+            "data",
+            "content"
+          ],
+          "before_hash": "3fdb0702a3870c5c621f5a50e44465bc7b8464fd8ed5023f09f4b58dc9127525",
+          "after_hash": "53f7d4f5ebec6eb3f0e8f0ba9af51a3aad0b7f778eab98fd89008c008ad91e17",
+          "value": "<div style=\"text-align: justify;\"><div style=\"margin-bottom: 1rem;\"><strong>Обозначения:</strong> ВЛ – Высшая лига.</div>\n<table style=\"width: 100%; border-collapse: collapse;\">\n  <thead>\n    <tr>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Год</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Лига</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Стадия</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Результат</strong></th>\n    </tr>\n  </thead>\n  <tbody>\n<tr>\n      <td>2004</td>\n      <td>ВЛ</td>\n      <td>1/8</td>\n      <td>1 из 4</td>\n    </tr>\n<tr>\n      <td>2004</td>\n      <td>ВЛ</td>\n      <td>1/4</td>\n      <td>3 из 5</td>\n    </tr>\n<tr>\n      <td>2004</td>\n      <td>ВЛ</td>\n      <td>1/2, первая игра</td>\n      <td>4 из 5</td>\n    </tr>\n<tr>\n      <td>2004</td>\n      <td>ВЛ</td>\n      <td>1/2, итог двух игр</td>\n      <td>5 из 5</td>\n    </tr>\n<tr>\n      <td>2005</td>\n      <td>ВЛ</td>\n      <td>1/8</td>\n      <td>2 из 5</td>\n    </tr>\n<tr>\n      <td>2005</td>\n      <td>ВЛ</td>\n      <td>1/4</td>\n      <td>2 из 5</td>\n    </tr>\n<tr>\n      <td>2005</td>\n      <td>ВЛ</td>\n      <td>1/2</td>\n      <td>1 из 3</td>\n    </tr>\n<tr>\n      <td>2005</td>\n      <td>ВЛ</td>\n      <td>Финал</td>\n      <td>3 из 4</td>\n    </tr>\n  </tbody>\n</table></div>"
+        },
+        {
+          "path": [
+            "modules",
+            "91da75f3-3953-5ee0-b33a-8db9062a3d3c"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "0007b346020e1229c3e92ee9be8cea1542d5b95ddef451e56aa0e3c602fc5283",
+          "value": {
+            "id": "91da75f3-3953-5ee0-b33a-8db9062a3d3c",
+            "type": "text_block",
+            "order": 12,
+            "title": "Фестивали и специальные игры",
+            "visible": true,
+            "data": {
+              "title": "Фестивали и специальные игры",
+              "content": "<table><thead><tr><th>Год</th><th>Событие</th><th>Результат</th></tr></thead><tbody><tr><td>2003</td><td><a href=\"/kvn/golosyashiy-kivin\">Голосящий КиВиН</a>, Юрмала</td><td>Большой КиВиН в Золотом</td></tr><tr><td>2011</td><td><a href=\"/kvn/golosyashiy-kivin\">Голосящий КиВиН</a>, Юрмала</td><td>Большой КиВиН в Тёмном</td></tr><tr><td>2017</td><td><a href=\"/kvn/kvn-vstrecha\">Встреча выпускников</a>, Сочи, 26 августа</td><td>Участие. Победитель — сборная Пермского края.</td></tr></tbody></table><p>На Встрече выпускников 2017 года за команду выступали Екатерина Скулкина и <a href=\"/people/denis-eroshenkov\">Денис Ерошенков</a>. Андрей Рожков участвовал в конкурсе «СТЭМ со звездой» как приглашённый артист.</p><p>Официальные материалы: <a href=\"https://kvn.ru/journal/4136\" target=\"_blank\" rel=\"noopener noreferrer\">награда 2003 года</a>, <a href=\"https://kvn.ru/journal/9546\" target=\"_blank\" rel=\"noopener noreferrer\">протокол фестиваля 2011 года</a>, <a href=\"https://kvn.ru/news/14641\" target=\"_blank\" rel=\"noopener noreferrer\">репортаж со Встречи выпускников 2017 года</a>.</p>"
+            }
+          }
+        },
+        {
+          "path": [
+            "facts"
+          ],
+          "before_hash": "c1e38b046b2b361e0cf6981f3f3335ca2e6f0542467f16c0095606b2f13e275e",
+          "after_hash": "9ff59e5e33e84bb8e1d328c22f2733994e2052c398a020fe2cb98541e6d1dde7",
+          "value": {
+            "Город": "Казань",
+            "Год основания": "2003",
+            "Капитаны": "Дмитрий Черных<br>Екатерина Скулкина",
+            "Высшая лига": "Финал (2005)",
+            "Первая лига": "Чемпионы (2003)",
+            "КиВиНы": "Большой КиВиН в Золотом (2003)<br>Большой КиВиН в Тёмном (2011)",
+            "Капитан": "—"
+          }
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "a7a029474fd816a3669f0bd67e7b863b1857fadc01b44e1cf630d698e49d3094",
+          "value": "Четыре татарина (2-й состав)"
+        },
+        {
+          "path": [
+            "modules",
+            "33d3befd-15fb-457d-8689-2eecafba595c",
+            "data",
+            "tags"
+          ],
+          "before_hash": "936378af582e10b2d028cce3d6ed8dab4589810e621b32bbd19fd52627a1d1a5",
+          "after_hash": "faee83c6de9443d44ebbbd714dcefd831db477cf60d1fccefd1aac9d9c7e135a",
+          "value": [
+            "Четыре татарина",
+            "Казань",
+            "Екатерина Скулкина",
+            "Дмитрий Черных",
+            "Рустам Хабибуллин",
+            "Четыре татарина (2-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "chetyre-tatarina-3",
+      "id": "f038a64e-1b81-481b-b0fc-f359aa9265f0",
+      "edits": [
+        {
+          "path": [
+            "title"
+          ],
+          "before_hash": "5426924f8135abf68180ad5e902af8414c7c3862ed62c5536b05e1feb2523e88",
+          "after_hash": "f4eed4805f013b0cd538e5dd4765cc2c51f7b653637a831ca7ffd530f6fd5c7f",
+          "value": "Четыре татарина (3-й состав)"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "ee86f26e71b42f66a81e170d9d228e3f3a98292768eda9e25e0144eb88610aa5",
+          "value": "Третий состав команды КВН «Четыре татарина» из Казани: четвертьфиналисты Премьер-лиги 2009 и 2010 годов, участники Первой лиги 2011 года."
+        },
+        {
+          "path": [
+            "seo"
+          ],
+          "before_hash": "0e31b56e656cec98b90788f92479661611782b4b0a68df991100402399edcc75",
+          "after_hash": "34483dde95a61b857c4e1438591dcec9f3628097079dd80ace6adf87c8f7a775",
+          "value": {
+            "meta_title": "Четыре татарина (3-й состав)",
+            "meta_description": "Третий состав команды КВН «Четыре татарина» из Казани: четвертьфиналисты Премьер-лиги 2009 и 2010 годов, участники Первой лиги 2011 года.",
+            "keywords": [],
+            "og_image": null
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "7892d275-7622-42a7-b04d-4013f8ab0794",
+            "data",
+            "content"
+          ],
+          "before_hash": "d75d2af2c3eae3979d9c58d1daf316d33b83735474e74b99270ba46bb06f6565",
+          "after_hash": "5ff53f9fa463f120f2282701bf5dcd70e8bf578621dafbfa829ee1fa9c6fe404",
+          "value": "<p>Третий состав команды КВН «Четыре татарина» (<a href=\"/city/kazan\">Казань</a>) — участники <a href=\"/kvn/premier-liga/pl-2009\">Премьер-лиги 2009 года</a> и <a href=\"/kvn/premier-liga/pl-2010\">2010 года</a>, в обоих сезонах дошедшие до четвертьфинала. В <a href=\"/kvn/1l-kvn/1l-2011\">Первой лиге 2011 года</a> команда остановилась в 1/8 финала.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "e4ec29fc-f790-4810-b04b-d46fc3ee5f1c",
+            "data",
+            "events"
+          ],
+          "before_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "after_hash": "18296fba1ede7160d149f539463d8fb3a4fc37d5d3241a18bb7a0c2e1b831843",
+          "value": [
+            {
+              "year": "2009",
+              "date": "",
+              "title": "Четвертьфинал Премьер-лиги",
+              "description": ""
+            },
+            {
+              "year": "2010",
+              "date": "",
+              "title": "Четвертьфинал Премьер-лиги",
+              "description": ""
+            },
+            {
+              "year": "2011",
+              "date": "",
+              "title": "1/8 финала Первой лиги",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "f88ad1c8-606e-406b-84e1-2ecab3274aac",
+            "data",
+            "content"
+          ],
+          "before_hash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+          "after_hash": "7300c5a91ff28b38c3b79787192c1837d2dec49cd83ef710d9b2989fe044d30c",
+          "value": "<p>Третий состав выступал под известным казанским названием в 2009–2011 годах. Его сезоны Премьер-лиги 2009 и 2010 годов относятся к этой карточке, а не к <a href=\"/kvn/teams/4-tatarina\">первому</a> или <a href=\"/kvn/teams/4-tatarina-2\">второму составу</a>.</p><p>Музыкальный фестиваль 2011 года, на котором «Четыре татарина» получили Большого КиВиНа в Тёмном, был возвращением второго состава. Его награда не относится к третьему поколению команды.</p>"
+        },
+        {
+          "path": [
+            "modules",
+            "a70bbd44-9cda-4a19-b0b4-0e5f33ca236f",
+            "visible"
+          ],
+          "before_hash": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+          "after_hash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+          "value": false
+        },
+        {
+          "path": [
+            "modules",
+            "a70bbd44-9cda-4a19-b0b4-0e5f33ca236f",
+            "data",
+            "content"
+          ],
+          "before_hash": "eeffa2219e3622e535bc49b08cffe2e7871c371dd4fac6e5ea4c556eb0a7a322",
+          "after_hash": "a710d40e3144f1e46d0cb94eafff051b7d9b002cf3a5905593b6be966350370b",
+          "value": "<div style=\"text-align: justify;\"><table style=\"width: 100%; border-collapse: collapse;\">\n  <thead>\n    <tr>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Год</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Лига</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Стадия</strong></th>\n      <th style=\"text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;\"><strong>Результат</strong></th>\n    </tr>\n  </thead>\n  <tbody>\n<tr>\n      <td>2009</td>\n      <td>ПЛ</td>\n      <td>1/8</td>\n      <td>3 из 6</td>\n    </tr>\n<tr>\n      <td>2009</td>\n      <td>ПЛ</td>\n      <td>1/4</td>\n      <td>Не прошел</td>\n    </tr>\n<tr>\n      <td>2010</td>\n      <td>ПЛ</td>\n      <td>1/8</td>\n      <td>Прошел</td>\n    </tr>\n<tr>\n      <td>2010</td>\n      <td>ПЛ</td>\n      <td>1/4</td>\n      <td>Не прошел</td>\n    </tr>\n  </tbody>\n</table></div>"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "before_hash": "5426924f8135abf68180ad5e902af8414c7c3862ed62c5536b05e1feb2523e88",
+          "after_hash": "f4eed4805f013b0cd538e5dd4765cc2c51f7b653637a831ca7ffd530f6fd5c7f",
+          "value": "Четыре татарина (3-й состав)"
+        },
+        {
+          "path": [
+            "primary_tag"
+          ],
+          "before_hash": "5426924f8135abf68180ad5e902af8414c7c3862ed62c5536b05e1feb2523e88",
+          "after_hash": "f4eed4805f013b0cd538e5dd4765cc2c51f7b653637a831ca7ffd530f6fd5c7f",
+          "value": "Четыре татарина (3-й состав)"
+        },
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "e49d821c4c189f25ca62da7b49689bd95c0f64b53d140fe4c25d1b7d9c9cccbe",
+          "after_hash": "18ea0b91b2b660df1011cc7e3b0876e20f9d2d717bfa95dea4aab3e5ce84e790",
+          "value": [
+            "Четыре татарина - 3",
+            "Четыре татарина (3-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "ngu",
+      "id": "0f5fb339-fa68-49ce-a62f-3b3b4a64c3c9",
+      "edits": [
+        {
+          "path": [
+            "facts"
+          ],
+          "before_hash": "1bf4dd98232b7dc4c2296ac56fa6983cc274f1fdc48776f138571ba56ca54a0d",
+          "after_hash": "319286a7fc49cb424843cdde84e0ee860719ebf3fc31be1912eba70f3d0f4ced",
+          "value": {
+            "Город": "Новосибирск",
+            "Год основания": "1984",
+            "Капитаны": "Валерий Мелехов, Сергей Бирюков, Игорь Болдырев, Владимир Руднёв, Константин Наумочкин",
+            "Высшая лига": "Чемпионы (1987/88, 1991, 1993)",
+            "Названия": "НГУ; «В джазе только девушки» (сезон 1993 года)"
+          }
+        },
+        {
+          "path": [
+            "facts_order"
+          ],
+          "before_hash": "6faf1ae654dfe5ca816140bd31130098a6ca92ed9b5d840dcd21f1998d55efea",
+          "after_hash": "b2b19b9f011cb6e7c4c2ac3da93daefd1580080fd39af904f45451c0140b5cea",
+          "value": [
+            "Город",
+            "Год основания",
+            "Капитаны",
+            "Высшая лига",
+            "Названия"
+          ]
+        },
+        {
+          "path": [
+            "seo"
+          ],
+          "before_hash": "dcad8ea894d60c67fb995feacb131adeb6a6ecdf78133152308f0d22f61f1443",
+          "after_hash": "38d4da6bfe10ede6cd8f6539a9a0a6110bf399629324c57620eaea490f7083a6",
+          "value": {
+            "meta_title": "НГУ (1-й состав)",
+            "meta_description": "Первый состав команды КВН НГУ (Новосибирск), выступавший на телевидении в 1987–1994 годах. Чемпионы Высшей лиги 1987/88, 1991 и 1993 годов; в сезоне 1993 года — «В джазе только девушки»."
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "9b1200ef-e40b-46b6-823d-19b9c4cec712",
+            "data",
+            "facts"
+          ],
+          "before_hash": "cb9ca95b04c761ee83e0d933346418f022b981b616e96eba28aa5a772320aa83",
+          "after_hash": "319286a7fc49cb424843cdde84e0ee860719ebf3fc31be1912eba70f3d0f4ced",
+          "value": {
+            "Город": "Новосибирск",
+            "Год основания": "1984",
+            "Капитаны": "Валерий Мелехов, Сергей Бирюков, Игорь Болдырев, Владимир Руднёв, Константин Наумочкин",
+            "Высшая лига": "Чемпионы (1987/88, 1991, 1993)",
+            "Названия": "НГУ; «В джазе только девушки» (сезон 1993 года)"
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "ae6c67c0-7a21-4dc2-962d-0418e4e6b6c7",
+            "data",
+            "content"
+          ],
+          "before_hash": "24412f660ed108852428007537847ff420ca33c1bf8321011394b515df8be77d",
+          "after_hash": "184ca9e669ceaed43ea19d6d0012ca4abac13dd3c4bcd648990697eb831af745",
+          "value": "<p>НГУ (1-й состав) — команда КВН Новосибирского государственного университета (<a href=\"/city/novosibirsk\">Новосибирск</a>), созданная в 1984 году и выступавшая в телевизионном КВН в 1987–1994 годах. Трёхкратные чемпионы <a href=\"/kvn/vl-kvn\">Высшей лиги</a> КВН: <a href=\"/kvn/vl-kvn/vl-1988\">1987/88</a>, <a href=\"/kvn/vl-kvn/vl-1991\">1991</a> и <a href=\"/kvn/vl-kvn/vl-1993\">1993</a>.</p> <p>«В джазе только девушки» — название и сценический образ НГУ в сезоне 1993 года. Этот чемпионский сезон относится к первому составу команды.</p> <div><a href=\"/kvn/teams/ngu-2\">НГУ (2-й состав)</a> выступал в Высшей лиге в 1997–1998 годах и дошёл до полуфинала сезона 1997 года.</div>"
+        },
+        {
+          "path": [
+            "modules",
+            "13a224c5-976e-4629-97ec-65eda01bda34",
+            "data",
+            "events"
+          ],
+          "before_hash": "347b273011dfe62b53ec959f14a33a2f6361b8f3b03d4a27b34787f0e2d09eef",
+          "after_hash": "cc9abe770ff7fce120bc24638116f8a41994746b64f5fae716de7528e0ded712",
+          "value": [
+            {
+              "year": "1987/88",
+              "date": "",
+              "title": "Чемпионы Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "1991",
+              "date": "",
+              "title": "Чемпионы Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "1993",
+              "date": "",
+              "title": "Чемпионы Высшей лиги – «В джазе только девушки»",
+              "description": ""
+            },
+            {
+              "year": "1994",
+              "date": "",
+              "title": "Участие в Летнем кубке",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "bb038a1a-1cc3-46a9-b8fe-404e80721297",
+            "data",
+            "content"
+          ],
+          "before_hash": "9736e6eb4a77348b52d3fdfadfb2ca73cd095f00689680c5842044020d001419",
+          "after_hash": "255729b33005c6afa2e0e6c1ad6b44915954da093b56ae8c32e41d6b94fcf129",
+          "value": "<p><strong>Капитаны и участники капитанского конкурса:</strong></p><ul><li>Валерий Мелехов — капитан (сезон 1987–1988)</li><li>Сергей Бирюков — капитанский конкурс (1991)</li><li>Игорь Болдырев — капитанский конкурс (1991)</li><li>Владимир Руднёв — капитан (1993)</li><li>Константин Наумочкин — капитан (Летний кубок 1994)</li></ul><p><strong>Актёры и авторы команды:</strong></p><ul><li>Татьяна Лазарева*</li><li>Андрей Бочаров</li><li>Владимир Дуда</li><li>Лариса Рябоконева</li><li>Александр Филюрин</li><li>Михаил Зуев</li><li>Игорь Шаров</li><li>Дмитрий Ловейко</li><li>Ирина Симонова</li><li>Сергей Кобцев</li><li>Александр Толоконников</li><li>Александр Бачило</li><li>Юлия Соловьянова</li><li>Ольга Драчёва</li><li>Марианна Безносова</li><li>Елена Фадеева</li><li>Ольга Бобкова</li><li>Михаил Васильев</li><li>Сергей Турицын</li><li>Леонид Коновалов</li><li>Владимир Драчёв</li><li>Сергей Иванов</li><li>Дмитрий Ефимович</li><li>Игорь Кириевский</li><li>Руслан Великохатный</li><li>Андрей Пономарёв</li><li>Александр Сычёв</li><li>Андрей Карчевский</li></ul>"
+        },
+        {
+          "path": [
+            "modules",
+            "9ed2cf96-1829-47b7-838a-8469acd2f732",
+            "data",
+            "content"
+          ],
+          "before_hash": "d65981a644f4c52b292f952f8f7c43b975a91189d26752d276474b08533e4459",
+          "after_hash": "3d25f8bc0cf6f2a3d7a1d698ff0ac3198bc093de7656b7653ac770009cf0ed14",
+          "value": "<p>Несмотря на то, что телевизионный КВН долгие годы (1972-1986) был закрыт, в него продолжали играть по всей стране. В 1984 году команда КВН «НГУ» выступила в городском телеконкурсе вузов «Фестивальная орбита», который проводился в формате КВН. Коллектив дошёл до финала, но победить не смог. Победитель же получал приз – участие во Всемирном фестивале молодёжи и студентов в Москве.</p> <h3>Чемпионы второго сезона Возрождённого КВН</h3> <p>В 1986 году состоялся первый сезон возрождённого КВН, растянувшийся на два года. По ходу сезона руководство клуба начало набирать команды для второго сезона. Так, во время «Утешительной игры» первого сезона со своей телевизионной заявкой выступил коллектив «НГУ». Выступление оказалось крайне удачным, и новосибирцев пригласили во второй сезон «вышки».</p> <p>В первой игре соперниками стали ленинградские медики из Первого Ленинградского медицинского института. Несмотря на итоговый солидный перевес в 2,8 балла, победа досталась нелегко. Первые два конкурса «НГУ» проиграли, затем, выиграв «Капитанский», сравняли счёт. После «Домашнего задания» равенство сохранялось и только за счёт двух заключительных конкурсов команде удалось одержать победу в дебютной игре Высшей лиги.</p> <p>В конкурсе «Студенческая мода» новосибирцы спели первую в КВН песню про Маслякова «Ах, верь мне, Саша, верь мне, Саш!» на мотив песни «Вернисаж» Лаймы Вайкуле.</p> <p>В полуфинале соперником стали квнщики Днепропетровского государственного университета. Команды выиграли по три конкурса, «НГУ» после второго конкурса всё время были догоняющими, но в итоге эта игра стала первой в истории Возрождённого КВН, завершившейся вничью (26:26).</p> <p>Финальная игра сезона вошла в историю как «Финал трёх ГУ». Помимо Новосибирска и Днепропетровска, сыгравших в полуфинале вничью, третьим финалистом стала команда Московского государственного университета, за которую выступали Валдис Пельш и Алексей Кортнев. </p> <div class=\"table-wrap\"> <table border=\"1\" cellspacing=\"0\" cellpadding=\"0\"> <tbody> <tr> <td valign=\"top\" width=\"70\"> <div align=\"center\">Команда</div> </td> <td valign=\"top\" width=\"93\"> <div align=\"center\">Приветствие</div> </td> <td valign=\"top\" width=\"75\"> <div align=\"center\">Разминка</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">Муз.</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">Кап.</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">Выезд</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">Нечто</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">ДЗ</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">Итого</div> </td> </tr> <tr> <td valign=\"top\" width=\"70\"> <div align=\"center\"><strong>НГУ</strong></div> </td> <td valign=\"top\" width=\"93\"> <div align=\"center\"><strong>5,5</strong></div> </td> <td valign=\"top\" width=\"75\"> <div align=\"center\"><strong>3,1</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>4,0</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>3,3</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>3,9</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>3,5</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>6,6</strong></div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\"><strong>29,9</strong></div> </td> </tr> <tr> <td valign=\"top\" width=\"70\"> <div align=\"center\"><a href=\"/kvn/teams/dgu\">ДГУ</a></div> </td> <td valign=\"top\" width=\"93\"> <div align=\"center\">4,8</div> </td> <td valign=\"top\" width=\"75\"> <div align=\"center\">3,2</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">4,8</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">2,4</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">3,1</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">2,6</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">7,0</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">27,9</div> </td> </tr> <tr> <td valign=\"top\" width=\"70\"> <div align=\"center\"><a href=\"/kvn/teams/kvn-mgu\">МГУ</a></div> </td> <td valign=\"top\" width=\"93\"> <div align=\"center\">4,5</div> </td> <td valign=\"top\" width=\"75\"> <div align=\"center\">2,5</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">5,0</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">2,1</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">3,0</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">2,6</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">6,0</div> </td> <td valign=\"top\" width=\"64\"> <div align=\"center\">25,7</div> </td> </tr> </tbody> </table> </div> <p>В финале борьбы не получилось. Вырвавшись вперёд после «Приветствия», команда из Новосибирска довела свой дебютный сезон до победы.</p> <h3>«Партия, дай порулить»</h3> <p>В «Домашнем задании» полуфинала 1988 года команда КВН «НГУ» показала яркий номер («Дворец молодёжи») с большим количеством политических шуток:</p> <blockquote> <p>«Прекратить, кто позволил снимать? Вы будете отвечать по закону молодёжи!<br />- Нет такого закона!<br />- Отсутствие закона не освобождает от ответственности!»</p> <div>«В общем этот дворец построен для того, чтобы все эти панки, рокеры, трудные подростки собрались здесь…<br />- Тут мы их и повяжем!»</div> <div> </div> <div>Вот когда я был молодым мы все, как один, аплодировали стоя и голосовали «За», теперь это время так и называется «Периодом За-стоя»!</div> </blockquote> <p>Но главной оказалась шутка:</p> <blockquote> <div>«Ну что, молодёжь, о чём мечтаешь?<br />- Партия, дай порулить!»</div> </blockquote> <p>В 1996 году на Спецпроекте «КВНу – 35 лет» эту шутку признали лучшей в истории клуба.</p> <p>Команда «НГУ» отличалась не только яркими политическими шутками, но и песнями, так в финальном конкурсе сезона новосибирцы спели:</p> <blockquote> <div>«Заводятся власти, массы волнуются<br />Еды забывается вкус<br />Есть хочет не дом и не улица<br />Есть хочет Советский союз»</div> </blockquote> <h3>Возвращение в Высшую лигу – снова чемпионы</h3> <p>Пропустив два сезона, в 1991 году команда из Новосибирска вернулась в Высшую лигу КВН. Несмотря на то, что в сезон коллектив входил в статусе непобедимого чемпиона, старт оказался крайне тяжёлым. Соперником стал опытный дебютант Высшей лиги – команда КВН <a href=\"/kvn/teams/sosedi\">«Соседи»</a>, которая образовалась после того, как авторы <a href=\"/kvn/teams/uralskie-dvorniki\">«Уральских дворников»</a> решили создать новый коллектив. В её актёрском составе на сцене «вышки» дебютировали Дмитрий Соколов и Сергей Исаев – будущие «Уральские пельмени».</p> <p>Разменяв первые два конкурса с взаимным преимуществом в полбалла и завершив три следующих конкурса вничью, к «Домашнему заданию» команды подошли с равным счётом (15:15). О финале этой игры потом вспоминал Дмитрий Соколов: Александр Васильевич Масляков на редактуре перед игрой вырезал главный номер команды «Соседи». Новосибирцы же, не изменяя себе, показали прекрасную пародию на заседание Верховного Совета СССР, за которую получили максимальный балл и вырвали победу в первой игре сезона.</p> <p>В «Музыкальном конкурсе» первой игры сезона Игорь Шаров исполнил пародию на Олега Газманова, запустив «сериал» пародий, который команда протащила через весь сезон:</p> <ul> <li>«Я сегодня не такой, как вчера» («Свежий ветер»)</li> <li>«Наш Союз – наш общий дом» («Морячка»)</li> <li> <p>«Я родился, сидя на коне» («Есаул»)</p> </li> </ul> <p>В полуфинальной игре соперником стал коллектив из Ереванского медицинского института – будущие двукратные чемпионы клуба. Игра была посвящена творчеству Михаила Афанасьевича Булгакова и в частности книге «Мастер и Маргарита». Главным номером стало «Домашнее задание» новосибирцев, в котором «История 1917 года повторилась в качестве «Фарса».</p> <p>К финалу команда «НГУ» набрала обороты, и борьбы снова (как и три года назад) не получилось. Соперником были дебютанты – <a href=\"/kvn/teams/escadron-gusar\">«Эскадрон гусар»</a>, представлявшие тогда Львов (в чемпионском сезоне 1995 года «Гусары» будут выступать за Москву). Со счётом 26,7:24,0 уверенно победила команда из Новосибирска, закончив игру песней «В соревновании политических систем наш Союз нагишом первым к финишу пришёл». Это был последний финал Высшей лиги КВН в истории Советского Союза.</p> <h3>Первое Президентское правление А. В. Маслякова – «В джазе только девушки»</h3> <p>В 1993 году руководство АМиК решило провести ряд международных игр в Израиле, Германии и США. Поэтому в сезон Высшей лиги были приглашены только шесть команд, а сам сезон состоял лишь из пяти игр.</p> <p>В сезон был приглашён и коллектив «НГУ». Но участники команды решились на эксперимент: НГУ сменили сценический образ и выступили под названием «В джазе только девушки». И в четвертьфинале коллектив, действительно, оказался чисто женским, за исключением Владимира Дуды и Дмитрия Ловейко, которые сыграли роли Жозефины и Дафны, из фильма «В джазе только девушки».</p> <p>Дебют оказался неудачным. Провалив «Домашнее задание», «В джазе только девушки» упустили первую строчку и заняли третье непроходное место, вылетев из сезона. В полуфинал прошли команды <a href=\"/kvn/teams/dream-team\">«Dream Team»</a> и <a href=\"/kvn/teams/parni-iz-baku\">«Парни из Баку»</a>. Но тут слово взял <a href=\"/people/alexander-maslyakov\">Александр Васильевич Масляков</a>, который на минуту ввёл первое в истории КВН Президентское правление и «добрал» команду «НГУ» в полуфинал.</p> <p>В полуфинале соперником новосибирских девушек снова стали бакинские парни. Правда тут команда «НГУ» вернулась к привычному составу, в котором парней было не меньше, чем девушек. Показав сильный музыкальный конкурс с яркой песней про «Пушкина», а также хорошее «Домашнее задание» – «Болдинская осень», команда «НГУ» вырвала ничью и вместе с «Парнями из Баку» вышла в финал.</p> <p>Примечательно, что в этом полуфинале также должны были играть <a href=\"/kvn/teams/odesskie-gentlmeni\">«Одесские джентльмены»</a>, но они отказались от дальнейшего участия в сезоне. Ходили слухи, что одесситы снялись из-за того, что были авторами команды «Парни из Баку», о чём новосибирцы пошутили в полуфинале:</p> <blockquote> <div>Ходят слухи, что одни команды КВН помогают другим за деньги.</div> <div>Мы не видим в этом ничего предосудительного, ведь это чисто по-джентельменски.</div> </blockquote> <p>24 декабря в финале сезона состоялся реванш первой игры сезона. На этот раз коллективу «Dream Team» выиграть не удалось, а вот противостояние парней и девушек закончилось скандалом. Эту игру судили два состава жюри: обычное квновское и жюри от Правительства Москвы. После каждого конкурса их оценки складывались и вычислялся средний балл для каждой команды за конкурс.</p> <p>Это и стало причиной скандала. В зависимости от способа округления «до десятых» или «до сотых» после финальных оценок получилось два разных чемпиона сезона. Если округлять «до десятых», как и делал компьютер, то чемпионом становились «В джазе только девушки» (21,3:21,2), а если «до сотых» – то «Парни из Баку» (21,25:21,3). После недолгого совещания члены жюри пришли к единому решению, которое озвучил Константин Буравлёв:</p> <blockquote> <div>Мы отдаём должное настойчивости команды Баку, которая боролась, но по нашему решению победили «Девушки».</div> </blockquote> <p>Так, «В джазе только девушки» стали первой командой, взявшей чемпионство Высшей лиги после «добора» на одной из стадий сезона.</p> <h3>Участники первого Летнего кубка КВН</h3> <p>В 1994 году руководство АМиК решило создать новый ежегодный турнир, состоящий из одной игры, в которой будут играть чемпионы клуба.</p> <div>Так, в 1994 году в Одессе состоялся первый Летний кубок КВН, в котором приняли участие двукратные чемпионы «Одесские джентльмены» (ОГУ) и трёхкратные чемпионы НГУ. На своём поле квнщики Одессы оказались сильнее, выиграв первый кубок.</div>"
+        },
+        {
+          "path": [
+            "title"
+          ],
+          "before_hash": "cadc8a3e273efdb7a7ba925f175caf40a4d5de489382d1cf4f4fe1d0a154f357",
+          "after_hash": "89908ef7a2b5fd11d7c7568e3ff9f04c09a6bbd9d8a8173e8e0438e25973da8c",
+          "value": "НГУ (1-й состав)"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "before_hash": "cadc8a3e273efdb7a7ba925f175caf40a4d5de489382d1cf4f4fe1d0a154f357",
+          "after_hash": "89908ef7a2b5fd11d7c7568e3ff9f04c09a6bbd9d8a8173e8e0438e25973da8c",
+          "value": "НГУ (1-й состав)"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "before_hash": "133560dd6ef2096a405fee8299d0b7c91e6d2367c3a5708a9d74cf7e7ff76d11",
+          "after_hash": "11b4fe4b82e1f80c73bd53c6728da9f3a5cfe928427755e8b054be864204db5a",
+          "value": "Первый состав команды КВН НГУ (Новосибирск), выступавший на телевидении в 1987–1994 годах. Чемпионы Высшей лиги 1987/88, 1991 и 1993 годов; в сезоне 1993 года — «В джазе только девушки»."
+        },
+        {
+          "path": [
+            "primary_tag"
+          ],
+          "before_hash": "cadc8a3e273efdb7a7ba925f175caf40a4d5de489382d1cf4f4fe1d0a154f357",
+          "after_hash": "89908ef7a2b5fd11d7c7568e3ff9f04c09a6bbd9d8a8173e8e0438e25973da8c",
+          "value": "НГУ (1-й состав)"
+        },
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "bc7022c0f19e463d383a945a96fd8ffa10cc2041ebefd3a13f26f8793c3d8c4d",
+          "after_hash": "de723799118a67d3a42faf0b330304ef087385a65b6c992849d08d0a962c8114",
+          "value": [
+            "Новосибирск",
+            "НГУ",
+            "Валерий Мелехов",
+            "Сергей Бирюков",
+            "Игорь Болдырев",
+            "Владимир Руднёв",
+            "Константин Наумочкин",
+            "Татьяна Лазарева",
+            "Андрей Бочаров",
+            "Владимир Дуда",
+            "Лариса Рябоконева",
+            "Александр Филюрин",
+            "Михаил Зуев",
+            "Игорь Шаров",
+            "Дмитрий Ловейко",
+            "Ирина Симонова",
+            "Сергей Кобцев",
+            "Александр Толоконников",
+            "Александр Бачило",
+            "Юлия Соловьянова",
+            "Ольга Драчёва",
+            "Марианна Безносова",
+            "Елена Фадеева",
+            "Ольга Бобкова",
+            "Михаил Васильев",
+            "Сергей Турицын",
+            "Леонид Коновалов",
+            "Владимир Драчёв",
+            "Сергей Иванов",
+            "Дмитрий Ефимович",
+            "Игорь Кириевский",
+            "Руслан Великохатный",
+            "Андрей Пономарёв",
+            "Александр Сычёв",
+            "Андрей Карчевский",
+            "НГУ («В джазе только девушки»)",
+            "НГУ (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "f2a60872-789e-4693-b417-9ba16466a3e2",
+            "data",
+            "tags"
+          ],
+          "before_hash": "e68360897197585c7f75a81a5477631b019238287f2657b790880db454c90379",
+          "after_hash": "422fc80f0bfc5cafd0773afdd21cad3e58d9c4fa9b750fbb3e0e80099acc7958",
+          "value": [
+            "Новосибирск",
+            "НГУ",
+            "Валерий Мелехов",
+            "Сергей Бирюков",
+            "Игорь Болдырев",
+            "Владимир Руднёв",
+            "Константин Наумочкин",
+            "Татьяна Лазарева",
+            "Андрей Бочаров",
+            "Владимир Дуда",
+            "Лариса Рябоконева",
+            "Александр Филюрин",
+            "Михаил Зуев",
+            "Игорь Шаров",
+            "Дмитрий Ловейко",
+            "Ирина Симонова",
+            "Сергей Кобцев",
+            "Александр Толоконников",
+            "Александр Бачило",
+            "Юлия Соловьянова",
+            "Ольга Драчёва",
+            "Марианна Безносова",
+            "Елена Фадеева",
+            "Ольга Бобкова",
+            "Михаил Васильев",
+            "Сергей Турицын",
+            "Леонид Коновалов",
+            "Владимир Драчёв",
+            "Сергей Иванов",
+            "Дмитрий Ефимович",
+            "Игорь Кириевский",
+            "Руслан Великохатный",
+            "Андрей Пономарёв",
+            "Александр Сычёв",
+            "Андрей Карчевский",
+            "НГУ (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "ngu-2",
+      "id": "b84fddd8-26ac-4cbe-8208-30d9db122710",
+      "edits": [
+        {
+          "path": [
+            "facts"
+          ],
+          "before_hash": "2d5d7ad2f5a5dc4dc9b9e726b13c1ff5a073b9fe7af0d82599801c30b1f1d1ec",
+          "after_hash": "e79f91883762978c3eb45ad2cec8023b5b107b2d678eb4a26b3e87f3a3a7011e",
+          "value": {
+            "Город": "Новосибирск",
+            "Год основания": "1997",
+            "Капитан": "Владимир Дуда",
+            "Высшая лига": "1/2 финала (1997)",
+            "Названия": "НГУ (сезоны 1997–1998 годов)"
+          }
+        },
+        {
+          "path": [
+            "facts_order"
+          ],
+          "before_hash": "e1f4ee0f46782863a61a0104a7d3ebbbf373e464f7e0cc6cc78a841b70efef84",
+          "after_hash": "46541fb9ae82c121f9bc34500b527058db0ce421911ab2ef9607b387a98fc08f",
+          "value": [
+            "Город",
+            "Год основания",
+            "Капитан",
+            "Высшая лига",
+            "Названия"
+          ]
+        },
+        {
+          "path": [
+            "seo"
+          ],
+          "before_hash": "a85ab475e8e9fe5fd6f796b0f6c8fe9c4e2ee4c117f8dd62d3728259cab90780",
+          "after_hash": "f7cfe0df29429afe714751d39c01346dafc16be41a76cea5059c7d88984fedce",
+          "value": {
+            "meta_title": "НГУ (2-й состав)",
+            "meta_description": "Второй состав команды КВН НГУ (Новосибирск), выступавший в Высшей лиге в 1997–1998 годах. Капитан — Владимир Дуда. Полуфиналисты сезона 1997 года."
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "e304c956-ca68-4596-a53d-2f8e7874cc87",
+            "data",
+            "facts"
+          ],
+          "before_hash": "2d5d7ad2f5a5dc4dc9b9e726b13c1ff5a073b9fe7af0d82599801c30b1f1d1ec",
+          "after_hash": "e79f91883762978c3eb45ad2cec8023b5b107b2d678eb4a26b3e87f3a3a7011e",
+          "value": {
+            "Город": "Новосибирск",
+            "Год основания": "1997",
+            "Капитан": "Владимир Дуда",
+            "Высшая лига": "1/2 финала (1997)",
+            "Названия": "НГУ (сезоны 1997–1998 годов)"
+          }
+        },
+        {
+          "path": [
+            "modules",
+            "82106942-d995-4ee6-8c2d-e7ca564bdb37",
+            "data",
+            "content"
+          ],
+          "before_hash": "93ae8b81aa4aee1321df3d15b526a90321518f6bc9eb38ab2a8e1a3971194838",
+          "after_hash": "0a485aa63a9bd5bec86854a4d4379e63d6e44ba691027325b9261d464b83c8ec",
+          "value": "<p>НГУ (2-й состав) — команда КВН Новосибирского государственного университета (<a href=\"/city/novosibirsk\">Новосибирск</a>), выступавшая в <a href=\"/kvn/vl-kvn\">Высшей лиге</a> в 1997–1998 годах. Капитан — Владимир Дуда. Лучший результат — полуфинал <a href=\"/kvn/vl-kvn/vl-1997\">сезона 1997 года</a>.</p> <div><a href=\"/kvn/teams/ngu\">НГУ (1-й состав)</a> ведёт историю с 1984 года, выступал в телевизионном КВН в 1987–1994 годах и трижды выигрывал Высшую лигу: в сезонах 1987/88, 1991 и 1993. Название «В джазе только девушки» относится к чемпионскому сезону первого состава 1993 года.</div>"
+        },
+        {
+          "path": [
+            "modules",
+            "e011544a-c669-4b6d-b6be-2553e278bfb2",
+            "data",
+            "events"
+          ],
+          "before_hash": "c1c5610b058f8d76f45f6a3fe317c48bf66dea301e48db346733702310a34a5d",
+          "after_hash": "00658c23e9ef1a9a62e3e1d3cd194dcd7447bca51f5e6ef11367d1510e3d8d38",
+          "value": [
+            {
+              "year": "1997",
+              "date": "",
+              "title": "Полуфинал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "1998",
+              "date": "",
+              "title": "Четвертьфинал и утешительная игра Высшей лиги",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "250d2f95-0d02-4ac7-af2c-fbb41d06a2bf",
+            "data",
+            "content"
+          ],
+          "before_hash": "c6dcf1764477c8d550d8872ed346775c393957b9c65b80aa119f388f0fd34567",
+          "after_hash": "daf1f1ac0564def7ad53f451b6b4669ce943706d49f44e5829e18db941ac7059",
+          "value": "<p>В 1997 году Новосибирский государственный университет решил снова выставить команду КВН в Высшей лиге. Капитаном коллектива стал опытнейший квнщик, трёхкратный чемпион «золотого» состава «НГУ», бессменный конферанс сезонов 1991 и 1993 годов – Владимир Дуда.</p> <p>В составе команды были и другие опытные квнщики и квнщицы, но наиболее яркую роль в первом сезоне играли десятилетняя Пелагея Ханова, вместе с Владимиром исполняющая роль конферансье, а также исполнявшая песни, и Александр Пушной – игравший музыкальные пародии.</p> <p>Одним из актёров «линейки» команды был Дмитрий Брейтенбихер – будущий защитник интересов телезрителей в «Что? Где? Когда?».</p> <p>Второй состав команды сыграл два сезона. </p> <h3>Полуфинал 1997 года</h3> <p>После сочинского фестиваля 1997 года коллектив успешно выступил в 1/8 финала, уступив только будущим чемпионам сезона – «Новым армянам», но став единственной командой, получившей максимум за «Музыкальный конкурс».</p> <p>В четвертьфинале новосибирцы снова уступили будущим чемпионам сезона – на этот раз «Транзиту». В этой игре «НГУ» вновь взяли максимальный балл за «Конкурс одной песни».</p> <p>Полуфинал стал главным разочарованием для команды.</p> <div class=\"table-wrap\"> <table border=\"1\" cellspacing=\"0\" cellpadding=\"0\"> <tbody> <tr> <td valign=\"top\" width=\"41\"> <div align=\"center\">М</div> </td> <td valign=\"top\" width=\"199\"> <div align=\"center\">Команда</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">Привет</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">Разминка</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">Муз</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">Капитан</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">ДЗ</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">Итоги</div> </td> </tr> <tr> <td valign=\"top\" width=\"41\"> <div align=\"center\">1</div> </td> <td valign=\"top\" width=\"199\"> <div align=\"center\"><a href=\"/kvn/teams/novyie-armyane\">Новые армяне</a></div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">4,6</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">5,5</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">4,6</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">3,8</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">6,1</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">24,6</div> </td> </tr> <tr> <td valign=\"top\" width=\"41\"> <div align=\"center\">2</div> </td> <td valign=\"top\" width=\"199\"> <div align=\"center\">НГУ</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">4,6</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">3,8</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">4,8</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">4,0</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">6,5</div> </td> <td valign=\"top\" width=\"120\"> <div align=\"center\">23,7</div> </td> </tr> </tbody> </table> </div> <p>Выиграв три конкурса из пяти, сыграв один вничью и уступив лишь в «Разминке», «НГУ» снова проиграла «Новым армянам».</p> <h3>Голосящий КиВиН 1997 года</h3> <p>Архив карточки упоминает поездку команды в Юрмалу. В опубликованном <a href=\"https://kvn.ru/news/14227\">списке участников фестиваля 1997 года</a> НГУ отсутствует. Участие требует подтверждения.</p> <h3>Вторая попытка</h3> <p>В сезоне 1998 года, начинавшемся с четвертьфиналов, команда выступила менее успешно. Во многом виной тому стала жёсткая схема сезона – из пяти четвертьфиналистов дальше проходил только победитель, обладатель второго места отправлялся в «Утешительную игру», из которой дальше выходил тоже только победитель.</p> <p>Команда «НГУ» дважды занимала вторые места. Сначала коллектив уступил «Харьковским ментам», а в утешительной игре – будущим чемпионам сезона – команде <a href=\"/kvn/teams/dlsh\">«Дети лейтенанта Шмидта»</a>.</p> <p>После поражения от томичей второй состав «НГУ» прекратил своё существование, а Александр Пушной спустя два года пополнил состав «ДЛШ» в сезоне Высшей лиги.</p> <p>За два года команда сыграла пять игр в Высшей лиге и каждую из них закончила на итоговом втором месте.</p> <h3><a href=\"/kvn/teams/sib-sibu\">Сибирские сибиряки</a></h3> <p>В сезон Высшей лиги 2001 года, представляя Новосибирск, пошла объединённая команда сибирских квнщиков, участников следующих коллективов:</p> <ul> <li>НГУ (оба состава)</li> <li>Дети лейтенанта Шмидта</li> <li><a href=\"/kvn/teams/maximum\">МаксимуМ</a></li> <li><a href=\"/kvn/teams/irkutskie-dekabristyi\">Иркутские декабристы</a></li> <li><a href=\"/kvn/teams/levyij-bereg\">Левый берег</a></li> </ul> <div>Сезон получился неоднозначным: команда дошла до полуфинала, где без особой борьбы уступила «БГУ».</div>"
+        },
+        {
+          "path": [
+            "name"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "1e8bc64242f63676f804d13c28967591395ba3240d05e3b5e7af908e7fa5e299",
+          "value": "НГУ (2-й состав)"
+        },
+        {
+          "path": [
+            "description"
+          ],
+          "before_hash": "133560dd6ef2096a405fee8299d0b7c91e6d2367c3a5708a9d74cf7e7ff76d11",
+          "after_hash": "7c793a2a7b1dc462999e11819d8bd1b4a55a7b4e851bf8551daa9ecf63a39c42",
+          "value": "Второй состав команды КВН НГУ (Новосибирск), выступавший в Высшей лиге в 1997–1998 годах. Капитан — Владимир Дуда. Полуфиналисты сезона 1997 года."
+        },
+        {
+          "path": [
+            "modules",
+            "f13d25af-38e7-4414-aefe-cf2486ba072f",
+            "data",
+            "tags"
+          ],
+          "before_hash": "f802940898032ff9cd4139dbc019f6d96f243fea1854b3eed7d40288e1f8a4c7",
+          "after_hash": "d585a310f4499279920b3257c24e9605c5f2412415c18a34aa7f6b7fe4ae4bda",
+          "value": [
+            "Новосибирск",
+            "Александр Пушной",
+            "НГУ",
+            "Пелагея",
+            "Владимир Дуда",
+            "Дмитрий Брейтенбихер",
+            "Вадим Голованов",
+            "Никита Гирин",
+            "Николай Спирин",
+            "Ирина Серебровская",
+            "Виктор Саблин",
+            "Евгений Печковский",
+            "Владимир Сергеев",
+            "НГУ (2-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "atomnaya-sbornaya",
+      "id": "8fb36459-342f-405c-bdfc-66ced658cba2",
+      "edits": [
+        {
+          "path": [
+            "aliases"
+          ],
+          "before_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+          "after_hash": "7ebb4b2de0f55c72e3bb4bf8633c4b9c735a19c4786ad568b6ad7557ca955f19",
+          "value": [
+            "Во все тяжкие"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "dbf0aaec-4d6d-483e-8e04-f044b948c9dc",
+            "data",
+            "content"
+          ],
+          "before_hash": "2a92e76100538662a564f971406f299f91130d821e8a754bc8b67240d27e74d7",
+          "after_hash": "d8925de54003e925014e589797f697e0f0ead6fe88df3eaff12c9efe47d89166",
+          "replace": [
+            [
+              "Представляют Ленинградскую Атомную Электростанцию (АЭС).</div>",
+              "Представляют Ленинградскую Атомную Электростанцию (АЭС).</div> <p>В <a href=\"/kvn/ml-kvn/ml-2018\">Международной лиге 2018 года</a> и <a href=\"/kvn/1l-kvn/1l-2020\">Первой лиге 2020 года</a> команда выступала под названием «Во все тяжкие».</p>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "6249ec6c-7261-4e22-a126-7e809d2fbbc2",
+            "data",
+            "events"
+          ],
+          "before_hash": "e9ddba59698932e4f2ca11f87a716d7b2885e284bf9e5c8a5cae864f93d52c99",
+          "after_hash": "9e520df7e5ca447b4c61d91207be370ecb9a05b00411461448e3677084d1f194",
+          "value": [
+            {
+              "year": "2018",
+              "date": "",
+              "title": "Полуфинал Международной лиги",
+              "description": "Под названием «Во все тяжкие»."
+            },
+            {
+              "year": "2020",
+              "date": "",
+              "title": "Участие в Первой лиге",
+              "description": "Под названием «Во все тяжкие»."
+            },
+            {
+              "year": "2021",
+              "date": "",
+              "title": "Выступления под названием «Атомная сборная»",
+              "description": ""
+            },
+            {
+              "year": "2021",
+              "date": "",
+              "title": "Финал Первой лиги",
+              "description": ""
+            },
+            {
+              "year": "2022",
+              "date": "",
+              "title": "Четвертьфинал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2023",
+              "date": "",
+              "title": "Серебро Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2023",
+              "date": "",
+              "title": "Большой КиВиН в Тёмном",
+              "description": ""
+            },
+            {
+              "year": "2024",
+              "date": "",
+              "title": "Полуфинал Высшей лиги",
+              "description": ""
+            },
+            {
+              "year": "2024",
+              "date": "",
+              "title": "Малый КиВиН в Тёмном",
+              "description": ""
+            },
+            {
+              "year": "2025",
+              "date": "",
+              "title": "Высшая лига",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "b2621ada368f5789660250c2e3563fab7ffd64706bb0fdf2b55193057f1605cd",
+          "after_hash": "61173e9cce119d99a54ae2db9ccff7f365977a615dc74dbc158beae2d791d999",
+          "value": [
+            "Атомная сборная",
+            "Даниил Мулкиджанян",
+            "Ксения Винокурова",
+            "Александр Товаров",
+            "Филипп Исаченко",
+            "Иван Теруков",
+            "Феликс Лиджиев",
+            "Константин Ли",
+            "Игорь Овчинников",
+            "Сосновый бор",
+            "Александр Никонов",
+            "Во все тяжкие"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "230bc9a3-eb33-4de0-8fc6-8af57687b60d",
+            "data",
+            "tags"
+          ],
+          "before_hash": "b2621ada368f5789660250c2e3563fab7ffd64706bb0fdf2b55193057f1605cd",
+          "after_hash": "61173e9cce119d99a54ae2db9ccff7f365977a615dc74dbc158beae2d791d999",
+          "value": [
+            "Атомная сборная",
+            "Даниил Мулкиджанян",
+            "Ксения Винокурова",
+            "Александр Товаров",
+            "Филипп Исаченко",
+            "Иван Теруков",
+            "Феликс Лиджиев",
+            "Константин Ли",
+            "Игорь Овчинников",
+            "Сосновый бор",
+            "Александр Никонов",
+            "Во все тяжкие"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "teams",
+      "slug": "ssp",
+      "id": "233d4c3d-7710-442d-a489-68e0e8ee90d2",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "a14da9f2-abbb-48ee-85f0-52a28293a3a3",
+            "data",
+            "content"
+          ],
+          "before_hash": "ae38d3b53a227304f15e374555863fb98f315715b8b1ea9db7a119f77045aab3",
+          "after_hash": "8c3ed82f0dde185c13a18e7a33c3f1eb133520a5548819a6e5ebd1145e021c69",
+          "replace": [
+            [
+              "заняли предпоследнее место в 1/8 финала.</p>",
+              "заняли предпоследнее место в 1/8 финала.</p> <p>В сезоне 2026 года часть игроков сборной вошла в команду <a href=\"/kvn/teams/profkom-samarskogo-politeha\">«Профком Самарского политеха»</a> под руководством Ильи Коннова.</p>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "seasons",
+      "slug": "pl-2026",
+      "id": "ab979668-224f-5f1f-9cc7-45b8f831f823",
+      "edits": [
+        {
+          "path": [
+            "extra",
+            "import_source",
+            "fingerprint"
+          ],
+          "before_hash": "da9bc69d1f9541d5cab85473a318a8e85f8aae5524c619cbda6b4f8bb31d8471",
+          "after_hash": "e8275ecedcf44e49a14c9322996538d96244a37d3bf5c8107c7daaf35419486e",
+          "value": "74e1929b5a95b092ad77b6e323e9210e30b9948d9561320466c9720a9d253570"
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "pl-2026",
+      "id": "df711bf1-1101-4a55-a83e-5c55f7e6feaa",
+      "edits": [
+        {
+          "path": [
+            "season_data",
+            "import_source",
+            "fingerprint"
+          ],
+          "before_hash": "da9bc69d1f9541d5cab85473a318a8e85f8aae5524c619cbda6b4f8bb31d8471",
+          "after_hash": "e8275ecedcf44e49a14c9322996538d96244a37d3bf5c8107c7daaf35419486e",
+          "value": "74e1929b5a95b092ad77b6e323e9210e30b9948d9561320466c9720a9d253570"
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-1988",
+      "id": "f553c01a-27b5-44a5-ad96-d4633016e0c2",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "f1995b8e9f0c6f35f5d61a561bce247100511beb4da70b8fcc2b9cb32ae7f01d",
+          "after_hash": "d327e6e971d5437c022abd3641d510316bdc3120f6c8895773e2bb9eaddf3284",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "1 ЛМИ",
+            "БСХИ",
+            "ДГУ",
+            "ИГМИ",
+            "МГУ",
+            "НГУ",
+            "НГУ (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "48f6514c-3ad5-4929-8e91-fc3c3423bdcf",
+            "data",
+            "tags"
+          ],
+          "before_hash": "a78130b8205d161f084c6723f45968bab4ff26a79070262e85f63b991ec2bb15",
+          "after_hash": "7ba4eab3c17b0dfc292285d998e69f16e1afae45317baac5c2a1027cb1016c4b",
+          "value": [
+            "Высшая лига КВН",
+            "МГУ",
+            "НГУ",
+            "ДГУ",
+            "БСХИ",
+            "ИГМИ",
+            "1 ЛМИ",
+            "Сезоны КВН",
+            "НГУ (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-1991",
+      "id": "8f26fc9e-a4ed-4b29-892d-47bf1deb0bd5",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "0bb0cc91b275f4d77fecf3aea9692089b33f69d3efa962ad1e1c7b757d192d10",
+          "after_hash": "067a91b2df23e9c26b4c573e520970ab0befcfd74ce2a82cc8c5550bcbba3f8f",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "ЕрМИ",
+            "НГУ",
+            "Эскадрон Гусар",
+            "Уральские дворники",
+            "ЛФЭИ",
+            "Соседи",
+            "МАГМА",
+            "МИСИ",
+            "НГУ (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "38305de2-f255-4be0-a83c-1af20d74a820",
+            "data",
+            "tags"
+          ],
+          "before_hash": "26516d267f7afc6ae98ea76605f777a5fb4af69d6ee4dfdfae950060dedca706",
+          "after_hash": "948a0b1625c949ffc8318e594b63c38bd8a0647890517fdcf8a0c9189058b23d",
+          "value": [
+            "ЛФЭИ",
+            "Высшая лига КВН",
+            "Уральские дворники",
+            "НГУ",
+            "Эскадрон Гусар",
+            "Соседи",
+            "МАГМА",
+            "ЕрМИ",
+            "МИСИ",
+            "Сезоны КВН",
+            "НГУ (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-1993",
+      "id": "2673fa9d-8ac2-45e6-8973-95864ffae357",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "4fa590760de47bf66b97d5e61bb2ed03c3700a2611377dfaf743389b905b19b7",
+          "after_hash": "44e3fe16d09a150de4207f118e0194af5412ac1a6ef933cd839658d06c14d075",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "Dream Team",
+            "БГУ",
+            "В джазе только девушки",
+            "ЛФЭИ",
+            "Одесские джентльмены",
+            "Парни из Баку",
+            "НГУ (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "bb35c9cc-285e-4605-8abe-34b65cc272ca",
+            "data",
+            "tags"
+          ],
+          "before_hash": "d4cb6d414336940dafe581d1f31fb874fa256623f080f81d839928b860e0b0e3",
+          "after_hash": "6d3b81f805545305fe91fe6b44123bbf65e910d0f4997d18757bc9657df98021",
+          "value": [
+            "ЛФЭИ",
+            "Высшая лига КВН",
+            "Dream Team",
+            "Александр Масляков",
+            "НГУ",
+            "БГУ",
+            "Одесские джентльмены",
+            "Парни из Баку",
+            "Сезоны КВН",
+            "НГУ (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-1997",
+      "id": "ee3e5923-14c2-4cd2-8394-3a54059835b8",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "f34fc2c0-847c-4019-ad51-71ceb4f6e8d0",
+            "data",
+            "tags"
+          ],
+          "before_hash": "7cc7124a9f119b31846ad030f8288fe93d501b288b3e52daa8e200505d101727",
+          "after_hash": "1787dca802ec10e629af309e60d670300185dd8a44a0a94f0683da6e0c513bce",
+          "value": [
+            "Уральские пельмени",
+            "Высшая лига КВН",
+            "Служебный вход",
+            "Александр Масляков",
+            "Владикавказские спасатели",
+            "Транзит",
+            "НГУ",
+            "Новые армяне",
+            "Харьковские менты",
+            "Ковбои политеха",
+            "Плеханов и Компания",
+            "Сезоны КВН",
+            "Настоящие тамады",
+            "Самарский самолёт",
+            "Сибирские монахи",
+            "НГУ (2-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-1998",
+      "id": "fbd1248f-be06-45c2-8c16-a43ecfc2681b",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "627db7aa71b70a87f8bca790eb5b1c11780018c97f22b4958bf1f14624d71069",
+          "after_hash": "92637e92ad7dd3b0231c5bf8a04f941b16da21ae1b40ce97428128e974846eae",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "95-й квартал",
+            "Владикавказские спасатели",
+            "Девчонки из Житомира",
+            "Дети лейтенанта Шмидта",
+            "Ковбои политеха",
+            "НГУ",
+            "Партия любителей",
+            "Сибирские монахи",
+            "Служебный вход",
+            "Уральские пельмени",
+            "ХГУ",
+            "Харьковские менты",
+            "Чернокнижник",
+            "Четыре татарина",
+            "ЭксПО",
+            "НГУ (2-й состав)",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "4837e4e4-4a22-47ba-ba48-dfce5f545d6d",
+            "data",
+            "tags"
+          ],
+          "before_hash": "6d8d7e31d38c5ea41820d22f8feafd10fb02191caf6b310e7604aac24cdfc022",
+          "after_hash": "435de50fc06a135e9609a823c7c8b98f04d8ad36c16f589040005724718328b0",
+          "value": [
+            "Уральские пельмени",
+            "Высшая лига КВН",
+            "Девчонки из Житомира",
+            "Четыре татарина",
+            "Служебный вход",
+            "Александр Масляков",
+            "Владикавказские спасатели",
+            "НГУ",
+            "95-й Квартал",
+            "Чернокнижник",
+            "Харьковские менты",
+            "Ковбои политеха",
+            "Сезоны КВН",
+            "ЭКСПО",
+            "Сибирские монахи",
+            "Партия Любителей",
+            "ХГУ",
+            "Дети лейтенанта Шмидта",
+            "НГУ (2-й состав)",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "1l-1995",
+      "id": "257004f7-35d4-464f-a8b2-3b84d00dc43b",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "cbb59140d76249c79bf49c39bd8de456187e01b14df7ad5e4811abd54dc25c3f",
+          "after_hash": "f697c5e7d4759fd05c838441de70097cb2eb0f559da5897a036c5eb9b063b9f3",
+          "value": [
+            "КВН",
+            "Первая лига КВН",
+            "Иркутские декабристы (Иркутск) 2. Новые армяне",
+            "Иркутские декабристы (Иркутск) 2. Новые армяне (Ереван)",
+            "Новые армяне",
+            "Иркутские декабристы",
+            "Четыре татарина",
+            "Владикавказские спасатели",
+            "ВИСИ-ВГАСА",
+            "ДонГМУ",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "3c91380c-a7fd-49f3-8f2c-17e90a6dd4b6",
+            "data",
+            "tags"
+          ],
+          "before_hash": "9f410c8a1b96e56cd182e698950dcbd9375efbdfb29d8b7df7cc9047392f4786",
+          "after_hash": "328d080bf6ab4e2e56834aa68e008d7dc731051866667a570369ddb936dbb95d",
+          "value": [
+            "Первая лига КВН",
+            "ВИСИ",
+            "Иркутские декабристы",
+            "Новые армяне",
+            "Четыре татарина",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "1l-1997",
+      "id": "c869910b-cf7b-41cb-8511-510124d1b1a1",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "9592c300df6ed20ff358e9f9f6df382eec8ec68d1baa40c66ee8b7098453c5c2",
+          "after_hash": "06fbc5e11f01f43aa3bb7610ad5cedfcefec553e252240c37dbfeb5f46d5c06f",
+          "value": [
+            "КВН",
+            "Первая лига КВН",
+            "Четыре татарина",
+            "ЭксПО",
+            "Партия любителей",
+            "Чернокнижник",
+            "Гораздо",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "ee513f5d-8844-4d44-8a02-882a242ea0a4",
+            "data",
+            "tags"
+          ],
+          "before_hash": "ac2565b7dbef9203e6329c568c040c9ad281b26b13af6e4e00081e9a68df4b7a",
+          "after_hash": "518ac30b87e13cc86d2f375de520c1f183e08ec34dd7d627574f66e637004a7c",
+          "value": [
+            "Первая лига КВН",
+            "Чернокнижник",
+            "Четыре татарина",
+            "ЭКСПО",
+            "Партия Любителей",
+            "Гораздо",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vul-2000",
+      "id": "6e15abd0-ad06-4ca7-a00b-e269719d80fb",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "f8627ef248648e42d0966c82a4f315f73828f6ff16f1025b5244732c8c5b2880",
+          "after_hash": "f7b29570d6926b3a013c1ab00b01af0319063c0d60131b01cf6ffa22a43054c6",
+          "value": [
+            "КВН",
+            "Высшая украинская лига КВН",
+            "2008",
+            "Любители",
+            "Волжский лекарь",
+            "НАУ",
+            "Девчонки из Житомира",
+            "Четыре татарина",
+            "Тапкины дети",
+            "ЧП",
+            "95-й квартал",
+            "Три толстяка",
+            "Владикавказские спасатели",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "e0b768d4-b2c9-4b3f-87a3-26e7520218bf",
+            "data",
+            "tags"
+          ],
+          "before_hash": "bc94616ae301af56d47455f6b67f81698ce9ce98f64bcea00305aa92812649ae",
+          "after_hash": "5095f5323fc506b03405676e263a8b2d72cb10e61fe6876e1b4a507de8074c8a",
+          "value": [
+            "ВУЛ",
+            "Владикавказские спасатели",
+            "Девчонки из Житомира",
+            "Тапкины дети",
+            "Три толстяка",
+            "Четыре татарина",
+            "ЧП",
+            "95-й Квартал",
+            "Любители",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-2001",
+      "id": "60b29796-1a6b-418a-9d21-4c3ebf6fd0d5",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "ef13a654fc00cfdcab753a599d9dfc8992aadc21c66610954feaa543d99250a6",
+          "after_hash": "7b64e419db25ccf6a937292a2fe472f20fe5885754636d45636ba318c6154ab7",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "95-й квартал",
+            "БГУ",
+            "Ва-Банкъ",
+            "Сборная Владивостока",
+            "Сибирские сибиряки",
+            "УЕздный город",
+            "Утомлённые солнцем",
+            "Четыре татарина",
+            "Четыре татарина (1-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "93bcd803-4b08-444a-be2a-cd75cca335b1",
+            "data",
+            "tags"
+          ],
+          "before_hash": "9eda267d5658973a8a34fbc6fe2ecfdd69e68bcd93105fc254e0a5e1be6e6422",
+          "after_hash": "50b9160724539b331ec2f0ddd04eb53e0d3219b490214c4317a4773678c7f367",
+          "value": [
+            "Высшая лига КВН",
+            "Сезоны КВН",
+            "Александр Масляков",
+            "Валеон Дассон",
+            "Ва-Банкъ",
+            "Сборная Москвы",
+            "Три толстяка",
+            "ЧП",
+            "БГУ",
+            "Сборная Владивостока",
+            "Сибирские сибиряки",
+            "УЕздный город",
+            "Утомлённые солнцем",
+            "95-й Квартал",
+            "Четыре татарина",
+            "Четыре татарина (1-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "1l-2003",
+      "id": "cf776236-21bf-4ff7-bfae-6344e4463bd8",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "c8966e5e-f588-4034-a099-ce99d7cebafe",
+            "data",
+            "tags"
+          ],
+          "before_hash": "b9e2f15c7f4a489863bdc0e535c3efe06874802fcb7354293f00c57a93788eaa",
+          "after_hash": "b8061da97d24afa5b14377ff3da0e53dd00d9bd6a6aafa49460769fa24424e5b",
+          "value": [
+            "Обычные люди",
+            "Четыре татарина",
+            "Седьмое небо",
+            "МаксимуМ",
+            "Сборная Дагестана",
+            "Первая лига КВН",
+            "ЗМЗ",
+            "Краснодарский проспект",
+            "Иркутск.ru",
+            "Братья Бернардатцы",
+            "Братья братьев Гримм",
+            "Железные дорожники",
+            "Зелёная миля",
+            "Легион.kz",
+            "Откройте милиция",
+            "Папы из Ростова",
+            "Прогрэс",
+            "Сборная Екатеринбурга",
+            "5-й элемент",
+            "25-й кадр",
+            "Четыре татарина (2-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-2004",
+      "id": "20e32367-63f1-4c61-8200-12c395bc0241",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "fd31448a-54aa-4304-8823-ee3488d8fd7d",
+            "data",
+            "tags"
+          ],
+          "before_hash": "65344178a82178d88f23d14d18738c6c50fe05b73a198a6a9f984dc3e9b1a65f",
+          "after_hash": "d280e42314fe859544f99cc79209e22ef24a01d156459bc8cb5b6bf3a4d98ea6",
+          "value": [
+            "Высшая лига КВН",
+            "Сезоны КВН",
+            "Александр Масляков",
+            "Левый берег",
+            "ЛУНа",
+            "Нарты из Абхазии",
+            "Регион-13",
+            "Четыре татарина",
+            "Добрянка",
+            "Незолотая молодёжь",
+            "РУДН",
+            "Сборная Астаны",
+            "Сборная Пятигорска",
+            "Парма",
+            "ТГНГУ",
+            "Четыре татарина (2-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-2005",
+      "id": "d93095c8-3d64-455d-94e8-e5ab097298a5",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "ac057a80642c2d0f530bfb40aa4bc0479c7427649c3594cbf2b6cf6027561b51",
+          "after_hash": "df28e7d6370f6950993efac5783603fd895908cd49ce6574c9059c92966328dc",
+          "value": [
+            "КВН",
+            "Высшая лига КВН",
+            "Дизель",
+            "Добрянка",
+            "Нарты из Абхазии",
+            "Незолотая молодёжь",
+            "Регион-13",
+            "Сборная Владивостока",
+            "Сборная Санкт-Петербурга",
+            "ЧП",
+            "Четыре татарина",
+            "МаксимуМ",
+            "Мегаполис",
+            "Новая реальность",
+            "РосНоу",
+            "Луна",
+            "Сборная Астаны",
+            "Четыре татарина (2-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "143d8e31-967a-4805-a4a0-73404e54ef92",
+            "data",
+            "tags"
+          ],
+          "before_hash": "4824de169806c8fbd2e36e429f30ef9a706317f179cecf65516a4e697d08b3af",
+          "after_hash": "85807821fa06277bd36b8f3e1f09b1bcfff8fa4fe4293e9bd94bcf83d3b57987",
+          "value": [
+            "Высшая лига КВН",
+            "Сезоны КВН",
+            "Александр Масляков",
+            "Казахи / КаZахи",
+            "МаксимуМ",
+            "Дизель",
+            "Мегаполис",
+            "Новая реальность",
+            "РосНоУ",
+            "ЛУНа",
+            "Нарты из Абхазии",
+            "Регион-13",
+            "Четыре татарина",
+            "Добрянка",
+            "Незолотая молодёжь",
+            "Сборная Санкт-Петербурга",
+            "ЧП",
+            "Сборная Владивостока",
+            "Четыре татарина (2-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "38ca74a0-ed53-41e9-b6d9-5556e2986c39",
+            "data",
+            "content"
+          ],
+          "before_hash": "7e7bfdb6f4244e7b7a573272e0f8529d5273c3fab93d23f9ba6951c333a63d5a",
+          "after_hash": "2a25926f4dfc9bfdecd0eaa3bfbad7ebac5a7c4a7c8b6770798b5f1ce914671f",
+          "replace": [
+            [
+              "href=\"/kvn/teams/4-tatarina\"",
+              "href=\"/kvn/teams/4-tatarina-2\"",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "a22ba362-1d5d-4e72-a918-04a4ed7835d9",
+            "data",
+            "content"
+          ],
+          "before_hash": "c64649c10aae3e2ed5c6a407609b624682754397b808e612c172ff9741c82547",
+          "after_hash": "30d4215354a4c1f67e00908aa35ee03b06d5fc90631c784a7d445ab999920807",
+          "replace": [
+            [
+              "href=\"/kvn/teams/4-tatarina\"",
+              "href=\"/kvn/teams/4-tatarina-2\"",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "pl-2009",
+      "id": "50a76337-433d-42e3-bf41-b5c3b2b51092",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "641d91385e9936708b8367aadaa6e3a723423fb89ffaa49cf43ce25ec5ac5b89",
+          "after_hash": "7ff55133f27d594f335949a8be713c95b93681ed27e022f65ca1fc0fc72c1015",
+          "value": [
+            "КВН",
+            "Премьер-лига КВН",
+            "Пост № 1",
+            "Четыре татарина - 3",
+            "Илюша",
+            "Провинция",
+            "Эльбрус-экспресс",
+            "Южнее некуда",
+            "DasISTfak't",
+            "РУДНиК",
+            "Сборная Старого города",
+            "Мужская сборная",
+            "Сборная Челябинска и Екатеринбурга",
+            "Гарвард",
+            "ВиZиТ",
+            "ВИАсиПЕД",
+            "Сургутнефтегаз",
+            "Принцип БГУ",
+            "Сердце Сибири",
+            "Две столицы",
+            "Малина",
+            "ИНЖЭКОН",
+            "Сборная Абакана",
+            "Гураны",
+            "Обратная сторона Москвы",
+            "25-ая",
+            "Парапапарам",
+            "Четыре татарина (3-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "pl-2010",
+      "id": "13da79a3-2dda-4066-8a58-27f003baa1ba",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "41555906b62c19aa94d2201be80dad3dc124c8b519b6a5298e7775578975994f",
+          "after_hash": "eff2a15c070dd7022b93016fa0aab1aacc42a7d6b906606e6cf557754feb0665",
+          "value": [
+            "Сборная ДГТУ",
+            "Просто сказал",
+            "Миллениум",
+            "Сборная Алтайского края",
+            "Сборная блондинок Украины",
+            "Минское море",
+            "Сборная Батайска",
+            "ТПУ",
+            "Бомонд",
+            "Вятка",
+            "Малина",
+            "РУДНиК",
+            "Гарвард",
+            "Четыре татарина",
+            "ИНЖЭКОН",
+            "Сердце Сибири",
+            "Гураны",
+            "Сега Мега Драйв 16 Бит",
+            "ВИАсиПЕД",
+            "Мужская сборная",
+            "ВиZиТ",
+            "DasISTfak't",
+            "КВН",
+            "Премьер-лига КВН",
+            "Четыре татарина (3-й состав)"
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "1l-2011",
+      "id": "c7e14bd9-a807-4137-bf72-2a004da8b925",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "a237e5cbd6be924a4fcdb81ff0ade0ebd72c3089b4b60ccab2fb21ae319ebb5f",
+          "after_hash": "76683541b105d66126d09fc797d38b0380af690bf7e4dd69b67af5caaf8e5797",
+          "value": [
+            "Раисы",
+            "Сборная Ямала",
+            "Молодость",
+            "Янка Брыль",
+            "Евразы",
+            "Сборная Физтеха",
+            "Первая лига КВН",
+            "Мисс Мира",
+            "Общага",
+            "Родина Чехова",
+            "Сборная БГПУ",
+            "Голоса",
+            "Ирина Михайловна",
+            "Мама",
+            "По фэн-шую",
+            "Роза ветров",
+            "Самая культурная сборная",
+            "Сборная Костанайской области",
+            "Сборная Ставрополя",
+            "Серьёзные люди",
+            "СНЕГ",
+            "ФАС",
+            "Чёрное золото",
+            "Четыре татарина - 3",
+            "Команда КВН БГУ",
+            "КВН",
+            "Четыре татарина (3-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "ec9b7d01-d5f9-4f3f-993e-2ab11175256b",
+            "data",
+            "tags"
+          ],
+          "before_hash": "92720875d71be352095c408514399ad44e078dbd50351821c3e895ae2ec815f0",
+          "after_hash": "98bf4868ea4f3d2dc3024ece6fb3aac8b64ea6ffb27d3ecb9227e830bdf5a147",
+          "value": [
+            "Раисы",
+            "Четыре татарина",
+            "Сборная Ямала",
+            "Молодость",
+            "Янка Брыль",
+            "Евразы",
+            "Сборная Физтеха",
+            "Первая лига КВН",
+            "Мисс Мира",
+            "Общага",
+            "Родина Чехова",
+            "Сборная БГПУ",
+            "Сборная БГУ",
+            "Голоса",
+            "Ирина Михайловна",
+            "Мама",
+            "По фэн-шую",
+            "Роза ветров",
+            "Самая культурная сборная",
+            "Сборная Костанайской области",
+            "Сборная Ставрополя",
+            "Серьёзные люди",
+            "СНЕГ",
+            "ФАС",
+            "Чёрное золото",
+            "Четыре татарина (3-й состав)"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "a5a0d157-e3f0-45c3-9e01-154111f9510e",
+            "data",
+            "content"
+          ],
+          "before_hash": "352acf672aac4df09483047b10c67de2e88b06520ee48645452e484fb6b98517",
+          "after_hash": "b938afdb203cf9253aef5f02bed35b275eead8603808edeb3572193f246c5ec5",
+          "replace": [
+            [
+              "Четыре татарина, Казань",
+              "<a href=\"/kvn/teams/chetyre-tatarina-3\">Четыре татарина</a>, Казань",
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "ml-2018",
+      "id": "6171e421-0661-4b6a-91ac-cb06645560cf",
+      "edits": [
+        {
+          "path": [
+            "tags"
+          ],
+          "before_hash": "290439a43c4f746ba6d72b107876c362a05d47ebf9dde987366ace6d69534a37",
+          "after_hash": "adbd7fc2d44f762713e0508972233da33336929a24e3595d3597b3115760fa5f",
+          "value": [
+            "КВН",
+            "Международная лига КВН",
+            "G-Drive",
+            "Бухта Барахта",
+            "Во все тяжкие",
+            "Все В Стали",
+            "Голова",
+            "Гудзон",
+            "Дети Тьюринга",
+            "Доктор Хаусс",
+            "Заряд",
+            "Какао-какао",
+            "Квартет",
+            "Крымский мост",
+            "Мама дорогая",
+            "Мол Булак",
+            "Неваляшка",
+            "Сборная СГСХА",
+            "Сборная комбината",
+            "Селивановы",
+            "Такая история",
+            "Я обиделась",
+            "Бомбалейла",
+            "Сборная Астраханской области",
+            "Сборная прошедшего времени",
+            "Сборная Акмолинской области",
+            "Сборная полицейских и других жителей Рязани",
+            "«ТТ», ИТМО",
+            "Атомная сборная"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "d61545c0-4271-4f62-9a30-1b5074bbbb5a",
+            "data",
+            "tags"
+          ],
+          "before_hash": "76058c72566d1a789f84c0e8bedf63ada55ea99be9ba4b3de6272b14ef16e573",
+          "after_hash": "96b93c0f98050dd8aef66ba583c8dd18fded95cee06c1e4d817d1d2d6ac3661f",
+          "value": [
+            "Селивановы",
+            "Я обиделась",
+            "Дети Тьюринга",
+            "G-Drive",
+            "Такая история",
+            "Доктор Хаусс",
+            "Международная лига КВН",
+            "Атомная сборная"
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "1411698f-2b63-47ec-a08c-ed286e16e515",
+            "data",
+            "content"
+          ],
+          "before_hash": "72db44820d1e529b807482c3d1366179b9e3b062b9b114d0c222e325aaface35",
+          "after_hash": "b018b2ca2363abfae52ae867b6bb5cdd0eb0947998814330e82effa5476a7029",
+          "replace": [
+            [
+              "href=\"/kvn/teams/vo-vse-tyazhkie\"",
+              "href=\"/kvn/teams/atomnaya-sbornaya\"",
+              10
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "golosyashiy-kivin",
+      "id": "cb724aab-c475-440a-baa7-df216da70f42",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "69b11a22-b161-482f-ae67-93202fb52eec",
+            "data",
+            "content"
+          ],
+          "before_hash": "66d57ec7cf8722dbbd217d1fd6d08002a4bb8b861bae3120ae3651643288b02f",
+          "after_hash": "c4fb2e4144ce6cf809862b263a9f94bd8917cd514817a6588ccfce7fcf036e80",
+          "replace": [
+            [
+              "<div align=\"center\">Четыре татарина</div>",
+              "<div align=\"center\"><a href=\"/kvn/teams/4-tatarina\">Четыре татарина</a></div>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "bb3b86fa-ba50-48bd-98e1-c54f9b776560",
+            "data",
+            "content"
+          ],
+          "before_hash": "ce95861f3319dc181e3da5a7fc29f453c542a45d82e8ca414312ca775d08ce33",
+          "after_hash": "3afcee2de704b3928266d4ae217f6dc86dfaf6123f6f31f81adb38e7f81c7e1b",
+          "replace": [
+            [
+              "<div align=\"center\">Четыре татарина</div>",
+              "<div align=\"center\"><a href=\"/kvn/teams/4-tatarina-2\">Четыре татарина</a></div>",
+              1
+            ]
+          ]
+        },
+        {
+          "path": [
+            "modules",
+            "c016dd04-0acf-4251-b1ec-0568e3c1e68e",
+            "data",
+            "content"
+          ],
+          "before_hash": "327a1258fdc3ceab736764a46f91eafec1b81fae87d931de99943977f300d8e6",
+          "after_hash": "20aa71c8dd4e16e4fb3609b0c02572d4ba391f078f234d8386bb82bc557d80bf",
+          "replace": [
+            [
+              "<div align=\"center\">Четыре татарина</div>",
+              "<div align=\"center\"><a href=\"/kvn/teams/4-tatarina-2\">Четыре татарина</a></div>",
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "kvn",
+      "slug": "vl-stat",
+      "id": "535d7b1f-689e-45f3-9012-c6c467a2562a",
+      "edits": [
+        {
+          "path": [
+            "modules",
+            "5253ca5c-c0af-47c3-9621-615361dabf24",
+            "data",
+            "content"
+          ],
+          "before_hash": "7c6553786c0fe22b6285bdbc6bfab7e4adfd2c61de1ad084dcb27ce5a740e35d",
+          "after_hash": "f8f20fdde4bf71318104f43f7d830b2e13b0b83b367c651981d502b99ccd9efd",
+          "replace": [
+            [
+              "НГУ (В джазе только девушки)",
+              "НГУ (1-й состав)",
+              1
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "index_tags": [
+    "НГУ (1-й состав)",
+    "НГУ (2-й состав)",
+    "Четыре татарина (1-й состав)",
+    "Четыре татарина (2-й состав)",
+    "Четыре татарина (3-й состав)",
+    "НГУ («В джазе только девушки»)",
+    "Во все тяжкие",
+    "Атомная сборная"
+  ]
+}

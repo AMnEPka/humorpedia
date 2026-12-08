@@ -1,0 +1,501 @@
+{
+  "version": 1,
+  "description": "Отдельные уточнения протоколов: дата третьей 1/8 Высшей лиги 2003 и ошибочная строка Пятигорска во втором четвертьфинале 2012; сверка 2026-12-06. Применять после kvn_unresolved_20261206.json.",
+  "seasons": [
+    {
+      "key": "vl-2003-unresolved-protocol-details-20261206",
+      "path": "kvn/vl-kvn/vl-2003",
+      "season_id": "31a6632b-7c39-5701-890b-510441ad9844",
+      "page_id": "4e2d8b89-75e4-44e7-a898-c6d85f0edadf",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "aea434cb-5ade-5ba1-a8be-8279cfa67b72",
+          "stage_name": "1/8 финала",
+          "game_index": 2,
+          "game_id": "0268d713-e684-5963-a622-8cc3975ef859",
+          "raw_game_id": null,
+          "game_name": "Третья 1/8 финала",
+          "sources": [
+            "https://kvn.ru/news/14233",
+            "https://humorpedia.ru/kvn/vysshaya-liga/2003.html"
+          ],
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2003-03-19",
+                "raw": "2003-03-19"
+              },
+              "after": {
+                "canonical": "2003-03-26",
+                "raw": "2003-03-26"
+              }
+            }
+          ],
+          "verification": {
+            "finding": "Дата проведения третьей 1/8 — 26 марта 2003 года. Дата 19 марта относится ко второй игре.",
+            "checked_teams": [
+              "Сборная Перми (Парма)",
+              "Незолотая молодёжь (Москва)",
+              "Сборная Астаны",
+              "Сборная Владивостока",
+              "Дизель"
+            ],
+            "unchanged": "Идентичности, порядок, оценки, места и проходы всех пяти участников сохраняются."
+          }
+        }
+      ]
+    },
+    {
+      "key": "vl-2012-unresolved-protocol-details-20261206",
+      "path": "kvn/vl-kvn/vl-2012",
+      "season_id": "54fe8df6-31a3-5319-9bbd-5601361764e1",
+      "page_id": "7092643c-9061-403d-ab15-dbd4a1def348",
+      "games": [
+        {
+          "stage_index": 1,
+          "stage_id": "84aaae5e-74cc-5dee-a211-054051f5488a",
+          "stage_name": "1/4 финала",
+          "game_index": 1,
+          "game_id": "81c48274-0e3e-5c45-a738-8cf8a2b84623",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/4 финала",
+          "sources": [
+            "https://kvn.ru/journal/10362",
+            "https://kvn.ru/news/14242",
+            "https://kvn.ru/journal/10337"
+          ],
+          "updates": [
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {
+                    "team_id": "a2a3835f-f50f-4179-9b14-94a55b5b65bf",
+                    "person_id": null,
+                    "slug": "vyatka",
+                    "name": "Вятка",
+                    "city": "Киров",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "328e8a0f-d615-489d-8d23-10966d258534",
+                    "person_id": null,
+                    "slug": "raisy",
+                    "name": "Раисы",
+                    "city": "Иркутск",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+                    "person_id": null,
+                    "slug": "sbornaya-kazahstana-2012",
+                    "name": "Сборная Казахстана",
+                    "city": "",
+                    "place": 3,
+                    "total": 16.3,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.2,
+                      "Разминка": 4.6,
+                      "СТЭМ": 3.4,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "9410e1d4-1a48-4aa6-8373-05b2b18b9ade",
+                    "person_id": null,
+                    "slug": "kembridge",
+                    "name": "КемБридж",
+                    "city": "Кемерово",
+                    "place": 4,
+                    "total": 16,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.8,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d5a77788-14d9-40da-9cef-15d03411206f",
+                    "person_id": null,
+                    "slug": "ananas",
+                    "name": "Ананас",
+                    "city": "Вязьма",
+                    "place": 5,
+                    "total": 14.8,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.2,
+                      "КОП": 3.4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "vyatka",
+                    "team_name": "Вятка",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Киров"
+                  },
+                  {
+                    "team_slug": "raisy",
+                    "team_name": "Раисы",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Иркутск"
+                  },
+                  {
+                    "team_slug": "sbornaya-kazahstana-2012",
+                    "team_name": "Сборная Казахстана",
+                    "place": 3,
+                    "total": 16.3,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.2,
+                      "Разминка": 4.6,
+                      "СТЭМ": 3.4,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": "",
+                    "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+                  },
+                  {
+                    "team_slug": "kembridge",
+                    "team_name": "КемБридж",
+                    "place": 4,
+                    "total": 16,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.8,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Кемерово"
+                  },
+                  {
+                    "team_slug": "ananas",
+                    "team_name": "Ананас",
+                    "place": 5,
+                    "total": 14.8,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.2,
+                      "КОП": 3.4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Вязьма"
+                  }
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {
+                    "team_id": "a2a3835f-f50f-4179-9b14-94a55b5b65bf",
+                    "person_id": null,
+                    "slug": "vyatka",
+                    "name": "Вятка",
+                    "city": "Киров",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "fbff4203-753e-4e74-b353-9304c4afd8b2",
+                    "person_id": null,
+                    "slug": "gorod-pyatigorsk",
+                    "name": "ГородЪ ПятигорскЪ",
+                    "city": "Пятигорск",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 5,
+                      "Разминка": 4.8,
+                      "СТЭМ": 4,
+                      "КОП": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+                    "person_id": null,
+                    "slug": "sbornaya-kazahstana-2012",
+                    "name": "Сборная Казахстана",
+                    "city": "",
+                    "place": 3,
+                    "total": 16.3,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.2,
+                      "Разминка": 4.6,
+                      "СТЭМ": 3.4,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "legacy_team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e",
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "9410e1d4-1a48-4aa6-8373-05b2b18b9ade",
+                    "person_id": null,
+                    "slug": "kembridge",
+                    "name": "КемБридж",
+                    "city": "Кемерово",
+                    "place": 4,
+                    "total": 16,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.8,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  },
+                  {
+                    "team_id": "d5a77788-14d9-40da-9cef-15d03411206f",
+                    "person_id": null,
+                    "slug": "ananas",
+                    "name": "Ананас",
+                    "city": "Вязьма",
+                    "place": 5,
+                    "total": 14.8,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.2,
+                      "КОП": 3.4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "legacy_team_id": null,
+                    "extra": {}
+                  }
+                ],
+                "raw": [
+                  {
+                    "team_slug": "vyatka",
+                    "team_name": "Вятка",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.8,
+                      "Разминка": 5.4,
+                      "СТЭМ": 4,
+                      "КОП": 3.6
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Киров"
+                  },
+                  {
+                    "team_slug": "gorod-pyatigorsk",
+                    "team_name": "ГородЪ ПятигорскЪ",
+                    "place": 1,
+                    "total": 17.9,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 5,
+                      "Разминка": 4.8,
+                      "СТЭМ": 4,
+                      "КОП": 4
+                    },
+                    "passed": true,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Пятигорск"
+                  },
+                  {
+                    "team_slug": "sbornaya-kazahstana-2012",
+                    "team_name": "Сборная Казахстана",
+                    "place": 3,
+                    "total": 16.3,
+                    "scores": {
+                      "Бонус": 0.1,
+                      "Приветствие": 4.2,
+                      "Разминка": 4.6,
+                      "СТЭМ": 3.4,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": true,
+                    "city": "",
+                    "team_id": "0698bda1-0a34-5de5-b9d0-8462ee450b5e"
+                  },
+                  {
+                    "team_slug": "kembridge",
+                    "team_name": "КемБридж",
+                    "place": 4,
+                    "total": 16,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.8,
+                      "КОП": 4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Кемерово"
+                  },
+                  {
+                    "team_slug": "ananas",
+                    "team_name": "Ананас",
+                    "place": 5,
+                    "total": 14.8,
+                    "scores": {
+                      "Бонус": 0,
+                      "Приветствие": 4.2,
+                      "Разминка": 4,
+                      "СТЭМ": 3.2,
+                      "КОП": 3.4
+                    },
+                    "passed": false,
+                    "is_winner": false,
+                    "is_additional": false,
+                    "city": "Вязьма"
+                  }
+                ]
+              }
+            }
+          ],
+          "verification": {
+            "finding": "Во второй четверти ошибочно повторены Раисы и конкурсные оценки Вятки. Участник — ГородЪ ПятигорскЪ, город Пятигорск.",
+            "checked_protocol": [
+              {
+                "name": "Вятка",
+                "total": 17.9
+              },
+              {
+                "name": "ГородЪ ПятигорскЪ",
+                "total": 17.9
+              },
+              {
+                "name": "Сборная Казахстана",
+                "total": 16.3
+              },
+              {
+                "name": "КемБридж",
+                "total": 16
+              },
+              {
+                "name": "Ананас",
+                "total": 14.8
+              }
+            ],
+            "stem_score_evidence": "СТЭМ 4,0 сохраняется из исходной строки; его подтверждает арифметика опубликованного итога 17,9 при бонусе 0,1, приветствии 5,0, разминке 4,8 и КОП 4,0. Из конкурсных оценок меняются только приветствие, разминка и КОП, прямо опубликованные в репортаже 10362.",
+            "paired_games_check": "По репортажу 10337 Раисы действительно сыграли первую четверть с итогом 17,3. Обмена участниками между первой и второй четвертью нет; первая четверть не меняется.",
+            "unchanged": "У исправляемой строки сохраняются физический индекс 1, итог 17,9, общее первое место, прямой проход и остальные метаданные. Четыре соседние строки, конкурсы и дата игры не меняются.",
+            "source_state": "Снимок после применения kvn_unresolved_20261206: новая ссылка и подпись Сборной Казахстана, raw team_id и canonical legacy_team_id включены в before/after без изменений."
+          }
+        }
+      ]
+    }
+  ]
+}

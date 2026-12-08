@@ -63,7 +63,7 @@ function ShowRow({ show, level = 0, expandedIds, toggleExpand, onDelete }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => window.open(`/${show.full_path}`, '_blank')}
+              onClick={() => window.open(`/shows/${show.full_path}`, '_blank')}
               className="h-8"
             >
               <Eye className="h-4 w-4" />
@@ -76,6 +76,7 @@ function ShowRow({ show, level = 0, expandedIds, toggleExpand, onDelete }) {
             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild><Link to={`/admin/shows/${show.id}`}><Edit className="mr-2 h-4 w-4" /> Редактировать</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to={`/admin/shows/new?parent=${encodeURIComponent(show.id || show._id)}`}><Plus className="mr-2 h-4 w-4" /> Добавить сезон</Link></DropdownMenuItem>
               <DropdownMenuItem className="text-destructive" onClick={() => onDelete(show.id)}><Trash2 className="mr-2 h-4 w-4" /> Удалить</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

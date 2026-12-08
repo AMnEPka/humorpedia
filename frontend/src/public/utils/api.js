@@ -1,11 +1,8 @@
+import { isHtmlPilotEnabled } from './htmlPilot';
 import axios from 'axios';
+import { getApiBase } from '../../utils/apiBase';
 
-// В dev при USE_API_PROXY запросы идут на тот же origin (/api), проксируются на бэкенд — без таймаутов и CORS.
-const BACKEND_URL = (typeof window !== 'undefined' && window.__BACKEND_URL__)
-  ? window.__BACKEND_URL__
-  : (process.env.REACT_APP_BACKEND_URL || `${window.location.protocol}//${window.location.hostname}:8001`);
-const USE_API_PROXY = process.env.REACT_APP_USE_API_PROXY === 'true';
-const API_BASE_URL = USE_API_PROXY ? '/api' : BACKEND_URL + '/api';
+const API_BASE_URL = getApiBase();
 if (typeof window !== 'undefined') console.log('[Public API] API_BASE_URL:', API_BASE_URL);
 
 const api = axios.create({
@@ -15,14 +12,38 @@ const api = axios.create({
   },
 });
 
-const pollAuthConfig = () => {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
-  return token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-};
+const standalonePollConfig = { withCredentials: true, timeout: 10000, headers: { 'X-Humorpedia-Poll': 'standalone' } };
+const homePollConfig = { withCredentials: true, timeout: 10000, headers: { 'X-Humorpedia-Poll': 'home' } };
+let pollRead = Promise.resolve();
+let pollSessionInitialized = false;
+
+function readPoll(path, config) {
+  const request = async () => {
+    if (!pollSessionInitialized && config === standalonePollConfig) {
+      // The old home-only cookie is sent only to endpoints under /polls/home.
+      await api.get('/polls/home/session', homePollConfig);
+      pollSessionInitialized = true;
+    }
+    const response = await api.get(path, config);
+    pollSessionInitialized = true;
+    return response;
+  };
+  // Concurrent initial reads must not replace one another's new browser cookie.
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request('humorpedia-poll-identity', request);
+  }
+  const next = pollRead.then(request);
+  pollRead = next.catch(() => {});
+  return next;
+}
 
 // Public API - no auth required
 export const publicApi = {
-  createCorrectionSuggestion: (data) => api.post('/correction-suggestions', data),
+  getHomepage: () => api.get('/homepage'),
+  getEpisodeArchive: (archiveKey, params) => api.get(`/show-episodes/archives/${encodeURIComponent(archiveKey)}`, { params }),
+  getShowEpisode: (id) => api.get(`/show-episodes/episodes/${encodeURIComponent(id)}`),
+  lookupRedirect: (path) => api.get('/redirects/lookup', { params: { path } }),
+  createCorrectionSuggestion: (data) => api.post('/correction-suggestions', data, { timeout: 10000 }),
   getPersonShows: (id) => api.get(`/show-appearances/people/${id}`),
   getTeamProjects: (idOrSlug) => api.get(`/show-appearances/teams/${encodeURIComponent(idOrSlug)}/projects`),
   // News
@@ -31,7 +52,9 @@ export const publicApi = {
   
   // Articles
   getArticles: (params) => api.get('/content/articles', { params }),
-  getArticle: (slug) => api.get(`/content/articles/${slug}`),
+  getArticle: (slug) => isHtmlPilotEnabled()
+    ? api.get(`/content/articles/${slug}`, { params: { include_page_metadata: 1 } })
+    : api.get(`/content/articles/${slug}`),
   getPopularArticles: (limit = 5) => api.get('/content/articles', { params: { limit, sort: '-rating' } }),
   getRandomArticle: () => api.get('/content/articles/random'),
   getRandomContent: (type, params) => api.get(`/random/${type}`, { params }),
@@ -44,7 +67,9 @@ export const publicApi = {
   
   // People
   getPeople: (params) => api.get('/content/people', { params }),
-  getPerson: (slug) => api.get(`/content/people/${slug}`),
+  getPerson: (slug) => isHtmlPilotEnabled()
+    ? api.get(`/content/people/${slug}`, { params: { include_page_metadata: 1 } })
+    : api.get(`/content/people/${slug}`),
 
   // Турниры, сезоны, составы (перекрёстные ссылки)
   getTeamParticipations: (idOrSlug, games = true) => api.get(`/competitions/teams/${idOrSlug}/participations`, { params: { games } }),
@@ -69,6 +94,7 @@ export const publicApi = {
   
   // Sections
   getSections: (params) => api.get('/sections', { params }),
+  getSectionNavigation: (config) => api.get('/sections/navigation/main', config),
   getSectionsTree: (params) => api.get('/sections/tree', { params }),
   getSection: (idOrSlug) => api.get(`/sections/${idOrSlug}`),
   getSectionByPath: (path) => {
@@ -101,7 +127,7 @@ export const publicApi = {
   // Search
   search: (query, params) => api.get('/content/search', { params: { q: query, ...params } }),
   searchAutocomplete: (query) => api.get('/content/search/autocomplete', { params: { q: query, limit: 5 } }),
-  searchByTag: (tag, params) => api.get(`/content/search/by-tag/${tag}`, { params }),
+  searchByTag: (tag, params) => api.get('/content/search/by-tag', { params: { ...params, tag } }),
   
   // Stats
   getStats: () => api.get('/stats'),
@@ -117,9 +143,13 @@ export const publicApi = {
     { withCredentials: true }
   ),
 
-  // Polls use the existing JWT contract. Public login/registration UI is a separate backlog item.
-  getPoll: (id) => api.get(`/polls/${id}`, pollAuthConfig()),
-  votePoll: (id, optionId) => api.post(`/polls/${id}/vote`, { option_id: optionId }, pollAuthConfig()),
+  // Public voting uses the same browser session on polls embedded in a page and on the homepage.
+  getPoll: (id) => readPoll(`/polls/${encodeURIComponent(id)}`, standalonePollConfig),
+  votePoll: (id, optionId) => api.post(`/polls/${encodeURIComponent(id)}/vote`, { option_id: optionId }, standalonePollConfig),
+  cancelPollVote: (id) => api.delete(`/polls/${encodeURIComponent(id)}/vote`, standalonePollConfig),
+  getHomePoll: () => readPoll('/polls/home', homePollConfig),
+  voteHomePoll: (id, optionId) => api.post(`/polls/home/${encodeURIComponent(id)}/vote`, { option_id: optionId }, homePollConfig),
+  cancelHomePollVote: (id) => api.delete(`/polls/home/${encodeURIComponent(id)}/vote`, homePollConfig),
 };
 
 export default publicApi;

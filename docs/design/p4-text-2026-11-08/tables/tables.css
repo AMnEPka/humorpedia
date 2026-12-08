@@ -1,0 +1,39 @@
+.approved-links { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.tables-workspace .sample { --table-border: #c5d1db; --table-stripe: #f0f5f8; --table-hover: #e4eef5; --table-winner: #fff0db; --table-header: #edf3f7; --table-grid: #9cabb7; --table-navy: #003f67; --table-navy-text: #fff; }
+.tables-workspace .sample[data-theme='dark'] { --table-border: #425c70; --table-stripe: #142d41; --table-hover: #23435b; --table-winner: #382e22; --table-header: #19364d; --table-grid: #587184; --table-navy: #174663; --table-navy-text: #f3f7fb; }
+.tables-workspace .prose { min-width: 0; }
+.tables-workspace table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; line-height: 1.5; color: var(--text); font-variant-numeric: tabular-nums; }
+.tables-workspace caption { text-align: left; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.5; padding: 0 0 12px; }
+.tables-workspace th, .tables-workspace td { text-align: left; padding: 12px 10px; vertical-align: middle; border-bottom: 1px solid var(--table-border); overflow-wrap: anywhere; }
+.tables-workspace thead th { color: var(--heading); font-size: 13px; font-weight: 650; vertical-align: bottom; border-bottom: 2px solid var(--table-border); }
+.tables-workspace tbody th { font-weight: 550; }
+.tables-workspace .numeric { text-align: right; white-space: nowrap; }
+.tables-workspace .place { text-align: center; white-space: nowrap; padding-inline: 6px; }
+.tables-workspace .total { font-weight: 700; }
+.tables-workspace .city { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; font-weight: 400; }
+.tables-workspace .winner-label { display: inline-flex; margin-top: 6px; min-height: 0; font: 500 12px/18px 'Medeo',sans-serif; padding: 2px 6px; color: var(--tag-text); background: var(--tag-bg); border-color: var(--tag-border); }
+.tables-workspace tbody tr.winner > :first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.tables-workspace tbody tr:hover > * { background: var(--table-hover); }
+.tables-workspace tbody tr:focus-within > * { background: var(--table-hover); }
+.table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+.table-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tables-workspace .result-table { min-width: 626px; }
+.place-col { width: 52px; }.team-col { width: 190px; }.score-col { width: 104px; }.warmup-col { width: 110px; }.homework-col { width: 76px; }.total-col { width: 94px; }
+.tables-workspace .facts-table th:first-child { width: 39%; }
+.tables-workspace .facts-table tbody th { color: var(--muted); font-weight: 450; }
+.tables-workspace .facts-table td { font-weight: 500; }
+.tables-workspace .facts-table .missing { font-weight: 400; color: var(--muted); font-style: italic; }
+.tables-workspace .prose .table-note { margin: 12px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.5; scroll-margin-top: 24px; }
+.tables-workspace .result-table abbr { text-decoration: none; }
+.scroll-help { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.scroll-help[hidden] { display: none; }
+.scroll-buttons { display: flex; gap: 8px; flex-shrink: 0; }
+.scroll-left svg { transform: rotate(180deg); }
+.tables-workspace[data-table-style='1'] thead th { background: transparent; border-bottom-color: var(--accent); }
+.tables-workspace[data-table-style='2'] thead th { background: var(--table-header); }
+.tables-workspace[data-table-style='2'] tbody tr:nth-child(even) > * { background: var(--table-stripe); }
+.tables-workspace[data-table-style='2'] tbody tr.winner > * { background: var(--table-winner); }
+.tables-workspace[data-table-style='2'] tbody tr:is(:hover,:focus-within) > * { background: var(--table-hover); }
+.tables-workspace[data-table-style='3'] th, .tables-workspace[data-table-style='3'] td { border: 1px solid var(--table-grid); }
+.tables-workspace[data-table-style='3'] thead th { background: var(--table-navy); color: var(--table-navy-text); border-color: var(--table-grid); }
+@media (max-width: 700px) { .tables-workspace .facts-table th, .tables-workspace .facts-table td { padding: 10px 8px; } }

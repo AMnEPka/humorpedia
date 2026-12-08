@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "20314aa",
+  "status": "awaiting-shape-choice",
+  "generator": "built-in ImageGen",
+  "displayed_order": [
+    "01-ticket.png",
+    "02-scoreboard.png",
+    "03-steps.png",
+    "04-quote.png",
+    "05-seal.png",
+    "06-flourish.png"
+  ],
+  "artifacts": [
+    {
+      "file": "01-ticket.png",
+      "bytes": 1306498,
+      "sha256": "e3c07fa3da26852ab5831ed588433adfa83d3cc7ed9889a40eee38a2211d9128",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-scoreboard.png",
+      "bytes": 1308786,
+      "sha256": "ccd0c2996554f261efd0c6e277cbec8f6e8e7f28371b0016e69c71238c589888",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-steps.png",
+      "bytes": 1291425,
+      "sha256": "5620aee0f6aa24253f3bdb18df8ada97d9902ac188c2f197e58544d4bb348af8",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "04-quote.png",
+      "bytes": 1310870,
+      "sha256": "869e89e735af589169c9f567261ccea895ec5da3fa720db2ee0572f89d96b876",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "05-seal.png",
+      "bytes": 1293221,
+      "sha256": "882b8b889a7710fd38dabbdcd72abd9eeb86e3964a02786e2a7f805207628903",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "06-flourish.png",
+      "bytes": 1310484,
+      "sha256": "3eb065e24305d9d5a232f082743e9cc9e1cff092ec25f3f8088794e7041c1729",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3712,
+      "sha256": "785eb0fefb0bfb444a09c0234a0b2996be6e4965cb65440dcb35deff996dbf38"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 19606,
+      "sha256": "3d7d476af4c15a4c12ff85be5d066296822d380b479fde67a5f89a283d75de52"
+    }
+  ],
+  "references": [
+    {
+      "file": "../tail-associations/02-score-paddle.png",
+      "bytes": 1261002,
+      "sha256": "e249eb8902e3be9e00ce540781fb63299341f7a0ceba92c5d473cd42961137ee",
+      "dimensions": [
+        1585,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "../../p4-2026-11-07/original-logo.png",
+      "bytes": 123010,
+      "sha256": "9e0434f7a4fafc03abf70f9d4822325c22df3df9bc1a5eff339ad73b811d2d95",
+      "dimensions": [
+        5000,
+        1012
+      ],
+      "format": "PNG"
+    }
+  ]
+}

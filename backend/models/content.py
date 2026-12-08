@@ -1,7 +1,8 @@
 """Content models for all page types"""
-from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field, model_serializer, field_validator
+from typing import Optional, List, Dict, Any, Literal
 from datetime import datetime
+from urllib.parse import urlsplit
 from .base import BaseContent, ContentType, TeamType, MediaFile, SocialLinks, SEOData, ContentStatus, generate_uuid, utc_now
 from .modules import PageModule
 
@@ -239,7 +240,22 @@ class ShowUpdate(BaseModel):
 
 # === ARTICLE ===
 
-class Article(BaseContent):
+class ArticleAuthorLink(BaseModel):
+    author_url: Optional[str] = Field(default=None, max_length=400)
+
+    @field_validator("author_url")
+    @classmethod
+    def validate_author_url(cls, value):
+        if not value or not value.strip():
+            return None
+        value = value.strip()
+        parts = urlsplit(value)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password or "\\" in value or any(ord(char) < 32 for char in value):
+            raise ValueError("Укажите HTTPS-ссылку на страницу автора")
+        return value
+
+
+class Article(BaseContent, ArticleAuthorLink):
     """Article page"""
     content_type: ContentType = ContentType.ARTICLE
     
@@ -258,7 +274,7 @@ class Article(BaseContent):
     related_article_ids: List[str] = Field(default_factory=list)
 
 
-class ArticleCreate(BaseModel):
+class ArticleCreate(ArticleAuthorLink):
     """Create article request"""
     title: str
     slug: str
@@ -276,7 +292,7 @@ class ArticleCreate(BaseModel):
     related_article_ids: Optional[List[str]] = None
 
 
-class ArticleUpdate(BaseModel):
+class ArticleUpdate(ArticleAuthorLink):
     """Update article request"""
     title: Optional[str] = None
     slug: Optional[str] = None
@@ -455,6 +471,7 @@ class WikiUpdate(BaseModel):
 
 class KVN(BaseContent):
     """KVN page - hierarchical structure like Shows"""
+    page_format: Optional[Literal["modules"]] = None
     content_type: ContentType = ContentType.KVN
     
     # Basic info
@@ -486,8 +503,17 @@ class KVN(BaseContent):
     related_kvn_ids: List[str] = Field(default_factory=list)
 
 
+    @model_serializer(mode="wrap")
+    def serialize_page(self, handler):
+        doc = handler(self)
+        if self.page_format == "modules" and not self.season_data:
+            doc.pop("season_data", None)
+        return doc
+
+
 class KVNCreate(BaseModel):
     """Create KVN request"""
+    page_format: Optional[Literal["modules"]] = None
     title: str
     slug: str
     name: str
@@ -509,6 +535,7 @@ class KVNCreate(BaseModel):
 
 class KVNUpdate(BaseModel):
     """Update KVN request"""
+    page_format: Optional[Literal["modules"]] = None
     title: Optional[str] = None
     slug: Optional[str] = None
     name: Optional[str] = None
@@ -526,5 +553,7 @@ class KVNUpdate(BaseModel):
     person_ids: Optional[List[str]] = None
     jury_cards: Optional[Dict[str, Dict[str, Any]]] = None  # { [juryName]: { photo: MediaFile, text: str } }
     season_data: Optional[Dict[str, Any]] = None  # Структурированные данные сезона
+    expected_updated_at: Optional[str] = None
+    expected_season_updated_at: Optional[str] = None
     related_kvn_ids: Optional[List[str]] = None
     old_urls: Optional[List[str]] = None  # Старые URL для редиректов

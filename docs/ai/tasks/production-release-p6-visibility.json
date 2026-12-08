@@ -1,0 +1,89 @@
+{
+  "input_hashes": {
+    "base": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8",
+    "approved": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8",
+    "current": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8"
+  },
+  "resolutions": [
+    {
+      "kind": "teams",
+      "id": "f1245f12-0a5a-42e9-aa2c-e3c30721aab6",
+      "path": "buta",
+      "before_sha256": "a7bb8ca230fc30ac11603b313a4f8d4ab4ca78dfecfed1e9913fdc5940f5521c",
+      "after_sha256": "8c908a984318764a04423ffdcf67affecc947112ce40f2e38b008d9a7c26b543",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "teams",
+      "id": "7b23e1db-d19b-4d14-b171-c085eb1dbfad",
+      "path": "ineka",
+      "before_sha256": "d180d360b736dbbe7a67fbde5ce480270032e76aac8143c10ad696a323e0b9a6",
+      "after_sha256": "b7b0d0ad8295393df9cffe1daa4175e122e9ac2fec18265875ac110a7d7bd509",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "teams",
+      "id": "300ebc15-ea63-4bdf-97a5-eb86488d7642",
+      "path": "malaya-zemlya",
+      "before_sha256": "de64636f3108ba5e85feaeb3516c6e3ea58b92a9e98d063f845415c4a5596031",
+      "after_sha256": "d62f8157d43ef74baf695daf71a51c0b4537242f1c3a6cd54f1eed1b3fdf6c75",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "teams",
+      "id": "297d405f-c5ff-445d-8ae5-35423961ada1",
+      "path": "sbornaya-inggu",
+      "before_sha256": "4bdd170fa6cf0d4b894c3a7dfa8f8def4b15385ba216c17b23c00ab44852d3e7",
+      "after_sha256": "df001984db1bc2d809db9c87665b4885bf2957d8e96b4b5d5aad47291ef03d59",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "teams",
+      "id": "7e519010-0515-4592-8892-199214f67f06",
+      "path": "sbornaya-respubliki-altay",
+      "before_sha256": "4e5709e18e3db664192baf59dd74dc0168940305d3c7d36ef52b10f73d522538",
+      "after_sha256": "ce5f842be0e5451bc231f8a2cafa3c20b7135f6127d62bffd20dd8b5f317510b",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "shows",
+      "id": "dc2f2f52-362c-45a8-b24b-a275ef43a325",
+      "path": "medium-quality/ox/zona-komforta",
+      "before_sha256": "de7c28f94cd4b54f8df138229e778accc48f7c447a2fc90239bfdd5ef806cb00",
+      "after_sha256": "d00fefe061d1ea539ad4968096f15b8c8e64683047b26a0ad53bf60cbb2842d7",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "shows",
+      "id": "ca02e72e-9ce8-465b-9431-bdc405ac024b",
+      "path": "medium-quality/labelcom/roast-battle",
+      "before_sha256": "9b802a56a4e6cf08843b00f16abc31f44aeaddbf18789caab2e91e6698af1ac3",
+      "after_sha256": "00f8d7823851ead34c7a04d654147170033286117e3bacdb19f27c2a745b7634",
+      "set": {
+        "status": "archived"
+      }
+    },
+    {
+      "kind": "shows",
+      "id": "a638facf-0f2f-403d-a945-dfde522dde33",
+      "path": "medium-quality/labelcom/roast-battle/roast-battle-1-y-sezon",
+      "before_sha256": "a791bf9298297b822070676b3b60b607e5aadc4d65af71e1180417f263e1311f",
+      "after_sha256": "183acd6de936dd5a33cb9f52cbd92fc6de918ef8df412c7d745e1bb142190505",
+      "set": {
+        "status": "archived"
+      }
+    }
+  ]
+}

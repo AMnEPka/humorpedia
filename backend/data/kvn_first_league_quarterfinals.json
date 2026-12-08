@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "seasons": [
+    {
+      "key": "1l-2017",
+      "path": "kvn/1l-kvn/1l-2017",
+      "page_id": "a66bc019-12ac-400d-b29e-c117e4ad81ad",
+      "season_id": "a7e6f190-f3c1-599a-aa99-2aa594b4a79f",
+      "updates": [
+        {
+          "field": "roster_reference",
+          "row_index": 33,
+          "before": {
+            "canonical": {
+              "team_id": "d3a0f1e0-3430-4102-bbf8-106a8a09e9a2",
+              "slug": "kino-bgu",
+              "name": "Кино БГУ",
+              "city": "Минск"
+            },
+            "raw": {
+              "slug": "kino-bgu",
+              "name": "Кино БГУ",
+              "city": "Минск"
+            }
+          },
+          "after": {
+            "canonical": {
+              "team_id": "21bde569-8b5e-4f89-ade2-78604b689f2c",
+              "slug": "kino",
+              "name": "Кино БГУ",
+              "city": "Иркутск"
+            },
+            "raw": {
+              "slug": "kino",
+              "name": "Кино БГУ",
+              "city": "Иркутск"
+            }
+          },
+          "sources": [
+            "https://kvn.ru/teams/3920",
+            "https://kvn.ru/journal/14339",
+            "https://kvn.ru/journal/14495"
+          ]
+        }
+      ],
+      "games": [
+        {
+          "stage_index": 1,
+          "stage_id": "a4ecdf36-c3e1-559c-95b4-38ed36617cf2",
+          "stage_name": "1/4 финала",
+          "game_index": 3,
+          "game_id": "878a2536-ac93-5aa9-bca0-26880086ca49",
+          "raw_game_id": null,
+          "game_name": "Четвертая 1/4 финала",
+          "updates": [
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Разминка",
+                  "Музыкальная фишка"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Разминка",
+                  "Музыкальная фишка"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {"team_id": "f4e1955c-18ad-4250-b517-968eb3cb01f3", "person_id": null, "slug": "great-britain", "name": "Сборная Великобритании (Лондон)", "city": "Лондон", "place": 1, "total": 13.7, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "8764c2ec-c562-4dcf-ba5b-b1374f43bbb6", "person_id": null, "slug": "vaza", "name": "Ваза (Кемерово)", "city": "Кемерово", "place": 2, "total": 13.3, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "91a9bb99-c76d-4ed3-982d-e33f8a7d536b", "person_id": null, "slug": "aleksey-sergeevich", "name": "Алексей Сергеевич (Омск)", "city": "Омск", "place": 3, "total": 12.7, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "8941a707-5b19-494a-8324-98bfca72a006", "person_id": null, "slug": "gorod-piton", "name": "Город-питон", "city": "Волгоград", "place": 4, "total": 12.6, "scores": {}, "passed": true, "is_winner": false, "is_additional": true, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "d3a0f1e0-3430-4102-bbf8-106a8a09e9a2", "person_id": null, "slug": "kino-bgu", "name": "Кино БГУ", "city": "Минск", "place": 5, "total": 11.1, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "7856f955-3fd3-41ad-b65a-9a0811cfe226", "person_id": null, "slug": "hollywood", "name": "Голливуд (Воронеж)", "city": "Воронеж", "place": 6, "total": 11.1, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "great-britain", "team_name": "Сборная Великобритании (Лондон)", "place": 1, "total": 13.7, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Лондон"},
+                  {"team_slug": "vaza", "team_name": "Ваза (Кемерово)", "place": 2, "total": 13.3, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Кемерово"},
+                  {"team_slug": "aleksey-sergeevich", "team_name": "Алексей Сергеевич (Омск)", "place": 3, "total": 12.7, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Омск"},
+                  {"team_slug": "gorod-piton", "team_name": "Город-питон", "place": 4, "total": 12.6, "scores": {}, "passed": true, "is_winner": false, "is_additional": true, "city": "Волгоград"},
+                  {"team_slug": "kino-bgu", "team_name": "Кино БГУ", "place": 5, "total": 11.1, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": "Минск"},
+                  {"team_slug": "hollywood", "team_name": "Голливуд (Воронеж)", "place": 6, "total": 11.1, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": "Воронеж"}
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {"team_id": "f4e1955c-18ad-4250-b517-968eb3cb01f3", "person_id": null, "slug": "great-britain", "name": "Сборная Великобритании (Лондон)", "city": "Лондон", "place": 1, "total": 13.7, "scores": {"Приветствие": 5, "Разминка": 4.7, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "8764c2ec-c562-4dcf-ba5b-b1374f43bbb6", "person_id": null, "slug": "vaza", "name": "Ваза (Кемерово)", "city": "Кемерово", "place": 2, "total": 13.3, "scores": {"Приветствие": 4.8, "Разминка": 4.5, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "91a9bb99-c76d-4ed3-982d-e33f8a7d536b", "person_id": null, "slug": "aleksey-sergeevich", "name": "Алексей Сергеевич (Омск)", "city": "Омск", "place": 3, "total": 12.7, "scores": {"Приветствие": 4.7, "Разминка": 4, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "8941a707-5b19-494a-8324-98bfca72a006", "person_id": null, "slug": "gorod-piton", "name": "Город-питон", "city": "Волгоград", "place": 4, "total": 12.6, "scores": {"Приветствие": 4.8, "Разминка": 4.8, "Музыкальная фишка": 3}, "passed": true, "is_winner": false, "is_additional": true, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "21bde569-8b5e-4f89-ade2-78604b689f2c", "person_id": null, "slug": "kino", "name": "Кино БГУ", "city": "Иркутск", "place": 5, "total": 11.1, "scores": {"Приветствие": 4, "Разминка": 3.8, "Музыкальная фишка": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "7856f955-3fd3-41ad-b65a-9a0811cfe226", "person_id": null, "slug": "hollywood", "name": "Голливуд (Воронеж)", "city": "Воронеж", "place": 6, "total": 11, "scores": {"Приветствие": 4, "Разминка": 3.7, "Музыкальная фишка": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "great-britain", "team_name": "Сборная Великобритании (Лондон)", "place": 1, "total": 13.7, "scores": {"Приветствие": 5, "Разминка": 4.7, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Лондон"},
+                  {"team_slug": "vaza", "team_name": "Ваза (Кемерово)", "place": 2, "total": 13.3, "scores": {"Приветствие": 4.8, "Разминка": 4.5, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Кемерово"},
+                  {"team_slug": "aleksey-sergeevich", "team_name": "Алексей Сергеевич (Омск)", "place": 3, "total": 12.7, "scores": {"Приветствие": 4.7, "Разминка": 4, "Музыкальная фишка": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Омск"},
+                  {"team_slug": "gorod-piton", "team_name": "Город-питон", "place": 4, "total": 12.6, "scores": {"Приветствие": 4.8, "Разминка": 4.8, "Музыкальная фишка": 3}, "passed": true, "is_winner": false, "is_additional": true, "city": "Волгоград"},
+                  {"team_slug": "kino", "team_name": "Кино БГУ", "place": 5, "total": 11.1, "scores": {"Приветствие": 4, "Разминка": 3.8, "Музыкальная фишка": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "city": "Иркутск"},
+                  {"team_slug": "hollywood", "team_name": "Голливуд (Воронеж)", "place": 6, "total": 11, "scores": {"Приветствие": 4, "Разминка": 3.7, "Музыкальная фишка": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "city": "Воронеж"}
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/teams/3920",
+            "https://kvn.ru/journal/14339",
+            "https://kvn.ru/journal/14495"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "1l-2018",
+      "path": "kvn/1l-kvn/1l-2018",
+      "page_id": "66b20854-f7c0-4f0c-966a-a400bb24fd98",
+      "season_id": "aec361ca-4c51-56d2-baca-ec629ec7e039",
+      "roster_city": {
+        "slug": "gorod-piton",
+        "team_id": "8941a707-5b19-494a-8324-98bfca72a006",
+        "before": "Москва",
+        "after": "Волгоград",
+        "sources": [
+          "https://kvn.ru/journal/15095"
+        ]
+      },
+      "games": [
+        {
+          "stage_index": 1,
+          "stage_id": "c80c2118-8987-55c7-b78c-fe01ca1f189d",
+          "stage_name": "1/4 финала",
+          "game_index": 1,
+          "game_id": "26ca955f-3c41-50e6-9664-654b9dd72bfd",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "2018-05-18",
+                "raw": "2018-05-18"
+              }
+            },
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Триатлон",
+                  "Музыкальный фристайл"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Триатлон",
+                  "Музыкальный фристайл"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {"team_id": "1a9fddae-d2b8-4fe7-850c-7bbbc3d4fbd9", "person_id": null, "slug": "buryati", "name": "Буряты (Иркутск, Улан-Удэ)", "city": "", "place": 1, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1", "person_id": null, "slug": "moya-sbornaya", "name": "Моя сборная (Москва)", "city": "Москва", "place": 2, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce", "person_id": null, "slug": "belarusy", "name": "BELARUSЫ (Минск)", "city": "Минск", "place": 3, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "7a823110-c3a9-4fe8-ae22-b1f3016ca37c", "person_id": null, "slug": "tsentr-kultury", "name": "Центр культуры (Луганск)", "city": "Луганск", "place": 4, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "d42e4628-9bdb-4273-b3bb-0f59e91cf102", "person_id": null, "slug": "umnie-lydi", "name": "Умные люди (Рязань)", "city": "Рязань", "place": 5, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "9e6f1814-6c5c-4a48-ad6f-281d403d0891", "person_id": null, "slug": "gorod-313", "name": "Город 313 (Владикавказ)", "city": "", "place": 6, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "buryati", "team_name": "Буряты (Иркутск, Улан-Удэ)", "place": 1, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": ""},
+                  {"team_slug": "moya-sbornaya", "team_name": "Моя сборная (Москва)", "place": 2, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Москва"},
+                  {"team_slug": "belarusy", "team_name": "BELARUSЫ (Минск)", "place": 3, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Минск"},
+                  {"team_slug": "tsentr-kultury", "team_name": "Центр культуры (Луганск)", "place": 4, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": "Луганск"},
+                  {"team_slug": "umnie-lydi", "team_name": "Умные люди (Рязань)", "place": 5, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": "Рязань"},
+                  {"team_slug": "gorod-313", "team_name": "Город 313 (Владикавказ)", "place": 6, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": ""}
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {"team_id": "1a9fddae-d2b8-4fe7-850c-7bbbc3d4fbd9", "person_id": null, "slug": "buryati", "name": "Буряты (Иркутск, Улан-Удэ)", "city": "Иркутск/Улан-Удэ", "place": 2, "total": 9.7, "scores": {"Приветствие": 5, "Триатлон": 1, "Музыкальный фристайл": 3.7}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "cf645092-6f74-4bac-9af9-832137ae5cd1", "person_id": null, "slug": "moya-sbornaya", "name": "Моя сборная (Москва)", "city": "Москва", "place": 3, "total": 9.5, "scores": {"Приветствие": 5, "Триатлон": 0.7, "Музыкальный фристайл": 3.8}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "3dcac02e-cbac-4766-aa98-79b966c85dce", "person_id": null, "slug": "belarusy", "name": "BELARUSЫ (Минск)", "city": "Минск", "place": 1, "total": 9.9, "scores": {"Приветствие": 5, "Триатлон": 0.9, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "7a823110-c3a9-4fe8-ae22-b1f3016ca37c", "person_id": null, "slug": "tsentr-kultury", "name": "Центр культуры (Луганск)", "city": "Луганск", "place": 5, "total": 8.8, "scores": {"Приветствие": 4.8, "Триатлон": 0.7, "Музыкальный фристайл": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "d42e4628-9bdb-4273-b3bb-0f59e91cf102", "person_id": null, "slug": "umnie-lydi", "name": "Умные люди (Рязань)", "city": "Рязань", "place": 4, "total": 9, "scores": {"Приветствие": 4.7, "Триатлон": 0.5, "Музыкальный фристайл": 3.8}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "8941a707-5b19-494a-8324-98bfca72a006", "person_id": null, "slug": "gorod-piton", "name": "Город-питон", "city": "Волгоград", "place": 6, "total": 8.6, "scores": {"Приветствие": 4.8, "Триатлон": 0.6, "Музыкальный фристайл": 3.2}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "buryati", "team_name": "Буряты (Иркутск, Улан-Удэ)", "place": 2, "total": 9.7, "scores": {"Приветствие": 5, "Триатлон": 1, "Музыкальный фристайл": 3.7}, "passed": true, "is_winner": false, "is_additional": false, "city": "Иркутск/Улан-Удэ"},
+                  {"team_slug": "moya-sbornaya", "team_name": "Моя сборная (Москва)", "place": 3, "total": 9.5, "scores": {"Приветствие": 5, "Триатлон": 0.7, "Музыкальный фристайл": 3.8}, "passed": true, "is_winner": false, "is_additional": false, "city": "Москва"},
+                  {"team_slug": "belarusy", "team_name": "BELARUSЫ (Минск)", "place": 1, "total": 9.9, "scores": {"Приветствие": 5, "Триатлон": 0.9, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Минск"},
+                  {"team_slug": "tsentr-kultury", "team_name": "Центр культуры (Луганск)", "place": 5, "total": 8.8, "scores": {"Приветствие": 4.8, "Триатлон": 0.7, "Музыкальный фристайл": 3.3}, "passed": false, "is_winner": false, "is_additional": false, "city": "Луганск"},
+                  {"team_slug": "umnie-lydi", "team_name": "Умные люди (Рязань)", "place": 4, "total": 9, "scores": {"Приветствие": 4.7, "Триатлон": 0.5, "Музыкальный фристайл": 3.8}, "passed": false, "is_winner": false, "is_additional": false, "city": "Рязань"},
+                  {"team_slug": "gorod-piton", "team_name": "Город-питон", "place": 6, "total": 8.6, "scores": {"Приветствие": 4.8, "Триатлон": 0.6, "Музыкальный фристайл": 3.2}, "passed": false, "is_winner": false, "is_additional": false, "city": "Волгоград"}
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/journal/15095",
+            "https://kvn.ru/league/13"
+          ]
+        },
+        {
+          "stage_index": 1,
+          "stage_id": "c80c2118-8987-55c7-b78c-fe01ca1f189d",
+          "stage_name": "1/4 финала",
+          "game_index": 2,
+          "game_id": "d12f143e-91a3-5ed4-8903-6c8440d401cd",
+          "raw_game_id": null,
+          "game_name": "Третья 1/4 финала",
+          "updates": [
+            {
+              "field": "date",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "2018-05-19",
+                "raw": "2018-05-19"
+              }
+            },
+            {
+              "field": "contests",
+              "before": {
+                "canonical": [],
+                "raw": []
+              },
+              "after": {
+                "canonical": [
+                  "Приветствие",
+                  "Триатлон",
+                  "Музыкальный фристайл"
+                ],
+                "raw": [
+                  "Приветствие",
+                  "Триатлон",
+                  "Музыкальный фристайл"
+                ]
+              }
+            },
+            {
+              "field": "protocol_results",
+              "before": {
+                "canonical": [
+                  {"team_id": "ff0d94ff-9507-435d-acdb-02a98b69eaf2", "person_id": null, "slug": "surskiy-kray", "name": "Сурский край (Пенза)", "city": "Пенза", "place": 1, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "73db1872-2c04-4f8d-81ac-3f88b2a41609", "person_id": null, "slug": "inyaz", "name": "ИН!ЯЗ! (Минск)", "city": "", "place": 2, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "9e6f1814-6c5c-4a48-ad6f-281d403d0891", "person_id": null, "slug": "gorod-313", "name": "Город 313 (Владикавказ)", "city": "", "place": 3, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "07e06c21-a4a1-4d3d-ad42-744b4148e925", "person_id": null, "slug": "kvn-krasnodar", "name": "Сборная города Краснодара (Краснодар)", "city": "Краснодар", "place": 4, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "surskiy-kray", "team_name": "Сурский край (Пенза)", "place": 1, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": "Пенза"},
+                  {"team_slug": "inyaz", "team_name": "ИН!ЯЗ! (Минск)", "place": 2, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": ""},
+                  {"team_slug": "gorod-313", "team_name": "Город 313 (Владикавказ)", "place": 3, "total": 0, "scores": {}, "passed": true, "is_winner": false, "is_additional": false, "city": ""},
+                  {"team_slug": "kvn-krasnodar", "team_name": "Сборная города Краснодара (Краснодар)", "place": 4, "total": 0, "scores": {}, "passed": false, "is_winner": false, "is_additional": false, "city": "Краснодар"}
+                ]
+              },
+              "after": {
+                "canonical": [
+                  {"team_id": "ff0d94ff-9507-435d-acdb-02a98b69eaf2", "person_id": null, "slug": "surskiy-kray", "name": "Сурский край (Пенза)", "city": "Пенза", "place": 1, "total": 9.7, "scores": {"Приветствие": 5, "Триатлон": 1, "Музыкальный фристайл": 3.7}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "73db1872-2c04-4f8d-81ac-3f88b2a41609", "person_id": null, "slug": "inyaz", "name": "ИН!ЯЗ! (Минск)", "city": "Минск", "place": 4, "total": 9.1, "scores": {"Приветствие": 4.8, "Триатлон": 0.8, "Музыкальный фристайл": 3.5}, "passed": true, "is_winner": false, "is_additional": true, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "9e6f1814-6c5c-4a48-ad6f-281d403d0891", "person_id": null, "slug": "gorod-313", "name": "Город 313 (Владикавказ)", "city": "Владикавказ", "place": 3, "total": 9.4, "scores": {"Приветствие": 4.8, "Триатлон": 0.6, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "07e06c21-a4a1-4d3d-ad42-744b4148e925", "person_id": null, "slug": "kvn-krasnodar", "name": "Сборная города Краснодара (Краснодар)", "city": "Краснодар", "place": 5, "total": 8.4, "scores": {"Приветствие": 4, "Триатлон": 0.9, "Музыкальный фристайл": 3.5}, "passed": false, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}},
+                  {"team_id": "d615760f-c008-474a-b7f0-07315ad85735", "person_id": null, "slug": "chikago", "name": "Чикаго", "city": "Казань", "place": 2, "total": 9.5, "scores": {"Приветствие": 4.8, "Триатлон": 0.7, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "legacy_team_id": null, "extra": {}}
+                ],
+                "raw": [
+                  {"team_slug": "surskiy-kray", "team_name": "Сурский край (Пенза)", "place": 1, "total": 9.7, "scores": {"Приветствие": 5, "Триатлон": 1, "Музыкальный фристайл": 3.7}, "passed": true, "is_winner": false, "is_additional": false, "city": "Пенза"},
+                  {"team_slug": "inyaz", "team_name": "ИН!ЯЗ! (Минск)", "place": 4, "total": 9.1, "scores": {"Приветствие": 4.8, "Триатлон": 0.8, "Музыкальный фристайл": 3.5}, "passed": true, "is_winner": false, "is_additional": true, "city": "Минск"},
+                  {"team_slug": "gorod-313", "team_name": "Город 313 (Владикавказ)", "place": 3, "total": 9.4, "scores": {"Приветствие": 4.8, "Триатлон": 0.6, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Владикавказ"},
+                  {"team_slug": "kvn-krasnodar", "team_name": "Сборная города Краснодара (Краснодар)", "place": 5, "total": 8.4, "scores": {"Приветствие": 4, "Триатлон": 0.9, "Музыкальный фристайл": 3.5}, "passed": false, "is_winner": false, "is_additional": false, "city": "Краснодар"},
+                  {"team_slug": "chikago", "team_name": "Чикаго", "place": 2, "total": 9.5, "scores": {"Приветствие": 4.8, "Триатлон": 0.7, "Музыкальный фристайл": 4}, "passed": true, "is_winner": false, "is_additional": false, "city": "Казань"}
+                ]
+              }
+            }
+          ],
+          "sources": [
+            "https://kvn.ru/journal/15096",
+            "https://kvn.ru/league/13"
+          ]
+        }
+      ]
+    }
+  ]
+}

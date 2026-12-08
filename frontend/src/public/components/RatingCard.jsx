@@ -13,11 +13,35 @@ const SCORES = [
   { value: 9, emoji: '😄' },
   { value: 10, emoji: '🤩' },
 ];
+const illustratedScoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
 
-export default function RatingCard({ entityType, entityId, className = '' }) {
-  const { rating, loading, submitting, error, submitScore } = useRating(entityType, entityId);
+export default function RatingCard({ entityType, entityId, className = '', illustrated = false, title = 'Оценить страницу' }) {
+  const { rating, loading, submitting, error, submitScore, readOnly } = useRating(entityType, entityId);
   const hasAverage = rating.average !== null && Number.isFinite(Number(rating.average));
-  const disabled = loading || submitting || !entityId;
+  const disabled = readOnly || loading || submitting || !entityId;
+
+  if (illustrated) return (
+    <section className={`hp-team-rating ${className}`} aria-label="Оценка страницы">
+      <h2>{title}</h2>
+      <p className="hp-team-rating-summary" aria-live="polite">
+        {loading ? 'Загружаем рейтинг…' : hasAverage ? <>
+          <strong>{illustratedScoreFormat.format(rating.average)} из 10</strong>
+          {rating.votes_label && ` · ${rating.votes_label}`}
+        </> : 'Пока нет оценок'}
+      </p>
+      <div className="hp-team-scores" role="group" aria-label="Оценка от 1 до 10">
+        {SCORES.map(({ value }) => <button key={value} type="button" aria-label={`Поставить оценку ${value} из 10`}
+          aria-pressed={rating.my_score === value} disabled={disabled} onClick={() => submitScore(value)}>
+          <span className="hp-team-score-art" data-score={value} aria-hidden="true" />
+          <span className="hp-team-score-number" aria-hidden="true">{value}</span>
+        </button>)}
+      </div>
+      <p className="hp-team-rating-status" role="status">
+        {submitting ? 'Сохраняем оценку…' : rating.my_score !== null ? `Ваша оценка: ${rating.my_score}` : null}
+      </p>
+      {error && <p className="hp-team-rating-error" role="alert">{error}</p>}
+    </section>
+  );
 
   return (
     <Card className={className}>

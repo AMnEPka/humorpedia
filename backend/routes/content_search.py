@@ -1,21 +1,29 @@
 """Search, resolve-link, and duplicate routes."""
 from fastapi import APIRouter, HTTPException, Query, Request, Depends
-from utils.auth import require_editor_on_write
+from utils.auth import get_current_user, require_editor_on_write
+from services.content_visibility import editor_can_view_archived, require_visible
 from typing import Optional
 from datetime import datetime, timezone
 
 import copy as copy_module
+import asyncio
 import logging
 import re
 import uuid
 
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern, normalize_search_text, search_variants, edit_distance
 from services.crud import (
     generate_unique_slug, convert_objectids_to_strings,
 )
+from services.competitions import sync_from_kvn_page
 from services.tags import tag_service
 from services.show_teams import attach_show_info, team_id_or_kvn_slug_query, team_url
+from services.public_search import (
+    PUBLIC_SEARCH_STATUS, SEARCH_PROJECTION, load_search_projection,
+    search_result, search_excerpt,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -28,12 +36,12 @@ def _normalized_search_query(query: str) -> str:
     return normalize_search_text(query)
 
 
-def _partial_search_query(query: str, fields: list[str]) -> dict:
+def _partial_search_query(query: str, fields: list[str], *, public: bool = False) -> dict:
     """Build a literal, case-insensitive substring search for MongoDB."""
     escaped_query = literal_search_pattern(query)
     return {
         "$and": [
-            {"status": {"$ne": "archived"}},
+            PUBLIC_SEARCH_STATUS if public else {"status": {"$ne": "archived"}},
             {"$or": [
                 {field: {"$regex": escaped_query, "$options": "i"}}
                 for field in fields
@@ -77,16 +85,17 @@ async def _find_ranked_matches(
     limit: int,
     projection: dict,
     fuzzy: bool = True,
+    public: bool = False,
 ) -> list[dict]:
     """Fetch a bounded candidate set and return its most relevant matches."""
     candidate_limit = min(max(limit * 5, 100), 500)
-    cursor = collection.find(_partial_search_query(query, fields), projection).limit(candidate_limit)
+    cursor = collection.find(_partial_search_query(query, fields, public=public), projection).limit(candidate_limit)
     items = await cursor.to_list(candidate_limit)
     if items:
         return sorted(items, key=lambda item: _relevance_key(item, fields, query))[:limit]
 
     for variant in search_variants(query)[1:]:
-        cursor = collection.find(_partial_search_query(variant, fields), projection).limit(candidate_limit)
+        cursor = collection.find(_partial_search_query(variant, fields, public=public), projection).limit(candidate_limit)
         items = await cursor.to_list(candidate_limit)
         if items:
             return sorted(items, key=lambda item: _relevance_key(item, fields, variant))[:limit]
@@ -97,7 +106,7 @@ async def _find_ranked_matches(
         return []
     prefix = re.escape(needle[:3])
     typo_query = {'$and': [
-        {'status': {'$ne': 'archived'}},
+        PUBLIC_SEARCH_STATUS if public else {'status': {'$ne': 'archived'}},
         {'$or': [{field: {'$regex': f'^{prefix}', '$options': 'i'}} for field in fields]},
     ]}
     cursor = collection.find(typo_query, projection).limit(candidate_limit)
@@ -125,7 +134,7 @@ def _entity_name_query(term: str, fields: list[str]) -> dict:
     if words and all(len(word) >= 4 for word in words):
         patterns.append('.*'.join(re.escape(word[:max(3, len(word) - 2)]) for word in words))
     return {'$and': [
-        {'status': {'$ne': 'archived'}},
+        PUBLIC_SEARCH_STATUS,
         {'$or': [{field: {'$regex': pattern, '$options': 'i'}}
                  for field in fields for pattern in dict.fromkeys(patterns)]},
     ]}
@@ -144,7 +153,7 @@ async def _visible_by_ids(db, collection: str, ids: list[str], limit: int) -> li
     if not ids:
         return []
     return await getattr(db, collection).find({
-        '_id': {'$in': list(dict.fromkeys(ids))}, 'status': {'$ne': 'archived'}
+        '_id': {'$in': list(dict.fromkeys(ids))}, **PUBLIC_SEARCH_STATUS
     }, {'modules': 0}).limit(limit).to_list(limit)
 
 
@@ -181,7 +190,7 @@ async def _structured_search(db, query: str, limit: int) -> Optional[dict[str, l
     if show_teams:
         shows = await _named_entities(db, 'shows', show_teams.group(1), ['title', 'name', 'aliases', 'slug', 'full_path'])
         ids = [show['_id'] for show in shows]
-        teams = await db.teams.find({'show_id': {'$in': ids}, 'status': {'$ne': 'archived'}},
+        teams = await db.teams.find({'show_id': {'$in': ids}, **PUBLIC_SEARCH_STATUS},
                                     {'modules': 0}).limit(limit).to_list(limit)
         await attach_show_info(db, teams)
         return {'team': teams}
@@ -191,7 +200,7 @@ async def _structured_search(db, query: str, limit: int) -> Optional[dict[str, l
         cities = await _named_entities(db, 'cities', city_teams.group(1), ['title', 'name', 'aliases', 'slug'])
         ids = [team_id for city in cities for team_id in city.get('related_team_ids') or []]
         teams = await db.teams.find({'_id': {'$in': ids}, 'show_id': None,
-                                     'status': {'$ne': 'archived'}}, {'modules': 0}).limit(limit).to_list(limit)
+                                     **PUBLIC_SEARCH_STATUS}, {'modules': 0}).limit(limit).to_list(limit)
         await attach_show_info(db, teams)
         return {'team': teams}
 
@@ -303,7 +312,7 @@ async def search_content_for_links(
 
 
 @router.get("/{content_type}/{id_or_slug}/resolve-link")
-async def resolve_content_link(content_type: str, id_or_slug: str):
+async def resolve_content_link(content_type: str, id_or_slug: str, request: Request = None):
     """Получить актуальный URL для контента."""
     db = await get_db()
 
@@ -324,8 +333,8 @@ async def resolve_content_link(content_type: str, id_or_slug: str):
         query = {"$or": [{"_id": id_or_slug}, {"id": id_or_slug}, {"slug": id_or_slug}]}
     doc = await collection.find_one(query)
 
-    if not doc:
-        raise HTTPException(status_code=404, detail="Content not found")
+    editor = await editor_can_view_archived(request, get_current_user)
+    require_visible(doc, editor, "Content not found")
 
     if content_type == 'kvn':
         full_path = doc.get('full_path') or doc.get('slug')
@@ -349,13 +358,128 @@ async def resolve_content_link(content_type: str, id_or_slug: str):
 #  Universal search (public)
 # ---------------------------------------------------------------------------
 
+# Section/navigation pages, cities, quizzes and wiki remain available to their
+# existing readers and tag search, but do not participate in public text search.
+PUBLIC_SEARCH_COLLECTIONS = {
+    'person': ('people', ['full_name', 'title', 'aliases', 'slug']),
+    'team': ('teams', ['name', 'title', 'aliases', 'slug']),
+    'show': ('shows', ['name', 'title', 'aliases', 'slug', 'full_path']),
+    'article': ('articles', ['title']),
+    'news': ('news', ['title']),
+    'kvn': ('kvn', ['title', 'name', 'aliases']),
+}
+
+
+async def _find_public_matches(db, kind, collection_name, fields, query, limit, *, include_content=True,
+                               content_limit=None, excluded_content_paths=()):
+    rows = await load_search_projection(db, collection_name, kind)
+
+    def named(variant):
+        pattern = re.compile(literal_search_pattern(variant), re.I)
+        return [row for row in rows if any(
+            pattern.search(str(value)) for field in fields
+            for value in (row[0].get(field) if isinstance(row[0].get(field), list) else [row[0].get(field) or ''])
+        )]
+
+    variant = query
+    names = named(variant)
+    if not names:
+        for variant in search_variants(query)[1:]:
+            names = named(variant)
+            if names: break
+    if not names and kind in {'person', 'team', 'show'} and 5 <= len(query) <= 40 and len(query.split()) <= 3:
+        maximum = 1 if len(query) < 9 else 2
+        for row in rows:
+            values = [str(value) for field in fields for value in
+                      (row[0].get(field) if isinstance(row[0].get(field), list) else [row[0].get(field) or ''])]
+            if not any(normalize_search_text(value).startswith(query[:3]) for value in values): continue
+            distance = min((edit_distance(query, part, maximum) for value in values
+                            for part in [normalize_search_text(value), *normalize_search_text(value).split()]),
+                           default=maximum + 1)
+            if distance <= maximum: names.append(row)
+    matched = {}
+    for row in names:
+        item = row[0]
+        rank = _relevance_key(item, fields, variant)
+        result = {key: value for key, value in item.items() if key != 'aliases'}
+        result['_name_relevance'] = rank
+        result['_search_key'] = (0, rank[0] if variant == query else 4, rank[1], rank[3], rank[4], str(item['_id']))
+        matched[str(item['_id'])] = result
+
+    bodies = []
+    # Exclude every named match before applying quotas. The content tab has its
+    # own quota, even when named results fill the all-results response.
+    if include_content:
+        patterns = [(word, re.compile(literal_search_pattern(word), re.I)) for word in query.split()]
+        for item, body, normalized_body, heading in rows:
+            if str(item['_id']) in matched or item['path'] in excluded_content_paths: continue
+            body_words = [word for word, pattern in patterns if not pattern.search(heading)]
+            if body_words and all(pattern.search(normalized_body) or pattern.search(heading) for word, pattern in patterns):
+                result = {key: value for key, value in item.items() if key != 'aliases'}
+                result['source_type'] = kind
+                result['search_excerpt'] = search_excerpt(body, ' '.join(body_words))
+                result['_search_key'] = (1, 0 if query in normalized_body else 1, 0, 0,
+                                         normalize_search_text(item.get('title') or item.get('name')), kind, str(item['_id']))
+                bodies.append(result)
+    documents = sorted(matched.values(), key=lambda item: item['_search_key'])[:limit]
+    content_total = len(bodies)
+    bodies = sorted(bodies, key=lambda item: item['_search_key'])[:content_limit if content_limit is not None else limit]
+    if kind == 'team':
+        await attach_show_info(db, documents + bodies)
+    return convert_objectids_to_strings(documents), convert_objectids_to_strings(bodies), content_total
+
+
+def _rank_public_groups(groups):
+    rows = [item for items in groups.values() for item in items]
+    rows.sort(key=lambda item: item.get('_search_key') or (
+        0, 4, 0, 0, normalize_search_text(item.get('title') or item.get('name')), str(item.get('_id')),
+    ))
+    for position, item in enumerate(rows):
+        item.pop('_search_key', None)
+        item.pop('_name_relevance', None)
+        item['search_rank'] = position
+    return groups
+
+
+async def _public_search_groups(db, query_text, search_types, limit, content_offset=0):
+    """Share matching, body quotas and relationship behavior across both readers."""
+    include_content = 'content' in search_types
+    structured = await _structured_search(db, query_text, limit) if any(
+        kind in PUBLIC_SEARCH_COLLECTIONS for kind in search_types) or include_content else None
+    groups = {}
+    named_paths = set()
+    if structured is not None:
+        structured_groups = {kind: [result for item in items if (result := search_result(item, kind))]
+                             for kind, items in structured.items() if items}
+        groups = {kind: items for kind, items in structured_groups.items() if kind in search_types}
+        named_paths = {item['path'] for items in structured_groups.values() for item in items}
+        if not include_content:
+            return groups, 0
+
+    kinds = list(PUBLIC_SEARCH_COLLECTIONS) if include_content else [
+        kind for kind in dict.fromkeys(search_types) if kind in PUBLIC_SEARCH_COLLECTIONS]
+    batches = await asyncio.gather(*(
+        _find_public_matches(db, kind, *PUBLIC_SEARCH_COLLECTIONS[kind], query_text, limit,
+                             include_content=include_content, content_limit=content_offset + limit,
+                             excluded_content_paths=named_paths) for kind in kinds
+    ))
+    if structured is None:
+        groups = {kind: names for kind, (names, bodies, total) in zip(kinds, batches) if kind in search_types and names}
+    content = sorted([item for names, bodies, total in batches for item in bodies],
+                     key=lambda item: item['_search_key'])[content_offset:content_offset + limit]
+    if content: groups['content'] = content
+    return groups, sum(total for names, bodies, total in batches)
+
+
 @router.get("/search", response_model=dict)
 @limiter.limit("60/minute")  # 60 requests per minute for public search
 async def search_all(
     request: Request,
     q: str = Query(..., min_length=2),
     types: Optional[str] = None,
-    limit: int = Query(20, ge=1, le=100)
+    limit: int = Query(20, ge=1, le=100),
+    content_offset: int = Query(0, ge=0),
+    include_content_total: bool = False,
 ):
     """Search across all content types by a literal fragment of two or more characters."""
     db = await get_db()
@@ -363,52 +487,27 @@ async def search_all(
     if len(query_text) < 2:
         raise HTTPException(status_code=422, detail="Поисковый запрос должен содержать минимум 2 символа")
 
-    search_types = [item.strip() for item in types.split(",")] if types else [
-        "person", "team", "show", "city", "quiz", "article", "news", "wiki", "section"]
-
-    collection_map = {
-        "person": ("people", ["full_name", "title", "aliases", "slug"]),
-        "team": ("teams", ["name", "title", "aliases", "slug"]),
-        "show": ("shows", ["name", "title", "aliases", "slug", "full_path"]),
-        "city": ("cities", ["name", "title", "aliases", "slug"]),
-        "quiz": ("quizzes", ["title", "slug"]),
-        "article": ("articles", ["title"]),
-        "news": ("news", ["title"]),
-        "wiki": ("wiki", ["title"]),
-        "section": ("sections", ["title", "description"]),
-    }
-
-    structured = await _structured_search(db, query_text, limit)
-    if structured is not None:
-        return {kind: items for kind, items in structured.items() if kind in search_types and items}
-
-    results = {}
-    for content_type in search_types:
-        if content_type not in collection_map:
-            continue
-        coll_name, fields = collection_map[content_type]
-        collection = getattr(db, coll_name)
-
-        # Draft pages are valid public results; only archived content is hidden.
-        items = await _find_ranked_matches(
-            collection, fields, query_text, limit, {"modules": 0},
-            fuzzy=content_type in {"person", "team", "show", "city", "quiz"},
-        )
-        if content_type == "team":
-            await attach_show_info(db, items)
-        if items:
-            results[content_type] = items
-
-    return results
+    search_types = [item.strip() for item in types.split(",")] if types else [*PUBLIC_SEARCH_COLLECTIONS, 'content']
+    groups, content_total = await _public_search_groups(db, query_text, search_types, limit, content_offset)
+    result = _rank_public_groups(groups)
+    if include_content_total: result['content_total'] = content_total
+    return result
 
 
 def _suggestion(item: dict, content_type: str, fields: list[str], query: str, order: int) -> dict:
-    if content_type == 'section':
+    source_type = item.get('source_type') if content_type == 'content' else content_type
+    is_content = content_type == 'content'
+    content_type = source_type
+    if item.get('path'):
+        path = item['path']
+    elif content_type == 'section':
         path = item.get('full_path') or '#'
     elif content_type == 'team':
         path = team_url(item)
     elif content_type == 'show':
         path = f"/shows/{item.get('full_path') or item.get('slug') or item['_id']}"
+    elif content_type == 'kvn':
+        path = '/' + str(item.get('full_path') or 'kvn/' + str(item.get('slug') or item['_id'])).strip('/')
     else:
         prefix = {'person': 'people', 'city': 'city', 'quiz': 'quizzes',
                   'article': 'articles', 'news': 'news'}.get(content_type, content_type)
@@ -420,7 +519,9 @@ def _suggestion(item: dict, content_type: str, fields: list[str], query: str, or
     media = item.get(media_key) if media_key else None
     image = (media.get('thumbnail') or media.get('url')) if isinstance(media, dict) else media
     if content_type == 'team':
-        context = (item.get('show') or {}).get('title') or (item.get('facts') or {}).get('Город') or 'КВН'
+        # Input is the public DTO: search_result already removed hidden facts.
+        city = (item.get('facts') or {}).get('Город')
+        context = (item.get('show') or {}).get('title') or city or 'КВН'
     elif content_type == 'person':
         context = ', '.join((item.get('bio') or {}).get('occupation') or [])
         context = context or (item.get('seo') or {}).get('meta_description') or ''
@@ -429,14 +530,18 @@ def _suggestion(item: dict, content_type: str, fields: list[str], query: str, or
     else:
         context = item.get('excerpt') or item.get('description') or ''
     context = re.sub(r'<[^>]+>', '', context)[:100].strip()
+    if is_content: context = item.get('search_excerpt') or ''
     title = next((item.get(field) for field in fields if field not in {'aliases', 'slug', 'full_path'}
                   and isinstance(item.get(field), str) and item.get(field)), item.get('title') or '')
-    rank = _relevance_key(item, fields, query, order)
+    rank = item.get('_name_relevance')
+    rank = (rank[0], rank[1], order, *rank[3:]) if rank else _relevance_key(item, fields, query, order)
     entity = content_type in {'person', 'team', 'show', 'city', 'quiz'}
     tier = 0 if entity and rank[0] == 0 else 1 if rank[0] == 0 else 2 if entity else 3
-    return {'id': str(item['_id']), 'title': title, 'type': content_type,
+    return convert_objectids_to_strings({'id': str(item['_id']), 'title': title, 'type': 'content' if is_content else content_type,
             'slug': item.get('slug'), 'path': path, 'image': image, 'context': context,
-            '_relevance': (tier, *rank)}
+            **({'source_type': source_type, 'search_excerpt': context} if is_content else {}),
+            **({'important': True} if content_type == 'news' and item.get('important') is True else {}),
+            '_relevance': (4, *item['_search_key']) if is_content else (tier, *rank)})
 
 
 @router.get("/search/autocomplete", response_model=list)
@@ -452,44 +557,13 @@ async def search_autocomplete(
     if len(query_text) < 2:
         raise HTTPException(status_code=422, detail="Поисковый запрос должен содержать минимум 2 символа")
 
-    structured = await _structured_search(db, query_text, limit)
-    if structured is not None:
-        suggestions = []
-        for content_type, items in structured.items():
-            fields = ['full_name', 'title'] if content_type == 'person' else ['name', 'title']
-            for item in items:
-                suggestions.append(_suggestion(item, content_type, fields, query_text, 0))
-        for item in suggestions:
-            item.pop('_relevance')
-        return suggestions[:limit]
-
+    groups, _total = await _public_search_groups(db, query_text, [*PUBLIC_SEARCH_COLLECTIONS, 'content'], limit)
     suggestions = []
-    collections_config = [
-        ("people", ["full_name", "title", "aliases", "slug"], "person"),
-        ("teams", ["name", "title", "aliases", "slug"], "team"),
-        ("shows", ["name", "title", "aliases", "slug", "full_path"], "show"),
-        ("cities", ["name", "title", "aliases", "slug"], "city"),
-        ("quizzes", ["title", "slug"], "quiz"),
-        ("articles", ["title"], "article"),
-        ("news", ["title"], "news"),
-        ("sections", ["title"], "section"),
-    ]
-
-    for type_order, (coll_name, fields, content_type) in enumerate(collections_config):
-        collection = getattr(db, coll_name)
-
-        projection = {
-            "_id": 1, "slug": 1, "full_path": 1, "show_id": 1,
-            "photo": 1, "logo": 1, "poster": 1, "cover_image": 1,
-            "facts": 1, "bio": 1, "seo": 1, "excerpt": 1, "parent_id": 1,
-            **{field: 1 for field in fields},
-        }
-        items = await _find_ranked_matches(collection, fields, query_text, limit, projection,
-                                           fuzzy=content_type in {'person', 'team', 'show', 'city', 'quiz'})
-
-        if content_type == "team":
-            await attach_show_info(db, items)
-        suggestions.extend(_suggestion(item, content_type, fields, query_text, type_order) for item in items)
+    for order, (content_type, items) in enumerate(groups.items()):
+        for item in items:
+            source_type = item.get('source_type') if content_type == 'content' else content_type
+            fields = PUBLIC_SEARCH_COLLECTIONS[source_type][1]
+            suggestions.append(_suggestion(item, content_type, fields, query_text, order))
 
     suggestions.sort(key=lambda item: item["_relevance"])
     result = suggestions[:limit]
@@ -498,7 +572,8 @@ async def search_autocomplete(
     return result
 
 
-@router.get("/search/by-tag/{tag}", response_model=dict)
+@router.get("/search/by-tag", response_model=dict)
+@router.get("/search/by-tag/{tag:path}", response_model=dict)
 async def search_by_tag(
     tag: str,
     skip: int = Query(0, ge=0),
@@ -519,19 +594,27 @@ async def search_by_tag(
         "wiki": "wiki",
         "quizzes": "quiz",
         "sections": "section",
+        "cities": "city",
+        "kvn": "kvn",
     }
 
-    for coll_name, content_type in collection_map.items():
+    async def find_group(coll_name, content_type):
         collection = getattr(db, coll_name)
-        query = {"status": {"$ne": "archived"}, "tags": tag}
+        query = {**PUBLIC_SEARCH_STATUS, "tags": tag}
         count = await collection.count_documents(query)
-        total_count += count
         if count > 0:
-            cursor = collection.find(query, {"modules": 0}).sort("created_at", -1).limit(limit)
+            cursor = collection.find(query, {field: value for field, value in SEARCH_PROJECTION.items()
+                                              if field not in {'modules', 'season_data', 'content', 'intro_text', 'aliases', 'history'}}
+                                     | {'modules.type': 1, 'modules.visible': 1}).sort([('created_at', -1), ('_id', 1)]).skip(skip).limit(limit)
             items = await cursor.to_list(limit)
             if content_type == "team":
                 await attach_show_info(db, items)
-            results[content_type] = {"count": count, "items": items}
+            return content_type, {"count": count, "items": [result for item in items if (result := search_result(item, content_type))]}
+        return content_type, None
+
+    groups = await asyncio.gather(*(find_group(*entry) for entry in collection_map.items()))
+    results = {kind: group for kind, group in groups if group is not None}
+    total_count = sum(group['count'] for group in results.values())
 
     return {"tag": tag, "total": total_count, "results": results, "skip": skip, "limit": limit}
 
@@ -576,12 +659,20 @@ async def duplicate_content(content_type: str, id: str):
         if not original:
             raise HTTPException(status_code=404, detail="Content not found")
 
+        if content_type == 'kvn' and original.get('_season_write_claim'):
+            raise HTTPException(409, 'Сначала восстановите проекции исходного сезона')
+        if content_type == 'kvn':
+            from services.kvn_page_format import validate_modules_page
+
+            await validate_modules_page(db, original)
+
         # Deep copy
         copy_data = copy_module.deepcopy(dict(original))
         copy_data.pop("_id", None)
         copy_data.pop("created_at", None)
         copy_data.pop("updated_at", None)
         copy_data.pop("views", None)
+        copy_data.pop("_season_write_claim", None)
         copy_data = convert_objectids_to_strings(copy_data)
 
         # Generate unique slug
@@ -615,7 +706,7 @@ async def duplicate_content(content_type: str, id: str):
             copy_data["id"] = str(uuid.uuid4())
             copy_data["child_kvn_ids"] = []
 
-        result = await collection.insert_one(copy_data)
+        result = await collection.insert_one(clean_editorial_fields(copy_data))
 
         # Update full_path for sections
         if content_type in ["section", "sections"]:
@@ -663,6 +754,10 @@ async def duplicate_content(content_type: str, id: str):
                             {"_id": parent_doc["_id"]},
                             {"$addToSet": {"child_kvn_ids": new_id}}
                         )
+
+        if content_type == 'kvn' and copy_data.get('season_data'):
+            created_page = await db.kvn.find_one({'_id': result.inserted_id})
+            await sync_from_kvn_page(db, created_page)
 
         if "tags" in copy_data and copy_data["tags"]:
             await tag_service.sync_tags(copy_data["tags"])

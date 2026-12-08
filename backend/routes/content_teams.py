@@ -1,7 +1,8 @@
 """Team routes — CRUD + bulk operations + KVN league results + scaffold."""
+import copy
 from fastapi import APIRouter, HTTPException, Query, Request, Depends
-from utils.auth import require_editor_on_write
-from pydantic import BaseModel, Field
+from utils.auth import EDITOR_ROLES, get_current_user, require_editor_on_write
+from pydantic import BaseModel, Field, ValidationError
 from typing import Optional, List, Dict, Literal
 from datetime import datetime, timezone
 import re
@@ -12,6 +13,8 @@ from models.base import ContentStatus, ContentType
 from models.modules import ModuleType, PageModule
 from models.content import Team, TeamCreate, TeamUpdate
 from utils.database import get_db
+from services import content_commands
+from services.content_commands import _team_placeholder_logo, _build_team_intro_html, _clone_modules_with_new_ids, _ensure_team_scaffold_fields, _normalized_orders
 from utils.slugify import generate_slug
 from utils.search import literal_search_pattern
 from utils.team_matcher import normalize_team_name
@@ -25,28 +28,22 @@ from services.crud import (
 from services.tags import tag_service
 from services.link_resolver import LinkResolver
 from services.cache import cache_service
+from services.content_visibility import editor_can_view_archived, require_visible, visible_query
 from services.views_counter import views_counter
-from services.competitions import sync_kvn_pages
+from services.competitions import save_season
 from services.memberships import import_team_rosters
+from services.membership_tags import sync_membership_tags
 from services.catalog_filters import team_conditions, teams_filter_options
 from services.show_teams import (
     KVN_ONLY, attach_related_teams, attach_show_info, check_team_slug_free, get_team_show, kvn_team_query,
     split_team_path, sync_related_teams, team_id_or_kvn_slug_query, team_placement,
 )
-from utils.auth import get_current_user, require_admin
+from utils.auth import require_admin
 
 logger = logging.getLogger(__name__)
+ROSTER_REFRESH_PENDING = "_roster_refresh_pending"
 
 router = APIRouter(prefix="/content", tags=["teams"], dependencies=[Depends(require_editor_on_write)])
-
-
-def _pages_with_team_query(slug: str) -> dict:
-    """Страницы сезонов КВН, где упоминается команда с данным slug."""
-    return {"$or": [
-        {"season_data.stages.games.teams.team_slug": slug},
-        {"season_data.all_teams.slug": slug},
-        {"season_data.winners.slug": slug},
-    ]}
 
 
 # ---------------------------------------------------------------------------
@@ -122,18 +119,6 @@ class RestoreTeamLogosRequest(BaseModel):
 # ---------------------------------------------------------------------------
 #  Team helper functions
 # ---------------------------------------------------------------------------
-
-def _team_placeholder_logo(key: str = "team") -> dict:
-    """
-    Default placeholder logo used when a team has no logo yet.
-    Must exist in frontend static/media.
-    """
-    value = str(key or "team")
-    hash_value = 0
-    for char in value:
-        hash_value = ((hash_value * 31) + ord(char)) & 0xFFFFFFFF
-    url = f"/media/imported/images/pattern/{hash_value % 4 + 1}.jpg"
-    return {"url": url, "alt": "", "caption": "", "thumbnail": url}
 
 
 def _is_placeholder_logo(logo: any) -> bool:
@@ -273,12 +258,6 @@ def _prune_empty_modules(modules: list[dict]) -> list[dict]:
     return pruned
 
 
-def _build_team_intro_html(name: str, city: Optional[str]) -> str:
-    city_part = f" ({city})" if city else ""
-    # Keep exact requested pattern: "Название команды (город) - ... "
-    return f"<p>{name}{city_part} - ...</p>"
-
-
 GAMES_TABLE_TITLE = "Список игр команды"
 
 
@@ -292,6 +271,8 @@ def _is_games_table_module(m: dict) -> bool:
         return False
     data = m.get("data") or {}
     title = (data.get("title") or m.get("title") or "").strip().lower()
+    if title == "архивные результаты":
+        return False
     if title.startswith(GAMES_TABLE_TITLE.lower()):
         return True
     content = (data.get("content") or "").lower()
@@ -301,135 +282,6 @@ def _is_games_table_module(m: dict) -> bool:
 def _remove_team_games_tables(modules: List[dict]) -> List[dict]:
     return [m for m in modules if not _is_games_table_module(m)]
 
-
-def _clone_modules_with_new_ids(modules: list) -> list:
-    """
-    Clone modules and assign fresh UUIDs to each module.id to avoid accidental reuse/collisions.
-    """
-    import uuid
-    cloned = []
-    for m in modules or []:
-        if not isinstance(m, dict):
-            continue
-        m2 = dict(m)
-        m2["id"] = str(uuid.uuid4())
-        cloned.append(m2)
-    return cloned
-
-
-def _ensure_team_scaffold_fields(doc: dict, *, name: str, city: Optional[str],
-                                 kvn: bool = True) -> tuple[dict, list[str], list[dict]]:
-    """
-    Ensure KVN team has baseline facts + modules scaffold.
-    У команды шоу (kvn=False) — только системные модули: факты «Год основания»/«Капитан», вступление
-    и пустые разделы не добавляются (у команд шоу капитана может не быть).
-    Returns: (facts, facts_order, modules_as_dicts)
-    """
-    facts = dict(doc.get("facts") or {})
-
-    # City: store as human-readable key (requested)
-    if city and not facts.get("Город"):
-        facts["Город"] = city
-    # Backward-compat: migrate old 'city' key to 'Город'
-    if facts.get("city") and not facts.get("Город"):
-        facts["Город"] = facts.get("city")
-    if "city" in facts:
-        del facts["city"]
-
-    # Required visible facts with placeholders
-    if kvn and ("Год основания" not in facts or not str(facts.get("Год основания") or "").strip()):
-        facts["Год основания"] = "—"
-    if kvn and ("Капитан" not in facts or not str(facts.get("Капитан") or "").strip()):
-        facts["Капитан"] = "—"
-
-    # Facts order: prefer explicit order if present, otherwise seed with desired keys
-    current_order = list(doc.get("facts_order") or [])
-    desired_prefix = ["Город", "Год основания", "Капитан"] if kvn else []
-    ordered = [k for k in desired_prefix if k in facts]
-    # Keep any existing order items that still exist and aren't already included
-    for k in current_order:
-        if k in facts and k not in ordered:
-            ordered.append(k)
-    # Append any remaining keys
-    for k in facts.keys():
-        if k not in ordered:
-            ordered.append(k)
-
-    # Modules scaffold
-    modules = list(doc.get("modules") or [])
-    existing_types = {m.get("type") for m in modules if isinstance(m, dict)}
-    
-    # Build signature set for duplicate detection (type + title for text_block/timeline)
-    def _module_sig(m: dict) -> tuple:
-        m_type = (m.get("type") or "").strip()
-        data = m.get("data") or {}
-        if m_type == "text_block":
-            title = (data.get("title") or "").strip()
-            return (m_type, title)
-        if m_type == "timeline":
-            title = (data.get("title") or m.get("title") or "").strip()
-            return (m_type, title)
-        return (m_type, "")
-
-    existing_signatures = {_module_sig(m) for m in modules if isinstance(m, dict)}
-
-    def add_module(mod: PageModule):
-        modules.append(mod.model_dump())
-
-    # Sidebar/system modules
-    if ModuleType.POSTER_PHOTO.value not in existing_types:
-        add_module(PageModule(type=ModuleType.POSTER_PHOTO, order=0, visible=True, data={"size": "medium", "shape": "rounded"}))
-    if ModuleType.FACTS_TABLE.value not in existing_types:
-        add_module(PageModule(type=ModuleType.FACTS_TABLE, order=1, visible=True, data={"title": "Информация", "style": "table"}))
-    if ModuleType.RATING_WIDGET.value not in existing_types:
-        add_module(PageModule(type=ModuleType.RATING_WIDGET, order=2, visible=True, data={"style": "stars", "scale": 5}))
-    if ModuleType.TAGS_CLOUD.value not in existing_types:
-        add_module(PageModule(type=ModuleType.TAGS_CLOUD, order=3, visible=True, data={"style": "badges", "max_tags": 0}))
-    if ModuleType.SOCIAL_LINKS.value not in existing_types:
-        add_module(PageModule(type=ModuleType.SOCIAL_LINKS, order=4, visible=True, data={"title": "Ссылки"}))
-
-    # Content modules
-    if not kvn:
-        return facts, ordered, _normalized_orders(modules)
-
-    # Intro paragraph text block (no title)
-    has_intro = any(
-        isinstance(m, dict)
-        and m.get("type") == ModuleType.TEXT_BLOCK.value
-        and not (m.get("data") or {}).get("title")
-        for m in modules
-    )
-    if not has_intro:
-        add_module(PageModule(type=ModuleType.TEXT_BLOCK, order=10, visible=True, data={"content": _build_team_intro_html(name, city)}))
-
-    # Timeline: check by signature (type + title) not just type
-    timeline_sig = ("timeline", "Хронология")
-    if timeline_sig not in existing_signatures:
-        # Frontend supports data.events or data.items; we use events for admin UX.
-        add_module(PageModule(type=ModuleType.TIMELINE, order=11, visible=True, data={"title": "Хронология", "events": []}))
-
-    # Required empty text sections - check by signature (type + title)
-    # NOTE: "Список игр команды" не добавляется: игры команды показываются из participations
-    # to prevent duplicates and ensure it's always auto-generated for KVN teams
-    required_sections = ["Состав команды", "История команды"]
-    base_order = 12
-    for idx, title in enumerate(required_sections):
-        text_block_sig = ("text_block", title)
-        if text_block_sig not in existing_signatures:
-            add_module(PageModule(type=ModuleType.TEXT_BLOCK, order=base_order + idx, visible=True, data={"title": title, "content": ""}))
-
-    return facts, ordered, _normalized_orders(modules)
-
-
-def _normalized_orders(modules: list) -> list[dict]:
-    """Normalize orders to be stable"""
-    modules_sorted = sorted(
-        [m for m in modules if isinstance(m, dict)],
-        key=lambda x: (x.get("order") or 0)
-    )
-    for i, m in enumerate(modules_sorted):
-        m["order"] = i
-    return modules_sorted
 
 # ---------------------------------------------------------------------------
 #  Bulk operations routes
@@ -676,75 +528,12 @@ async def restore_team_logos(data: RestoreTeamLogosRequest, request: Request):
 
 @router.post("/teams", response_model=dict)
 async def create_team(data: TeamCreate):
-    """Create a new team (команда шоу — с show_id, адрес /shows/{путь шоу}/teams/{slug})"""
-    db = await get_db()
-    show = await get_team_show(db, data.show_id)
-    await check_team_slug_free(db, data.slug, show)
-    placement = await team_placement(db, show, data.slug)
-    
-    # Устанавливаем primary_tag по умолчанию, если не задан
-    primary_tag = data.primary_tag or data.name or data.title
+    return await create_team_record(data)
 
-    # Default placeholder logo when none provided
-    logo = data.logo if data.logo is not None else _team_placeholder_logo(data.slug)
 
-    # If modules are not provided, try to use default team template (if configured)
-    base_modules_input = [m.model_dump() if hasattr(m, "model_dump") else m for m in (data.modules or [])]
-    if not base_modules_input:
-        try:
-            db = await get_db()
-            tpl = await db.templates.find_one({"content_type": "team", "is_default": True})
-            if tpl and isinstance(tpl.get("modules"), list) and tpl.get("modules"):
-                base_modules_input = _clone_modules_with_new_ids(tpl.get("modules") or [])
-        except Exception:
-            # If templates collection is unavailable or template invalid, fall back to scaffold.
-            base_modules_input = []
-
-    # Ensure baseline scaffold (facts + modules) if modules are empty or missing core blocks
-    city = None
-    try:
-        if isinstance(data.facts, dict):
-            city = (data.facts or {}).get("Город") or (data.facts or {}).get("city")
-    except Exception:
-        city = None
-    scaffold_facts, scaffold_order, scaffold_modules = _ensure_team_scaffold_fields(
-        {"facts": data.facts or {}, "facts_order": data.facts_order or [], "modules": base_modules_input},
-        name=data.name,
-        city=city,
-        kvn=show is None,
-    )
-
-    team = Team(
-        title=data.title, slug=data.slug, name=data.name,
-        team_type=placement.get("team_type") or data.team_type,
-        show_id=placement["show_id"], full_path=placement["full_path"],
-        logo=logo,
-        related_team_ids=[],
-        facts=scaffold_facts,
-        facts_order=scaffold_order,
-        social_links=data.social_links or {},
-        primary_tag=primary_tag,
-        modules=scaffold_modules,
-        tags=data.tags,
-        seo=data.seo or {},
-        status=data.status
-    )
-    result = await create_content("teams", team, data.tags)
-
-    if data.related_team_ids:
-        related = await sync_related_teams(db, result["id"], data.related_team_ids)
-        await db.teams.update_one({"_id": result["id"]}, {"$set": {"related_team_ids": related}})
-
-    # Составы: текстовый блок «Состав команды» → записи «человек — команда»
-    created = await db.teams.find_one({"_id": result["id"]})
-    if created:
-        await import_team_rosters(db, created)
-
-    # ─── Инвалидация кэша ─────────────────────────────────────────────
-    cache_service.invalidate_team(data.slug)
-    cache_service.invalidate_team_lists()
-
-    return result
+async def create_team_record(data: TeamCreate, *, document_id=None, defer_links=False, page_package_id=None):
+    """Совместимая обёртка над доменной операцией создания."""
+    return await content_commands.create_team_record(await get_db(), data, document_id=document_id, defer_links=defer_links, page_package_id=page_package_id)
 
 
 @router.get("/teams", response_model=dict)
@@ -762,10 +551,14 @@ async def list_teams(
     year: Optional[int] = Query(None, ge=1900, le=2100),
     show: Optional[str] = Query(None, max_length=100),
     sort: Optional[Literal["popular"]] = None,
+    request: Request = None,
 ):
     """List teams with pagination and filters"""
+    editor = await editor_can_view_archived(request, get_current_user)
+    if not editor and status == ContentStatus.ARCHIVED:
+        raise HTTPException(status_code=404, detail="Teams not found")
     # ─── Кэш: проверяем ──────────────────────────────────────────────
-    cache_key = f"tl:{skip}:{limit}:{status}:{team_type}:{tag}:{search}:{letter}:{show_id}:{city}:{league}:{year}:{show}:{sort}"
+    cache_key = f"tl:{int(editor)}:{skip}:{limit}:{status}:{team_type}:{tag}:{search}:{letter}:{show_id}:{city}:{league}:{year}:{show}:{sort}"
     cached = cache_service.get_team_list(cache_key)
     if cached is not None:
         return cached
@@ -788,6 +581,9 @@ async def list_teams(
 
     conditions.extend(await team_conditions(db, city=city, league=league, year=year, show=show))
     availability_conditions = list(conditions)
+    if not editor:
+        conditions.append({"status": {"$ne": ContentStatus.ARCHIVED.value}})
+        availability_conditions.append({"status": {"$ne": ContentStatus.ARCHIVED.value}})
 
     # Поиск подстроки (без учёта регистра) по name, title, slug и aliases
     if search and search.strip():
@@ -812,10 +608,10 @@ async def list_teams(
     result = await list_alphabetical_content(
         "teams", skip, limit, query, ["title", "name"],
         availability_query=availability_query,
-        sort=sort,
+        sort="kvn_popular" if sort == "popular" and team_type == "kvn" else sort,
     )
     items = result["items"]
-    await attach_show_info(db, items)
+    await attach_show_info(db, items, include_archived=editor)
 
     result["items"] = items
     result["filters"] = await teams_filter_options(db, kvn=team_type == "kvn")
@@ -831,21 +627,29 @@ async def _find_team(db, id_or_slug: str) -> dict:
     team = await db.teams.find_one(team_id_or_kvn_slug_query(id_or_slug))
     if not team:
         raise HTTPException(status_code=404, detail="Team not found")
+    team.pop(ROSTER_REFRESH_PENDING, None)
     return team
 
 
-async def _add_show_context(db, team: dict) -> dict:
+async def _add_show_context(db, team: dict, include_archived: bool = False) -> dict:
     """Шоу команды и хлебные крошки (шоу → страница-список «Команды …», если есть)."""
-    await attach_show_info(db, [team])
+    team.pop("breadcrumbs", None)
+    await attach_show_info(db, [team], include_archived=include_archived)
     if not team.get("show"):
         return team
     crumbs = []
     fields = {"title": 1, "full_path": 1, "slug": 1, "parent_id": 1}
-    current = await db.shows.find_one({"_id": team["show_id"]}, fields)
+    show_query = {"_id": team["show_id"]}
+    if not include_archived:
+        show_query.update({"status": {"$ne": ContentStatus.ARCHIVED.value}})
+    current = await db.shows.find_one(show_query, fields)
     while current and len(crumbs) < 10:
         crumbs.insert(0, {"title": current.get("title"), "path": "/shows/" + (current.get("full_path") or current["slug"])})
         parent_id = current.get("parent_id")
-        current = await db.shows.find_one({"_id": parent_id}, fields) if parent_id else None
+        parent_query = {"_id": parent_id}
+        if not include_archived:
+            parent_query.update({"status": {"$ne": ContentStatus.ARCHIVED.value}})
+        current = await db.shows.find_one(parent_query, fields) if parent_id else None
     teams_page = await db.shows.find_one(
         {"full_path": f"{team['show']['full_path']}/teams", "status": {"$ne": "archived"}},
         {"title": 1, "full_path": 1},
@@ -857,57 +661,70 @@ async def _add_show_context(db, team: dict) -> dict:
 
 
 @router.get("/teams/by-path/{path:path}", response_model=dict)
-async def get_team_by_path(path: str):
+async def get_team_by_path(path: str, request: Request = None):
     """Команда шоу по адресу: «liga-gorodov/teams/eto-oni» (публичная страница /shows/liga-gorodov/teams/eto-oni)."""
     path = path.strip("/")
     if not split_team_path(path):
         raise HTTPException(status_code=404, detail="Team not found")
+    editor = await editor_can_view_archived(request, get_current_user)
+    db = await get_db()
     cache_key = "path:" + path
-    cached = cache_service.get_team(cache_key)
+    cached = cache_service.get_team(cache_key) if not editor else None
     if cached is not None:
+        if cached.get("status") == ContentStatus.ARCHIVED.value and not editor:
+            raise HTTPException(status_code=404, detail="Team not found")
+        current = await db.teams.find_one({"_id": cached["_id"]}, {"status": 1})
+        require_visible(current, editor, "Team not found")
         views_counter.increment("teams", cached["_id"])
         return cached
-    db = await get_db()
-    team = await db.teams.find_one({"full_path": path})
+    team = await db.teams.find_one(visible_query({"full_path": path}, editor))
     if not team:
         raise HTTPException(status_code=404, detail="Team not found")
+    require_visible(team, editor, "Team not found")
     views_counter.increment("teams", team["_id"])
-    await _add_show_context(db, team)
-    await attach_related_teams(db, team)
+    await _add_show_context(db, team, include_archived=editor)
+    await attach_related_teams(db, team, public=not editor)
     await LinkResolver.resolve_document(team)
-    cache_service.set_team(cache_key, team)
+    if not editor and team.get("status") != ContentStatus.ARCHIVED.value:
+        cache_service.set_team(cache_key, team)
     return team
 
 
 @router.get("/teams/{id_or_slug}", response_model=dict)
-async def get_team(id_or_slug: str, raw: bool = Query(False, description="без обработки ссылок (для админки)")):
+async def get_team(id_or_slug: str, raw: bool = Query(False, description="без обработки ссылок (для админки)"), request: Request = None):
     """Get team by ID or slug — чистое чтение, без write-on-read."""
+    editor = await editor_can_view_archived(request, get_current_user)
     db = await get_db()
     if raw:
-        team = await _find_team(db, id_or_slug)
-        await attach_show_info(db, [team])
-        await attach_related_teams(db, team, public=False)
+        team = require_visible(await _find_team(db, id_or_slug), editor, "Team not found")
+        await attach_show_info(db, [team], include_archived=editor)
+        await attach_related_teams(db, team, public=not editor)
         return team
 
     # ─── Кэш: проверяем ──────────────────────────────────────────────
-    cached = cache_service.get_team(id_or_slug)
+    cached = cache_service.get_team(id_or_slug) if not editor else None
     if cached is not None:
+        if cached.get("status") == ContentStatus.ARCHIVED.value and not editor:
+            raise HTTPException(status_code=404, detail="Team not found")
+        current = await db.teams.find_one({"_id": cached["_id"]}, {"status": 1})
+        require_visible(current, editor, "Team not found")
         views_counter.increment("teams", cached["_id"])
         return cached
 
-    team = await _find_team(db, id_or_slug)
+    team = require_visible(await _find_team(db, id_or_slug), editor, "Team not found")
     views_counter.increment("teams", team["_id"])
-    await _add_show_context(db, team)
-    await attach_related_teams(db, team)
+    await _add_show_context(db, team, include_archived=editor)
+    await attach_related_teams(db, team, public=not editor)
 
     # Ссылки в тексте: актуальные адреса, на отсутствующие страницы — текстом
     await LinkResolver.resolve_document(team)
 
     # ─── Кэш: сохраняем ──────────────────────────────────────────────
     team_slug = team.get("slug", id_or_slug)
-    cache_service.set_team(team_slug, team)
-    if team_slug != id_or_slug:
-        cache_service.set_team(id_or_slug, team)
+    if not editor and team.get("status") != ContentStatus.ARCHIVED.value:
+        cache_service.set_team(team_slug, team)
+        if team_slug != id_or_slug:
+            cache_service.set_team(id_or_slug, team)
 
     return team
 
@@ -1027,178 +844,126 @@ async def refresh_all_teams(
     return {"success": True, "total": total, "updated": updated, "errors": errors}
 
 
-async def update_team_slug_in_seasons(old_slug: str, new_slug: str, new_name: str, team_id: str, db):
-    """
-    Обновляет slug команды во всех сезонах КВН, где она упоминается.
-    Также обновляет team_name в играх, используя актуальное название команды.
-    Обновляет:
-    - season_data.all_teams[].slug (если это dict) или заменяет строку
-    - season_data.winners[].slug (если это dict) или заменяет строку
-    - season_data.stages[].games[].teams[].team_slug
-    - season_data.stages[].games[].teams[].team_name (используя new_name)
-    
-    Ищет команду по team_id (если есть) или по любому из возможных slug'ов команды.
-    """
-    if not old_slug or not new_slug or old_slug == new_slug:
-        return
-    
-    updated_seasons = 0
-    
-    # Получаем команду, чтобы узнать все возможные slug'ы (включая старые)
-    team = await db.teams.find_one({"slug": new_slug})
-    if not team:
-        team = await db.teams.find_one({"_id": team_id}) if team_id else None
-    
-    # Собираем все возможные slug'ы команды для поиска
-    possible_slugs = {old_slug, new_slug}
-    if team:
-        # Добавляем текущий slug команды
-        if team.get("slug"):
-            possible_slugs.add(team.get("slug"))
-        # Можем также проверить исторические slug'ы, если они хранятся
-    
-    logger.info(f"Searching for team in seasons by possible slugs: {possible_slugs}, team_id: {team_id}")
-    
-    # Находим все сезоны, где упоминается эта команда
-    # Ищем по team_id (если есть) или по любому из возможных slug'ов
-    query = {"season_data": {"$exists": True}}
-    
-    # Если есть team_id, ищем также по team_id в играх
-    # Но сначала просто ищем все сезоны и проверяем вручную
-    async for season in db.kvn.find(query):
-        season_data = season.get("season_data", {})
-        if not season_data:
+
+_SEASON_TEAM_REF_PATHS = ("teams", "winners", "stages.games.results")
+
+
+def _season_team_refs_query(team_id: str, slug: str | None = None) -> dict:
+    clauses = [
+        {f"{path}.team_id": team_id}
+        for path in _SEASON_TEAM_REF_PATHS
+        if team_id
+    ]
+    if slug:
+        clauses.extend({f"{path}.slug": slug} for path in _SEASON_TEAM_REF_PATHS)
+    return {"$or": clauses} if clauses else {"_id": {"$exists": False}}
+
+
+def _iter_season_team_refs(season: dict):
+    for key in ("teams", "winners"):
+        refs = season.get(key)
+        if isinstance(refs, list):
+            yield from (ref for ref in refs if isinstance(ref, dict))
+    for stage in season.get("stages") or []:
+        if not isinstance(stage, dict):
             continue
-        
-        needs_update = False
-        
-        # Обновляем в all_teams
-        all_teams = season_data.get("all_teams", [])
-        for i, team_entry in enumerate(all_teams):
-            # Проверяем по slug (любому из возможных) или по team_id
-            should_update = False
-            if isinstance(team_entry, dict):
-                entry_slug = team_entry.get("slug")
-                entry_team_id = team_entry.get("team_id") or team_entry.get("id")
-                # Обновляем, если slug совпадает с любым из возможных или team_id совпадает
-                if entry_slug in possible_slugs or (team_id and entry_team_id == team_id):
-                    should_update = True
-            elif isinstance(team_entry, str) and team_entry in possible_slugs:
-                should_update = True
-            
-            if should_update:
-                if isinstance(team_entry, dict):
-                    team_entry["slug"] = new_slug
-                    # Обновляем название, если оно есть и отличается
-                    if new_name and team_entry.get("name"):
-                        old_name = team_entry.get("name", "")
-                        # Сохраняем город, если он был в скобках
-                        city_match = re.search(r'\s*\(([^)]+)\)\s*$', old_name)
-                        if city_match:
-                            city = city_match.group(1)
-                            updated_name = f"{new_name} ({city})"
-                        else:
-                            updated_name = new_name
-                        team_entry["name"] = updated_name
-                    # Обновляем team_id, если его нет
-                    if team_id and not team_entry.get("team_id"):
-                        team_entry["team_id"] = team_id
-                else:
-                    all_teams[i] = new_slug
-                needs_update = True
-        
-        # Обновляем в winners
-        winners = season_data.get("winners", [])
-        for i, winner in enumerate(winners):
-            # Проверяем по slug (любому из возможных) или по team_id
-            should_update = False
-            if isinstance(winner, dict):
-                winner_slug = winner.get("slug")
-                winner_team_id = winner.get("team_id") or winner.get("id")
-                if winner_slug in possible_slugs or (team_id and winner_team_id == team_id):
-                    should_update = True
-            elif isinstance(winner, str) and winner in possible_slugs:
-                should_update = True
-            
-            if should_update:
-                if isinstance(winner, dict):
-                    winner["slug"] = new_slug
-                    # Обновляем название, если оно есть и отличается
-                    if new_name and winner.get("name"):
-                        old_name = winner.get("name", "")
-                        city_match = re.search(r'\s*\(([^)]+)\)\s*$', old_name)
-                        if city_match:
-                            city = city_match.group(1)
-                            updated_name = f"{new_name} ({city})"
-                        else:
-                            updated_name = new_name
-                        winner["name"] = updated_name
-                    # Обновляем team_id, если его нет
-                    if team_id and not winner.get("team_id"):
-                        winner["team_id"] = team_id
-                else:
-                    winners[i] = new_slug
-                needs_update = True
-        
-        # Обновляем в играх (stages -> games -> teams)
-        stages = season_data.get("stages", [])
-        games_updated = 0
-        for stage in stages:
-            games = stage.get("games", [])
-            for game in games:
-                teams = game.get("teams", [])
-                for team in teams:
-                    if isinstance(team, dict):
-                        team_slug = team.get("team_slug")
-                        team_team_id = team.get("team_id")
-                        # Обновляем, если slug совпадает с любым из возможных или team_id совпадает
-                        if team_slug in possible_slugs or (team_id and team_team_id == team_id):
-                            old_team_slug = team.get("team_slug")
-                            team["team_slug"] = new_slug
-                            games_updated += 1
-                            logger.info(f"  Updating team_slug in game '{game.get('name', 'N/A')}': '{old_team_slug}' -> '{new_slug}'")
-                            # ВАЖНО: Обновляем team_name, используя актуальное название команды
-                            if new_name:
-                                old_team_name = team.get("team_name", "")
-                                # Сохраняем город, если он был в скобках
-                                city_match = re.search(r'\s*\(([^)]+)\)\s*$', old_team_name)
-                                if city_match:
-                                    city = city_match.group(1)
-                                    updated_team_name = f"{new_name} ({city})"
-                                else:
-                                    updated_team_name = new_name
-                                team["team_name"] = updated_team_name
-                                logger.info(f"  Updating team_name in game: '{old_team_name}' -> '{updated_team_name}'")
-                            # Обновляем team_id, если его нет
-                            if team_id and not team.get("team_id"):
-                                team["team_id"] = team_id
-                            needs_update = True
-        
-        # Сохраняем обновления, если были изменения
-        if needs_update:
-            try:
-                season_path = season.get('full_path', season.get('_id', 'unknown'))
-                # Обновляем team_data_version, чтобы фронтенд знал, что данные изменились
-                result = await db.kvn.update_one(
-                    {"_id": season["_id"]},
-                    {"$set": {
-                        "season_data": season_data, 
-                        "updated_at": datetime.now(timezone.utc).isoformat(),
-                        "team_data_version": datetime.now(timezone.utc).isoformat()
-                    }}
-                )
-                if result.modified_count > 0:
-                    updated_seasons += 1
-                    logger.info(f"  ✅ Updated season: {season_path}")
-                else:
-                    logger.warning(f"  ⚠️  Season {season_path} marked for update but no changes were saved (modified_count=0)")
-            except Exception as e:
-                logger.error(f"Failed to update season {season.get('full_path', season.get('_id'))}: {e}", exc_info=True)
-    
-    if updated_seasons > 0:
-        logger.info(f"✅ Updated team slug '{old_slug}' -> '{new_slug}' and name '{new_name}' in {updated_seasons} seasons")
-    else:
-        logger.warning(f"⚠️  No seasons found with team slug '{old_slug}' to update. Team may not be in any seasons yet.")
+        for game in stage.get("games") or []:
+            if isinstance(game, dict):
+                yield from (ref for ref in (game.get("results") or []) if isinstance(ref, dict))
+
+
+def _has_active_season_claim(season: dict) -> bool:
+    projection = season.get("_projection")
+    projection_state = projection.get("state") if isinstance(projection, dict) else None
+    return bool(season.get("_write_claim")) or projection_state not in (None, "ready")
+
+
+async def _assert_team_seasons_unclaimed(db, team_id: str, slug: str | None) -> None:
+    async for season in db.seasons.find(_season_team_refs_query(team_id, slug)):
+        if _has_active_season_claim(season):
+            raise HTTPException(status_code=409, detail="Сезон команды обрабатывается; удаление отклонено.")
+
+
+async def _has_team_season_refs(db, team_id: str) -> bool:
+    async for _season in db.seasons.find(_season_team_refs_query(team_id)):
+        return True
+    return False
+
+
+async def update_team_slug_in_seasons(old_slug: str, new_slug: str, team_id: str, db) -> int:
+    """Update canonical team links; names remain the historical season labels."""
+    if not team_id or not new_slug:
+        return 0
+
+    # Once a rename has committed, retry by ID only. Matching the new slug here
+    # could claim refs intentionally detached by a previous team deletion.
+    legacy_slug = old_slug if old_slug and old_slug != new_slug else None
+    updated_seasons = 0
+    async for stored in db.seasons.find(_season_team_refs_query(team_id, legacy_slug)):
+        season = copy.deepcopy(stored)
+        changed = False
+        for ref in _iter_season_team_refs(season):
+            ref_team_id = ref.get("team_id")
+            matches_id = ref_team_id == team_id
+            matches_legacy_slug = bool(legacy_slug and ref_team_id in (None, "") and ref.get("slug") == legacy_slug)
+            if not (matches_id or matches_legacy_slug):
+                continue
+            if ref.get("slug") != new_slug:
+                ref["slug"] = new_slug
+                changed = True
+            if matches_legacy_slug:
+                ref["team_id"] = team_id
+                changed = True
+        if changed:
+            saved = await save_season(
+                db, copy.deepcopy(season), write_page=True,
+                expected_updated_at=stored.get("updated_at"),
+            )
+            if saved.get("projection_status") == "error":
+                raise HTTPException(409, f"Команда и сезон сохранены; восстановите проекции сезона {stored['_id']} перед повтором")
+            updated_seasons += 1
+    return updated_seasons
+
+
+async def detach_team_from_seasons(team_id: str, db) -> int:
+    """Detach by canonical ID only; do not reclaim historical slug-only refs."""
+    if not team_id:
+        return 0
+    detached_seasons = 0
+    async for stored in db.seasons.find(_season_team_refs_query(team_id)):
+        if _has_active_season_claim(stored):
+            raise HTTPException(status_code=409, detail="Сезон команды обрабатывается; отвязка отклонена.")
+        season = copy.deepcopy(stored)
+        changed = False
+        for ref in _iter_season_team_refs(season):
+            if ref.get("team_id") == team_id:
+                ref["team_id"] = None
+                changed = True
+        if changed:
+            saved = await save_season(
+                db, copy.deepcopy(season), write_page=True,
+                expected_updated_at=stored.get("updated_at"),
+            )
+            if saved.get("projection_status") == "error":
+                raise HTTPException(409, f"Команда и сезон сохранены; восстановите проекции сезона {stored['_id']} перед повтором")
+            detached_seasons += 1
+    return detached_seasons
+
+def _team_modules_changed(stored, submitted: list[PageModule] | None) -> bool:
+    if submitted is None:
+        return False
+    if len(stored) != len(submitted):
+        return True
+    for old, new in zip(stored, submitted):
+        try:
+            previous = PageModule.model_validate(old)
+        except ValidationError:
+            return True
+        # A generated ID is not an edit to an existing module.
+        exclude = {"id"} if "id" not in new.model_fields_set else None
+        if previous.model_dump(exclude=exclude) != new.model_dump(exclude=exclude):
+            return True
+    return False
 
 
 @router.put("/teams/{id}", response_model=dict)
@@ -1213,6 +978,7 @@ async def update_team(id: str, data: TeamUpdate):
     
     old_slug = current_team.get("slug")
     was_kvn = not current_team.get("show_id")
+    modules_changed = _team_modules_changed(current_team.get("modules") or [], data.modules)
 
     # Привязка к шоу и адрес: slug уникален в пределах шоу (у КВН — среди команд КВН)
     new_show_id = (data.show_id or None) if data.show_id is not None else current_team.get("show_id")
@@ -1230,10 +996,13 @@ async def update_team(id: str, data: TeamUpdate):
     if data.related_team_ids is not None:
         changes["related_team_ids"] = await sync_related_teams(
             db, id, data.related_team_ids, current_team.get("related_team_ids") or [])
+    if not modules_changed:
+        changes["modules"] = None
     data = data.model_copy(update=changes)
 
     # Выполняем обновление
-    result = await update_content("teams", id, data, "Team not found")
+    extra_updates = {"extra_updates": {ROSTER_REFRESH_PENDING: str(uuid.uuid4())}} if modules_changed else {}
+    result = await update_content("teams", id, data, "Team not found", **extra_updates)
 
     # Получаем обновленную команду, чтобы узнать финальные значения
     updated_team = await db.teams.find_one({"_id": id})
@@ -1242,26 +1011,31 @@ async def update_team(id: str, data: TeamUpdate):
     
     new_slug = updated_team.get("slug")
     
-    # Составы: текстовый блок «Состав команды» мог измениться — переразобрать
-    if data.modules is not None:
+    # Если импорт не завершился, повтор сохранения восстанавливает проекцию.
+    roster_refresh = updated_team.get(ROSTER_REFRESH_PENDING)
+    if roster_refresh:
         await import_team_rosters(db, updated_team)
+        await db.teams.update_one(
+            {"_id": id, ROSTER_REFRESH_PENDING: roster_refresh},
+            {"$unset": {ROSTER_REFRESH_PENDING: ""}},
+        )
+    elif data.tags is not None and data.tags != (current_team.get("tags") or []):
+        await sync_membership_tags(db, [id])
 
-    # Если изменился slug команды КВН — обновляем ссылки во всех сезонах.
-    # Названия в сезонах НЕ трогаем: там хранится название, под которым команда играла в том сезоне.
-    if was_kvn and not updated_team.get("show_id") and old_slug and new_slug and old_slug != new_slug:
-        logger.info(f"Team slug changed: '{old_slug}' -> '{new_slug}', updating in all seasons...")
+    # The canonical writer is safe to repeat when a prior season CAS failed
+    # after the team itself had already moved to its requested slug.
+    if was_kvn and not updated_team.get("show_id") and data.slug is not None and new_slug:
         team_id = updated_team.get("_id") or updated_team.get("id")
-        await update_team_slug_in_seasons(old_slug, new_slug, None, team_id, db)
-        await sync_kvn_pages(db, _pages_with_team_query(new_slug))
+        await update_team_slug_in_seasons(old_slug, new_slug, team_id, db)
 
-    # ─── Self-healing при сохранении ─────────────────────────────────
-    # Пересчитываем scaffold и «Список игр» только при сохранении из админки
-    try:
-        refreshed_team = await db.teams.find_one({"_id": id})
-        if refreshed_team:
-            await _run_team_self_healing(refreshed_team, db)
-    except Exception as e:
-        logger.warning(f"Self-healing after update failed for {id}: {e}")
+    placement_changed = was_kvn != (not updated_team.get("show_id"))
+    if roster_refresh or placement_changed:
+        try:
+            refreshed_team = await db.teams.find_one({"_id": id})
+            if refreshed_team:
+                await _run_team_self_healing(refreshed_team, db)
+        except Exception as e:
+            logger.warning(f"Self-healing after update failed for {id}: {e}")
 
     # ─── Инвалидация кэша ─────────────────────────────────────────────
     cache_service.invalidate_team()
@@ -1274,15 +1048,26 @@ async def update_team(id: str, data: TeamUpdate):
 async def delete_team(id: str):
     """Delete team"""
     db = await get_db()
-    team = await db.teams.find_one({"_id": id}, {"slug": 1})
-    result = await delete_content("teams", id, "Team not found")
+    team = await db.teams.find_one({"_id": id}, {"slug": 1, "show_id": 1})
+    team_id = (team.get("_id") or id) if team else id
+    if team is None:
+        # Resume per-season cleanup after a previous delete committed but a CAS
+        # projection failed. Slug-only matches are unsafe once the team is gone.
+        if not await _has_team_season_refs(db, team_id):
+            await delete_content("teams", id, "Team not found")
+        await _assert_team_seasons_unclaimed(db, team_id, None)
+        await detach_team_from_seasons(team_id, db)
+        result = {"id": id, "deleted": True}
+    else:
+        is_kvn_team = not team.get("show_id")
+        if is_kvn_team:
+            await _assert_team_seasons_unclaimed(db, team_id, team.get("slug"))
+        result = await delete_content("teams", id, "Team not found")
+        if is_kvn_team:
+            await detach_team_from_seasons(team_id, db)
     await db.memberships.delete_many({"team_id": id})
     await db.teams.update_many({"related_team_ids": id}, {"$pull": {"related_team_ids": id}})
-    # Модель соревнований: ссылки на удалённую команду в сезонах становятся непривязанными
-    if team and team.get("slug"):
-        await sync_kvn_pages(db, _pages_with_team_query(team["slug"]))
     # ─── Инвалидация кэша ─────────────────────────────────────────────
     cache_service.invalidate_team()  # flush all team cache
     cache_service.invalidate_team_lists()
     return result
-

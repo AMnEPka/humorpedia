@@ -7,15 +7,43 @@ import publicApi from '../utils/api';
 import { formatDecimalTrim } from '@/utils/number';
 import { cleanTeamName } from '@/utils/team';
 import { teamStorage } from '../utils/teamStorage';
+import { seasonTeamPath } from '../utils/seasonParticipant';
+import { normalizeKvnGameName } from '@/utils/kvnGames';
+import { containsHTML, sanitizeHTML } from '../utils/sanitize';
 
 function resultPlace(value) {
   const place = Number(value);
   return Number.isInteger(place) && place > 0 ? place : null;
 }
 
-export function GameTable({ game, stageName = '' }) {
+function normalizeJuryName(name) {
+  return name.trim().replace(/^(?:Члены\s+)?жюри\s*:\s*/i, '')
+    .replace(/[*.]+$/, '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/ё/g, 'е');
+}
+
+function isDuplicateJury(line, jury) {
+  const match = line.trim().match(/^(?:Члены\s+)?жюри\s*:\s*(.*)$/i);
+  if (!match) return false;
+  const names = match[1].replace(/\.$/, '').split(/,\s*|\s+и\s+/).filter(Boolean);
+  if (!names.length || !names.every(name => /^\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*)*(?:\s+\([\p{L}\s'’.-]+\))?\**$/u.test(name.trim()))) return false;
+  const structured = jury.map(normalizeJuryName);
+  if (names.length !== structured.length) return false;
+  const matches = names.map(name => {
+    const normalized = normalizeJuryName(name);
+    return structured.flatMap((other, index) => {
+      const sameSurname = normalized.split(' ').at(-1) === other.split(' ').at(-1);
+      const surnameOnly = !normalized.includes(' ') || !other.includes(' ');
+      return normalized === other || (sameSurname && surnameOnly) ? [index] : [];
+    });
+  });
+  return matches.every(indices => indices.length === 1) && new Set(matches.flat()).size === structured.length;
+}
+
+export function GameTable({ game, stageName = '', compact = false, seasonHost, teamData }) {
   const { name, date, date_raw, teams = [], contests = [], jury = [], host = '', notes = '', is_cancelled = false, video_links = [] } = game;
   const [teamNames, setTeamNames] = useState({}); // Кэш названий команд по slug
+  const gameNotes = typeof notes === 'string' ? notes.split(/\r?\n/)
+    .filter(line => !jury.length || !isDuplicateJury(line, jury)).join('\n').trim() : '';
   const orderedTeams = [...teams].sort((a, b) => {
     const left = resultPlace(a.place) ?? Infinity;
     const right = resultPlace(b.place) ?? Infinity;
@@ -26,6 +54,12 @@ export function GameTable({ game, stageName = '' }) {
   const isFinal = stageName.toLowerCase().includes('финал') && !stageName.toLowerCase().includes('1/8') && 
                   !stageName.toLowerCase().includes('1/4') && !stageName.toLowerCase().includes('1/2') &&
                   !stageName.toLowerCase().includes('четверть') && !stageName.toLowerCase().includes('полу');
+  const showStatus = !compact || !isFinal;
+  const ResultTable = compact ? 'table' : Table;
+  const displayScore = value => {
+    const result = formatDecimalTrim(value, 2);
+    return compact ? result.replace('.', ',') : result;
+  };
 
   // Загружаем названия команд из локального хранилища
   useEffect(() => {
@@ -65,25 +99,25 @@ export function GameTable({ game, stageName = '' }) {
   if (is_cancelled) {
     return (
       <div className="p-4 bg-gray-100 border border-gray-300 rounded-lg">
-        <h3 className="font-semibold text-gray-700 mb-2">{name}</h3>
+        <h3 className="font-semibold text-gray-700 mb-2">{normalizeKvnGameName(name)}</h3>
         <p className="text-sm text-gray-600 italic">Игра отменена</p>
       </div>
     );
   }
 
   return (
-    <div className="border rounded-lg p-4">
+    <div className={compact ? 'hp-season-game-detail' : 'border rounded-lg p-4'}>
       {/* Game header */}
-      <div className="mb-4">
-        <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>
+      <div className={compact ? 'hp-season-game-meta' : 'mb-4'}>
+        {!compact && <h3 className="text-xl font-bold text-gray-900 mb-2">{normalizeKvnGameName(name)}</h3>}
         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-          {date && (
+          {!compact && date && (
             <div className="flex items-center gap-1">
               <Calendar className="h-4 w-4" />
               <span>{date}</span>
             </div>
           )}
-          {host && (
+          {host && (!compact || host !== seasonHost) && (
             <div className="flex items-center gap-1">
               <Users className="h-4 w-4" />
               <span>Ведущий: {host}</span>
@@ -91,8 +125,8 @@ export function GameTable({ game, stageName = '' }) {
           )}
           {jury.length > 0 && (
             <div className="flex items-center gap-1">
-              <Award className="h-4 w-4" />
-              <span>Жюри: {jury
+              {!compact && <Award className="h-4 w-4" />}
+              <span>{compact ? 'Жюри — ' : 'Жюри: '}{jury
                 .map(name => {
                   // Обрезаем каждый элемент массива, убирая всё после "Конкурсы:" или "Результат игры:"
                   let cleanName = name;
@@ -133,22 +167,27 @@ export function GameTable({ game, stageName = '' }) {
       </div>
 
       {/* Results table */}
+      {compact && teams.length > 0 && <p className="hp-season-scroll-hint">Таблицу можно прокрутить по горизонтали</p>}
       {teams.length > 0 ? (
-        <div className="overflow-x-auto">
-          <Table>
+        <div className={compact ? 'hp-season-table-scroll' : 'overflow-x-auto'}
+          role={compact ? 'region' : undefined} tabIndex={compact ? 0 : undefined}
+          aria-label={compact ? `Оценки — ${name || stageName}` : undefined}>
+          <ResultTable>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[60px]">М</TableHead>
+                <TableHead className="w-[60px]">{compact ? 'Место' : 'М'}</TableHead>
                 <TableHead>Команда</TableHead>
                 {contests.map((contest, idx) => (
                   <TableHead key={idx} className="text-center">{contest}</TableHead>
                 ))}
                 <TableHead className="text-center">Итого</TableHead>
-                <TableHead className="w-[100px]">Результат</TableHead>
+                {showStatus && <TableHead className="w-[100px]">Результат</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {orderedTeams.map((team, idx) => {
+                const path = seasonTeamPath(team.team_slug, teamData);
+                const label = cleanTeamName(team.team_name) || cleanTeamName(teamNames[team.team_slug]) || team.team_slug;
                 const isPassed = team.passed || team.is_winner;
                 const isWinner = team.is_winner;
                 const isAdditional = team.is_additional;  // Добор
@@ -160,47 +199,47 @@ export function GameTable({ game, stageName = '' }) {
                 return (
                   <TableRow 
                     key={idx} 
-                    className={bgColor}
+                    className={compact ? undefined : bgColor}
+                    data-winner={compact && isWinner ? true : undefined}
                   >
                     <TableCell className="font-medium">{resultPlace(team.place) ?? '—'}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        {team.team_slug ? (
+                        {path ? (
                           <Link 
-                            to={`/kvn/teams/${team.team_slug}`}
+                            to={path}
                             className={`font-medium hover:underline ${textColor}`}
                           >
-                            {/* ВАЖНО: Сначала используем team_name из данных игры (он обновляется при изменении команды),
-                                затем строковое название из кэша, затем slug. Это гарантирует актуальность данных. */}
-                            {cleanTeamName(team.team_name) || cleanTeamName(teamNames[team.team_slug]) || team.team_slug}
+                            {label}
                           </Link>
                         ) : (
                           <span className={`font-medium ${textColor}`}>
-                            {cleanTeamName(team.team_name)}
+                            {label}
                           </span>
                         )}
-                        {isWinner && (
+                        {isWinner && !compact && (
                           <Badge variant="default" className="bg-yellow-600">
                             🏆
                           </Badge>
                         )}
                       </div>
+                      {compact && team.city && <small className="hp-season-team-city">{team.city}</small>}
                     </TableCell>
                     {contests.map((contest, contestIdx) => (
                       <TableCell key={contestIdx} className="text-center">
                         {team.scores && team.scores[contest] !== undefined 
-                          ? formatDecimalTrim(team.scores[contest], 2)
+                          ? displayScore(team.scores[contest])
                           : '-'
                         }
                       </TableCell>
                     ))}
                     <TableCell className="text-center font-semibold">
                       {team.total !== null && team.total !== undefined
-                        ? formatDecimalTrim(team.total, 2)
+                        ? displayScore(team.total)
                         : '-'
                       }
                     </TableCell>
-                    <TableCell>
+                    {showStatus && <TableCell>
                       {isPassed && (
                         <Badge 
                           variant="outline" 
@@ -212,15 +251,23 @@ export function GameTable({ game, stageName = '' }) {
                           {isFinal ? 'Чемпион' : (isWinner ? 'Победитель' : (isAdditional ? 'Добор' : 'Прошёл'))}
                         </Badge>
                       )}
-                    </TableCell>
+                    </TableCell>}
                   </TableRow>
                 );
               })}
             </TableBody>
-          </Table>
+          </ResultTable>
         </div>
       ) : (
         <p className="text-gray-500 italic">Результаты игры отсутствуют</p>
+      )}
+
+      {gameNotes && (
+        <div className="mt-3 text-sm text-gray-600" role="note" aria-label="Примечание к игре">
+          {containsHTML(gameNotes)
+            ? <div className="prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHTML(gameNotes) }} />
+            : <p className="whitespace-pre-line">{gameNotes}</p>}
+        </div>
       )}
 
       {/* Video links */}

@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "date": "2026-12-06",
+  "documents": [
+    {
+      "id": "5714b239-0687-4018-baab-b31044494716",
+      "slug": "sportivnaya",
+      "show_id": null,
+      "title": "Станция Спортивная",
+      "expected_count": 16,
+      "before_memberships_hash": "dda6112f653ec1349aa124a3995246d92629a622577569c828c18ae2eaa20dcf",
+      "modules": [
+        {
+          "id": "ec55ac5d-061e-4f21-9eb5-8eb4764d68d5",
+          "before_hash": "a463d6fd2c4a1af3f832ea3e05238cf3f275aefecfd55b85f611dc443db08a02",
+          "after": "<ul> <li><a href=\"/people/dmitry-kozhoma\">Дмитрий Кожома</a> – фронтмен</li> <li><a href=\"/people/ivan-pyshnenko\">Иван Пышненко</a></li> <li><a href=\"/people/konstantin-obukhov\">Константин Обухов</a></li> <li><a href=\"/people/alexey-nikiforenko\">Алексей Никифоренко</a></li> <li><a href=\"/people/vladimir-porubaev\">Владимир Порубаев</a></li> <li><a href=\"/people/alexei-yurin\">Алексей Юрин</a></li> </ul> <p class=\"roster-context\">О том, кто был капитаном команды, Иван Пышненко рассказал в интервью Дмитрию Шпенькову:<sup><a href=\"https://www.youtube.com/watch?v=n1CZGEbQ1CM&t=1492s\" target=\"_blank\" rel=\"noopener\">[1]</a></sup></p> <blockquote><p class=\"roster-context\">Перед первой игрой с капитанским конкурсом в Воронеже у нас не было капитана. Мы так и сделали выступление, где вышел каждый. На какой-то игре был я капитаном. На какой-то – Дима Кожома, когда у него появился образ. Причём официально капитаном тогда был Костя Обухов. Так что все, все пять – капитаны.</p></blockquote> <p class=\"roster-context\">У команды была большая авторская группа, точечно закрывающая отдельные номера и шутки:</p> <ul class=\"roster-note\"><li>Стас Халин – автор (команда КВН <a href=\"/kvn/teams/obuchnie-lyudi\">«Обычные люди»</a>)</li><li><a href=\"/people/prokhor-zababashkin\">Прохор Забабашкин</a> – автор (команда КВН <a href=\"/kvn/teams/obuchnie-lyudi\">«Обычные люди»</a>)</li><li><a href=\"/people/alexander-yakushev\">Александр Якушев</a> – автор (команда КВН <a href=\"/kvn/teams/prima\">«ПриМа»</a>)</li><li><a href=\"/people/vladimir-tararukin\">Владимир Тарарыкин</a> – автор (команда КВН <a href=\"/kvn/teams/prima\">«ПриМа»</a>)</li><li>Александр Булынко – автор (команда КВН <a href=\"/kvn/teams/bgu\">«БГУ»</a>)</li><li>Александр Тыкуль – автор (команда КВН <a href=\"/kvn/teams/bgu\">«БГУ»</a>)</li><li><a href=\"/people/david-tsalaev\">Давид Цаллаев</a> – автор (команда КВН <a href=\"/kvn/teams/piramida\">«Пирамида»</a>)</li><li>Родион Бигулаев – автор (команда КВН <a href=\"/kvn/teams/piramida\">«Пирамида»</a>)</li><li><a href=\"/people/roman-lagoyda\">Роман Лагойда</a> – автор (команда КВН <a href=\"/kvn/teams/sbornaya-batayska\">«Сборная Батайска»</a>)</li><li>Николай Михеев – автор (команда КВН <a href=\"/kvn/teams/vizit\">«Визит»</a>)</li><li class=\"roster-context\">Авторская группа <a href=\"/kvn/teams/chp\">«ЧП»</a>.</li></ul>"
+        }
+      ],
+      "allowed_removals": [
+        "fedb0862-b948-52fa-95bc-7c5ca7ff95ed",
+        "d4667b0c-349b-52f2-a232-3b16cec60bae"
+      ],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "alexander-yakushev",
+          "id": "16d107d0-311a-4f52-ab53-a4b77b85179e"
+        },
+        {
+          "slug": "alexei-yurin",
+          "id": "1ca35d59-8bed-4c0d-8e19-06eb0e68e6ca"
+        },
+        {
+          "slug": "alexey-nikiforenko",
+          "id": "6ad4568d-fd63-4308-acdd-930ad48d91c0"
+        },
+        {
+          "slug": "david-tsalaev",
+          "id": "f9b79fd2-9d4c-4cb9-a46a-f8ef492b3f11"
+        },
+        {
+          "slug": "dmitry-kozhoma",
+          "id": "94f6ea65-ea72-44f4-ac8c-e0c13ee01bb0"
+        },
+        {
+          "slug": "ivan-pyshnenko",
+          "id": "8463f9e1-7690-4300-bb77-fd725f1328e4"
+        },
+        {
+          "slug": "konstantin-obukhov",
+          "id": "20df8c57-c6c1-477a-9ed0-05851224f749"
+        },
+        {
+          "slug": "prokhor-zababashkin",
+          "id": "2d6d8fdf-72ae-4279-999a-4d0d46bf1013"
+        },
+        {
+          "slug": "roman-lagoyda",
+          "id": "7d4780c3-b972-47b0-9e2b-c336f80f9e20"
+        },
+        {
+          "slug": "vladimir-porubaev",
+          "id": "502c3a19-a6ad-47e8-8e2e-2430c338cfdf"
+        },
+        {
+          "slug": "vladimir-tararukin",
+          "id": "505da22a-9ddf-48b3-b83e-db3b3bad0b88"
+        }
+      ]
+    },
+    {
+      "id": "835b2ea8-aaad-4aac-9a4c-9a9ec0470e9b",
+      "slug": "kefir",
+      "show_id": null,
+      "title": "Кефир",
+      "expected_count": 14,
+      "before_memberships_hash": "19237f4c22967796ed6e0a176c5eeb6d83a45a99f6a5bd07bf469f3f61f54a5b",
+      "modules": [
+        {
+          "id": "187561e1-5bbc-4f75-9a50-15fb09920f53",
+          "before_hash": "7bddaacffa20f4d492528c6062adf038610d0f701e4483f3eecf3a474f21961b",
+          "after": "<div>Аркадий Шестаков – фронтмен</div> <div>Дмитрий Янушкевич</div> <div>Роман Мисюра (Марат)</div> <div>Анатолий Марчевский</div> <div>Руслан Попович (Моня)</div> <div>Евгения Фреймане (только в сезоне 2013-го года)</div> <p>Александр Бабушкин – руководитель</p> <p class=\"roster-context\">С 2008 по 2011 годы вместе с командой работала авторская группа будущих чемпионов Высшей лиги <a href=\"/kvn/teams/soyuz\">команды «Союз»</a>:</p><ul class=\"roster-note\"><li><a href=\"/people/kirill-kokovkin\">Кирилл Коковкин</a> – руководитель авторской группы (2008-2011)</li><li><a href=\"/people/ajdar-garaev\">Айдар Гараев</a> – автор (2008-2011; даже появлялся на сцене в Высшей лиге)</li><li><a href=\"/people/viktor-shhetkov\">Виктор Щетков</a> – автор (2008-2011)</li><li><a href=\"/people/alexander-alumov\">Александр Алымов</a> – автор (2008-2011)</li></ul><p class=\"roster-context\">Авторская группа команды в сезоне 2013 года:</p><ul class=\"roster-note\"><li><a href=\"/people/taimaz-sharipov\">Таймаз Шарипов</a> – автор (2013; команда КВН <a href=\"/kvn/teams/sbornaya-spb\">«Сборная Санкт-Петербурга»</a>)</li><li>Андрей Стецюк – автор (2013; команда КВН <a href=\"/kvn/teams/megapolis\">«Мегаполис» </a>и <a href=\"/kvn/teams/fedor-dvinyatin\">«Фёдор Двинятин»</a>)</li><li>Дмитрий Величко – автор (2013; команда КВН <a href=\"/kvn/teams/skk\">«Сборная Краснодарского края»</a>)</li></ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "ajdar-garaev",
+          "id": "796c8c70-6366-456e-8404-139825eb7390"
+        },
+        {
+          "slug": "alexander-alumov",
+          "id": "656d79e1-3347-4e70-8d79-a3f20a555b5b"
+        },
+        {
+          "slug": "kirill-kokovkin",
+          "id": "753fcaf7-54ca-489c-b2b5-bb4789aef73e"
+        },
+        {
+          "slug": "taimaz-sharipov",
+          "id": "03d382d4-a184-4a84-ad14-870211efcd24"
+        },
+        {
+          "slug": "viktor-shhetkov",
+          "id": "05a1c4a3-d4e9-4c37-80a5-2d8f239446ea"
+        }
+      ]
+    },
+    {
+      "id": "ed2c32a7-265b-4560-9e37-a5e0a8fac252",
+      "slug": "escadron-gusar",
+      "show_id": null,
+      "title": "Эскадрон гусар",
+      "expected_count": 9,
+      "before_memberships_hash": "c310aec14a3ac841ea46c79b3ff9119911f49cc597ae4283c2a0baae15f71d61",
+      "modules": [
+        {
+          "id": "ba042c11-9631-4e68-968e-76d250dd037a",
+          "before_hash": "7bffac9b43de81f6aa8dd4429961d3ec10a25c46f68886e8065e7c1b391a0d57",
+          "after": "<ul> <li>Владимир Коняев – капитан команды</li> <li><a href=\"/people/valeriy-zakutskiy\">Валерий Закутский</a> – фронтмен</li> <li>Наталья Громушкина (с 1995)</li> <li>Владимир Ераносян</li> <li>Андрей Криворучко</li> <li>Станислав Завьялов</li> <li>Павел Макаренков</li> <li>Альгирдас Винцо Тирва</li> <li>Сергей Демин</li> </ul> <p style=\"text-align: justify;\">Практически с первой телевизионной игры у каждого актёра команды была определённая роль: Поручик Ржевский (Валерий Закутский), юный корнет (Станислав Завьялов), опытный капитан в синем мундире (Андрей Криворучко), денщик (Владимир Ераносян), Наташа Ростова (Наталья Громушкина), ротмистры (Альгирдас Тирва и Павел Макаренков).</p>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "valeriy-zakutskiy",
+          "id": "bad7a1d2-55ae-4726-bc2a-a1c5253eecda"
+        }
+      ]
+    },
+    {
+      "id": "e533e5ed-b2ea-46e1-9fe0-2e7fae98e40b",
+      "slug": "krasniy-lis",
+      "show_id": null,
+      "title": "Красный лис",
+      "expected_count": 16,
+      "before_memberships_hash": "a0fef24d33b62e47706ee56dee6171e198811a93a884a9aa433931c1f3d4bb8f",
+      "modules": [
+        {
+          "id": "5856ef7d-ac0c-4df0-b6f3-07e02ea0caba",
+          "before_hash": "ab7037dc223bb993d07bb6daf54185a3450bd51d24f423524b439aa673938c60",
+          "after": "<ul> <li><a href=\"/people/roman-golovin\">Роман Головин</a> – фронтмен</li> <li>Матвей Шпаков</li> <li><a href=\"/people/alena-ponomareva\">Алёна Пономарёва</a></li> <li>Андрей Подольский</li> <li>Павел Гориченко</li> <li><a href=\"/people/igor-che\">Игорь Че</a> (до 2023)</li> <li><a href=\"/people/vitaly-yakukhnoi\">Виталий Якухной</a></li> <li>Анастасия Гулина</li> <li>Алексей Степанов</li> <li>Илья Кузмицкий</li> <li><a href=\"/people/anton-deryabin\">Антон Дерябин</a> (с 2022)</li> <li><a href=\"/people/danila-ryabtsev\">Данила Рябцев</a> (с 2023)</li> <li>Ольга Пак (с 2023)</li> <li><a href=\"/people/elizaveta-stovbchataya\">Елизавета Стовбчатая</a> – звукооператор</li> <li>Владимир Сохненко – руководитель</li> </ul> <ul class=\"roster-note\"><li><a href=\"/people/artur-tumanian\">Артур Туманян</a> – продюсер (2022)<sup class=\"roster-context\"><a href=\"https://roscongress.org/speakers/tumanyan-artur/biography/\" target=\"_blank\" rel=\"noopener\">[1]</a></sup></li></ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "alena-ponomareva",
+          "id": "cdc873c6-ba9d-440a-9350-72d53108a6a8"
+        },
+        {
+          "slug": "anton-deryabin",
+          "id": "140f4d8c-4b62-46e2-bf76-20f070300d28"
+        },
+        {
+          "slug": "artur-tumanian",
+          "id": "6afa6e3f-c2bc-4223-859f-96924afe1226"
+        },
+        {
+          "slug": "danila-ryabtsev",
+          "id": "63d06daf-e68f-4ae3-9b67-1e7bdcd54a12"
+        },
+        {
+          "slug": "elizaveta-stovbchataya",
+          "id": "f0425a6d-ccb5-4b42-b2e3-6d03fa093f7c"
+        },
+        {
+          "slug": "igor-che",
+          "id": "07d0016a-4a3a-4d47-8995-2b72b79a3b72"
+        },
+        {
+          "slug": "roman-golovin",
+          "id": "4b6c1c05-2bdb-4bf7-bb0a-5a4602c37e27"
+        },
+        {
+          "slug": "vitaly-yakukhnoi",
+          "id": "247a3a51-c529-493c-b8c8-0ad62e01c292"
+        }
+      ]
+    },
+    {
+      "id": "c4a2aca3-8b04-4535-b2e8-fd07c628cd6c",
+      "slug": "permskiy-krai",
+      "show_id": null,
+      "title": "Сборная Пермского края",
+      "expected_count": 17,
+      "before_memberships_hash": "0154490d84b12405c6176ec33f7e78fecb95695abe1b29d9b4f480014392a86c",
+      "modules": [
+        {
+          "id": "8c798a2c-1e99-4b7c-83a3-1222ee9f26e7",
+          "before_hash": "ced04ebf794eb900e5c553a0247734d1e555765a48bd86a8aef3e4cea79a28bb",
+          "after": "<ul> <li>Ян Сухарев – капитан</li> <li><a href=\"/people/alan-dzigoev\">Алан Дзигоев</a></li> <li><a href=\"/people/igor-karavaev\">Игорь Караваев</a></li> <li>Станислав Лысенко</li> <li>Егор Зубарев</li> <li><a href=\"/people/lena-ugleva\">Лена Углева</a></li> <li>Егор Краев</li> <li>Денис Торгашинов</li> <li>Лолла Меметова</li> <li>Людмила Ожегова</li> <li>Виктор Чистяков</li> <li>Юлия Гузан</li> <li><a href=\"/people/nastya-izmailova\">Настя Измайлова</a></li> </ul> <div>Авторский состав команды «Сборная Пермского края» состоял из трижды финалистов Высшей лиги – команды <a href=\"/kvn/teams/radio-svoboda\">«Радио Свобода»</a>.</div> <ul> <li><a href=\"/people/nikolai-arkhipenko\">Николай Архипенко</a> – руководитель авторской группы</li> <li>Ямур Гильмутдинов – идейный вдохновитель и создатель команды</li> <li><a href=\"/people/artur-tumanian\">Артур Туманян</a> – продюсер</li> <li>Павел Балакин – администратор</li> </ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "alan-dzigoev",
+          "id": "d504d6c9-b847-4774-9c82-a8ce7ef79e70"
+        },
+        {
+          "slug": "artur-tumanian",
+          "id": "6afa6e3f-c2bc-4223-859f-96924afe1226"
+        },
+        {
+          "slug": "igor-karavaev",
+          "id": "cccf589a-686b-4058-b8cd-ad704c14b50a"
+        },
+        {
+          "slug": "lena-ugleva",
+          "id": "564c34d1-8e44-420b-9ea6-73876c222745"
+        },
+        {
+          "slug": "nastya-izmailova",
+          "id": "a3f79c4b-e2bc-4be5-956d-5a806360c6d6"
+        },
+        {
+          "slug": "nikolai-arkhipenko",
+          "id": "3d3aab4d-ae79-4726-878f-b506ebd50a95"
+        }
+      ]
+    },
+    {
+      "id": "246a3e64-c4da-479f-928a-aab6ef4f29ca",
+      "slug": "uralskie-pelmeni",
+      "show_id": null,
+      "title": "Уральские пельмени",
+      "expected_count": 14,
+      "before_memberships_hash": "6b733c4e0bae605ba92cf1ace6f45644648fbc9cdb763eaedc6567ae11be9067",
+      "modules": [
+        {
+          "id": "18671e6e-4b62-4a43-a18e-beee09b45b85",
+          "before_hash": "2cd807e47b6a624f24a52a26588bdf9ca7879bc59964e68c6b5a5eaf081d66e7",
+          "after": "<ul> <li><a href=\"/people/dmitry-sokolov\">Дмитрий Соколов</a> – основатель</li> <li><a href=\"/people/andrey-rozhkov\">Андрей Рожков</a> – капитан</li> <li>Сергей Исаев – вице-капитан</li> <li><a href=\"/people/dmitry-brekotkin\">Дмитрий Брекоткин</a></li> <li><a href=\"/people/sergey-ershov\">Сергей Ершов</a></li> <li>Сергей Калугин</li> <li>Алёна Тиглева (до 2000 года)</li> <li>Максим Ярица (с 1994 года)</li> <li>Сергей Нетиевский (с 1995 года)</li> <li>Александр Попов (с 1997 года)</li> <li>Ольга Захарова (1997-2000)</li> <li>Николай Рыбаков (с 1999 года)</li> <li>Вячеслав Мясников (с 2000 года)</li> <li><a href=\"/people/sergey-svetlakov\">Сергей Светлаков</a> (с 2000 года)</li> </ul> <p><strong>В каких командах КВН играли участники до «Уральских пельменей»?</strong></p> <p style=\"text-align: justify;\">Ещё до образования «Пельменей» Дмитрий Соколов и Сергей Исаев играли за команду <a href=\"/kvn/teams/sosedi\">«Соседи»</a> – участники Высшей лиги КВН 1991 года.</p> <p style=\"text-align: justify;\">В 2000 году Вячеслав Мясников пришёл из команды «Парни с лесоповала», а Сергей Светлаков – из команды «Парк текущего периода».</p>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "andrey-rozhkov",
+          "id": "ef54cb76-a85b-4418-9236-3a164bbf1866"
+        },
+        {
+          "slug": "dmitry-brekotkin",
+          "id": "8c6dd25b-5376-4b11-9547-b028f2fea45a"
+        },
+        {
+          "slug": "dmitry-sokolov",
+          "id": "64737403-c906-4e7a-a16b-cf16fa10d375"
+        },
+        {
+          "slug": "sergey-ershov",
+          "id": "ce9c48c9-a729-4f45-a868-5f1a70f887ef"
+        },
+        {
+          "slug": "sergey-svetlakov",
+          "id": "0ff44521-ecb5-48a3-ad43-3193b4394ce7"
+        }
+      ]
+    },
+    {
+      "id": "a40ee727-0ce7-413e-abfa-41f664f62609",
+      "slug": "sedmoe-nebo",
+      "show_id": null,
+      "title": "Седьмое небо",
+      "expected_count": 2,
+      "before_memberships_hash": "78fe62fc18c3197f26888b0a5c1fc99652392ecbe92e0a6a1b3d5fc335c3ea0b",
+      "modules": [
+        {
+          "id": "59039db5-b530-461e-9603-1174c9b246c7",
+          "before_hash": "e6ff233cd28991a4164fdd18d70a40bf337ed65f202139c306b7e130c488d463",
+          "after": "<ul> <li><a href=\"/people/ruslan-belyi\">Руслан Белый</a>* – капитан</li> <li>Игорь Давыдов – руководитель</li> </ul> <p>В основном составе команды было 18 человек: 3 офицера и 15 курсантов.</p>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "ruslan-belyi",
+          "id": "90bb6911-4d0a-4761-8bc9-aa0c9921a291"
+        }
+      ]
+    },
+    {
+      "id": "d42e4628-9bdb-4273-b3bb-0f59e91cf102",
+      "slug": "umnie-lydi",
+      "show_id": null,
+      "title": "Умные люди",
+      "expected_count": 1,
+      "before_memberships_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "modules": [
+        {
+          "id": "8f4cc6eb-e6ee-43d2-9d6c-5d6cf03969aa",
+          "before_hash": "515e1b87f03eab6fa6212c9367ff73deeea093c5cec94257e346b7da5889c950",
+          "after": "<p class=\"roster-context\">Состав команды постоянно меняется и полностью состоит из курсантов училища. Неизменный руководитель команды:</p><ul><li>Алина Викторовна Трегубчак – руководитель</li></ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": []
+    },
+    {
+      "id": "3facc658-99e9-4087-8a42-0502910cc293",
+      "slug": "provokatsia",
+      "show_id": null,
+      "title": "Провокация",
+      "expected_count": 12,
+      "before_memberships_hash": "f0dca09fef396c2ff80195858d1bc70791c0d37149a7d20ca697db40e839e047",
+      "modules": [
+        {
+          "id": "dcd251df-28c1-4125-b74b-81ff6daf908e",
+          "before_hash": "df2d6aa7ca98b9e862438f3b1126201fb384efeffe310e6556ec552a57fe9afe",
+          "after": "<ul class=\"roster-note\"> <li><a href=\"/people/elena-fedotova\">Елена Федотова</a> (<a href=\"/kvn/teams/ip-bondarev\">«ИП Бондарев»</a> и «Сборная ГУУ и МИСиС»)</li> <li><a href=\"/people/olya-kataeva\">Ольга Катаева</a> (<a href=\"/kvn/teams/dinamo\">«Станция Динамо»</a>)</li> <li><a href=\"/people/madina-amiryan\">Мадина Амирян</a> («Станция Динамо»)</li> <li><a href=\"/people/nastya-kapatsina\">Анастасия Капацина</a> («Станция Динамо»)</li> <li><a href=\"/people/nastya-marushova\">Настя Марушова</a> (<a href=\"/kvn/teams/g-drive\">«G-Drive»</a>)</li> <li><a href=\"/people/anna-prosekina\">Анна Просекина</a> («G-Drive»)</li> <li><a href=\"/people/valeriya-denisova\">Валерия Денисова</a> (<a href=\"/kvn/teams/devchonki\">«Девчонки»</a>)</li> <li><a href=\"/people/darya-konovalova\">Дарья Коновалова</a> («Девчонки»)</li> <li><a href=\"/people/ekaterina-reshnova\">Екатерина Решнова</a> («Меган Фокс»)</li> <li><a href=\"/people/maria-komarova\">Мария Комарова</a> (<a href=\"/kvn/teams/ivan-da-maria\">«Иван да Марья»</a>)</li> <li><a href=\"/people/natasha-parshenkova\">Наталья Паршенкова</a> (<a href=\"/kvn/teams/gorod-razvlecheniy\">«Город развлечений»</a>)</li> <li><a href=\"/people/daria-dubova\">Дарья Дубова</a> («Тверской бульвар»)</li> </ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [
+        {
+          "id": "95058921-321a-5df9-81c8-45d655272707",
+          "fields": {
+            "person_name": "Настя Марушова",
+            "note": "«G-Drive»"
+          }
+        }
+      ],
+      "person_targets": [
+        {
+          "slug": "anna-prosekina",
+          "id": "23a8a6f6-cfc8-4fa6-b780-ada66acfd295"
+        },
+        {
+          "slug": "daria-dubova",
+          "id": "3f1c64c2-b8f9-4cb1-a096-1c2f752dafd4"
+        },
+        {
+          "slug": "darya-konovalova",
+          "id": "132d9cf0-f47a-420b-b111-7d00e6aaa587"
+        },
+        {
+          "slug": "ekaterina-reshnova",
+          "id": "62a865c0-adff-4c3d-973d-87f15202b0af"
+        },
+        {
+          "slug": "elena-fedotova",
+          "id": "fe7a449c-8137-498c-b302-967d494ff93b"
+        },
+        {
+          "slug": "madina-amiryan",
+          "id": "f2f7e689-e195-42dc-a848-387092a54b7f"
+        },
+        {
+          "slug": "maria-komarova",
+          "id": "05fca40b-2836-4c0c-9cee-a3556bed98d5"
+        },
+        {
+          "slug": "nastya-kapatsina",
+          "id": "f88d8770-b2c0-4b2c-850f-747701dd0310"
+        },
+        {
+          "slug": "nastya-marushova",
+          "id": "ed05f620-16bd-4c7e-8d44-38623dd8a8d6"
+        },
+        {
+          "slug": "natasha-parshenkova",
+          "id": "290e2ccf-6b6d-4040-aeab-06f06d59c485"
+        },
+        {
+          "slug": "olya-kataeva",
+          "id": "994f61b8-ed95-4955-a0ac-770bc6dd4d35"
+        },
+        {
+          "slug": "valeriya-denisova",
+          "id": "54f400c4-45fe-4640-84ae-8e74f08f247a"
+        }
+      ]
+    },
+    {
+      "id": "2daa310f-cd45-46b7-9cdd-98ca4989116c",
+      "slug": "long-island",
+      "show_id": null,
+      "title": "Лонг-Айленд",
+      "expected_count": 4,
+      "before_memberships_hash": "b844f00980867c2bf94270f044b65bc3d9d7bf1972b262d61fc06c37e4a3a6d9",
+      "modules": [
+        {
+          "id": "d03b7cb9-70f1-4512-a4ce-040c98f2a1b0",
+          "before_hash": "3e280855c4e05ecd0ae7be169a360a438fce2b79f25cf7909d9b39ff33177524",
+          "after": "<ul> <li>Аюш Аль-Халил – капитан</li> <li>Ангелина Белоусова</li> <li>Яна Чудинова – звукорежиссёр и администратор</li><li>Искендер Абдуллаев – звукорежиссёр</li>  </ul> <p class=\"roster-context\">Краши команды: Владислав Зеленцов (руководитель КВН РУДН) и Сергей Губанов (фронтмен команды КВН <a href=\"/kvn/teams/macintosh\">«Макинтош»</a>)</p>"
+        }
+      ],
+      "allowed_removals": [
+        "3db2e4dd-978d-56ef-8bf9-dfc407c6b36d"
+      ],
+      "manual_annotations": [],
+      "person_targets": []
+    },
+    {
+      "id": "610bd1ef-4b42-4b6e-9d4a-7a005778f863",
+      "slug": "nezemnaya",
+      "show_id": null,
+      "title": "Неземная",
+      "expected_count": 10,
+      "before_memberships_hash": "4905f02bbe0b8f0ed7368f06ed1010e7b3edfd44165e5eb7998109d22af2aacc",
+      "modules": [
+        {
+          "id": "3927e887-b664-4d21-a946-de287f9959c6",
+          "before_hash": "fd6223ab44b652a0a808ea8bdf4e15d55e196a54c58cb9b0e5b560c654921118",
+          "after": "<ul> <li><a href=\"/people/dmitry-golovchenko\">Дмитрий Головченко</a></li> <li><a href=\"/people/kirill-muravkin\">Кирилл Муравкин</a></li> <li><a href=\"/people/taya-fedyanina\">Тая Федянина</a></li> <li>Харитон Цокур</li> <li><a href=\"/people/artur-mkrtchyan\">Артур Мкртчян</a></li> <li>Анна Емельянова</li> <li>Николай Рыбалкин – автор</li><li>Антон Куликов – автор</li><li><a href=\"/people/dmitry-kostiukov\">Дмитрий Костюков</a> – автор</li> <li>Надежда Бандюк – звукооператор</li> </ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "artur-mkrtchyan",
+          "id": "579d0a14-ec36-442d-a157-278ba5a31525"
+        },
+        {
+          "slug": "dmitry-golovchenko",
+          "id": "99c1b6af-2cfa-4b50-8339-4c05f9712089"
+        },
+        {
+          "slug": "dmitry-kostiukov",
+          "id": "1c398d0d-0a4d-4583-a3a4-34c742555a57"
+        },
+        {
+          "slug": "kirill-muravkin",
+          "id": "bf821b6b-b9ed-4754-8670-07a26900ca51"
+        },
+        {
+          "slug": "taya-fedyanina",
+          "id": "bbb25713-6420-408a-aef0-0312e62c024f"
+        }
+      ]
+    },
+    {
+      "id": "dd423097-305d-4d4c-aaf8-d76739903541",
+      "slug": "mezhdu-nami",
+      "show_id": null,
+      "title": "Между нами",
+      "expected_count": 8,
+      "before_memberships_hash": "c974088f217b3d80e60e6912e435bd41eceb92e5c74ccf3beb758a5c7bb9e79b",
+      "modules": [
+        {
+          "id": "d8c31710-db86-412d-a060-9c32dfbd6150",
+          "before_hash": "98df65284256038442858d5b57471c73e1fd7c7eeaf51349e16e4e31cf404a42",
+          "after": "<ul> <li>Максим Еремкин</li> <li>Анастасия Фролова</li> <li>Руслан Хайдаршин</li> <li>Мария Руденко</li> <li>Анна Ефанова</li> <li>Татьяна Ященко</li> </ul> <p class=\"roster-context\">Покинули команду после 1/8 Первой лиги 2024 года:</p><ul class=\"roster-note\"><li><a href=\"/people/lada-grineva\">Лада Гринёва</a> (до 2024; покинула команду после 1/8 Первой лиги)</li><li><a href=\"/people/yulia-mironova\">Юлия Миронова</a> (до 2024; покинула команду после 1/8 Первой лиги)</li></ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "lada-grineva",
+          "id": "9763ed0f-135f-4470-a10b-d2b7d0dc9ca3"
+        },
+        {
+          "slug": "yulia-mironova",
+          "id": "7249fcbe-a42c-40d8-b90d-b328190d8589"
+        }
+      ]
+    },
+    {
+      "id": "a08e6f73-27bb-4891-af13-6b7f80827c30",
+      "slug": "woman",
+      "show_id": "9d3fc455-3345-41e1-bbc5-9e775fa3d291",
+      "title": "Женская сборная",
+      "expected_count": 12,
+      "before_memberships_hash": "f32eb206b05c2b8c6ff52d9f8f5de334a1f4e0a79fa9a0731832eb7e403b6fdd",
+      "modules": [
+        {
+          "id": "bf4a824b-21ba-468d-ac79-2b23758c1671",
+          "before_hash": "eeacbfe703b27c15192c158e1f9a3ae7333cd41c23749ddd2ca8576cdea12f68",
+          "after": "<ul class=\"roster-note\">\n<li><a href=\"/people/katya-vyalikova\">Катя Вяликова</a></li>\n<li><a href=\"/people/anastasiya-reznik\">Ася Резник</a></li>\n<li><a href=\"/people/vera-gasaranova\">Вера Гасаранова</a></li>\n<li><a href=\"/people/varvara-shherbakova\">Варвара Щербакова</a></li>\n<li><a href=\"/people/yuliya-arkhipenko\">Юлия Архипенко</a></li>\n<li><a href=\"/people/anastasiya-smirnova\">Анастасия Смирнова</a></li>\n<li><a href=\"/people/anna-borodina\">Анна Бородина</a> (только в шоу «ИГРА»)</li>\n<li><a href=\"/people/olesya-ivanchenko\">Олеся Иванченко</a></li>\n<li><a href=\"/people/nikolai-arkhipenko\">Николай Архипенко</a></li>\n<li><a href=\"/people/dmitry-zhuravlev\">Дмитрий Журавлёв</a></li>\n<li><a href=\"/people/liza-yushchuk\">Лиза Ющук</a> (с первого сезона шоу «Концерты»)</li>\n<li><a href=\"/people/nastya-sergeeva\">Настя Сергеева</a> (с первого сезона шоу «Концерты»)</li>\n</ul>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "anastasiya-reznik",
+          "id": "9b191903-dffa-49b8-bb2c-bbe7c6566912"
+        },
+        {
+          "slug": "anastasiya-smirnova",
+          "id": "99554811-8986-49ba-b455-b385693cfed6"
+        },
+        {
+          "slug": "anna-borodina",
+          "id": "489c36da-b54e-4161-bcc1-f1d5412b3551"
+        },
+        {
+          "slug": "dmitry-zhuravlev",
+          "id": "9bb20782-091b-4cda-bb0b-9502cbcb63b2"
+        },
+        {
+          "slug": "katya-vyalikova",
+          "id": "cac43a06-d6ba-4b9b-aa15-2e2efd8e2b4c"
+        },
+        {
+          "slug": "liza-yushchuk",
+          "id": "66735c4a-961d-470d-aca2-1a4c7a334f13"
+        },
+        {
+          "slug": "nastya-sergeeva",
+          "id": "8095487d-cb6f-4222-b66a-9492f05b88a4"
+        },
+        {
+          "slug": "nikolai-arkhipenko",
+          "id": "3d3aab4d-ae79-4726-878f-b506ebd50a95"
+        },
+        {
+          "slug": "olesya-ivanchenko",
+          "id": "526e7c28-227c-4391-9f34-e6315a03fe21"
+        },
+        {
+          "slug": "varvara-shherbakova",
+          "id": "a8501d31-73c6-4468-aac8-ff8982e008e8"
+        },
+        {
+          "slug": "vera-gasaranova",
+          "id": "ca8a2b23-804d-4226-96b0-da88497adb80"
+        },
+        {
+          "slug": "yuliya-arkhipenko",
+          "id": "010e477f-c82c-48b8-97ad-1af1b2191853"
+        }
+      ]
+    },
+    {
+      "id": "2b9da78f-7144-47e2-af8c-edea67f5bbe8",
+      "slug": "nu-normalno",
+      "show_id": "fa44bd70-e71f-4287-a9c1-959474d0f2ff",
+      "title": "Ну нормально",
+      "expected_count": 5,
+      "before_memberships_hash": "9d737ba8b01847d5211fa3ab7c739e2371894296c24622dd40a375f9c2bb60c6",
+      "modules": [
+        {
+          "id": "83b5fd5b-a37b-4b86-a350-5654629fe1db",
+          "before_hash": "73da7120ae9cca02a5b8914001a9f34f5f0ba1199ecb7ef0a1724a669210fb60",
+          "after": "<ul>\n<li><a href=\"/people/sergey-bondar\">Сергей Бондарь</a></li>\n<li><a href=\"/people/nikita-sapoznikov\">Никита Сапожников</a></li>\n<li><a href=\"/people/yaroslav-lomovtsev\">Ярослав Ломовцев</a></li>\n<li><a href=\"/people/nikolay-demin\">Николай Демин</a></li>\n<li><a href=\"/people/alexander-petrosyan\">Александр Петросян</a></li>\n</ul>\n<p><img src=\"/media/imported/images/news/nu-normalno.jpeg\" alt=\"\" width=\"930\" height=\"646\" /></p>\n<p>Все Шаржи от Марка можно <a href=\"/kvn/sharzhi-marka\">посмотреть тут</a>.</p>"
+        }
+      ],
+      "allowed_removals": [],
+      "manual_annotations": [],
+      "person_targets": [
+        {
+          "slug": "alexander-petrosyan",
+          "id": "216ddab3-eadb-4456-8b6b-b149f2f49891"
+        },
+        {
+          "slug": "nikita-sapoznikov",
+          "id": "3082f939-841d-49c2-af4d-e1b1ca14ecc8"
+        },
+        {
+          "slug": "nikolay-demin",
+          "id": "1e8caaed-2256-400e-96f0-40e397ecfea8"
+        },
+        {
+          "slug": "sergey-bondar",
+          "id": "0ba42d33-a957-41cb-97a4-659b59189b71"
+        },
+        {
+          "slug": "yaroslav-lomovtsev",
+          "id": "ed990059-7255-43d7-85ba-6e0b19cb5aa0"
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "team": "sportivnaya",
+      "note": "Цитата о разных капитанах сохранена; по ней не назначаются единственный капитан или новые годы. Авторская группа ЧП остаётся коллективным пояснением."
+    },
+    {
+      "team": "kefir",
+      "note": "Аркадий Шестаков и Роман Мисюра (Марат) сохранены по интервью команды; личные профили им не приписаны."
+    },
+    {
+      "team": "escadron-gusar",
+      "note": "Сценические персонажи остаются редакционным пояснением, не должностями состава."
+    },
+    {
+      "team": "long-island",
+      "note": "Краши команды Владислав Зеленцов и Сергей Губанов остаются комментарием, без выдуманной должности или персональной связи."
+    },
+    {
+      "team": "sedmoe-nebo",
+      "note": "Пояснение об 18 участниках и звёздочка источника сохранены; неназванных людей не создаём."
+    },
+    {
+      "team": "umnie-lydi",
+      "note": "Алина Викторовна Трегубчак указана как руководитель по исходному тексту; личная страница отсутствует."
+    }
+  ]
+}

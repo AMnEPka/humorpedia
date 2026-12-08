@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "348e17f",
+  "status": "approved-stripes-with-circular-score",
+  "generator": "built-in ImageGen",
+  "generation_count": 4,
+  "displayed_order": [
+    "01-stripes.png",
+    "02-outline.png",
+    "03-open.png"
+  ],
+  "matrix_per_direction": "4 states x 2 themes x desktop/mobile = 16",
+  "behavior": "choose then Next; correct/wrong review only after completion",
+  "browser_verified": false,
+  "source_validation": "question position1/id16; 15questions; correctb; demo12/15=80%; band9-12",
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "artifacts": [
+    {
+      "file": "01-stripes.png",
+      "bytes": 1901379,
+      "sha256": "b5949428c3000f35fc180c89b952d2db0dbfb1874d7a8c6bce432921f4d84400",
+      "dimensions": [
+        1205,
+        1306
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-outline.png",
+      "bytes": 1898216,
+      "sha256": "d0a83a5e81848870b258a9cd82dc7d35c2f7ad34002a3d0f5bbd443a64d1c46b",
+      "dimensions": [
+        1205,
+        1306
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-open.png",
+      "bytes": 1908195,
+      "sha256": "38c69bffe8c3227323bc6ebb6c80864a39444272699dfe7344e34a9cf8df4c00",
+      "dimensions": [
+        1205,
+        1305
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 10091,
+      "sha256": "9a6df10a462fcc1a912a16635d2880a8bf19ecba441f6399db3cf736abdbc9f8"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 28286,
+      "sha256": "1c4d66b018c75ccbe9eb221d36b9df00ab81ce2d06f798fe221b6b5b29b6c878"
+    },
+    {
+      "file": "source.json",
+      "bytes": 1717,
+      "sha256": "57884e7a1c0b70b1d2fbca7431a3b599825ace3a1a0396422b66f5848cdcfdd4"
+    },
+    {
+      "file": "04-approved-combined.png",
+      "bytes": 2056524,
+      "sha256": "cf6d770ee0d58ec4970d33f2d624eb8be8f04015c275ef31759c1cbd30840007",
+      "dimensions": [
+        1169,
+        1345
+      ],
+      "format": "PNG"
+    }
+  ],
+  "approval_base_commit": "3676064",
+  "approved_composite": {
+    "file": "04-approved-combined.png",
+    "answers_and_review": 1,
+    "score_indicator": 2,
+    "other_variant_2_elements_adopted": false
+  }
+}

@@ -69,7 +69,7 @@ export default function TeamEditPage() {
 
   // Шоу для привязки команды (корневые)
   useEffect(() => {
-    contentApi.listShows({ limit: 100 })
+    contentApi.listShowsHierarchy()
       .then(res => setShows(res.data?.items || []))
       .catch(() => setShows([]));
   }, []);
@@ -335,7 +335,7 @@ export default function TeamEditPage() {
             errorMessage = detail;
           } else if (Array.isArray(detail)) {
             // Если это массив ошибок валидации, объединяем их в строку
-            errorMessage = detail.map((e: any) => {
+            errorMessage = detail.map((e) => {
               if (typeof e === 'string') return e;
               if (typeof e === 'object' && e.msg) return e.msg;
               return JSON.stringify(e);

@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "8b320bb",
+  "status": "approved",
+  "preview_variant": 1,
+  "preview_family": "users",
+  "approved_dependencies": {
+    "text": 4,
+    "controls": 1,
+    "tables": 2
+  },
+  "artifacts": [
+    {
+      "file": "01-both.png",
+      "bytes": 258861,
+      "sha256": "c4e40355e14477f67c118967a3f418f765fc6ce2e16e546646166456c7aa48a0",
+      "dimensions": [
+        1440,
+        1612
+      ]
+    },
+    {
+      "file": "01-mobile-dark.png",
+      "bytes": 135133,
+      "sha256": "bdfc8cba0296da5b98b96c59e0ee4dbfef35e052c0dca77e61517cedf10e7a52",
+      "dimensions": [
+        390,
+        1909
+      ]
+    },
+    {
+      "file": "01-mobile-light.png",
+      "bytes": 133874,
+      "sha256": "abbe797d174a80814de722d1ba7f7bee5dfc6f17fb7e7577a91b851515e4317e",
+      "dimensions": [
+        390,
+        1909
+      ]
+    },
+    {
+      "file": "02-both.png",
+      "bytes": 263246,
+      "sha256": "f00f0e9a9c9e800415d6f2c86a518b2adfb6ae38487bb307659153d36cf47467",
+      "dimensions": [
+        1440,
+        1630
+      ]
+    },
+    {
+      "file": "02-mobile-dark.png",
+      "bytes": 137903,
+      "sha256": "c4e07157263d67ef231a7f505a612d1fd8976fe85ec81f9b8c5fa1799a8ccf2e",
+      "dimensions": [
+        390,
+        1927
+      ]
+    },
+    {
+      "file": "02-mobile-light.png",
+      "bytes": 136219,
+      "sha256": "66d04c127be5167c722c27e0597235089b312c5130f01593ea5a7adadd65e37d",
+      "dimensions": [
+        390,
+        1927
+      ]
+    },
+    {
+      "file": "03-both.png",
+      "bytes": 270925,
+      "sha256": "770ad573434e53dbc13797415b4e7e08589a042b988a00c359867b130423e61a",
+      "dimensions": [
+        1440,
+        1610
+      ]
+    },
+    {
+      "file": "03-mobile-dark.png",
+      "bytes": 141860,
+      "sha256": "19d02624299e77518361c399ff6d965a89d2646d8aed1291156175bcb98f1ae8",
+      "dimensions": [
+        390,
+        1907
+      ]
+    },
+    {
+      "file": "03-mobile-light.png",
+      "bytes": 140041,
+      "sha256": "f5259336fdcc928cda41e016b34b3cc8dfe4c26c21f30799ef6ad94569011095",
+      "dimensions": [
+        390,
+        1907
+      ]
+    },
+    {
+      "file": "README.md",
+      "bytes": 8906,
+      "sha256": "a1da0bd8f656131711f9a3ef87d9e78d64a4bca22a6c7ad82a869977f5445432"
+    },
+    {
+      "file": "icons.js",
+      "bytes": 4526,
+      "sha256": "0ba73041aa8c138d281743a7b67e48383be5849e2e1f6911c11805e4e30782cb"
+    },
+    {
+      "file": "index.html",
+      "bytes": 5349,
+      "sha256": "ede00d0ad71836ebb74310cb58e9da92e75a0080be2baa2c14b022fa5ae75d7b"
+    },
+    {
+      "file": "toc.css",
+      "bytes": 5602,
+      "sha256": "e68fef06c5dc64556bab71268b7080305400fe7a6e6c7fc44ffa34a10c5385b9"
+    },
+    {
+      "file": "toc.js",
+      "bytes": 6145,
+      "sha256": "df6f061264af7cab48009731573d885ccc7a28398869103e3d288c7f3550e2ad"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 13344,
+      "sha256": "96c3c6a107b9d4b70775d4ee1bc11c054ff0606a20058ef1f5c0fdbfc4a63c9d"
+    }
+  ],
+  "dependencies": [
+    {
+      "file": "../specimen.css",
+      "bytes": 7844,
+      "sha256": "9fb711891d496931588bea545464059a0ebd86697a485a7b455ca3c175716db4"
+    },
+    {
+      "file": "../MedeoSansVariable.woff2",
+      "bytes": 138296,
+      "sha256": "0d6abce1287e77fabf1ef9f9b0182823981ac494f902d750d8d62887e3c70cb6"
+    },
+    {
+      "file": "../MedeoSansVariable-Italic.woff2",
+      "bytes": 149908,
+      "sha256": "3d3e90ba59e87590775e4a970b96137764edc15c1141e11746255d942c622dbe"
+    },
+    {
+      "file": "../controls/controls.css",
+      "bytes": 6960,
+      "sha256": "67cd22ff52cf13baf0522c562ac4839b199a1562469bb9457530894b7c6c6ef2"
+    }
+  ],
+  "approved_variant": 1,
+  "approved_on": "2026-11-10",
+  "selection_base_commit": "de78547",
+  "family_selection_status": "approved",
+  "approved_family": "users",
+  "approved_family_icon": "UsersRound",
+  "family_selection_base_commit": "4267a0c"
+}

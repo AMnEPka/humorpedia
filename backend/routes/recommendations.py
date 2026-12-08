@@ -1,11 +1,12 @@
 """Public recommendations and administrator-managed global settings."""
 from fastapi import APIRouter, Depends, Query, Response
 
-from models.recommendation import RecommendationSettings
+from models.recommendation import RecommendationResultType, RecommendationSettings
 from services.recommendations import (
-    get_recommendation_settings,
+    recommendation_settings_view,
     recommendations_for,
     save_recommendation_settings,
+    search_recommendation_pages,
 )
 from utils.auth import require_admin
 from utils.database import get_db
@@ -16,13 +17,25 @@ router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 @router.get("/settings", dependencies=[Depends(require_admin)])
 async def get_settings(response: Response):
     response.headers["Cache-Control"] = "private, no-store"
-    return (await get_recommendation_settings(await get_db())).model_dump()
+    return await recommendation_settings_view(await get_db())
 
 
 @router.put("/settings", dependencies=[Depends(require_admin)])
 async def update_settings(settings: RecommendationSettings, response: Response):
     response.headers["Cache-Control"] = "private, no-store"
-    return await save_recommendation_settings(await get_db(), settings)
+    db = await get_db()
+    await save_recommendation_settings(db, settings)
+    return await recommendation_settings_view(db)
+
+
+@router.get("/pages", dependencies=[Depends(require_admin)])
+async def search_pages(
+    response: Response,
+    content_type: RecommendationResultType,
+    search: str = Query(min_length=2, max_length=200),
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"items": await search_recommendation_pages(await get_db(), content_type, search)}
 
 
 @router.get("")

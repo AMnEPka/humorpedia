@@ -10,9 +10,11 @@ from datetime import datetime, timezone
 import logging
 import re
 
+from services.editorial_colors import clean_editorial_fields
 from utils.database import get_db
 from utils.search import literal_search_pattern
 from services.tags import tag_service
+from services.content_visibility import require_visible, visible_query
 
 logger = logging.getLogger(__name__)
 _NO_EXPECTED_VERSION = object()
@@ -22,9 +24,9 @@ _NO_EXPECTED_VERSION = object()
 #  Slug helpers
 # ---------------------------------------------------------------------------
 
-async def check_slug_unique(collection_name: str, slug: str, exclude_id: str = None):
+async def check_slug_unique(collection_name: str, slug: str, exclude_id: str = None, *, db=None):
     """Check if slug is unique in collection"""
-    db = await get_db()
+    db = db if db is not None else await get_db()
     collection = getattr(db, collection_name)
     query = {"slug": slug}
     if exclude_id:
@@ -99,7 +101,8 @@ async def sync_primary_tag_to_tags(doc: dict) -> dict:
 async def check_primary_tag_duplicate(
     collection_name: str,
     primary_tag: Optional[str],
-    exclude_id: str = None
+    exclude_id: str = None,
+    *, db=None,
 ) -> None:
     """Raise 400 if primary_tag is already taken by another person/team (case-insensitive)."""
     if not primary_tag:
@@ -107,7 +110,7 @@ async def check_primary_tag_duplicate(
     if collection_name not in ["people", "teams"]:
         return
 
-    db = await get_db()
+    db = db if db is not None else await get_db()
     collection = getattr(db, collection_name)
     query = {"primary_tag": {"$regex": f"^{re.escape(primary_tag)}$", "$options": "i"}}
     if exclude_id:
@@ -168,10 +171,22 @@ async def update_tags_everywhere(
                 else:
                     sorted_tags = updated_tags
 
-                await collection.update_one(
-                    {"_id": doc_id},
-                    {"$set": {"tags": sorted_tags, "updated_at": datetime.now(timezone.utc).isoformat()}}
-                )
+                updates = {"tags": sorted_tags, "updated_at": datetime.now(timezone.utc).isoformat()}
+                if collection_name == "teams" and "membership_tags" in doc:
+                    managed = doc.get("membership_tags") or []
+                    owned_keys = {tag.casefold() for tag in managed}
+                    manual_new_tag = bool(new_primary_tag and any(
+                        tag.casefold() == new_primary_tag.casefold() and tag.casefold() not in owned_keys
+                        for tag in tags
+                    ))
+                    renamed = []
+                    for tag in managed:
+                        if tag.casefold() == old_primary_tag.casefold():
+                            tag = new_primary_tag if not manual_new_tag else None
+                        if tag and tag.casefold() not in {item.casefold() for item in renamed}:
+                            renamed.append(tag)
+                    updates["membership_tags"] = renamed
+                await collection.update_one({"_id": doc_id}, {"$set": updates})
                 await tag_service.sync_tags(sorted_tags)
                 updated_in_collection += 1
 
@@ -268,6 +283,8 @@ async def create_content(
     tags: list = None,
     *,
     published_status=None,
+    page_package_id=None,
+    db=None,
 ):
     """Universal create handler.
 
@@ -276,13 +293,20 @@ async def create_content(
         model_instance: Pydantic model instance to insert
         tags: Tags to sync (fallback: doc["tags"])
         published_status: If set and matches data.status, set published_at
+        db: Явная БД workflow; без неё сохраняется прежний get_db().
     """
-    db = await get_db()
+    db = db if db is not None else await get_db()
     collection = getattr(db, collection_name)
 
-    doc = model_instance.model_dump(by_alias=True)
+    doc = clean_editorial_fields(model_instance.model_dump(by_alias=True))
+    if collection_name in {"articles", "news", "quizzes"} and doc.get("old_id") is None:
+        # Sparse unique indexes include explicit nulls, unlike absent fields.
+        doc.pop("old_id", None)
     doc["created_at"] = doc["created_at"].isoformat()
     doc["updated_at"] = doc["updated_at"].isoformat()
+    if page_package_id:
+        doc.update(page_package_id=page_package_id, page_package_state='preparing',
+                   page_package_initial_updated_at=doc['updated_at'])
 
     # For KVN, generate a separate UUID 'id' field
     if collection_name == "kvn":
@@ -297,7 +321,7 @@ async def create_content(
     # Проверка на дубликаты primary_tag для людей и команд
     primary_tag = doc.get("primary_tag")
     if primary_tag and collection_name in ["people", "teams"]:
-        await check_primary_tag_duplicate(collection_name, primary_tag)
+        await check_primary_tag_duplicate(collection_name, primary_tag, db=db)
 
     # Синхронизация primary_tag в tags для людей и команд
     if collection_name in ["people", "teams"]:
@@ -308,7 +332,7 @@ async def create_content(
     # Sync tags
     final_tags = doc.get("tags", [])
     if final_tags:
-        await tag_service.sync_tags(final_tags)
+        await tag_service.sync_tags(final_tags, db=db)
 
     await collection.insert_one(doc)
 
@@ -325,11 +349,13 @@ async def update_content(
     *,
     published_status=None,
     expected_updated_at=_NO_EXPECTED_VERSION,
+    extra_updates: dict | None = None,
 ):
     """Universal update handler.
 
     Args:
         published_status: If data.status matches this value and published_at is not set, set it now.
+        extra_updates: Server-owned fields to write atomically with the validated change.
     """
     db = await get_db()
     collection = getattr(db, collection_name)
@@ -343,6 +369,9 @@ async def update_content(
     old_primary_tag = current_item.get("primary_tag")
 
     update_data = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None}
+    if extra_updates:
+        update_data.update(extra_updates)
+    update_data = clean_editorial_fields(update_data)
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
 
     # Auto-set published_at when status changes to published
@@ -421,7 +450,7 @@ async def delete_content(collection_name: str, item_id: str, not_found_msg: str)
     return {"id": item_id, "deleted": True}
 
 
-async def get_by_id_or_slug(collection_name: str, id_or_slug: str, not_found_msg: str, increment_views: bool = True):
+async def get_by_id_or_slug(collection_name: str, id_or_slug: str, not_found_msg: str, increment_views: bool = True, *, editor: bool = False):
     """Universal get by ID or slug handler."""
     db = await get_db()
     collection = getattr(db, collection_name)
@@ -432,8 +461,7 @@ async def get_by_id_or_slug(collection_name: str, id_or_slug: str, not_found_msg
         query = {"$or": [{"_id": id_or_slug}, {"slug": id_or_slug}]}
 
     item = await collection.find_one(query)
-    if not item:
-        raise HTTPException(status_code=404, detail=not_found_msg)
+    require_visible(item, editor, not_found_msg)
 
     if increment_views:
         from services.views_counter import views_counter
@@ -452,13 +480,15 @@ async def list_content(
     query: dict = None,
     sort_field: str = "created_at",
     sort_order: int = -1,
-    exclude_modules: bool = True
+    exclude_modules: bool = True,
+    *,
+    editor: bool = False,
 ):
     """Universal list handler."""
     db = await get_db()
     collection = getattr(db, collection_name)
 
-    query = query or {}
+    query = visible_query(query, editor)
     projection = {"modules": 0} if exclude_modules else None
 
     total = await collection.count_documents(query)
@@ -475,16 +505,27 @@ def build_alphabetical_pipeline(
     sort_fields: list[str],
     exclude_modules: bool = True,
     sort: str | None = None,
+    popular_team_ids: list[str] | None = None,
 ) -> list[dict]:
     """Build a stable Cyrillic -> Latin -> other-symbols list pipeline."""
     if not sort_fields:
         raise ValueError("sort_fields must not be empty")
 
     sort_value = _alphabet_sort_value_expression(sort_fields)
+    popularity = {}
+    if sort == "kvn_popular":
+        popularity["_catalog_popularity"] = {
+            "$cond": [{"$in": ["$_id", popular_team_ids or []]}, 1, 0]
+        }
+    elif sort == "popular":
+        popularity["_catalog_popularity"] = {
+            "$convert": {"input": "$views", "to": "double", "onError": 0, "onNull": 0}
+        }
 
     pipeline = [
         {"$match": query or {}},
         {"$set": {
+            **popularity,
             "_alphabet_sort_value": {
                 "$trim": {"input": {"$ifNull": [sort_value, ""]}}
             }
@@ -513,7 +554,7 @@ def build_alphabetical_pipeline(
             }
         }},
         {"$sort": {
-            **({"views": -1} if sort == "popular" else {}),
+            **({"_catalog_popularity": -1} if popularity else {}),
             "_alphabet_sort_group": 1,
             "_alphabet_sort_value": 1,
             "_id": 1,
@@ -522,6 +563,8 @@ def build_alphabetical_pipeline(
         {"$limit": limit},
     ]
     projection = {"_alphabet_sort_value": 0, "_alphabet_sort_group": 0}
+    if popularity:
+        projection["_catalog_popularity"] = 0
     if exclude_modules:
         projection["modules"] = 0
     pipeline.append({"$project": projection})
@@ -575,7 +618,7 @@ async def list_available_alphabet_filters(
     """Return only filters that have at least one matching document."""
     db = await get_db()
     collection = getattr(db, collection_name)
-    cursor = collection.aggregate(
+    cursor = await collection.aggregate(
         build_alphabet_availability_pipeline(query, sort_fields)
     )
     initials = await cursor.to_list(None)
@@ -605,6 +648,16 @@ async def list_alphabetical_content(
     collection = getattr(db, collection_name)
     query = query or {}
     total = await collection.count_documents(query)
+    popular_team_ids = None
+    if collection_name == "teams" and sort == "kvn_popular":
+        # Итоговый этап иногда утешительный, поэтому учитываем и сыгранные игры.
+        popular_team_ids = [item for item in await db.participations.distinct("team_id", {
+            "tournament_slug": "vl-kvn", "season_status": {"$ne": "archived"},
+            "$or": [
+                {"kind": "game", "stage_code": {"$in": ["1/2", "final"]}},
+                {"kind": "season", "best_stage_code": {"$in": ["1/2", "final"]}},
+            ],
+        }) if item]
     pipeline = build_alphabetical_pipeline(
         query,
         skip,
@@ -612,8 +665,9 @@ async def list_alphabetical_content(
         sort_fields or ["title", "name"],
         exclude_modules,
         sort,
+        popular_team_ids,
     )
-    cursor = collection.aggregate(
+    cursor = await collection.aggregate(
         pipeline,
         collation={"locale": "ru", "strength": 2},
     )

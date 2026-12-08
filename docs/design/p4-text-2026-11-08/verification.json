@@ -1,0 +1,234 @@
+[
+  {
+    "name": "desktop-1",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "body": "18px",
+      "font": "Medeo, sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "proseWidths": [
+        640,
+        640
+      ]
+    }
+  },
+  {
+    "name": "contrast-1",
+    "status": "passed",
+    "evidence": {
+      "elements": 36,
+      "min": 5.338668418918475
+    }
+  },
+  {
+    "name": "mobile-1-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-1-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-1-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-1-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "desktop-2",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "body": "18px",
+      "font": "Medeo, sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "proseWidths": [
+        640,
+        640
+      ]
+    }
+  },
+  {
+    "name": "contrast-2",
+    "status": "passed",
+    "evidence": {
+      "elements": 36,
+      "min": 5.338668418918475
+    }
+  },
+  {
+    "name": "mobile-2-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-2-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-2-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-2-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "desktop-3",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "body": "17px",
+      "font": "Medeo, sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "proseWidths": [
+        640,
+        640
+      ]
+    }
+  },
+  {
+    "name": "contrast-3",
+    "status": "passed",
+    "evidence": {
+      "elements": 36,
+      "min": 5.338668418918475
+    }
+  },
+  {
+    "name": "mobile-3-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-3-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-3-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "light",
+      "visible": 1
+    }
+  },
+  {
+    "name": "mobile-3-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "view": "dark",
+      "visible": 1
+    }
+  },
+  {
+    "name": "actual-fonts",
+    "status": "passed",
+    "evidence": [
+      {
+        "selector": ".sample[data-theme=\"dark\"] .prose p",
+        "fonts": [
+          {
+            "familyName": "Medeo Sans",
+            "postScriptName": "MedeoSans-SemiBold",
+            "isCustomFont": true,
+            "glyphCount": 30
+          }
+        ]
+      },
+      {
+        "selector": ".sample[data-theme=\"dark\"] .prose em",
+        "fonts": [
+          {
+            "familyName": "Medeo Sans",
+            "postScriptName": "MedeoSansItalic-17pt-Italic",
+            "isCustomFont": true,
+            "glyphCount": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "controls-and-anchors",
+    "status": "passed",
+    "evidence": {
+      "variantControls": true,
+      "themeToggle": true,
+      "compare": true,
+      "anchor": true,
+      "focus": true
+    }
+  },
+  {
+    "name": "system-initial-theme",
+    "status": "passed",
+    "evidence": "dark"
+  },
+  {
+    "name": "tablet-reading-width",
+    "status": "passed",
+    "evidence": {
+      "width": 640,
+      "columns": "768px",
+      "overflow": false
+    }
+  },
+  {
+    "name": "runtime-errors",
+    "status": "passed",
+    "evidence": []
+  }
+]

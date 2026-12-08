@@ -1,0 +1,33 @@
+.hp-p4 .hp-p4-people-catalog-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 15px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hp-border);
+}
+
+.hp-p4 .hp-p4-people-catalog-heading h1 {
+  font-size: clamp(33px, 4.3vw, 48px);
+  font-weight: 690;
+  letter-spacing: -.015em;
+}
+
+.hp-p4 .hp-p4-people-catalog-filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--hp-link);
+  font-size: 14px;
+}
+
+.hp-p4-people-catalog-filter-toggle:hover { text-decoration: underline; }
+.hp-p4-people-catalog-filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.hp-p4 #p4-people-filters:not([hidden]) > * { margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .hp-p4 .hp-p4-people-catalog-heading { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .hp-p4-people-catalog-heading .hp-p4-catalog-search { grid-column: 1 / -1; }
+}

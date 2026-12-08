@@ -238,6 +238,53 @@ code {
     margin-bottom: 0;
 }
 
+/* Единое оформление цитат только на публичных страницах. */
+.public-content blockquote {
+    margin: 1.5rem 0;
+    border-left: 0.3rem solid #c2410c;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background-color: #fff7ed;
+    padding: 1rem 1.25rem;
+    color: #1f2937;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.public-content blockquote > :first-child {
+    margin-top: 0;
+}
+
+.public-content blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.public-content blockquote > * + * {
+    margin-top: 0.75em;
+}
+
+.public-content blockquote cite {
+    color: #4b5563;
+    font-style: normal;
+}
+
+.public-content blockquote a {
+    color: #9a3412;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.public-content blockquote a:hover {
+    color: #7c2d12;
+}
+
+@media (max-width: 640px) {
+    .public-content blockquote {
+        padding: 0.875rem 1rem;
+    }
+}
+
 .prose hr {
     border-color: #e5e7eb;
     border-top-width: 1px;

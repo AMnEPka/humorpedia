@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/popover';
 import { contentApi } from '../utils/api';
 import { normalizeSearchText } from '@/utils/search';
+import { htmlToText } from '@/utils/htmlText';
 
 // Вспомогательная функция для извлечения города из facts
 // Поддерживает поля "Город", "город", "Города", "города"
@@ -43,10 +44,7 @@ function getCityFromFacts(facts) {
   // Если это строка, обрабатываем возможные разделители
   if (typeof cityValue === 'string') {
     // Сначала удаляем HTML-теги (особенно <br>, <br/>, <br />)
-    let cleaned = cityValue
-      .replace(/<br\s*\/?>/gi, '\n') // Заменяем <br> на новую строку
-      .replace(/<[^>]+>/g, '') // Удаляем все остальные HTML-теги
-      .trim();
+    const cleaned = htmlToText(cityValue, { lineBreaks: true }).trim();
     
     // Разделяем по новой строке, запятой или слэшу
     const cities = cleaned

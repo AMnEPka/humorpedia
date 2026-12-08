@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "d396ced",
+  "status": "artwork-approved-production-assets-pending",
+  "generator": "built-in ImageGen",
+  "selected_shape": "../tail-associations/01-score-tab.png",
+  "numeric_labels": "inside score tabs only; accessible numeric names preserved for implementation",
+  "artifacts": [
+    {
+      "file": "01-light.png",
+      "bytes": 1270524,
+      "sha256": "39193f40ee93d39160637bd1e5a2a516faedff06482a95d530746cadd751a5cf",
+      "dimensions": [
+        1717,
+        916
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-dark.png",
+      "bytes": 1435272,
+      "sha256": "fad4070f6008de9e1eb2fe019b8bc941bf92615ba7005a88711e68894af41657",
+      "dimensions": [
+        1717,
+        916
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "selected-reference.png",
+      "bytes": 1515076,
+      "sha256": "d0c42c7ad4b4593eb6bd522a393698264d0f8552c333dd30422045bbe6b09b47",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3820,
+      "sha256": "f90ae151d5027801a1cddcb5d63f4591adb9f55a2582a4ecfc57de148f870b52"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 5859,
+      "sha256": "b0493e649e83fb539875cfd47003ece1df3ad27dd53cd1dc57e12ebb7f25c34f"
+    }
+  ],
+  "approved_on": "2026-11-10",
+  "approval_base_commit": "fedb123"
+}

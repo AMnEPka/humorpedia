@@ -1,19 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
   Users, FileText, Newspaper, HelpCircle, BookOpen, Tv, 
-  UsersRound, Tags, MessageSquare, Image, LayoutTemplate,
-  Home, Menu, X, LogOut, ChevronDown, Settings, FolderTree, Database, MapPin, PencilLine, ClipboardCheck
+  UsersRound, Tags, Image, LayoutTemplate,
+  Home, Menu, X, LogOut, ChevronDown, Settings, FolderTree, Database, MapPin, PencilLine, ClipboardCheck, WandSparkles, Archive
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { pageBuilderApi } from '../utils/api';
 
 const menuItems = [
   { path: '/admin', icon: Home, label: 'Главная', exact: true },
+  { path: '/admin/homepage', icon: Home, label: 'Главная сайта', editorOnly: true },
   { path: '/admin/sections', icon: FolderTree, label: 'Разделы' },
   { path: '/admin/people', icon: Users, label: 'Люди' },
   { path: '/admin/teams', icon: UsersRound, label: 'Команды' },
   { path: '/admin/shows', icon: Tv, label: 'Шоу' },
+  { path: '/admin/show-episodes', icon: HelpCircle, label: 'Выпуски и вопросы', editorOnly: true },
   { path: '/admin/kvn', icon: Tv, label: 'КВН' },
   { path: '/admin/cities', icon: MapPin, label: 'География' },
   { path: '/admin/articles', icon: FileText, label: 'Статьи' },
@@ -23,9 +26,10 @@ const menuItems = [
   { divider: true },
   { path: '/admin/media', icon: Image, label: 'Медиа' },
   { path: '/admin/tags', icon: Tags, label: 'Теги' },
-  { path: '/admin/comments', icon: MessageSquare, label: 'Комментарии' },
-  { path: '/admin/correction-suggestions', icon: PencilLine, label: 'Предложения правок', editorOnly: true },
+  { path: '/admin/correction-suggestions', icon: PencilLine, label: 'Обращения и правки', editorOnly: true },
   { path: '/admin/editorial-proposals', icon: ClipboardCheck, label: 'Редакционные находки', editorOnly: true },
+  { path: '/admin/page-import', icon: Archive, label: 'Импорт страницы', editorOnly: true },
+  { path: '/admin/page-builder', icon: WandSparkles, label: 'Конструктор страниц', editorOnly: true, builderOnly: true },
   { divider: true },
   { path: '/admin/users', icon: Users, label: 'Пользователи', adminOnly: true },
   { path: '/admin/templates', icon: LayoutTemplate, label: 'Шаблоны' },
@@ -40,6 +44,15 @@ export default function AdminLayout({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, isAdmin, isEditor } = useAuth();
+  const [builderEnabled, setBuilderEnabled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    pageBuilderApi.capabilities()
+      .then(({ data }) => { if (active) setBuilderEnabled(Boolean(data.builder_enabled)); })
+      .catch(() => { if (active) setBuilderEnabled(false); });
+    return () => { active = false; };
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -57,6 +70,7 @@ export default function AdminLayout({ children }) {
     if (item.divider) return true;
     if (item.adminOnly && !isAdmin) return false;
     if (item.editorOnly && !isEditor) return false;
+    if (item.builderOnly && !builderEnabled) return false;
     return true;
   });
 

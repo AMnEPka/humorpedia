@@ -4,6 +4,7 @@ Main FastAPI application with modular content management
 """
 from fastapi import FastAPI, APIRouter, Request, Depends
 from fastapi.staticfiles import StaticFiles
+from services.static_media import MediaStaticFiles
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -37,8 +38,10 @@ from utils.rate_limit import limiter
 # Use the single DB connection from utils.database (no duplication)
 from utils.database import get_db, close_db
 from utils.auth import require_admin, SAFE_METHODS
+from models.correction_suggestion import CLOSED_SUGGESTION_STATUSES
 from services.admin_bootstrap import ensure_admin_from_env
 from services.competitions import ensure_competitions_synced, create_competition_indexes
+from services.recommendations import create_recommendation_indexes
 from services.memberships import ensure_rosters_imported, create_membership_indexes
 from services.show_appearances import ensure_show_appearances, create_show_appearance_indexes
 
@@ -108,10 +111,15 @@ async def lifespan(app: FastAPI):
 
 
 _index_failures: list[str] = []
+_required_indexes: list[dict] = []
 
 
 async def _ensure_index(collection, keys, **kwargs):
     """Создать индекс; ошибка одного индекса (например, дубликаты в данных) не мешает остальным."""
+    if kwargs.get("unique") or "expireAfterSeconds" in kwargs:
+        _required_indexes.append({"collection": collection.name,
+                                  "keys": [(keys, 1)] if isinstance(keys, str) else list(keys),
+                                  "options": dict(kwargs)})
     try:
         await collection.create_index(keys, **kwargs)
     except OperationFailure as e:
@@ -139,6 +147,8 @@ async def _drop_unique_index(collection, name: str):
 async def create_indexes(db):
     """Create MongoDB indexes for optimal performance"""
     _index_failures.clear()
+    _required_indexes.clear()
+    app.state.indexes_initialized = False
     try:
         # People indexes
         await _ensure_index(db.people, "slug", unique=True)
@@ -233,6 +243,10 @@ async def create_indexes(db):
         await _ensure_index(db.correction_suggestions, [("status", 1), ("created_at", -1)])
         await _ensure_index(db.correction_suggestions, "page_path")
         await _ensure_index(db.correction_suggestions, "created_at")
+        await _ensure_index(
+            db.correction_suggestions, "expires_at", expireAfterSeconds=0,
+            partialFilterExpression={"status": {"$in": CLOSED_SUGGESTION_STATUSES}},
+        )
 
         # Editor-reviewed research proposals; fingerprint makes repeated imports idempotent.
         await _ensure_index(db.editorial_proposals, "fingerprint", unique=True)
@@ -240,7 +254,7 @@ async def create_indexes(db):
         await _ensure_index(db.editorial_imports, [("status", 1), ("updated_at", -1)])
         await _ensure_index(db.editorial_imports, "source.url")
 
-        # Polls: one immutable vote per user and poll. Result counts are derived
+        # Polls: one active vote per user and poll. Result counts are derived
         # from this collection, so retries and concurrent requests stay safe.
         await _ensure_index(db.polls, "old_id", unique=True, sparse=True)
         await _ensure_index(db.polls, "status")
@@ -318,13 +332,16 @@ async def create_indexes(db):
 
         # Соревнования: турниры, сезоны, перекрёстные ссылки
         await create_competition_indexes(_ensure_index, db)
+        await create_recommendation_indexes(_ensure_index, db)
         await create_membership_indexes(_ensure_index, db)
         await create_show_appearance_indexes(_ensure_index, db)
+        await _ensure_index(db.show_episodes, [('archive_key', 1), ('status', 1), ('episode_number', -1), ('_id', 1)])
         
         if _index_failures:
             logger.warning(f"MongoDB indexes: {len(_index_failures)} not created: {_index_failures}")
         else:
             logger.info("MongoDB indexes created successfully")
+        app.state.indexes_initialized = not _index_failures
     except Exception as e:
         logger.error(f"Error creating indexes: {e}")
 
@@ -337,6 +354,9 @@ app = FastAPI(
     lifespan=lifespan,
     redirect_slashes=False  # Disable trailing slash redirects to avoid HTTP/HTTPS issues
 )
+
+app.state.indexes_initialized = False
+app.state.required_indexes = _required_indexes
 
 # Create API router
 api_router = APIRouter(prefix="/api")
@@ -354,6 +374,9 @@ async def health_check():
     return {"status": "healthy"}
 
 
+from routes.health import router as health_router
+api_router.include_router(health_router)
+
 # Import and include routers
 # Content routes (split from monolithic content.py)
 from routes.content_people import router as content_people_router
@@ -369,7 +392,6 @@ from routes.content_search import router as content_search_router
 from routes.auth import router as auth_router
 from routes.users import router as users_router
 from routes.tags import router as tags_router
-from routes.comments import router as comments_router
 from routes.media import router as media_router
 from routes.templates import router as templates_router
 from routes.sections import router as sections_router
@@ -379,13 +401,17 @@ from routes.redirects import router as redirects_router
 from routes.competitions import router as competitions_router
 from routes.memberships import router as memberships_router
 from routes.show_appearances import router as show_appearances_router
+from routes.show_episodes import router as show_episodes_router
 from routes.recommendations import router as recommendations_router
 from routes.polls import router as polls_router
+from routes.homepage import router as homepage_router
 from routes.ratings import router as ratings_router
 from routes.related_news import router as related_news_router
 from routes.correction_suggestions import router as correction_suggestions_router
 from routes.editorial_proposals import router as editorial_proposals_router
 from routes.editorial_imports import router as editorial_imports_router
+from routes.page_packages import router as page_packages_router
+from services.page_builder import enabled as page_builder_enabled
 
 # Content routes (order matters — specific routes before generic catch-alls)
 api_router.include_router(content_articles_router)
@@ -401,7 +427,6 @@ api_router.include_router(content_search_router)
 api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(tags_router)
-api_router.include_router(comments_router)
 api_router.include_router(media_router)
 api_router.include_router(templates_router)
 api_router.include_router(sections_router)
@@ -411,13 +436,19 @@ api_router.include_router(redirects_router)
 api_router.include_router(competitions_router)
 api_router.include_router(memberships_router)
 api_router.include_router(show_appearances_router)
+api_router.include_router(show_episodes_router)
 api_router.include_router(recommendations_router)
 api_router.include_router(polls_router)
+api_router.include_router(homepage_router)
 api_router.include_router(ratings_router)
 api_router.include_router(related_news_router)
 api_router.include_router(correction_suggestions_router)
 api_router.include_router(editorial_proposals_router)
 api_router.include_router(editorial_imports_router)
+api_router.include_router(page_packages_router)
+if page_builder_enabled():
+    from routes.page_builder import router as page_builder_router
+    api_router.include_router(page_builder_router)
 
 
 # ─── Cache management endpoints ───────────────────────────────────────────────
@@ -463,7 +494,6 @@ async def get_stats(request: Request):
         "sections": await db.sections.count_documents({"status": {"$ne": "archived"}}),
         "cities": await db.cities.count_documents({"status": {"$ne": "archived"}}),
         "users": await db.users.count_documents({"active": True}),
-        "comments": await db.comments.count_documents({"deleted": False}),
         "tags": await db.tags.count_documents({})
     }
     
@@ -472,7 +502,9 @@ async def get_stats(request: Request):
 
 # Random content endpoint
 @api_router.get("/random/{content_type}")
-async def get_random_content(content_type: str, request: Request, exclude_slug: str | None = None):
+async def get_random_content(
+    content_type: str, request: Request, exclude_slug: str | None = None, published_only: bool = False,
+):
     """Get random content item"""
     db = await get_db()
     
@@ -493,7 +525,7 @@ async def get_random_content(content_type: str, request: Request, exclude_slug: 
     collection = collection_map[content_type]
     
     # Get random document
-    match = {"status": {"$ne": "archived"}}
+    match = {"status": "published" if published_only else {"$ne": "archived"}}
     if exclude_slug:
         match["slug"] = {"$ne": exclude_slug}
     pipeline = [
@@ -503,7 +535,7 @@ async def get_random_content(content_type: str, request: Request, exclude_slug: 
                       "full_path": 1, "show_id": 1, "url": 1}}
     ]
     
-    result = await collection.aggregate(pipeline).to_list(1)
+    result = await (await collection.aggregate(pipeline)).to_list(1)
     
     if not result:
         return {"error": "No content found"}
@@ -520,6 +552,8 @@ app.include_router(api_router)
 # Загрузки через админку: /uploads/YYYY/MM/...
 uploads_dir = Path(os.environ.get("UPLOAD_DIR", "/app/uploads"))
 uploads_dir.mkdir(parents=True, exist_ok=True)
+from routes.page_packages import media_router as page_package_media_router
+app.include_router(page_package_media_router)
 app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
 # Импортированные из MODX картинки: /media/imported/images/...
@@ -527,13 +561,23 @@ app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 # запасной — старое расположение в исходниках фронтенда.
 for media_dir in (Path("/app/media"), Path("/app/frontend/public/media")):
     if media_dir.exists():
-        app.mount("/media", StaticFiles(directory=str(media_dir)), name="media")
+        app.mount("/media", MediaStaticFiles(directory=str(media_dir)), name="media")
         break
+
+# The old public gallery namespace is narrower than Vite's /assets namespace.
+from routes.legacy_gallery import register_legacy_gallery
+register_legacy_gallery(app, media_dir)
 
 # Картинки сайта из docker volume images_volume: /images/kvn-team/maximum.jpg
 images_dir = Path("/app/images")
 if images_dir.exists():
     app.mount("/images", StaticFiles(directory=str(images_dir)), name="images")
+
+
+# Optional public HTML: reuse the native lifespan and register after API/media.
+from services.public_html_config import load_public_html_settings
+from routes.public_html import register_public_html
+register_public_html(app, load_public_html_settings(os.environ))
 
 
 # ─── Middleware ────────────────────────────────────────────────────────────────
@@ -560,7 +604,7 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
 
 # Записи, после которых не нужно сбрасывать кэш контента
 _CACHE_NEUTRAL_PREFIXES = (
-    "/api/auth/", "/api/views/", "/api/cache/", "/api/comments", "/api/polls", "/api/ratings/",
+    "/api/auth/", "/api/views/", "/api/cache/", "/api/polls", "/api/ratings/",
     "/api/correction-suggestions",
 )
 
@@ -572,7 +616,7 @@ class CacheSyncMiddleware(BaseHTTPMiddleware):
     """
     async def dispatch(self, request, call_next):
         path = request.url.path
-        if not path.startswith("/api/"):
+        if path in ("/api/health", "/api/ready") or not path.startswith("/api/"):
             return await call_next(request)
 
         db = await get_db()

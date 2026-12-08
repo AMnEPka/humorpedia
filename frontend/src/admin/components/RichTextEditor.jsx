@@ -1,15 +1,16 @@
 import { useEditor, EditorContent } from '@tiptap/react';
+import { Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Underline } from '@tiptap/extension-underline';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { TextStyle } from '@tiptap/extension-text-style';
-import { Color } from '@tiptap/extension-color';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Table } from '@tiptap/extension-table';
 import { TableRow } from '@tiptap/extension-table-row';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { TableHeader } from '@tiptap/extension-table-header';
-import { useEffect, useCallback, useState } from 'react';
+import { useEffect, useCallback, useRef, useState } from 'react';
+import { removeManualTextColor, removeTextColorDeclarations } from '@/lib/editorialTextColor';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import LinkInserter from './LinkInserter';
@@ -17,7 +18,7 @@ import {
   Bold, Italic, Underline as UnderlineIcon, Strikethrough,
   List, ListOrdered, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   Heading1, Heading2, Heading3, Quote, Minus, Undo, Redo,
-  Table as TableIcon, Palette, Highlighter, RemoveFormatting, Code
+  Table as TableIcon, Highlighter, RemoveFormatting, Code
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -27,16 +28,56 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 
-const colors = [
-  { name: 'Чёрный', value: '#000000' },
-  { name: 'Серый', value: '#6b7280' },
-  { name: 'Красный', value: '#dc2626' },
-  { name: 'Оранжевый', value: '#ea580c' },
-  { name: 'Жёлтый', value: '#ca8a04' },
-  { name: 'Зелёный', value: '#16a34a' },
-  { name: 'Синий', value: '#2563eb' },
-  { name: 'Фиолетовый', value: '#9333ea' },
-];
+// Архивные иллюстрации и сноски встречаются внутри обычного текстового блока.
+const InlineImage = Node.create({
+  name: 'inlineImage',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  addAttributes() {
+    return {
+      src: { default: null }, alt: { default: null }, title: { default: null },
+      width: { default: null }, height: { default: null },
+    };
+  },
+  parseHTML: () => [{ tag: 'img[src]' }],
+  renderHTML: ({ HTMLAttributes }) => ['img', HTMLAttributes],
+});
+
+const Superscript = Mark.create({
+  name: 'superscript',
+  parseHTML: () => [{ tag: 'sup' }],
+  renderHTML: ({ HTMLAttributes }) => ['sup', HTMLAttributes, 0],
+});
+
+// Retain imported layout/backgrounds when a visual edit serializes the document.
+const PreserveEditorialFormatting = Extension.create({
+  name: 'preserveEditorialFormatting',
+  addGlobalAttributes() {
+    return [{
+      types: ['paragraph', 'heading', 'blockquote', 'bulletList', 'orderedList', 'listItem',
+        'table', 'tableRow', 'tableCell', 'tableHeader', 'textStyle', 'bold', 'italic',
+        'underline', 'strike', 'link', 'highlight', 'inlineImage', 'superscript'],
+      attributes: {
+        class: {
+          default: null,
+          parseHTML: element => element.getAttribute('class'),
+          renderHTML: attributes => attributes.class ? { class: attributes.class } : {},
+        },
+        style: {
+          default: null,
+          parseHTML: element => removeTextColorDeclarations(element.getAttribute('style') || '') || null,
+          renderHTML: attributes => attributes.style ? { style: removeTextColorDeclarations(attributes.style) } : {},
+        },
+      },
+    }, {
+      types: ['table', 'tableRow', 'tableCell', 'tableHeader'],
+      attributes: {
+        bgcolor: { default: null, parseHTML: element => element.getAttribute('bgcolor') },
+      },
+    }];
+  },
+});
 
 const highlightColors = [
   { name: 'Жёлтый', value: '#fef08a' },
@@ -131,31 +172,6 @@ function MenuBar({ editor, showHtmlMode, onToggleHtmlMode }) {
       </ToolButton>
 
       <div className="w-px h-6 bg-border mx-1" />
-
-      {/* Text color */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8" title="Цвет текста">
-            <Palette className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
-          {colors.map(color => (
-            <DropdownMenuItem 
-              key={color.value} 
-              onClick={() => editor.chain().focus().setColor(color.value).run()}
-            >
-              <span className="w-4 h-4 rounded mr-2" style={{ backgroundColor: color.value }} />
-              {color.name}
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => editor.chain().focus().unsetColor().run()}>
-            <RemoveFormatting className="h-4 w-4 mr-2" />
-            Сбросить цвет
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
 
       {/* Highlight */}
       <DropdownMenu>
@@ -331,7 +347,14 @@ function MenuBar({ editor, showHtmlMode, onToggleHtmlMode }) {
 
 export default function RichTextEditor({ content, onChange, placeholder = "Начните вводить текст...", minHeight = 200 }) {
   const [showHtmlMode, setShowHtmlMode] = useState(false);
-  const [htmlContent, setHtmlContent] = useState(content || '');
+  const [htmlContent, setHtmlContent] = useState(() => removeManualTextColor(content || ''));
+  const lastPublished = useRef(null);
+  const publishHtml = useCallback(html => {
+    const cleaned = removeManualTextColor(html);
+    lastPublished.current = cleaned;
+    onChange?.(cleaned);
+    return cleaned;
+  }, [onChange]);
 
   const editor = useEditor({
     extensions: [
@@ -341,8 +364,10 @@ export default function RichTextEditor({ content, onChange, placeholder = "На�
         },
       }),
       Underline,
+      InlineImage,
+      Superscript,
       TextStyle,
-      Color,
+      PreserveEditorialFormatting,
       Highlight.configure({
         multicolor: true,
       }),
@@ -356,41 +381,40 @@ export default function RichTextEditor({ content, onChange, placeholder = "На�
       TableCell,
       TableHeader,
     ],
-    content: content || '',
+    content: removeManualTextColor(content || ''),
     editorProps: {
+      transformPastedHTML: removeManualTextColor,
       attributes: {
         class: 'prose prose-sm max-w-none p-4 focus:outline-none',
       },
     },
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
+      const html = publishHtml(editor.getHTML());
       setHtmlContent(html);
-      onChange?.(html);
     },
   });
 
   // Update content when prop changes externally
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content || '');
-      setHtmlContent(content || '');
+    if (!editor) return;
+    const cleaned = removeManualTextColor(content || '');
+    const localHtmlEdit = showHtmlMode && cleaned === lastPublished.current;
+    if (!localHtmlEdit) {
+      if (cleaned !== removeManualTextColor(editor.getHTML())) {
+        editor.commands.setContent(cleaned, { emitUpdate: false });
+      }
+      setHtmlContent(cleaned);
     }
-  }, [content, editor]);
+    if (cleaned !== (content || '')) publishHtml(cleaned);
+  }, [content, editor, publishHtml, showHtmlMode]);
 
   // Handle HTML mode toggle
   const handleToggleHtmlMode = () => {
     if (showHtmlMode) {
-      // Switching from HTML mode to visual mode
-      // Update editor with HTML content
-      if (editor && htmlContent !== editor.getHTML()) {
-        editor.commands.setContent(htmlContent || '');
-        onChange?.(htmlContent);
-      }
-    } else {
-      // Switching from visual mode to HTML mode
-      // Update HTML content with current editor content
-      if (editor) {
-        setHtmlContent(editor.getHTML());
+      const cleaned = publishHtml(htmlContent);
+      setHtmlContent(cleaned);
+      if (editor && cleaned !== editor.getHTML()) {
+        editor.commands.setContent(cleaned, { emitUpdate: false });
       }
     }
     setShowHtmlMode(!showHtmlMode);
@@ -399,8 +423,8 @@ export default function RichTextEditor({ content, onChange, placeholder = "На�
   // Handle HTML content change
   const handleHtmlChange = (newHtml) => {
     setHtmlContent(newHtml);
-    // Update onChange callback immediately for real-time updates
-    onChange?.(newHtml);
+    // Keep an unfinished source draft editable; only cleaned HTML reaches the form.
+    publishHtml(newHtml);
   };
 
   return (
@@ -411,6 +435,7 @@ export default function RichTextEditor({ content, onChange, placeholder = "На�
           <Textarea
             value={htmlContent}
             onChange={(e) => handleHtmlChange(e.target.value)}
+            onBlur={() => setHtmlContent(removeManualTextColor(htmlContent))}
             placeholder="Введите HTML-код..."
             className="font-mono text-sm min-h-[200px]"
             style={{ minHeight: `${minHeight}px` }}

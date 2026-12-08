@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Humorpedia — оформление текста</title>
+  <link rel="stylesheet" href="specimen.css">
+  <script src="specimen.js" defer></script>
+</head>
+<body>
+  <header class="lab">
+    <div class="lab-intro"><p class="lab-brand">HUMORPEDIA <span>/ ТЕКСТ</span></p><p>Один текст · Medeo · сочетание 2 + 3</p></div>
+    <div class="lab-controls">
+      <div class="variants" role="group" aria-label="Вариант оформления">
+        <button type="button" data-variant="1" aria-pressed="false">1. Спокойный</button>
+        <button type="button" data-variant="2" aria-pressed="false">2. Выразительный</button>
+        <button type="button" data-variant="3" aria-pressed="false">3. Собранный</button>
+        <button type="button" data-variant="4" aria-pressed="true">4. Сочетание</button>
+      </div>
+      <div class="theme-controls"><label><input id="compare" type="checkbox" checked> Обе темы рядом</label><button type="button" id="theme-toggle">Показать тёмную</button></div>
+    </div>
+    <p id="description" aria-live="polite"></p>
+  </header>
+  <main class="samples" data-variant="4" data-view="both" aria-label="Образцы оформления текста">
+    <section class="sample" data-theme="light" aria-label="Светлая тема"><div class="theme-label">Светлая тема <span>Белый фон</span></div><article class="prose"></article></section>
+    <section class="sample" data-theme="dark" aria-label="Тёмная тема"><div class="theme-label">Тёмная тема <span>Тёмно-синий фон</span></div><article class="prose"></article></section>
+  </main>
+  <footer class="lab-footer">Образец для выбора оформления. Компоновка страниц, фотографии, меню и оценки здесь не рассматриваются.</footer>
+  <template id="text-content">
+    <p class="eyebrow">Энциклопедия российского юмора</p>
+    <h1>Истории, которые<br class="title-break"> связывают людей</h1>
+    <p><strong>Humorpedia — подробная энциклопедия российского юмора и КВН.</strong> Здесь можно узнать больше о людях, командах и шоу, а затем перейти к связанным материалам.</p>
+    <p>За знакомым именем открывается целая история: первые выступления, работа в команде, участие в телевизионных проектах. Ссылки помогают увидеть, как эти события связаны между собой.</p>
+    <h2>Люди и команды</h2>
+    <p>Страница человека объединяет биографию, составы команд и участие в шоу. Из текста можно перейти к <a href="#links">связанной команде</a> или найти <a href="#links">другой материал о проекте</a>.</p>
+    <h3>Что можно узнать</h3>
+    <ul><li>Как начиналась история команды.</li><li>Кто участвовал в разные годы.</li><li>В каких играх и проектах выступали её участники.</li></ul>
+    <blockquote><p>Один материал становится началом следующего: от человека — к команде, от команды — к истории сезона.</p><cite>Образец оформления цитаты</cite></blockquote>
+    <h2>Продолжение истории</h2>
+    <p>Основной текст остаётся на общем фоне. <em>Курсив</em>, <strong>полужирное выделение</strong> и ссылки помогают расставить акценты, сохраняя спокойное чтение.</p>
+    <p class="note" id="links"><span class="note-label">Примечание</span>Это одинаковый учебный фрагмент во всех вариантах. Ссылки ведут к этому примечанию и показывают оформление переходов внутри текста.</p>
+  </template>
+</body>
+</html>

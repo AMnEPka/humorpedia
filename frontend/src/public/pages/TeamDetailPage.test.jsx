@@ -1,0 +1,224 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import TeamDetailPage from './TeamDetailPage';
+import publicApi from '../utils/api';
+import { DesignPilotProvider } from '../design-p4/DesignPilot';
+
+jest.mock('../utils/api', () => {
+  const api = {
+    getTeam: jest.fn(), getTeamByPath: jest.fn(), getTeamMembers: jest.fn(), getTeamProjects: jest.fn(),
+    getTeamParticipations: jest.fn(), getRating: jest.fn(), getRelatedNews: jest.fn(), getRecommendations: jest.fn(),
+  };
+  return { __esModule: true, default: api, publicApi: api };
+});
+jest.mock('../utils/share', () => ({ sharePage: jest.fn() }));
+
+let host;
+let root;
+
+beforeEach(() => {
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  publicApi.getTeamProjects.mockResolvedValue({ data: { items: [] } });
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [] } });
+  publicApi.getRating.mockResolvedValue({ data: { average: null, my_score: null } });
+  publicApi.getRelatedNews.mockResolvedValue({ data: { enabled: false } });
+  publicApi.getRecommendations.mockResolvedValue({ data: { items: [] } });
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  sessionStorage.clear();
+  jest.clearAllMocks();
+});
+
+test('renders preview membership relations through the normal roster card without API calls', async () => {
+  const relations = [
+    { id: 'member-current', kind: 'membership', name: 'Антон', target: { type: 'person', slug: 'anton' }, roles: ['капитан'], from_year: 2020 },
+    { id: 'member-former', kind: 'membership', name: 'Сергей', roles: ['игрок'], to_year: 2019 },
+  ];
+  await act(async () => root.render(
+    <MemoryRouter>
+      <TeamDetailPage preview previewDocument={{ title: 'Команда', slug: 'komanda', modules: [], facts: {} }} previewRelations={relations} />
+    </MemoryRouter>,
+  ));
+
+  expect(host.textContent).toContain('Состав команды');
+  expect(host.querySelector('a[href="/people/anton"]')?.textContent).toContain('Антон');
+  expect(host.textContent).toContain('Бывшие участники');
+  expect(host.textContent).toContain('Сергей');
+  expect(publicApi.getTeamMembers).not.toHaveBeenCalled();
+  expect(publicApi.getTeam).not.toHaveBeenCalled();
+});
+
+function textModule(id, title, content) {
+  return { id, type: 'text_block', data: { title, content } };
+}
+
+async function renderPilot(team, members) {
+  const path = team.show_id ? '/shows/zvezdy-ntv/teams/soyuz' : '/kvn/teams/soyuz';
+  publicApi.getTeam.mockResolvedValue({ data: team });
+  publicApi.getTeamByPath.mockResolvedValue({ data: team });
+  publicApi.getTeamMembers.mockResolvedValue({ data: members });
+  await act(async () => root.render(
+    <MemoryRouter initialEntries={[`${path}?design=p4`]}>
+      <DesignPilotProvider>
+        <Routes>
+          <Route path={team.show_id ? path : '/kvn/teams/:slug'}
+            element={<TeamDetailPage showTeamPath={team.show_id ? path.slice('/shows/'.length) : null} />} />
+        </Routes>
+      </DesignPilotProvider>
+    </MemoryRouter>,
+  ));
+}
+
+test('P4 orders filled sections, keeps chronology in history and shows photos and real game links', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
+    _id: 'season', season_year: 2014, season_path: 'kvn/vl-kvn/vl-2014', is_champion: true,
+    tournament: { title: 'Высшая лига' },
+    games: [{ _id: 'game', game_id: 'final-id', game_name: 'Финал', stage_code: 'final', place: 1, total: 10.3 }],
+  }] } });
+  await renderPilot({
+    _id: 'team', slug: 'soyuz', title: 'Союз', facts: { Город: 'Тюмень' }, tags: ['Союз'],
+    modules: [
+      { id: 'facts', type: 'facts_table' },
+      textModule('lead', '', '<p>Команда из Тюмени.</p>'),
+      { id: 'chronology', type: 'timeline', data: { events: [{ year: '2014', title: 'Победа' }] } },
+      textModule('roster', 'Состав команды КВН', '<ul><li>Айдар Гараев</li></ul>'),
+      textModule('history', 'История команды', '<p>Текст истории.</p>'),
+      textModule('projects', 'Сторонние проекты команды после/во время игры в КВН', '<p>Студия Союз.</p>'),
+      textModule('empty', 'Пустой блок', '<p><br></p>'),
+    ],
+  }, {
+    total: 1, roster_blocks: [{ module_id: 'roster', complete: true }],
+    current: [{ _id: 'member', person_name: 'Айдар Гараев', person: { slug: 'ajdar-garaev', photo: { url: '/media/aidar.jpg' } } }],
+  });
+
+  const toc = host.querySelector('nav[aria-label="Оглавление"]');
+  expect([...toc.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['#roster', '#history', '#projects', '#results']);
+  expect(host.querySelector('#team-content > :first-child').textContent).toBe('Команда из Тюмени.');
+  expect(host.querySelector('#roster img').getAttribute('src')).toBe('/media/aidar.jpg');
+  expect(host.querySelector('#history #p4-team-timeline-chronology #timeline-2014')).not.toBeNull();
+  expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
+  expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014#game-final-id');
+  expect(host.querySelector('#results .hp-team-games tbody a.hp-team-game-meta').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014');
+  expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
+});
+
+test('P4 show team keeps a second seasonal roster, its editorial caption and a working portrait', async () => {
+  await renderPilot({
+    _id: 'show-team', show_id: 'show', slug: 'soyuz', title: 'Союз', modules: [
+      textModule('roster', 'Состав команды', '<ul><li>Антон</li></ul>'),
+      textModule('history', 'История команды', '<p>История команды шоу.</p>'),
+      textModule('third-season', 'Состав команды', '<h3>Известные участники третьего сезона:</h3><ul><li><a href="/people/ivan">Иван Абрамов</a> — звезда (3 сезон, 2026)</li></ul>'),
+    ],
+  }, {
+    total: 2, roster_blocks: [{ module_id: 'roster', complete: true }, { module_id: 'third-season', complete: true }],
+    current: [
+      { _id: 'member-one', person_name: 'Антон', source_ref: 'roster' },
+      { _id: 'member-two', person_name: 'Иван Абрамов', source_ref: 'third-season', person: { slug: 'ivan', photo: '/media/ivan.jpg' } },
+    ],
+  });
+
+  const toc = host.querySelector('nav[aria-label="Оглавление"]');
+  expect([...toc.querySelectorAll('a')].map(a => a.textContent)).toEqual(['Состав команды', 'История команды', 'Известные участники третьего сезона']);
+  expect(host.querySelector('#roster').textContent).not.toContain('Иван');
+  const additionalRoster = host.querySelector('#section-third-season');
+  expect(additionalRoster.querySelector('img').getAttribute('src')).toBe('/media/ivan.jpg');
+  expect(additionalRoster.textContent).toContain('звезда (3 сезон, 2026)');
+  expect(publicApi.getTeamProjects).not.toHaveBeenCalled();
+});
+
+test('show roster sections keep repeated people, portraits, years and a linked editorial note', async () => {
+  await renderPilot({ _id: 'moscow', show_id: 'igra', title: 'Сборная Москвы', modules: [
+    textModule('concerts', 'Состав в шоу «Концерты»', '<ul><li>Гар Дмитриев — капитан (2023–2024)</li></ul>'),
+    textModule('teams', 'Состав в шоу «Команды»', '<ul><li>Гар Дмитриев — автор (с 2025)</li><li>Николай Михеев (команда КВН <a href="/kvn/teams/vizit">«ВиZиТ»</a>)</li></ul>'),
+    textModule('history', 'История команды', '<p>История московской команды.</p>'),
+  ] }, {
+    total: 3, roster_blocks: [
+      { module_id: 'concerts', complete: true, roster_section: 'concerts' },
+      { module_id: 'teams', complete: false, roster_section: 'teams' },
+    ],
+    former: [{ _id: 'gar-concerts', source: 'roster_text', source_ref: 'concerts', roster_section: 'concerts', person_name: 'Гар Дмитриев',
+      roles: ['капитан'], from_year: 2023, to_year: 2024, person: { slug: 'gar', photo: '/media/gar.jpg' } }],
+    current: [
+      { _id: 'gar-teams', source: 'manual', source_ref: 'teams', roster_section: 'teams', person_name: 'Гар Дмитриев',
+        roles: ['автор'], from_year: 2025, person: { slug: 'gar', photo: '/media/gar.jpg' } },
+      { _id: 'nikolay', source_ref: 'teams', roster_section: 'teams', person_name: 'Николай Михеев', note: 'команда КВН «ВиZиТ»' },
+    ],
+  });
+  const concerts = host.querySelector('#roster');
+  const teams = host.querySelector('#section-teams');
+  expect(concerts.querySelectorAll('a[href="/people/gar"]')).toHaveLength(1);
+  expect(concerts.textContent).toContain('2023–2024');
+  expect(concerts.textContent).not.toContain('автор');
+  expect(teams.querySelector('a[href="/people/gar"]')).not.toBeNull();
+  expect(teams.querySelector('img').getAttribute('src')).toBe('/media/gar.jpg');
+  expect(teams.textContent).toContain('с 2025');
+  expect(teams.querySelector('a[href="/kvn/teams/vizit"]').textContent).toBe('«ВиZиТ»');
+  expect(teams.textContent.match(/Николай Михеев/g)).toHaveLength(1);
+  expect(teams.querySelectorAll('.team-roster-marker')[1].classList.contains('hp-team-member-marker')).toBe(true);
+  expect([...host.querySelectorAll('#team-content > [data-team-section]')].map(section => section.id)).toEqual([
+    'roster', 'section-teams', 'history',
+  ]);
+  expect([...host.querySelectorAll('nav[aria-label="Оглавление"] a')].map(link => link.getAttribute('href'))).toEqual([
+    '#roster', '#section-teams', '#history',
+  ]);
+});
+
+test('a complete secondary show roster renders its own structured roles and years', async () => {
+  await renderPilot({ _id: 'moscow', show_id: 'igra', title: 'Сборная Москвы', modules: [
+    textModule('concerts', 'Состав в шоу «Концерты»', '<ul><li>Гар Дмитриев</li></ul>'),
+    textModule('teams', 'Состав в шоу «Команды»', '<ul><li>Гар Дмитриев</li></ul>'),
+  ] }, {
+    total: 2, roster_blocks: [
+      { module_id: 'concerts', complete: true, roster_section: 'concerts' },
+      { module_id: 'teams', complete: true, roster_section: 'teams' },
+    ],
+    current: [
+      { _id: 'gar-concerts', source_ref: 'concerts', roster_section: 'concerts', person_name: 'Гар Дмитриев', roles: ['капитан'], from_year: 2023 },
+      { _id: 'gar-teams', source_ref: 'teams', roster_section: 'teams', person_name: 'Гар Дмитриев', roles: ['автор'], from_year: 2025 },
+    ],
+  });
+  const teams = host.querySelector('#section-teams');
+  expect(teams.querySelectorAll('.hp-team-roster li')).toHaveLength(1);
+  expect(teams.textContent).toContain('автор');
+  expect(teams.textContent).toContain('2025');
+  expect(teams.textContent).not.toContain('капитан');
+  expect(teams.textContent).not.toContain('2023');
+});
+
+
+test('public profile groups achievements by person and result and marks unlinked roster names', async () => {
+  publicApi.getTeamProjects.mockResolvedValue({ data: { items: [
+    { show_id: 'first', show_title: 'Первый проект', show_url: '/shows/first', members: [
+      { person_id: 'one', person_name: 'Первый участник', achievement: 'winner' },
+    ] },
+    { show_id: 'second', show_title: 'Второй проект', show_url: '/shows/second', members: [
+      { person_id: 'one', person_name: 'Первый участник', achievement: 'participant' },
+    ] },
+  ] } });
+  await renderPilot({ _id: 'team', slug: 'soyuz', title: 'Союз', modules: [
+    textModule('roster', 'Состав команды', '<p>Известный игрок</p><p>Редакционное пояснение</p><p>Неизвестный игрок — гитара</p>'),
+  ] }, {
+    roster_blocks: [{ module_id: 'roster', complete: false }],
+    current: [
+      { _id: 'known', source_ref: 'roster', person_name: 'Известный игрок', person: { slug: 'known' } },
+      { _id: 'unknown', source_ref: 'roster', person_name: 'Неизвестный игрок' },
+    ],
+  });
+  const projects = host.querySelector('#projects');
+  expect(projects.querySelectorAll('[data-project-person]')).toHaveLength(1);
+  expect(projects.textContent.match(/Первый участник/g)).toHaveLength(1);
+  expect(projects.querySelector('[data-project-role="Победитель"]').textContent).toContain('Первый проект');
+  expect(projects.querySelector('[data-project-role="Участник"]').textContent).toContain('Второй проект');
+  expect(projects.querySelector('a[href="/shows/first"]').textContent).toBe('Первый проект');
+  const roster = host.querySelector('#roster');
+  expect(roster.querySelectorAll('.team-roster-entry')).toHaveLength(2);
+  expect(roster.querySelector('a[href="/people/known"]').textContent).toBe('Известный игрок');
+  expect(roster.querySelectorAll('.team-roster-marker')[1].classList.contains('hp-team-member-marker')).toBe(true);
+  expect(roster.textContent).toContain('Редакционное пояснение');
+});

@@ -57,7 +57,7 @@ export function PersonCareerContent({ teams, roleGroups }) {
               {teams.map(({ membership, team }) => (
                 <li key={membership._id}>
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <Link to={teamHref(team)} className="font-semibold text-blue-700 hover:underline">{team.name}</Link>
+                    <Link to={teamHref(team)} className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900">{team.name}</Link>
                     {membership.roles?.length > 0 && (
                       <span className="text-sm text-gray-500">
                         {membership.roles.join(', ')}

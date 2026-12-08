@@ -1,0 +1,119 @@
+{
+  "source_artifact": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "selection": "Whitelisted public fields from local published records. Original dates retained. Historical poll remains archived; design demo poll is explicitly fictional and changes no database state.",
+  "media_examples": [
+    {
+      "entity_type": "person",
+      "name": "Карим Курмангалиев",
+      "slug": "karim-kurmangaliev",
+      "status": "published",
+      "image": {
+        "width": 888,
+        "height": 1190,
+        "aspect_ratio_width_over_height": 0.746218,
+        "file": "karim-kurmangaliev-original.jpg"
+      }
+    },
+    {
+      "entity_type": "person",
+      "name": "Екатерина Моргунова",
+      "slug": "ekaterina-morgunova",
+      "status": "published",
+      "image": {
+        "width": 449,
+        "height": 431,
+        "aspect_ratio_width_over_height": 1.041763,
+        "file": "ekaterina-morgunova-original.png"
+      }
+    },
+    {
+      "entity_type": "team",
+      "name": "Регион-13",
+      "slug": "region-13",
+      "status": "published",
+      "image": {
+        "width": 604,
+        "height": 401,
+        "aspect_ratio_width_over_height": 1.506234,
+        "file": "../p4-2026-11-07/region-13-original.jpg"
+      }
+    },
+    {
+      "entity_type": "person",
+      "name": "Дмитрий Пермяков",
+      "slug": "dmitry-permyakov",
+      "status": "published",
+      "image": {
+        "file": "dmitry-permyakov-original.jpeg",
+        "width": 3888,
+        "height": 2592,
+        "aspect_ratio_width_over_height": 1.5
+      }
+    }
+  ],
+  "season_example": {
+    "entity_type": "season",
+    "title": "Сезон 2011 Высшей лиги",
+    "slug": "vl-2011",
+    "status": "published",
+    "year": 2011,
+    "page_path": "kvn/vl-kvn/vl-2011"
+  },
+  "home_content": {
+    "articles_and_news": [
+      {
+        "type": "article",
+        "title": "Открытый блог: Про новый формат «Однажды в России»",
+        "slug": "otkrytyy-blog-pro-novyy-format-odnazhdy-v-rossii",
+        "published_date": "2026-04-22",
+        "status": "published"
+      },
+      {
+        "type": "news",
+        "title": "Состав Высшей лиги КВН 2026 года",
+        "slug": "sostav-vysshey-2026",
+        "published_date": "2026-01-27",
+        "status": "published"
+      }
+    ],
+    "quiz": {
+      "title": "Лига Городов",
+      "slug": "liga-gorodov",
+      "published_date": "2024-10-05",
+      "status": "published",
+      "questions_count": 15
+    },
+    "historical_poll": {
+      "question": "Кто выиграет Высшую лигу КВН 2024 года?",
+      "options": [
+        "Атомная сборная",
+        "Ровеньки",
+        "Флэш-Рояль",
+        "Другая команда"
+      ],
+      "visual_state": "Архивный опрос",
+      "source_archive_mode": true,
+      "interaction": "none"
+    }
+  },
+  "source_sha256": "88cf9a7ff7618a0a542a2573e1d28154cd826bf1c6eef5c7558d295fa96af7c8",
+  "demo_poll": {
+    "kind": "fictional_design_example",
+    "question": "Что интереснее читать на Humorpedia?",
+    "options": [
+      "Истории команд",
+      "Биографии",
+      "О шоу"
+    ],
+    "state": "before_vote",
+    "results_visible": false,
+    "database_changes": false
+  },
+  "person_excerpt": {
+    "slug": "karim-kurmangaliev",
+    "intro": "Карим Курмангалиев — стендап-комик, финалист проекта «Битва за время», победитель 14 сезона «Большого шоу».",
+    "birth_date": "2002-10-11",
+    "birth_place": "Уральск, Казахстан"
+  },
+  "team_and_season_data": "../p4-2026-11-07/public-page-excerpts.json"
+}

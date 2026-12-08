@@ -7,7 +7,7 @@
 
 ```
 Браузер
-  │  SPA (React 19, CRA/CRACO)
+  │  SPA (React 19, Vite)
   │  dev: :3000 → прокси /api /media /images /uploads → backend:8001
   │  cloud-шаблон: nginx (статика билда) :3000→80; API по REACT_APP_BACKEND_URL (вшит в билд)
   ▼
@@ -18,10 +18,10 @@ FastAPI (backend/server.py) :8001
   └── /images/*       StaticFiles  ← /app/images (docker volume images_volume, картинки сайта, напр. /images/kvn-team/x.jpg)
   │
   ▼
-Единственный действующий стенд: локальный Compose с MongoDB 8.0.32 (база humorpedia). Cloud Compose — неиспользуемый шаблон с MongoDB 8.0.32. Один Motor-клиент из utils/database.py.
+Единственный действующий стенд: локальный Compose с MongoDB 8.0.32 (база humorpedia). Cloud Compose — неиспользуемый шаблон с MongoDB 8.0.32. Один native PyMongo AsyncMongoClient из utils/database.py на worker/event loop; прежний pool50/min10, async close. Смена драйвера не мигрирует коллекции.
 ```
 
-Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGINS`; для точного списка origins разрешены credentials, при `*` — нет) → `SlowAPIMiddleware` (default 1000/мин на IP; `/auth/login` 20/мин, `/auth/register` 10/час, рейтинг 10/мин) → `CacheSyncMiddleware` (сверка поколения кэша перед GET, сброс кэша во всех воркерах после успешной записи; ratings — cache-neutral) → `CacheControlMiddleware` (обычные GET 200 → `public, max-age=60, stale-while-revalidate=300`; персонализированный рейтинг принудительно `private, no-store`).
+Middleware обрабатывает CORS, лимиты запросов и кэш. `SlowAPIMiddleware` применяет общий лимит 1000/мин на IP, служебный `/auth/login` 20/мин и оценку 10/мин. `CacheSyncMiddleware` сверяет поколение кэша перед чтением и сбрасывает кэш после записи контента. `CacheControlMiddleware` устанавливает кэширование публичных GET. Персонализированные рейтинги и опросы используют `private, no-store`.
 Обработчики ошибок: `RequestValidationError` → 422 с `detail` без входных данных (тело не логируется); любое `Exception` → 500 (в `ENVIRONMENT=production` без деталей) с CORS-заголовком.
 
 ### Жизненный цикл бэкенда (lifespan)
@@ -40,20 +40,21 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 ├── docs/ai/                      подробные справочники (этот файл и соседние)
 ├── README.md                     быстрый старт, прод, тесты
 ├── .env.example                  шаблон переменных окружения (копировать в .env)
-├── .github/workflows/tests.yml   CI: pytest бэкенда (с MongoDB service)
+├── .github/workflows/tests.yml   CI: pytest/API/browser smoke с отдельной MongoDB и seccomp-профилем после checkout
 ├── DOCKER_DEV.md                 запуск в Docker (dev)
 ├── DOCKER_VOLUME_SETUP.md        volume images_volume для /images
 ├── BACKUP_SYSTEM.md, RESTORE_BACKUP.md   бэкап/восстановление Mongo
-├── PERFORMANCE_OPTIMIZATIONS.md  что сделано для нагрузки (lazy, text-индексы, rate limit, pool)
+├── PERFORMANCE_OPTIMIZATIONS.md  метод локальных замеров R11 и исторические оптимизации
 ├── docker-compose.yml            dev: mongodb(--auth) + backend(uvicorn reload) + frontend(yarn start, polling/HMR)
 ├── docker-compose-cloud.yml      неиспользуемый шаблон: mongodb(--auth, порт не публикуется) + backend(gunicorn 4×UvicornWorker) + backup(раз в сутки) + frontend(nginx); требует .env
 ├── uploads/2025/12, 2026/01      несколько загруженных картинок
 │
 ├── backend/
 │   ├── server.py                 приложение, индексы, первый админ из env, middleware, /api/stats, /api/random/{type}, /api/cache/stats|flush, /api/views/flush
+│   ├── scripts/profile_api.py    R11: read-only GET замеры отдельной UUID-копии без lifespan; latency/CPU/RSS/explain
 │   ├── start.sh                  entrypoint: restore_backup.py → exec CMD
-│   ├── Dockerfile                python:3.11-slim + mongodb-database-tools + mongosh; ENTRYPOINT чинит CRLF
-│   ├── Dockerfile-cloud          без mongo tools, gunicorn
+│   ├── Dockerfile                python:3.11-slim-bookworm + signed Mongo8 repository (database tools/mongosh); ENTRYPOINT чинит CRLF
+│   ├── Dockerfile-cloud          Bookworm без mongo tools, gunicorn26.2.0 (UvicornWorker)
 │   ├── requirements.txt          прямые runtime-зависимости (pinned); requirements-dev.txt — pytest, включён только в локальный dev-образ
 │   ├── init_admin.py             CLI: создать админа / сбросить пароль (--email, --username, --reset; пароль из ADMIN_PASSWORD или ввод)
 │   ├── link_cities.py            cron-скрипт: обновить команды городов, не меняя редакционный список людей
@@ -68,7 +69,7 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │   │   ├── user.py               User, UserRole, AuthProvider, OAuthData, TokenResponse…
 │   │   └── media_browser.py      модели ответа /media/browse
 │   ├── routes/
-│   │   ├── auth.py               email login/register (лимиты), refresh (grace 30 дней), VK и Yandex OAuth; JWT-хелперы — в utils/auth.py
+│   │   ├── auth.py               служебный email login и refresh; JWT-хелперы — в utils/auth.py
 │   │   ├── users.py              управление пользователями (admin)
 │   │   ├── content_people.py     люди + /people/search
 │   │   ├── content_teams.py      команды (1682 строки): bulk-check/create, restore-logos, refresh (self-healing), переименование slug во всех сезонах
@@ -80,7 +81,7 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │   │   ├── sections.py           иерархические разделы (full_path, дерево, каскадное удаление)
 │   │   ├── cities.py             города; люди — редакционная подборка, команды — точное связывание по городу
 │   │   ├── tags.py               теги, популярные, пересчёт usage_count
-│   │   ├── comments.py           комментарии, лайки, модерация
+│   │   ├── comments.py           архивный код API комментариев, роутер снят с маршрутизации в П6
 │   │   ├── correction_suggestions.py  анонимная отправка предложений и очередь admin/editor
 │   │   ├── ratings.py            анонимные оценки 1–10 для article/person/team/show
 │   │   ├── media.py              загрузка файлов, браузер volume-папок, rename/delete в источнике
@@ -99,6 +100,11 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │   │   ├── modx_shows.py         раздел «Шоу» MODX → тело POST /content/shows; дерево раздела, адреса /shows/<путь> для LinkMapper; SPECIAL_PAGES — страницы с уникальной структурой
 │   │   ├── modx_show_teams.py    страницы команд шоу MODX → тело POST /content/teams (show_id); составы, адреса команд для LinkMapper (link_builders)
 │   │   ├── show_teams.py         команды шоу: team_url, show_id/full_path, slug в пределах шоу, kvn_team_query, attach_show_info
+│   │   ├── season_projection.py   canonical CAS, durable claims, журнал и повтор проекций
+│   │   ├── season_editor.py       transport legacy-редактора с canonical IDs
+│   │   ├── competition_reconciliation.py  read-only сверка проекции сезонов, metadata и canonical round-trip; CLI report_competition_reconciliation.py
+│   │   ├── editorial_decisions.py  атомарный claim редакционного решения, CAS/revision и освобождение только своего токена
+│   │   ├── content_commands.py   создание person/team/show с явным db, scaffold и иерархия, связывание memberships/show_appearances; совместимые route wrappers
 │   │   ├── crud.py               check_slug_unique, generate_unique_slug, sync/check primary_tag, update_tags_everywhere, build_query, create/update/delete/get_by_id_or_slug/list_content
 │   │   ├── admin_bootstrap.py    создание первого админа из env, build_admin_doc()
 │   │   ├── cache.py              CacheService на cachetools.TTLCache (kvn_pages, kvn_children, teams, team_lists, redirects, search, resolved_html, breadcrumbs) + синхронизация между воркерами (cache_meta)
@@ -136,7 +142,9 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 │       └── fix_mongo_user.py          пересоздание пользователя Mongo
 │
 ├── frontend/                     см. FRONTEND.md
-│   ├── craco.config.js           алиас @, прокси dev-сервера, polling/HMR в Docker с исключением тяжёлых каталогов, health-check плагин (ENABLE_HEALTH_CHECK)
+│   ├── vite.config.mjs           алиас @, четыре dev proxy, polling/HMR, legacy chunks и опциональная диагностика
+│   ├── index.html                 вход Vite; public/config.js загружается до src/index.jsx
+│   ├── jest.config.cjs            standalone Jest27; scripts/build.mjs — hooks lint gate + Vite build
 │   ├── nginx.conf                SPA fallback, кэш статики 1y, no-store для index.html и config.js
 │   ├── public/config.js          window.__BACKEND_URL__ = http://localhost:8001 для localhost
 │   ├── plugins/health-check/     опциональный health-check для dev-сервера (`ENABLE_HEALTH_CHECK=true`)
@@ -187,7 +195,7 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 - `images_volume` → `/app/images` → URL `/images/*`
 - `imported_images_volume` → `/app/media/imported/images` → URL `/media/imported/images/*` (server.py монтирует `/app/media`, запасной путь — `/app/frontend/public/media`). При старте четыре фирменных заглушки копируются из `backups/images/pattern/` в `pattern/` этого volume.
   Наполнение: папка `images/` старого сайта копируется в корень volume (`images/people/x.jpg` → URL `/media/imported/images/people/x.jpg`). Источники на машине владельца: `backups/images` (сентябрь 2026, 2359 файлов) и более полная `Downloads/images` (декабрь 2025, 3116 файлов; общие файлы совпадают побайтно) — залиты обе, 3128 файлов.
-- `frontend_node_modules`, `frontend_media` (пустой, чтобы webpack не сканировал 3000+ картинок)
+- `frontend_node_modules`, `frontend_media` (пустой, чтобы dev watcher не сканировал 3000+ картинок)
 - prod: `uploads_data`, `backups_data`
 
 ## 5. Типовые потоки
@@ -195,9 +203,13 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 **Открытие публичной страницы КВН** `/kvn/vl-kvn/vl-2009`:
 `SectionDetailPage` (catch-all `/*`) → путь начинается с `kvn` (и не `kvn/teams`) → `GET /api/content/kvn/by-path/kvn/vl-kvn/vl-2009` (кэш 5 мин; ответ содержит `breadcrumbs` и `children`, в `season_data` дописываются `prev_season`/`next_season`); при ошибке — `GET /api/sections/path/...`. Прочие пути — сразу `sections/path`. Если у документа есть `season_data` — рендерится `SeasonDetailPage`, иначе модули + список детей. Если ничего не найдено — `GET /api/redirects/lookup?path=...` → `navigate(new_path)`.
 
-**Редактирование сезона в админке**: `/admin/kvn/:id` → `KVNEditPage` + `SeasonDataEditor` (2665 строк, dnd-kit, ввод баллов) → `PUT /api/content/kvn/{id}` с `season_data` → очистка данных, инвалидация кэша. Обновление таблиц игр у команд — через `POST /api/content/teams/{slug}/refresh` или `/api/content/teams-refresh-all`.
+**Редактирование сезона в админке**: `/admin/kvn/:id` → KVNEditPage + SeasonDataEditor →
+GET/PUT `/api/competitions/seasons` с editor_data и отдельными версиями сезона/страницы.
+Canonical CAS фиксирует журнал; season_projection обновляет legacy и participations.
+При ошибке тело сезона уже сохранено, UI предлагает безопасный retry проекций.
+Детали протокола — [COMPETITIONS.md](COMPETITIONS.md#запись-и-восстановление-r8-21102026).
 
-**Авторизация админки**: `POST /api/auth/login` (только роли admin/editor/moderator пускаются в админку; `ProtectedRoute` проверяет `isStaff`) → `access_token` в `localStorage.admin_token`, пользователь в `admin_user` → axios-интерсептор добавляет `Bearer`; на 401 один раз пробует `POST /api/auth/refresh` (принимает токены, просроченные до 30 дней) → `useAuth` ещё и тихо обновляет токен каждые 6 ч. Токен удаляется только при подтверждённом 401/403, не при сетевых ошибках.
+`POST /api/auth/login` выдаёт токен только активным `admin/editor/moderator`. Сервер проверяет роль исходного JWT и текущий статус пользователя на защищённых маршрутах и при обновлении. `ProtectedRoute` применяет те же границы в интерфейсе. Админский Axios добавляет `Bearer` из `localStorage.admin_token` и один раз пробует refresh при 401. `useAuth` также обновляет токен каждые 6 часов.
 
 ## 6. История проекта (важно для понимания кода)
 
@@ -206,3 +218,11 @@ Middleware (от внешнего к внутреннему): CORS (`CORS_ORIGIN
 - Апрель 2026: рефакторинг Emergent — монолитный `routes/content.py` (~4300 строк) разбит на `content_*.py`, общий CRUD вынесен в `services/crud.py`, единое подключение к БД, refresh-токены, code splitting, text-индексы, rate limiting, in-memory кэш и батч-счётчик просмотров.
 - Все локальные и удалённые ветки (`debugs`, `geography`, `jury_stats`, `kvn_leagues`, `new_media`, `emergent_*`, `conflict_160426_1510`) полностью влиты в `main`.
 - Сентябрь 2026, этап 0 (Claude Code): авторизация через FastAPI-зависимости на всех операциях записи, `JWT_SECRET` из env, первый админ из env вместо `admin/admin`, Mongo с `--auth` в проде, синхронизация кэша между воркерами, устойчивое создание индексов, тесты + CI. Подробно — KNOWN_ISSUES.md, раздел «Исправлено».
+
+## Optional public HTML (П3, локальный кандидат выпуска)
+
+server.py после API/media вызывает register_public_html по строгим настройкам public_html_config; lifespan остаётся единственным. Default serving/indexing=false, canonical https://humorpedia.ru. Все публичные семейства, каталоги и служебные страницы читаются anonymous без views. Метаданные React получает через `/api/public-page-metadata`. Общий dispatcher разрешает canonical/legacy URL и возвращает настоящий 404 для неизвестной страницы; gateway больше не подменяет неизвестные URL SPA-оболочкой. Каталоги переиспользуют API read DTO в task-scoped DB-контексте, без замены глобального клиента. Sitemap — live published-only read с явно разрешёнными служебными страницами. Таблицы и значимый HTML сохраняются allowlist-проекцией; закрытые данные квизов и черновики выпусков не выводятся. Текущая приёмка — [выполнение П0–П3](tasks/production-release-execution-2026-11-06.md). Начальный HTML команды читает тот же `/competitions/teams/{id}/participations?games=true` DTO, что React; выводит канонические сезоны, итоги и все игровые строки. Обычные derived-модули «Список игр команды» исключаются точным React-предикатом. Утверждённые отдельные блоки «Архивные результаты» сохраняют исходные таблицы и не меняют статусы canonical seasons.
+
+Структурированный сезон (`season_data` при `page_format != modules`) использует тот же публичный контракт, что React: непустые редакторские `facts` имеют приоритет над вычисляемой сводкой, вступление берётся только из `intro_html`, состав получает fallback города через общий read-only `kvn_team_data`. Архивные modules не участвуют в body/links/notices/OG такого сезона. `comment` и `additional_notes` этапа — буквальный текст; последнее показывается только при наличии дополнительных команд. Legacy pattern URL нормализуется в метаданных так же, как на frontend.
+
+Dockerfile.public-html —optional backend-release/gateway-release targets с одним named artifact context public_html_release. Post-build manifest проверяет template/hashes; generated gateway-configs вне hashed build, config.js —runtime overlay. Действующие Dockerfiles/Compose/VPS не переключены. Corrupt release закрывает HTML503; gateway readiness проверяет пару release/mode. Fixture/ownership/control imports присутствуют только в scripts/seo wrapper. [R13e acceptance](tasks/r13e-html-integration-acceptance-2026-10-22.md).

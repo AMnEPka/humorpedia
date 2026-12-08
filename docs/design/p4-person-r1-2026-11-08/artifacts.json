@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-08",
+  "base": "90693dc",
+  "status": "option 1 implemented; scoped person R1 QA passed",
+  "option_order": "display order in chat: compact dossier, fact strip, editorial card",
+  "source_viewport": "1440x900, DPR1",
+  "icons": "installed lucide-react: HeartHandshake, UsersRound, Heart",
+  "files": [
+    {
+      "file": "01-compact-dossier.png",
+      "sha256": "e0e43c029f10b4913412beda1c67e344786276ab2ef44b9e27d2c60752f87ffc",
+      "bytes": 1357927,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "02-fact-strip.png",
+      "sha256": "de7831c4d0aa68d2525df2d776a2a8243329307d86672c82469c6182f47e14f6",
+      "bytes": 1361912,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "03-editorial-card.png",
+      "sha256": "53a71782c461fcf0cda7bc3765f06965ee0732367a53cc09d4bdea1cf8e7c406",
+      "bytes": 1364609,
+      "width": 1586,
+      "height": 992
+    },
+    {
+      "file": "source-person.png",
+      "sha256": "b59b58597f2cc40c3f053feb5c07665cf9690c7320c7071caa178528672839ea",
+      "bytes": 163738,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "icon-options.png",
+      "sha256": "5c87cbc3cbe66d99371448c08c8071210cc6567dbca059ad4e17577238c072ce",
+      "bytes": 22880,
+      "width": 1020,
+      "height": 275
+    },
+    {
+      "file": "implemented-person-light.png",
+      "sha256": "759a48da14a108bf9a348db920e183df7d8a31e9d9ff4747b066f98ab36bface",
+      "bytes": 178588,
+      "kind": "real browser; GET only, no mocked rating",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "implemented-person-dark.png",
+      "sha256": "136c4ea45bd109d5bfac0ef97fe11eb65cafa6a1671da9b7acb2f23f7eefe678",
+      "bytes": 179717,
+      "kind": "real browser; GET only, no mocked rating",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "implemented-mobile-light.png",
+      "sha256": "9857256fa9009a27c67c580e9d25b608dcc6d0a091926521a255687cd116bfb7",
+      "bytes": 62207,
+      "kind": "real browser; GET only, no mocked rating",
+      "width": 390,
+      "height": 900
+    },
+    {
+      "file": "implemented-mobile-dark.png",
+      "sha256": "93e6f39f2cd74c6bf1a3e050d65fadca24531756ebf8479693b45ff7951b98a9",
+      "bytes": 62736,
+      "kind": "real browser; GET only, no mocked rating",
+      "width": 390,
+      "height": 900
+    },
+    {
+      "file": "implemented-family-toc.png",
+      "sha256": "9797b4a74857cb2f9a6aa94902dc533096a7129b1f263867d5eef31fc353a2f9",
+      "bytes": 218932,
+      "kind": "real browser; GET only, no mocked rating",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

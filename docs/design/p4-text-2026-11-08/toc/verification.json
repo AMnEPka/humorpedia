@@ -1,0 +1,750 @@
+[
+  {
+    "name": "desktop-1",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "h1": "30px",
+      "light": "rgb(255, 255, 255)",
+      "lists": [
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ]
+      ],
+      "icons": 38,
+      "decorative": true,
+      "badTargets": 0,
+      "ids": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-biography",
+        "light-family",
+        "light-shows",
+        "light-timeline",
+        "dark-biography",
+        "dark-family",
+        "dark-shows",
+        "dark-timeline",
+        "toc-content"
+      ],
+      "active": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "targetSizes": [
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          144.171875,
+          50
+        ],
+        [
+          168.84375,
+          50
+        ],
+        [
+          169.375,
+          50
+        ],
+        [
+          150.375,
+          50
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          144.171875,
+          50
+        ],
+        [
+          168.84375,
+          50
+        ],
+        [
+          169.375,
+          50
+        ],
+        [
+          150.375,
+          50
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ]
+      ]
+    }
+  },
+  {
+    "name": "contrast-1",
+    "status": "passed",
+    "evidence": {
+      "elements": 92,
+      "minText": 5.338668418918475,
+      "minIcon": 6.223130705621886
+    }
+  },
+  {
+    "name": "mobile-1-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 653,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.40625,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-1-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 653,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.40625,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-1-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 653,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.40625,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-1-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 653,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.40625,
+      "links": 4
+    }
+  },
+  {
+    "name": "actions-1-light",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 303,
+        "max": 303,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "actions-1-dark",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 303,
+        "max": 303,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "desktop-2",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "h1": "30px",
+      "light": "rgb(255, 255, 255)",
+      "lists": [
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ]
+      ],
+      "icons": 38,
+      "decorative": true,
+      "badTargets": 0,
+      "ids": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-biography",
+        "light-family",
+        "light-shows",
+        "light-timeline",
+        "dark-biography",
+        "dark-family",
+        "dark-shows",
+        "dark-timeline",
+        "toc-content"
+      ],
+      "active": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "targetSizes": [
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          145.171875,
+          48
+        ],
+        [
+          169.84375,
+          48
+        ],
+        [
+          170.375,
+          48
+        ],
+        [
+          151.375,
+          48
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          145.171875,
+          48
+        ],
+        [
+          169.84375,
+          48
+        ],
+        [
+          170.375,
+          48
+        ],
+        [
+          151.375,
+          48
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ]
+      ]
+    }
+  },
+  {
+    "name": "contrast-2",
+    "status": "passed",
+    "evidence": {
+      "elements": 92,
+      "minText": 5.338668418918475,
+      "minIcon": 5.666450415859001
+    }
+  },
+  {
+    "name": "mobile-2-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-2-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-2-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-2-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "actions-2-light",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 307,
+        "max": 307,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "actions-2-dark",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 307,
+        "max": 307,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "desktop-3",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "font": true,
+      "body": "17px",
+      "line": "25.5px",
+      "h1": "30px",
+      "light": "rgb(255, 255, 255)",
+      "lists": [
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ],
+        [
+          "Биография",
+          "Личная жизнь",
+          "Участие в шоу",
+          "Хронология"
+        ]
+      ],
+      "icons": 38,
+      "decorative": true,
+      "badTargets": 0,
+      "ids": [
+        "compare",
+        "theme-toggle",
+        "description",
+        "light-biography",
+        "light-family",
+        "light-shows",
+        "light-timeline",
+        "dark-biography",
+        "dark-family",
+        "dark-shows",
+        "dark-timeline",
+        "toc-content"
+      ],
+      "active": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "targetSizes": [
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          145.171875,
+          48
+        ],
+        [
+          169.84375,
+          48
+        ],
+        [
+          170.375,
+          48
+        ],
+        [
+          151.375,
+          48
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          280,
+          48
+        ],
+        [
+          145.171875,
+          48
+        ],
+        [
+          169.84375,
+          48
+        ],
+        [
+          170.375,
+          48
+        ],
+        [
+          151.375,
+          48
+        ],
+        [
+          116,
+          86
+        ],
+        [
+          126.109375,
+          86
+        ],
+        [
+          117.203125,
+          86
+        ]
+      ]
+    }
+  },
+  {
+    "name": "contrast-3",
+    "status": "passed",
+    "evidence": {
+      "elements": 92,
+      "minText": 5.338668418918475,
+      "minIcon": 6.223130705621886
+    }
+  },
+  {
+    "name": "mobile-3-390-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-3-390-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 350,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-3-320-light",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "mobile-3-320-dark",
+    "status": "passed",
+    "evidence": {
+      "overflow": false,
+      "scrollWidth": 657,
+      "width": 280,
+      "scrollbar": "none",
+      "webkit": "none",
+      "centerError": 0.09375,
+      "links": 4
+    }
+  },
+  {
+    "name": "actions-3-light",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 307,
+        "max": 307,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "actions-3-dark",
+    "status": "passed",
+    "evidence": {
+      "familySelection": true,
+      "keyboard": true,
+      "endVisible": {
+        "end": 307,
+        "max": 307,
+        "visible": true
+      },
+      "noVerticalJump": true,
+      "hover": true
+    }
+  },
+  {
+    "name": "lab-and-real-font",
+    "status": "passed",
+    "evidence": {
+      "fonts": [
+        {
+          "familyName": "Medeo Sans",
+          "postScriptName": "MedeoSans-Medium-16pt",
+          "isCustomFont": true,
+          "glyphCount": 9
+        }
+      ]
+    }
+  },
+  {
+    "name": "runtime",
+    "status": "passed",
+    "evidence": {
+      "errors": [],
+      "external": []
+    }
+  }
+]

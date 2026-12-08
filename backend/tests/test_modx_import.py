@@ -363,7 +363,7 @@ def test_link_key_and_direct_query():
     assert link_key("people/x.html") == "people/x.html"
     assert link_key("https://humorpedia.ru/kvn/teams/dals#a") == "kvn/teams/dals"
     assert link_key("[[~116]]") == "~116"
-    for skipped in ("https://vk.com/x", "#top", "/people", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
+    for skipped in ("https://vk.com/x", "#top", "/people", "/about#top", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
         assert link_key(skipped) is None
     assert direct_query("people/anton-shastun") == ("people", "slug", "anton-shastun")
     assert direct_query("kvn/teams/dals") == ("teams", "slug", "dals")
@@ -510,7 +510,7 @@ def test_table_rows_and_office_cleanup():
              '<td id="green_table" class="xl105">\u00a0</td><td rowspan="1">0</td></tr></tbody></table>\u00a0</div>')
     assert clean_office_tables(excel) == (
         '<table><tbody><tr><td><strong>Выпуск</strong></td><td colspan="8">1</td></tr>'
-        '<tr><td colspan="2"><mark data-color="#bbf7d0" style="background-color: #bbf7d0; color: inherit">Денис Косяков</mark></td>'
+        '<tr><td colspan="2"><mark data-color="#bbf7d0" style="background-color: #bbf7d0">Денис Косяков</mark></td>'
         '<td>\u00a0</td><td>0</td></tr></tbody></table>')
 
 

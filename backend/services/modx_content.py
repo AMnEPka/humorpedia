@@ -12,6 +12,7 @@ from html.parser import HTMLParser
 from typing import Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
+from services.editorial_colors import strip_html_colors
 from services.modx_dump import ModxSite
 
 IMPORTED_IMAGES_PREFIX = "/media/imported/"
@@ -172,7 +173,7 @@ def clean_html(value: str, mapper: Optional[LinkMapper] = None) -> str:
         text = _ATTR_RE.sub(lambda m: m.group(1) + m.group(2) + mapper.map(html_lib.unescape(m.group(3))) + m.group(2), text)
     text = _AD_DIV_RE.sub("", _MODX_CHUNK_RE.sub("", text))
     text = _EMPTY_TAIL_RE.sub("", text)
-    return text.strip()
+    return strip_html_colors(text.strip())
 
 
 _BR = "\x00br\x00"
@@ -350,7 +351,7 @@ def table_rows(table_html: str) -> Tuple[List[str], List[List[str]]]:
 
 _TAG_ATTRS_RE = re.compile(r"<(table|thead|tbody|tfoot|tr|td|th|div|col)\b([^>]*)>", re.I)
 _SPAN_ATTR_RE = re.compile(r"""\b(colspan|rowspan)\s*=\s*["']?(\d+)["']?""", re.I)
-WINNER_MARK = '<mark data-color="#bbf7d0" style="background-color: #bbf7d0; color: inherit">{}</mark>'
+WINNER_MARK = '<mark data-color="#bbf7d0" style="background-color: #bbf7d0">{}</mark>'
 
 
 def clean_office_tables(html: str, winner_marker: str = "green_table") -> str:

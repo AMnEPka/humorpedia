@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "49cdd82",
+  "status": "approved-direction-1",
+  "generator": "built-in ImageGen",
+  "generation_count": 4,
+  "actual_display_sequence": [
+    "stripes",
+    "cards-initial",
+    "editorial",
+    "cards-refined"
+  ],
+  "direction_files": {
+    "1": "01-stripes.png",
+    "2": "02-cards.png",
+    "3": "03-editorial.png"
+  },
+  "matrix_per_direction": "3 states x 2 themes x desktop/mobile = 12",
+  "browser_verified": false,
+  "data_validation": "23 votes; 1,1,12,9; rounded percentages sum 99.9",
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "artifacts": [
+    {
+      "file": "01-stripes.png",
+      "bytes": 1636032,
+      "sha256": "f9f23d6a3f0ffd598c17f2c1657a4c33f320ec03af8b09fbba80fcffec276994",
+      "dimensions": [
+        1134,
+        1387
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-cards.png",
+      "bytes": 1814119,
+      "sha256": "02a0deb5a37c8b59c86e844f44f2b69f74cbaeb5a5139da4eb590988db3de8ca",
+      "dimensions": [
+        1086,
+        1448
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-editorial.png",
+      "bytes": 1586296,
+      "sha256": "6ba4581003910ef4c11a80a09bfebe3768be2d03173183485ff2a2ddd8813449",
+      "dimensions": [
+        856,
+        1838
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 9484,
+      "sha256": "c3e10a5cdfa47f8894c3867f502fa75a57106aa4bd887b727d070045a15ba590"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 22948,
+      "sha256": "cc5820a8c4dc9c25aee976e143962a597f1f1e002fbc0bdafbd11f035fd3a693"
+    },
+    {
+      "file": "source.json",
+      "bytes": 1103,
+      "sha256": "d3981ca3563c74f3214b5013c5f4de7eeec69a9132e196f491f7009b130389e8"
+    }
+  ],
+  "approved_direction": 1,
+  "approval": "Берём вариант 1 — полосы",
+  "approval_date": "2026-11-10"
+}

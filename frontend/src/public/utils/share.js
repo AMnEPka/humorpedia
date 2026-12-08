@@ -1,8 +1,8 @@
-export async function sharePage(title) {
-  const url = window.location.href;
+export async function sharePage(title, { text, url = window.location.href } = {}) {
+  const message = text ? `${text}\n${url}` : url;
   if (typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title, url });
+      await navigator.share(text ? { title, text, url } : { title, url });
       return false;
     } catch (error) {
       if (error?.name === 'AbortError') return false;
@@ -11,7 +11,7 @@ export async function sharePage(title) {
 
   if (navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(message);
       return true;
     } catch {
       // Старые и ограниченные браузеры могут запретить Clipboard API.
@@ -19,7 +19,7 @@ export async function sharePage(title) {
   }
 
   const input = document.createElement('textarea');
-  input.value = url;
+  input.value = message;
   input.setAttribute('readonly', '');
   input.style.position = 'fixed';
   input.style.opacity = '0';

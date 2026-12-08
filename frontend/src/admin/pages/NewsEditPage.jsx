@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { contentApi } from '../utils/api';
+import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Switch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Save, ArrowLeft, Loader2, ExternalLink } from 'lucide-react';
 import TagSelector from '../components/TagSelector';
 import PersonSelector from '../components/PersonSelector';
@@ -125,7 +125,7 @@ export default function NewsEditPage() {
         setSuccess('Сохранено!');
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Ошибка сохранения');
+      setError(getErrorMessage(err, 'Ошибка сохранения'));
     } finally {
       setSaving(false);
     }
@@ -222,11 +222,11 @@ export default function NewsEditPage() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <Switch
-                    checked={news.important}
+                  <Checkbox id="important-news"
+                    checked={news.important === true}
                     onCheckedChange={(v) => setNews(p => ({ ...p, important: v }))}
                   />
-                  <Label>Важная новость</Label>
+                  <Label htmlFor="important-news">Важная новость</Label>
                 </div>
                 <MediaSelector
                   value={news.cover_image}

@@ -1,0 +1,32 @@
+.hp-p4 .hp-show-season-page .hp-team-article { max-width: 760px; }
+.hp-p4 .hp-show-season-page .hp-p4-profile-tags { gap: 0 8px; margin: 5px 0 0; }
+.hp-p4 .hp-show-season-page .hp-p4-profile-tag { margin-block: 6px; color: var(--hp-team-heading); font-weight: 400; }
+.hp-p4 .hp-show-season-page .hp-p4-profile-tags-toggle { margin-block: 6px; }
+.hp-show-season-page .hp-team-toc a { align-items: center; }
+.hp-show-season-poster img { display: block; width: 100%; height: auto; margin-inline: auto; border-radius: 5px; }
+.hp-show-season-date { margin: -4px 0 10px; color: var(--hp-team-muted); font-size: 14px; }
+.hp-show-season-prose > :is(p, ul, ol, div) + :is(p, ul, ol, div, h3, h4) { margin-top: 12px; }
+.hp-show-season-prose :is(ul, ol) { padding-inline-start: 1.45em; }
+.hp-show-season-prose li + li { margin-top: 4px; }
+
+.hp-show-season-page .hp-season-game summary { background: var(--hp-surface); }
+.hp-show-season-page .hp-season-game summary:hover { background: var(--hp-raised); }
+.hp-show-season-page .hp-season-game-score strong { white-space: nowrap; }
+.hp-show-season-prose .hp-show-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.hp-p4 main .hp-show-season-article table { max-width: none; min-width: 390px; }
+.hp-p4 main .hp-show-season-article .hp-show-season-points-table { min-width: 550px; }
+.hp-show-season-article .hp-show-season-points-table thead th { white-space: nowrap; overflow-wrap: normal; }
+.hp-show-season-article table thead { background: var(--hp-team-thead); }
+.hp-p4 main .hp-show-season-article table :is(td, th):first-child { text-align: start; }
+.hp-p4 main .hp-show-season-article table tbody tr[data-winner] { background: var(--hp-champion-surface); font-weight: 650; }
+.hp-show-season-article table tbody tr[data-winner] > :first-child { box-shadow: inset 3px 0 var(--hp-brand); }
+.hp-show-season-article table td[data-season-points] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hp-show-season-article .hp-show-table-scroll:focus-visible { outline: 2px solid var(--hp-focus); outline-offset: -2px; }
+.hp-show-season-article .hp-season-scroll-hint { margin-bottom: 4px; }
+.hp-show-season-article .hp-season-scroll-hint + .hp-show-table-scroll { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .hp-p4 .hp-p4-body:has(.hp-show-season-page) { padding-top: 16px; }
+  .hp-show-season-poster img { max-width: min(100%, 250px); }
+  .hp-show-season-page .hp-team-toc a { min-height: 54px; }
+}

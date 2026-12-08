@@ -1,217 +1,180 @@
-import { useState, useEffect } from 'react';
+import ImportantNewsMark from '../components/ImportantNewsMark';
+import { usePublicPageReady } from '../utils/htmlPilot';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Loader2, Search as SearchIcon } from 'lucide-react';
+import { ArrowRight, Check, Search as SearchIcon, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import publicApi from '../utils/api';
 import { usePageTitle } from '@/utils/pageTitle';
-import { teamSubtitle, teamUrl } from '@/utils/teams';
+import { contentTypeLabels, getItemPath, getItemTitle, searchFilterTypes } from '../utils/searchResult';
+import { PilotSearchIcon, PilotSearchMessage, PilotSearchPending, pilotSearchLabel } from '../design-p4/PilotSearch';
+import { CatalogPagination } from '../design-p4/PageFamily';
 
-const contentTypeLabels = {
-  person: 'Люди',
-  team: 'Команды',
-  show: 'Шоу',
-  article: 'Статьи',
-  news: 'Новости',
-  wiki: 'Вики',
-  section: 'Разделы',
-  city: 'Города',
-  quiz: 'Квизы'
-};
-
-const getItemPath = (item, type) => {
-  if (type === 'section') return item.full_path;
-  if (type === 'person') return `/people/${item.slug || item._id}`;
-  if (type === 'team') return teamUrl(item) || `/kvn/teams/${item._id}`;
-  if (type === 'show') return `/shows/${item.full_path || item.slug || item._id}`;
-  if (type === 'city') return `/city/${item.slug || item._id}`;
-  if (type === 'article') return `/articles/${item.slug || item._id}`;
-  if (type === 'news') return `/news/${item.slug || item._id}`;
-  if (type === 'quiz') return `/quizzes/${item.slug || item._id}`;
-  return '#';
-};
-
-const getItemTitle = (item, type) => {
-  if (type === 'person') return item.full_name || item.title;
-  if (type === 'team' || type === 'show') return item.name || item.title;
-  return item.title;
-};
+const PAGE_SIZE = 100;
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
-  const selectedType = searchParams.get('type') || '';
-  
+  const typeParam = searchParams.get('type');
+  const selectedType = searchFilterTypes.includes(typeParam) ? typeParam : '';
+  const requestedPage = Number(searchParams.get('page'));
+  const page = selectedType === 'content' && Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10000
+    ? requestedPage : 1;
   const [results, setResults] = useState({});
   const [loading, setLoading] = useState(false);
   const [searchInput, setSearchInput] = useState(query);
-  const [totalResults, setTotalResults] = useState(0);
   const [error, setError] = useState(false);
-
+  const [attempt, setAttempt] = useState(0);
+  const searchInputRef = useRef(null);
+  const rows = Object.entries(results).flatMap(([type, items]) =>
+    Array.isArray(items) ? items.map(item => ({ type, item })) : []
+  ).sort((a, b) => (a.item.search_rank ?? Number.MAX_SAFE_INTEGER) - (b.item.search_rank ?? Number.MAX_SAFE_INTEGER)
+    || Number(Boolean(a.item.search_excerpt)) - Number(Boolean(b.item.search_excerpt)));
+  const visibleContent = results.content?.length || 0;
+  const contentTotal = results.content_total ?? visibleContent;
+  const totalResults = rows.length - visibleContent + contentTotal;
+  const contentPages = Math.ceil(contentTotal / PAGE_SIZE);
+  function contentPageParams(number) {
+    const params = new URLSearchParams({q: query, type: 'content'});
+    if (number > 1) params.set('page', String(number));
+    return params;
+  }
   usePageTitle(query ? `Поиск: ${query}` : 'Поиск');
-
+  usePublicPageReady({
+    loading,
+    error: error
+  });
   useEffect(() => {
-    if (query && query.length >= 2) {
-      setSearchInput(query); // Синхронизировать input с query из URL
-      performSearch(query, selectedType);
-    } else {
-      setSearchInput(query || ''); // Обновить input даже если query пустой
-      setResults({});
-      setTotalResults(0);
-    }
-  }, [query, selectedType]);
-
-  const performSearch = async (q, type) => {
-    setLoading(true);
+    setSearchInput(query);
+  }, [query]);
+  useEffect(() => {
+    setResults({});
     setError(false);
-    try {
-      const res = await publicApi.search(q, { limit: 100, ...(type ? { types: type } : {}) });
-      setResults(res.data);
-      
-      // Calculate total
-      let total = 0;
-      Object.values(res.data).forEach(items => {
-        total += Array.isArray(items) ? items.length : 0;
-      });
-      setTotalResults(total);
-    } catch (err) {
-      console.error('Search error:', err);
-      setResults({});
-      setTotalResults(0);
-      setError(true);
-    } finally {
+    if (query.trim().length < 2) {
       setLoading(false);
+      return undefined;
     }
-  };
-
-  const handleSearch = (e) => {
+    let active = true;
+    setLoading(true);
+    publicApi.search(query, {
+      limit: PAGE_SIZE,
+      ...(!selectedType || selectedType === 'content' ? {include_content_total: true} : {}),
+      ...(page > 1 ? {content_offset: (page - 1) * PAGE_SIZE} : {}),
+      ...(selectedType ? {
+        types: selectedType
+      } : {})
+    }).then(({
+      data
+    }) => {
+      if (!active) return;
+      setResults(data);
+    }).catch(() => {
+      if (active) setError(true);
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [query, selectedType, page, attempt]);
+  const handleSearch = e => {
     e.preventDefault();
     if (searchInput.trim().length >= 2) {
-      setSearchParams({ q: searchInput.trim(), ...(selectedType ? { type: selectedType } : {}) });
+      setSearchParams({
+        q: searchInput.trim(),
+        ...(selectedType ? {
+          type: selectedType
+        } : {})
+      });
     }
   };
+  const submittedQuery = query.trim();
+  const queryInput = <Input ref={searchInputRef} type="search" aria-label="Поисковый запрос" placeholder="Введите поисковый запрос..." value={searchInput} onChange={event => setSearchInput(event.target.value)} className="min-w-0 flex-1" />;
+  const searchForm = <form onSubmit={handleSearch} className={'hp-p4-result-form'}>
+    {<div className="hp-p4-result-field">
+      <SearchIcon size={18} aria-hidden="true" />
+      {queryInput}
+      {(searchInput || query) && <button type="button" aria-label="Очистить запрос" onClick={() => {
+        setSearchInput('');
+        setSearchParams(selectedType ? {
+          type: selectedType
+        } : {});
+        searchInputRef.current?.focus();
+      }}><X size={18} aria-hidden="true" /></button>}
+    </div>}
+    <Button type="submit">
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      Найти
+    </Button>
+  </form>;
+  return <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8${' hp-p4-search-page'}`}>
       {/* Search Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">Поиск</h1>
-        
-        <form onSubmit={handleSearch} className="flex gap-2">
-          <Input
-            type="search"
-            placeholder="Введите поисковый запрос..."
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="flex-1"
-          />
-          <Button type="submit">
-            <SearchIcon className="h-4 w-4 mr-2" />
-            Найти
-          </Button>
-        </form>
+      <div className={'hp-p4-search-intro'}>
+        {searchForm}
+        <div className={'hp-p4-search-heading'}>
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{submittedQuery.length >= 2 ? 'Результаты поиска' : 'Поиск'}</h1>
+          {<Link className="hp-p4-editorial-link" to={query ? `/teams?q=${encodeURIComponent(query)}` : '/teams'}>
+            Каталог команд <ArrowRight size={16} aria-hidden="true" />
+          </Link>}
+        </div>
+
+        {totalResults > 0 && !loading && !error && <p className="hp-p4-search-count">Найдено результатов: <strong>{totalResults}</strong></p>}
         {query && <nav aria-label="Фильтр по типу контента" className="flex flex-wrap gap-2 mt-4">
-          {[['', 'Все'], ...Object.entries(contentTypeLabels)].map(([type, label]) => (
-            <button key={type} type="button" aria-pressed={selectedType === type}
-              onClick={() => setSearchParams({ q: query, ...(type ? { type } : {}) })}
-              className={`min-h-11 rounded-lg border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${selectedType === type ? 'border-blue-600 bg-blue-50 text-blue-800' : 'text-gray-700 hover:bg-gray-100'}`}>
-              {label}
-            </button>
-          ))}
+          {['', ...searchFilterTypes].map(type => <button key={type} type="button" aria-pressed={selectedType === type} onClick={() => setSearchParams({
+          q: query,
+          ...(type ? {
+            type
+          } : {})
+        })} className={`min-h-11 rounded-lg border px-3 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 ${selectedType === type ? 'border-blue-600 bg-blue-50 text-blue-800' : 'text-gray-700 hover:bg-gray-100'}`}>
+              {selectedType === type && <Check size={16} aria-hidden="true" />}{contentTypeLabels[type] || 'Все'}
+            </button>)}
         </nav>}
       </div>
 
       {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        </div>
-      )}
+      {loading && <PilotSearchPending />}
 
       {/* No query */}
-      {!loading && !query && (
-        <div className="text-center py-12 text-gray-500">
-          <SearchIcon className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-          <p>Введите запрос для поиска</p>
-        </div>
-      )}
+      {!loading && !query && <PilotSearchMessage title="Введите запрос для поиска">Введите не меньше двух символов.</PilotSearchMessage>}
 
       {/* Results */}
-      {!loading && query && error && (
-        <div role="alert" className="text-center py-12 text-gray-600">
-          <p>Не удалось выполнить поиск. Проверьте соединение и попробуйте ещё раз.</p>
-          <Button variant="link" onClick={() => performSearch(query, selectedType)}>Повторить поиск</Button>
-        </div>
-      )}
+      {!loading && query && error && <PilotSearchMessage title="Не удалось выполнить поиск" onRetry={() => setAttempt(value => value + 1)}>
+          Проверьте соединение и попробуйте ещё раз.
+        </PilotSearchMessage>}
 
-      {!loading && query && !error && (
-        <div>
-          {totalResults === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <p>Ничего не найдено по запросу "{query}"</p>
-              {selectedType && <Button variant="link" onClick={() => setSearchParams({ q: query })}>Искать по всем типам</Button>}
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <p className="text-sm text-gray-600">
-                Найдено результатов: <strong>{totalResults}</strong>
-              </p>
+      {!loading && query && !error && <div>
+          {totalResults === 0 ? <>
+            {submittedQuery.length < 2 ? <PilotSearchMessage title="Введите запрос для поиска">Введите не меньше двух символов.</PilotSearchMessage> : <PilotSearchMessage title="Ничего не найдено">
+                По запросу «{submittedQuery}» совпадений нет. Попробуйте другое слово или проверьте написание.
+              </PilotSearchMessage>}
+            {selectedType && submittedQuery.length >= 2 && <Button variant="link" onClick={() => setSearchParams({
+          q: query
+        })}>Искать по всем типам</Button>}
+          </> : rows.length === 0 ? <PilotSearchMessage title="На этой странице нет результатов">
+            <Link to={{search: contentPageParams(1).toString()}}>К первой странице</Link>
+          </PilotSearchMessage> : <div className="space-y-6">
 
-              {Object.entries(results).filter(([, items]) => Array.isArray(items) && items.length > 0).map(([type, items]) => (
-                <Card key={type}>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      {contentTypeLabels[type] || type}
-                      <Badge variant="secondary">{items.length}</Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {items.map((item) => (
-                        <Link
-                          key={item._id}
-                          to={getItemPath(item, type)}
-                          className="block p-3 rounded-lg border hover:bg-gray-50 transition-colors"
-                        >
-                          <h3 className="font-medium text-gray-900 mb-1">
-                            {getItemTitle(item, type)}
-                          </h3>
-                          {type === 'team' && (
-                            <p className="text-sm text-gray-500 mb-1">
-                              {[teamSubtitle(item), item.facts?.['Город']].filter(Boolean).join(' · ')}
-                            </p>
-                          )}
-                          {item.excerpt && (
-                            <p className="text-sm text-gray-600 line-clamp-2">
-                              {item.excerpt}
-                            </p>
-                          )}
-                          {item.description && (
-                            <p className="text-sm text-gray-600 line-clamp-2">
-                              {item.description}
-                            </p>
-                          )}
-                          {item.tags && item.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mt-2">
-                              {item.tags.slice(0, 3).map((tag) => (
-                                <Badge key={tag} variant="outline" className="text-xs">
-                                  {tag}
-                                </Badge>
-                              ))}
-                            </div>
-                          )}
-                        </Link>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
+
+              {<ul className="hp-p4-search-results">
+                {rows.map(({ type, item }) => <li key={`${item.source_type || type}:${item._id}`}>
+                  <Link to={getItemPath(item, item.source_type || type)}>
+                    <PilotSearchIcon type={type} />
+                    <span>
+                      <small>{pilotSearchLabel(type, item)}</small>
+                      <strong>{getItemTitle(item, item.source_type || type)}<ImportantNewsMark important={(item.source_type || type) === 'news' && item.important} /></strong>
+                      {item.search_excerpt && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
+                    </span>
+                  </Link>
+                </li>)}
+              </ul>}
+              {!selectedType && contentPages > 1 &&
+                <Link className="hp-p4-editorial-link" to={{search: contentPageParams(2).toString()}}>
+                  Ещё совпадения в содержимом <ArrowRight size={16} aria-hidden="true" />
+                </Link>}
+              {selectedType === 'content' && <CatalogPagination page={page} totalPages={contentPages}
+                onPage={next => setSearchParams(contentPageParams(next))} />}
+            </div>}
+        </div>}
+    </div>;
 }

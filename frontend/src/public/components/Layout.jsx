@@ -1,21 +1,31 @@
 import React, { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
-import Footer from './Footer';
+import { useHtmlPilotNavigation } from '../utils/htmlPilot';
+import { DesignPilotFrame, DesignPilotProvider } from '../design-p4/DesignPilot';
 
 const CorrectionSuggestionButton = React.lazy(() => import('./CorrectionSuggestionButton'));
 
-export default function Layout() {
+function PublicOutlet() {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      <Header />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <Suspense fallback={null}>
-        <CorrectionSuggestionButton />
-      </Suspense>
-      <Footer />
-    </div>
+    <Suspense fallback={<p className="hp-public-loading" role="status">Загрузка страницы…</p>}>
+      <Outlet />
+    </Suspense>
   );
+}
+
+function PublicShell() {
+  useHtmlPilotNavigation();
+  return (
+    <DesignPilotFrame
+      header={<Header />}
+      correction={<Suspense fallback={null}><CorrectionSuggestionButton /></Suspense>}
+    >
+      <PublicOutlet />
+    </DesignPilotFrame>
+  );
+}
+
+export default function Layout() {
+  return <DesignPilotProvider><PublicShell /></DesignPilotProvider>;
 }

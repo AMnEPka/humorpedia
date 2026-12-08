@@ -6,13 +6,15 @@ import sys
 import os
 import re
 import json
+from html import unescape
+from urllib.parse import urlsplit, urlunsplit
 from datetime import datetime, timezone
 from uuid import uuid4
 
 sys.path.insert(0, '/app/backend')
 
 import asyncio
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 from dotenv import load_dotenv
 
 load_dotenv('/app/backend/.env')
@@ -56,28 +58,27 @@ def strip_html(html):
     return clean
 
 def extract_social_links(tv_data):
-    """Extract social links from TV"""
+    """Extract links using parsed, trusted social-network hostnames."""
     links = {}
-    
-    vk = tv_data.get('table-vk', '')
-    if 'vk.com' in vk:
-        match = re.search(r'https?://vk\.com/([^`\'"]+)', vk)
-        if match:
-            links['vk'] = f"https://vk.com/{match.group(1)}"
-    
-    ig = tv_data.get('table-ig', '')
-    if 'instagram.com' in ig:
-        match = re.search(r'https?://[^/]*instagram\.com/([^`\'"]+)', ig)
-        if match:
-            links['instagram'] = f"https://www.instagram.com/{match.group(1).rstrip('/')}"
-    
-    youtube = tv_data.get('table-youtube', '')
-    if 'youtube.com' in youtube:
-        match = re.search(r'https?://[^/]*youtube\.com/([^`\'"]+)', youtube)
-        if match:
-            links['youtube'] = f"https://www.youtube.com/{match.group(1)}"
-    
+    sites = [('vk', 'table-vk', 'vk.com', 'vk.com'),
+             ('instagram', 'table-ig', 'instagram.com', 'www.instagram.com'),
+             ('youtube', 'table-youtube', 'youtube.com', 'www.youtube.com')]
+    for key, field, domain, canonical_host in sites:
+        for candidate in re.findall(r"https?://[^\s<>`'\"]+", unescape(tv_data.get(field) or '')):
+            try:
+                parsed = urlsplit(candidate)
+                host = (parsed.hostname or '').lower()
+                if (parsed.scheme not in {'http', 'https'} or parsed.username or parsed.password
+                        or not (host == domain or host.endswith('.' + domain))
+                        or not parsed.path.strip('/')):
+                    continue
+            except ValueError:
+                continue
+            path = parsed.path.rstrip('/') if key == 'instagram' else parsed.path
+            links[key] = urlunsplit(('https', canonical_host, path, parsed.query, parsed.fragment))
+            break
     return links
+
 
 def create_timeline_modules(tv_data):
     """Create timeline modules from TV data"""
@@ -304,7 +305,7 @@ async def import_person_with_tv():
             'count': 0
         }
     
-    print(json.dumps(person, ensure_ascii=False, indent=2))
+    print('Запись подготовлена для проверки в файле результата.')
     
     # Save for review
     with open('/app/migration/person_350_final.json', 'w', encoding='utf-8') as f:
@@ -317,7 +318,7 @@ async def import_person_with_tv():
     print("ИМПОРТ В MONGODB")
     print("="*80)
     
-    client = AsyncIOMotorClient(MONGO_URL)
+    client = AsyncMongoClient(MONGO_URL)
     db = client[DB_NAME]
     
     # Check if exists
@@ -334,9 +335,6 @@ async def import_person_with_tv():
         print(f"✅ ИМПОРТИРОВАНО!")
         print(f"   ID: {result.inserted_id}")
     
-    print(f"   Имя: {person['full_name']}")
-    print(f"   Дата рождения: {person['birth_date']}")
-    print(f"   Место рождения: {person['birth_place']}")
     print(f"   Модулей: {len(person['modules'])}")
     print(f"   Тегов: {len(person['tags'])}")
     print(f"   Соцсети: {list(person['social_links'].keys())}")

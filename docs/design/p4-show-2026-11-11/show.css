@@ -1,0 +1,93 @@
+.show-website { align-self: flex-start; }
+
+#show-content > .show-prose + section { margin-top: 24px; }
+#show-content h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.show-prose > :is(p, ul, ol) + :is(p, ul, ol, .team-games-scroll) { margin-top: 12px; }
+.show-prose :is(ul, ol) { padding-inline-start: 1.5em; }
+.show-prose li + li { margin-top: 4px; }
+
+.show-seasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.show-season-link {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 68px;
+  height: 100%;
+  padding: 12px 30px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.show-season-link::after {
+  content: "›";
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 12px;
+  color: var(--accent);
+  font-size: 22px;
+}
+
+.show-season-link:hover { border-color: var(--accent); background: var(--hover); }
+.show-season-title { color: var(--heading); font-weight: 690; }
+.show-season-winner { color: var(--muted); font-size: 14px; }
+.show-related { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; }
+
+.show-participants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.show-participants li { display: flex; align-items: flex-start; gap: 9px; padding-block: 11px; border-bottom: 1px solid var(--line); }
+.show-participants img { flex: none; border-radius: 50%; object-fit: cover; }
+.show-participants dl { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+.show-participants dl div { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.show-participants dd { margin: 0; font-weight: 650; }
+
+.show-disclosure { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.show-disclosure summary { position: relative; min-height: 44px; padding: 10px 32px 10px 12px; cursor: pointer; color: var(--heading); font-weight: 650; }
+.show-disclosure summary::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.show-disclosure summary:hover { background: var(--hover); }
+.show-disclosure[open] summary { border-bottom: 1px solid var(--line); }
+.show-disclosure[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.show-disclosure > :is(.show-prose, .show-table-note, .team-games-scroll) { margin: 12px; }
+.show-disclosure .team-games-scroll + .team-games-scroll { margin-top: 18px; }
+.show-table-note { color: var(--muted); font-size: 14px; }
+.show-notice { margin-top: 12px; color: var(--muted); font-size: 14px; }
+#show-content .team-show-table { max-width: none; }
+#show-content .team-show-table :is(td, th):first-child { text-align: start; }
+.show-episode-table tbody tr:first-child { background: var(--table-header); color: var(--heading); }
+.show-episode-table mark { color: var(--heading); background: var(--table-winner); }
+
+.show-sort { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 650; text-align: start; cursor: pointer; }
+.show-sort::after { content: "↕"; margin-inline-start: 4px; color: var(--muted); }
+[aria-sort="descending"] > .show-sort::after { content: "↓"; color: var(--heading); }
+[aria-sort="ascending"] > .show-sort::after { content: "↑"; color: var(--heading); }
+
+@media (max-width: 540px) {
+  .show-participants { grid-template-columns: minmax(0, 1fr); }
+}

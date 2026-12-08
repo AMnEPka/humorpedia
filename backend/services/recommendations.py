@@ -8,19 +8,29 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
+from bson import ObjectId
 from fastapi import HTTPException
 
 from models.recommendation import RecommendationSettings
 from services.show_teams import team_url
+from utils.search import literal_search_pattern
 
 
 SETTINGS_ID = "recommendations"
 CANDIDATE_POOL_PER_TYPE = 60
 RELEVANT_POOL_PER_TYPE = 200
+RECOMMENDATION_ORDER = [("featured", -1), ("views", -1), ("published_at", -1), ("_id", 1)]
+
+
+async def create_recommendation_indexes(ensure_index, db) -> None:
+    # Full sort indexes avoid changing the leading fields of unsorted relevance queries.
+    for collection in ("people", "teams", "shows", "kvn"):
+        await ensure_index(db[collection], RECOMMENDATION_ORDER, name="recommendation_order_1")
 
 INTERNAL_HOSTS = {"humorpedia.ru", "www.humorpedia.ru", "dev.humorpedia.ru", "localhost", "127.0.0.1"}
 HREF_RE = re.compile(r"href\s*=\s*['\"]([^'\"]+)['\"]", re.IGNORECASE)
 MOSCOW_TZ = timezone(timedelta(hours=3))
+SERVICE_SHOW_TITLE = {"$regex": r"^\s*(?:Раунды|Тексты|Команды)\s*$", "$options": "i"}
 
 SOURCE_COLLECTIONS = {
     "article": "articles", "news": "news", "person": "people", "team": "teams",
@@ -70,8 +80,8 @@ RELATION_FIELDS: dict[str, dict[str, tuple[str, ...]]] = {
 }
 
 PROJECTION = {
-    "title": 1, "name": 1, "full_name": 1, "slug": 1, "full_path": 1, "show_id": 1,
-    "excerpt": 1, "description": 1, "cover_image": 1, "photo": 1, "logo": 1,
+    "important": 1, "title": 1, "name": 1, "full_name": 1, "slug": 1, "full_path": 1, "show_id": 1,
+    "excerpt": 1, "description": 1, "cover_image": 1, "photo": 1, "logo": 1, "image": 1,
     "poster": 1, "header_image": 1, "published_at": 1, "created_at": 1, "tags": 1,
     "featured": 1, "rating": 1, "views": 1, "status": 1, "related_article_ids": 1,
     "related_person_ids": 1, "related_team_ids": 1, "related_show_ids": 1, "article_ids": 1,
@@ -85,11 +95,96 @@ async def get_recommendation_settings(db) -> RecommendationSettings:
     return RecommendationSettings.model_validate(stored or {})
 
 
+def _mongo_ids(values) -> list[Any]:
+    result: list[Any] = []
+    for value in dict.fromkeys(str(item) for item in values):
+        result.append(value)
+        if ObjectId.is_valid(value):
+            result.append(ObjectId(value))
+    return result
+
+
+async def _canonical_kvn_season_ids(db) -> set[str]:
+    seasons = await db.seasons.find(
+        {"page_collection": "kvn"}, {"page_id": 1},
+    ).to_list(None)
+    return {str(item["page_id"]) for item in seasons if item.get("page_id")}
+
+
+def _show_child_query() -> dict[str, Any]:
+    return {"$or": [
+        {"parent_id": {"$exists": True, "$nin": [None, ""]}},
+        {"full_path": {"$regex": r"/"}},
+    ]}
+
+
+async def _service_show_paths(db) -> list[str]:
+    # Один пакетный поиск корней закрывает потомков с произвольными slug без N+1.
+    documents = await db.shows.find({"$and": [
+        _show_child_query(), {"$or": [{"title": SERVICE_SHOW_TITLE}, {"name": SERVICE_SHOW_TITLE}]},
+    ]}, {"full_path": 1}).to_list(None)
+    return list(dict.fromkeys(
+        str(doc["full_path"]).strip("/") for doc in documents if doc.get("full_path")
+    ))
+
+
 async def save_recommendation_settings(db, settings: RecommendationSettings) -> dict[str, Any]:
     payload = settings.model_dump()
+    # Старые клиенты не знают о списке: их PUT не должен отменять исключения.
+    for field in ("excluded_items", "pinned_item"):
+        if field not in settings.model_fields_set:
+            payload.pop(field)
     payload["updated_at"] = datetime.now(timezone.utc).isoformat()
     await db.site_settings.update_one({"_id": SETTINGS_ID}, {"$set": payload}, upsert=True)
-    return settings.model_dump()
+    return (await get_recommendation_settings(db)).model_dump()
+
+
+async def recommendation_settings_view(db) -> dict[str, Any]:
+    settings = await get_recommendation_settings(db)
+    payload = settings.model_dump()
+    references = [*settings.excluded_items]
+    if settings.pinned_item:
+        references.append(settings.pinned_item)
+    pages = {}
+    for result_type in dict.fromkeys(item.type for item in references):
+        ids = [item.id for item in references if item.type == result_type]
+        documents = await db[RESULT_COLLECTIONS[result_type]].find(
+            {"_id": {"$in": _mongo_ids(ids)}}, PROJECTION,
+        ).to_list(None)
+        pages.update({(result_type, doc["_id"]): doc for doc in documents})
+    def describe(item):
+        page = next((
+            pages[(item.type, item_id)] for item_id in _mongo_ids([item.id])
+            if (item.type, item_id) in pages
+        ), {})
+        return {
+            **item.model_dump(),
+            "title": page.get("title") or page.get("name") or page.get("full_name")
+            or f"Страница не найдена ({item.id})",
+            "url": _url(page, item.type),
+        }
+    payload["excluded_items"] = [describe(item) for item in settings.excluded_items]
+    payload["pinned_item"] = describe(settings.pinned_item) if settings.pinned_item else None
+    return payload
+
+
+async def search_recommendation_pages(db, result_type: str, search: str) -> list[dict[str, Any]]:
+    if len(search.strip()) < 2:
+        return []
+    pattern = {"$regex": literal_search_pattern(search.strip()), "$options": "i"}
+    service_paths = await _service_show_paths(db) if result_type == "show" else []
+    query = {
+        **_candidate_query(result_type, service_paths),
+        "$or": [{field: pattern} for field in ("title", "name", "full_name", "slug")],
+    }
+    if result_type == "kvn":
+        ids = await _canonical_kvn_season_ids(db)
+        if ids:
+            query["_id"] = {"$nin": _mongo_ids(ids)}
+    documents = await db[RESULT_COLLECTIONS[result_type]].find(query, PROJECTION).sort(
+        [("title", 1), ("_id", 1)],
+    ).to_list(20)
+    return [item for doc in documents if (item := public_item(doc, result_type))]
 
 
 def _number(value: Any) -> float:
@@ -291,13 +386,25 @@ def rank_articles(source: dict[str, Any], candidates: list[dict[str, Any]]) -> l
     return rank_candidates(source, source_type, prepared, ["article"])
 
 
-def _media(document: dict[str, Any]) -> dict[str, Any] | None:
-    for field in ("cover_image", "photo", "logo", "poster", "header_image"):
+def _media(document: dict[str, Any], result_type: str) -> dict[str, Any] | None:
+    fields = {
+        "person": ("photo", "cover_image", "image", "poster", "logo", "header_image"),
+        "kvn_team": ("logo", "poster", "photo", "image", "cover_image", "header_image"),
+        "show_team": ("logo", "poster", "photo", "image", "cover_image", "header_image"),
+        "show": ("poster", "cover_image", "image", "photo", "logo", "header_image"),
+        "city": ("poster", "cover_image", "image", "photo", "logo", "header_image"),
+    }.get(result_type, ("cover_image", "photo", "logo", "poster", "image", "header_image"))
+    for field in fields:
         value = document.get(field)
-        if isinstance(value, str) and value:
-            return {"url": value}
-        if isinstance(value, dict) and (value.get("url") or value.get("thumbnail")):
-            return value
+        urls = [value] if isinstance(value, str) else (
+            [value.get("url"), value.get("thumbnail")] if isinstance(value, dict) else []
+        )
+        for url in urls:
+            if not isinstance(url, str) or not url.strip():
+                continue
+            if re.search(r"/images/pattern(?:-|/)", url, re.IGNORECASE):
+                continue
+            return {**value, "url": url.strip()} if isinstance(value, dict) else {"url": url.strip()}
     return None
 
 
@@ -341,17 +448,66 @@ def public_item(document: dict[str, Any], result_type: str, *, manual: bool = Fa
         "type_label": RESULT_LABELS[result_type],
         "title": document.get("title") or document.get("name") or document.get("full_name") or "",
         "slug": document.get("slug") or "", "excerpt": _summary(document),
-        "cover_image": _media(document), "published_at": document.get("published_at"),
+        "cover_image": _media(document, result_type), "published_at": document.get("published_at"),
+        **({"important": True} if result_type == "news" and document.get("important") is True else {}),
         "manual": manual, "url": url,
     }
 
 
-def _candidate_query(result_type: str) -> dict[str, Any]:
+def _candidate_query(result_type: str, service_show_paths: list[str] | None = None) -> dict[str, Any]:
     query: dict[str, Any] = {"status": {"$ne": "archived"}}
     if result_type == "kvn_team":
         query["show_id"] = None
     elif result_type == "show_team":
         query["show_id"] = {"$ne": None}
+    elif result_type == "kvn":
+        child = {"$or": [
+            {"parent_id": {"$exists": True, "$nin": [None, ""]}},
+            {"full_path": {"$regex": r"^[^/]+/[^/]+/"}},
+        ]}
+        year = {"$regex": r"(?:19|20)\d{2}"}
+        named_season = {"$regex": r"(?:^|[.(:]\s*)сезон\s+.*(?:19|20)\d{2}", "$options": "i"}
+        season_heading = {"$regex": r"^\s*(?:Команды сезона|Результаты игр)\s*$", "$options": "i"}
+        query["$nor"] = [
+            {"season_data.year": {"$gt": 0}},
+            {"season_data.year": {"$regex": r"^(?:19|20)\d{2}$"}},
+            {"$and": [child, {"page_format": "modules"}, {"$or": [
+                {"title": named_season}, {"name": named_season},
+                {"$and": [
+                    {"$or": [{"title": year}, {"name": year}]},
+                    {"$or": [{"modules.title": season_heading}, {"modules.data.title": season_heading}]},
+                ]},
+            ]}]},
+        ]
+    elif result_type == "show":
+        child = _show_child_query()
+        ordinal = (
+            r"(?:первый|второй|третий|четв[её]ртый|пятый|шестой|седьмой|восьмой|девятый|десятый|"
+            r"[а-яё]+надцатый|двадцатый|тридцатый|сороковой|[а-яё]+десятый|девяностый|сотый)"
+        )
+        season_title = {
+            "$regex": (
+                rf"(?:^|[\s.,:«(])(?:(?:\d+\s*[-–]?\s*(?:й|ый|ой)?|{ordinal})\s*сезон|"
+                rf"сезон\s*[-–№]?\s*(?:\d+|{ordinal}))(?:$|[\s.,:»)])"
+            ),
+            "$options": "i",
+        }
+        season_slug = {
+            "$regex": r"(?:^|/)(?:[^/]*[-_])?(?:(?:season|sezon)[-_]?\d+|\d+[-_](?:y[-_])?(?:season|sezon))(?:$|/)",
+            "$options": "i",
+        }
+        query["$nor"] = [
+            {"$and": [child, {"$or": [
+                {"title": season_title}, {"name": season_title},
+                {"full_path": season_slug}, {"slug": season_slug},
+            ]}]},
+            {"full_path": {"$regex": r"/(?:rounds|raundy|раунды|texts?|text\d+|teksty|тексты|teams|komandy|команды)(?:/|$)", "$options": "i"}},
+            {"$and": [child, {"$or": [{"title": SERVICE_SHOW_TITLE}, {"name": SERVICE_SHOW_TITLE}]}]},
+            {"full_path": {"$regex": r"(?:^|/)improv-teams/league(?:/|$)", "$options": "i"}},
+        ]
+        if service_show_paths:
+            prefixes = "|".join(re.escape(path) for path in service_show_paths)
+            query["$nor"].append({"full_path": {"$regex": rf"^/?(?:{prefixes})(?:/|$)"}})
     return query
 
 
@@ -370,18 +526,21 @@ def _relevance_clauses(source: dict[str, Any], source_type: str, result_type: st
     return clauses
 
 
-async def _candidate_documents(db, source: dict[str, Any], source_type: str, result_type: str) -> list[dict[str, Any]]:
+async def _candidate_documents(
+    db, source: dict[str, Any], source_type: str, result_type: str, excluded_ids: set[str] | None = None,
+    service_show_paths: list[str] | None = None,
+) -> list[dict[str, Any]]:
     collection = db[RESULT_COLLECTIONS[result_type]]
-    base_query = _candidate_query(result_type)
+    base_query = _candidate_query(result_type, service_show_paths)
+    if excluded_ids:
+        base_query["_id"] = {"$nin": _mongo_ids(excluded_ids)}
     documents: list[dict[str, Any]] = []
     clauses = _relevance_clauses(source, source_type, result_type)
     if clauses:
         relevant_query = {**base_query, "$or": clauses}
         documents.extend(await collection.find(relevant_query, PROJECTION).to_list(RELEVANT_POOL_PER_TYPE))
 
-    fallback = collection.find(base_query, PROJECTION).sort([
-        ("featured", -1), ("views", -1), ("published_at", -1), ("_id", 1),
-    ]).limit(CANDIDATE_POOL_PER_TYPE)
+    fallback = collection.find(base_query, PROJECTION).sort(RECOMMENDATION_ORDER).limit(CANDIDATE_POOL_PER_TYPE)
     documents.extend(await fallback.to_list(CANDIDATE_POOL_PER_TYPE))
     unique: dict[str, dict[str, Any]] = {}
     for document in documents:
@@ -392,7 +551,10 @@ async def _candidate_documents(db, source: dict[str, Any], source_type: str, res
 
 
 async def _resolve_source(db, content_type: str, content_id: str) -> tuple[dict[str, Any] | None, str]:
-    query = {"$or": [{"_id": content_id}, {"id": content_id}, {"slug": content_id}, {"full_path": content_id}]}
+    query = {"$or": [
+        {"_id": {"$in": _mongo_ids([content_id])}}, {"id": content_id},
+        {"slug": content_id}, {"full_path": content_id},
+    ]}
     collection_name = SOURCE_COLLECTIONS[content_type]
     source = await db[collection_name].find_one(query)
     if content_type == "kvn" and not source:
@@ -436,17 +598,47 @@ async def recommendations_for(
     used_urls.discard(None)
 
     manual_items: list[dict[str, Any]] = []
-    manual_ids = list(dict.fromkeys(str(item) for item in source.get("related_article_ids") or [] if item))
-    if "article" in result_types and manual_ids:
+    excluded_by_type = {
+        result_type: {item.id for item in settings.excluded_items if item.type == result_type}
+        for result_type in RESULT_COLLECTIONS
+    }
+    pin = settings.pinned_item
+    service_show_paths = await _service_show_paths(db) if "show" in result_types or (pin and pin.type == "show") else []
+    if "kvn" in result_types or (pin and pin.type == "kvn"):
+        excluded_by_type["kvn"].update(await _canonical_kvn_season_ids(db))
+    if pin and pin.id not in excluded_by_type[pin.type]:
+        pin_key = (RESULT_COLLECTIONS[pin.type], pin.id)
+        if pin_key not in excluded:
+            document = await db[pin_key[0]].find_one({
+                **_candidate_query(pin.type, service_show_paths), "_id": {
+                    "$in": _mongo_ids([pin.id]), "$nin": _mongo_ids(excluded_by_type[pin.type]),
+                },
+            }, PROJECTION)
+            serialized = public_item(document, pin.type, manual=True) if document else None
+            pin_url = _normalize_internal_url(serialized["url"]) if serialized else None
+            if serialized and pin_url not in used_urls:
+                manual_items.append({**serialized, "pinned": True})
+                excluded.add((pin_key[0], serialized["id"]))
+                used_urls.add(pin_url)
+    manual_ids = list(dict.fromkeys(
+        str(item) for item in source.get("related_article_ids") or []
+        if item and str(item) not in excluded_by_type.get("article", set())
+    ))
+    if "article" in result_types and manual_ids and len(manual_items) < effective_limit:
         documents = await db.articles.find(
-            {"_id": {"$in": manual_ids}, "status": {"$ne": "archived"}}, PROJECTION,
+            {"_id": {
+                "$in": _mongo_ids(manual_ids), "$nin": _mongo_ids(excluded_by_type["article"]),
+            }, "status": {"$ne": "archived"}}, PROJECTION,
         ).to_list(None)
-        by_id = {str(item.get("_id")): item for item in documents}
+        by_id = {item["_id"]: item for item in documents}
         for item_id in manual_ids:
-            key = ("articles", item_id)
-            if key in excluded or item_id not in by_id:
+            document = next((by_id[key] for key in _mongo_ids([item_id]) if key in by_id), None)
+            if not document:
                 continue
-            serialized = public_item(by_id[item_id], "article", manual=True)
+            key = ("articles", str(document["_id"]))
+            if key in excluded:
+                continue
+            serialized = public_item(document, "article", manual=True)
             item_url = _normalize_internal_url(serialized["url"]) if serialized else None
             if serialized and item_url not in used_urls:
                 manual_items.append(serialized)
@@ -459,7 +651,10 @@ async def recommendations_for(
     if len(manual_items) < effective_limit:
         for result_type in result_types:
             collection_name = RESULT_COLLECTIONS[result_type]
-            documents = await _candidate_documents(db, source, content_type, result_type)
+            documents = await _candidate_documents(
+                db, source, content_type, result_type, excluded_by_type[result_type],
+                service_show_paths,
+            )
             for document in documents:
                 item_id = str(document.get("_id") or document.get("id") or "")
                 key = (collection_name, item_id)

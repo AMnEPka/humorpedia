@@ -8,7 +8,7 @@ import Header from './Header';
 jest.mock('../utils/api', () => ({
   __esModule: true,
   default: {
-    getSections: jest.fn(),
+    getSectionNavigation: jest.fn(),
     searchAutocomplete: jest.fn(),
   },
 }));

@@ -12,9 +12,11 @@ export function buildPageTitle(pageTitle) {
   return `${t} ${SUFFIX}`;
 }
 
-export function usePageTitle(pageTitle) {
+export function usePageTitle(pageTitle, { enabled = true } = {}) {
   useEffect(() => {
-    document.title = buildPageTitle(pageTitle);
-  }, [pageTitle]);
+    const nativePage = document.getElementById('html-pilot-fallback');
+    if (nativePage?.dataset.path === window.location.pathname + window.location.search) return;
+    if (enabled) document.title = buildPageTitle(pageTitle);
+  }, [pageTitle, enabled]);
 }
 

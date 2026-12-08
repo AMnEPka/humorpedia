@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "d3a6492",
+  "status": "artwork-approved-production-assets-pending",
+  "generator": "built-in ImageGen",
+  "displayed_order": [
+    1,
+    2,
+    3
+  ],
+  "artifacts": [
+    {
+      "file": "01-sign-language.png",
+      "bytes": 1449413,
+      "sha256": "f5c012f23d1309dc2ccdeed8eadd752f2fb8e3cf8364e0754a2cd01bd575cc93",
+      "dimensions": [
+        1821,
+        864
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-quiet-ink.png",
+      "bytes": 1491008,
+      "sha256": "9210326ae1f79b730ef3f6ea2074dbd6d1e1a941948042d5bd6f00a65d0f7854",
+      "dimensions": [
+        1821,
+        864
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-editorial-masks.png",
+      "bytes": 1480614,
+      "sha256": "e10b115466d5fc779933ceed76f12bad14d35b2fe9b26e20a55a1c709fe07bef",
+      "dimensions": [
+        1821,
+        864
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 7961,
+      "sha256": "abc69936dab24c146f3109c2ab7c4f9b9db328092927bddbcccd09fa6653a38e"
+    },
+    {
+      "file": "README.md",
+      "bytes": 6549,
+      "sha256": "a6582effe460b9ce1215433a21afdca5c5adafb98e947b5f0f2dab67820aa6a3"
+    }
+  ],
+  "selected_direction": 1,
+  "refinement_base_commit": "33f379c",
+  "selected_shape": "tail-associations/01-score-tab.png",
+  "current_scale": "score-tab-scale/README.md",
+  "approved_on": "2026-11-10",
+  "approval_base_commit": "fedb123"
+}

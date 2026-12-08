@@ -1,0 +1,164 @@
+{
+  "status": "approved",
+  "selected_parts": {
+    "accents": 2,
+    "typography": 3
+  },
+  "preview_variant": 4,
+  "artifacts": [
+    {
+      "file": "01-both.png",
+      "bytes": 317094,
+      "sha256": "2a0e68be25df9e3ac78003971d2738e9b09b22add364f4e0f06b7fb0ccab6b32",
+      "dimensions": [
+        1440,
+        1365
+      ]
+    },
+    {
+      "file": "01-mobile-dark.png",
+      "bytes": 175794,
+      "sha256": "db0469e9a531261c2a831924c60eeaa717159f5b1d3474519142a637e624e94d",
+      "dimensions": [
+        390,
+        1830
+      ]
+    },
+    {
+      "file": "01-mobile-light.png",
+      "bytes": 175317,
+      "sha256": "b0105e6ec5ca50b3bbd841fdad21c15d915579edfc3e3e8af438748d46e2ed96",
+      "dimensions": [
+        390,
+        1830
+      ]
+    },
+    {
+      "file": "02-both.png",
+      "bytes": 324362,
+      "sha256": "d1d43baa471b8a985b57e12f3e8e127baed7fbf442beca4de3dd37d9ae75741f",
+      "dimensions": [
+        1440,
+        1492
+      ]
+    },
+    {
+      "file": "02-mobile-dark.png",
+      "bytes": 181544,
+      "sha256": "e5dff09e0c80dd5c175e8b0c7a95c5a54cbe1fc47268ece009df1abcee3374a2",
+      "dimensions": [
+        390,
+        1956
+      ]
+    },
+    {
+      "file": "02-mobile-light.png",
+      "bytes": 181960,
+      "sha256": "7986cf69b9605e9d058c623f064f33e1a809b971e65d213dc4d0a4c356ab6cf5",
+      "dimensions": [
+        390,
+        1956
+      ]
+    },
+    {
+      "file": "03-both.png",
+      "bytes": 286151,
+      "sha256": "f52c28e7869a508eb31a5b8466229ccd63f164331f448bbee1b45217ac7da122",
+      "dimensions": [
+        1440,
+        1250
+      ]
+    },
+    {
+      "file": "03-mobile-dark.png",
+      "bytes": 150377,
+      "sha256": "c91d8245c772f54b75633d4526bc7acbd35391ffca8b74d731e226bd2f86173e",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "03-mobile-light.png",
+      "bytes": 151031,
+      "sha256": "311d2c8b98463b3de4eb96b32f6fd59fab0010cd0ead2bf6ab655959a6e6c3cb",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "04-both.png",
+      "bytes": 287417,
+      "sha256": "0c06fdc70a0b7c02d901f24d0bbf5671df924811dcd5b3b927cc0ec54c7ab378",
+      "dimensions": [
+        1440,
+        1250
+      ]
+    },
+    {
+      "file": "04-mobile-dark.png",
+      "bytes": 152471,
+      "sha256": "8ba605acf384e946f2b9e02f06e46188992b080123f06c03925f537a41e148d9",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "04-mobile-light.png",
+      "bytes": 153103,
+      "sha256": "b41d1f06763e9fdbbc6d6a1fe53bec82b39c52b32f37cd9f69f4ae8d99dee3cc",
+      "dimensions": [
+        390,
+        1659
+      ]
+    },
+    {
+      "file": "index.html",
+      "bytes": 4628,
+      "sha256": "75d61b2032d67fc6eafe0bea1d46d57217853de1b789ec1d82802b4d0a5fa1bf"
+    },
+    {
+      "file": "MedeoSansVariable-Italic.woff2",
+      "bytes": 149908,
+      "sha256": "3d3e90ba59e87590775e4a970b96137764edc15c1141e11746255d942c622dbe"
+    },
+    {
+      "file": "MedeoSansVariable.woff2",
+      "bytes": 138296,
+      "sha256": "0d6abce1287e77fabf1ef9f9b0182823981ac494f902d750d8d62887e3c70cb6"
+    },
+    {
+      "file": "OFL.txt",
+      "bytes": 4601,
+      "sha256": "0eaf3e5f6eec5eda9c3ffd3b1917a42a684f25f5d161e1578d24ccfdc4803113"
+    },
+    {
+      "file": "README.md",
+      "bytes": 9233,
+      "sha256": "236331862e81c1a637372e745fa4ea8bdb432b757d8c846d71398e1a36c17114"
+    },
+    {
+      "file": "specimen.css",
+      "bytes": 7844,
+      "sha256": "9fb711891d496931588bea545464059a0ebd86697a485a7b455ca3c175716db4"
+    },
+    {
+      "file": "specimen.js",
+      "bytes": 2920,
+      "sha256": "82a503f737085e9086b40a65d617ad6db02b6e5084c0fb481de4892cd4c1ffed"
+    },
+    {
+      "file": "verification-combined.json",
+      "bytes": 1822,
+      "sha256": "68907d531777dbe2ece212ddd51eac482171c925bdd3075e0e8474d6fb6bc83b"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 4298,
+      "sha256": "c8dcee4103c499f295502612eae23dbc918fbf033504be9b50ab4e48bbf1ac75"
+    }
+  ],
+  "approved_variant": 4
+}

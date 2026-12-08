@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-10",
+  "base_commit": "93057ca",
+  "status": "user-directed-toc-relocation; visual-feedback-pending",
+  "generator": "built-in ImageGen",
+  "generation_count": 4,
+  "actual_display_sequence": [
+    "person-initial",
+    "team",
+    "person-refined",
+    "show"
+  ],
+  "final_files": {
+    "person": "01-person.png",
+    "team": "02-team.png",
+    "show": "03-show.png"
+  },
+  "matrix": "3 entities x 3 orientations x 2 themes",
+  "browser_verified": false,
+  "hash_basis": "git blob bytes; text line endings normalized by Git",
+  "artifacts": [
+    {
+      "file": "01-person.png",
+      "bytes": 1934940,
+      "sha256": "b1c7af8beb923c67d063eb5a662690f27be292a672be033564dda2e351ca43ff",
+      "dimensions": [
+        886,
+        1774
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "02-team.png",
+      "bytes": 1870187,
+      "sha256": "6891dd67f210cb3a61b23e6b97a8e45e58e851a16cc8eb089e49271412b31222",
+      "dimensions": [
+        886,
+        1774
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "03-show.png",
+      "bytes": 1938143,
+      "sha256": "03cfa2afbded2a180229bda1131c78081632957784a66211f702d3e07df6496b",
+      "dimensions": [
+        886,
+        1774
+      ],
+      "format": "PNG"
+    },
+    {
+      "file": "README.md",
+      "bytes": 6191,
+      "sha256": "db14d33baeaafcd060469c540368064fade4625b7bb6313cd6fce69a99f618f8"
+    },
+    {
+      "file": "prompts.md",
+      "bytes": 17629,
+      "sha256": "a727c21cce1b1c5152793941448fdd2eec6d8f6480770b08ed92d2b1d8f6a7a9"
+    }
+  ]
+}

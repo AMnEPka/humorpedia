@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-10",
+  "source": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "query": "Союз",
+  "empty_example_query": "квнзз",
+  "live_search_executed": false,
+  "notes": "Three selected published snapshot records; illustrative ordering and zero-result state, not full/live output or count.",
+  "items": [
+    {
+      "_id": "9db58f29-dee2-4a43-90f4-4f45bd7a1cbf",
+      "title": "Союз",
+      "name": "Союз",
+      "content_type": "team",
+      "slug": "soyuz",
+      "status": "published",
+      "collection": "teams",
+      "display_context": "Тюмень"
+    },
+    {
+      "_id": "e2841bad-eb63-4e65-bf7e-8f9ff49ce771",
+      "title": "Студия Союз",
+      "name": "Студия Союз",
+      "content_type": "show",
+      "slug": "studiya-soyuz",
+      "full_path": "studiya-soyuz",
+      "status": "published",
+      "collection": "shows",
+      "display_context": ""
+    },
+    {
+      "_id": "06262b56-ed21-4cbb-ab99-658983655d8a",
+      "title": "Студия Союз",
+      "content_type": "quiz",
+      "slug": "studia-souz",
+      "status": "published",
+      "collection": "quizzes",
+      "display_context": ""
+    }
+  ]
+}

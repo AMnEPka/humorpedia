@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { contentApi } from '../utils/api';
+import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +14,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Save, ArrowLeft, Loader2, Plus, Trash2, ExternalLink, GripVertical } from 'lucide-react';
 import TagSelector from '../components/TagSelector';
 import ModuleEditor from '../components/ModuleEditor';
+import MediaSelector from '../components/MediaSelector';
 
 const QUIZ_MODULE_TYPES = ['quiz_questions', 'quiz_results'];
 
@@ -109,7 +110,7 @@ export default function QuizEditPage() {
         setSuccess('Сохранено!');
       }
     } catch (err) {
-      setError(err.response?.data?.detail || 'Ошибка сохранения');
+      setError(getErrorMessage(err, 'Ошибка сохранения'));
     } finally {
       setSaving(false);
     }
@@ -293,6 +294,8 @@ export default function QuizEditPage() {
                   placeholder="Выберите или добавьте тег..."
                 />
               </div>
+              <MediaSelector label="Обложка квиза" value={quiz.cover_image}
+                onChange={cover_image => setQuiz(current => ({ ...current, cover_image }))} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -340,6 +343,8 @@ export default function QuizEditPage() {
                     placeholder="Введите вопрос..."
                   />
                 </div>
+                <MediaSelector label={`Иллюстрация вопроса ${qIdx + 1}`} value={q.image}
+                  onChange={image => updateQuestion(qIdx, 'image', image?.url || null)} />
 
                 {/* Text Answer Input */}
                 {q.type === QUESTION_TYPES.TEXT ? (

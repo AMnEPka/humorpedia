@@ -1,0 +1,118 @@
+/* Public P4 contract, shared by React and an optional future HTML adapter.
+ * Scope: .hp-p4 (page) / .hp-p4-portal (owned overlay); data-theme=light|dark.
+ * Roles: canvas, surface, raised, text, muted, link, border, brand, focus, rail.
+ * No document-level theme selector or dependency on the admin theme. */
+@font-face {
+  font-family: 'Medeo Sans';
+  src: url('/design-p4/MedeoSansVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Medeo Sans';
+  src: url('/design-p4/MedeoSansVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+.hp-p4, .hp-p4-portal {
+  --hp-light-canvas: #fff;
+  --hp-light-surface: #f2f6f9;
+  --hp-light-raised: #e8f0f5;
+  --hp-light-text: #17364d;
+  --hp-light-muted: #526575;
+  --hp-light-link: #00547e;
+  --hp-light-border: #cdd6dc;
+  --hp-light-focus: #00608a;
+  --hp-dark-canvas: #091b2c;
+  --hp-dark-surface: #102a40;
+  --hp-dark-raised: #17354c;
+  --hp-dark-text: #edf3f8;
+  --hp-dark-muted: #b4c4d1;
+  --hp-dark-link: #91d3f5;
+  --hp-dark-border: #3e596e;
+  --hp-dark-focus: #ffaf46;
+  --hp-canvas: var(--hp-light-canvas);
+  --hp-surface: var(--hp-light-surface);
+  --hp-raised: var(--hp-light-raised);
+  --hp-text: var(--hp-light-text);
+  --hp-muted: var(--hp-light-muted);
+  --hp-link: var(--hp-light-link);
+  --hp-border: var(--hp-light-border);
+  --hp-brand: #ff8b00;
+  --hp-focus: var(--hp-light-focus);
+  --hp-rail: #003f67;
+  --hp-success-surface: #e9f7ef;
+  --hp-success-text: #17613b;
+  --hp-success-border: #88b99e;
+  --hp-warning-surface: #fff0d1;
+  --hp-warning-text: #744a00;
+  --hp-warning-border: #cba967;
+  --hp-champion-surface: #fff0d9;
+  --hp-champion-text: #5b3700;
+  --hp-fact-stripe: #f2f6f9;
+  --background: 0 0% 100%;
+  --foreground: 206 54% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 206 54% 20%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 206 54% 20%;
+  --primary: 33 100% 50%;
+  --primary-foreground: 206 54% 14%;
+  --secondary: 203 36% 94%;
+  --secondary-foreground: 206 54% 20%;
+  --muted: 203 36% 94%;
+  --muted-foreground: 206 18% 38%;
+  --accent: 203 36% 94%;
+  --accent-foreground: 206 54% 20%;
+  --border: 204 18% 83%;
+  --input: 204 18% 83%;
+  --ring: 198 100% 27%;
+  --radius: .35rem;
+  font-family: 'Medeo Sans', sans-serif;
+  color-scheme: light;
+  color: var(--hp-text);
+}
+.hp-p4 {
+  --hp-frame-width: 1280px;
+  --hp-frame-gutter: 32px;
+}
+@media (max-width: 1023px) {
+  .hp-p4 { --hp-frame-gutter: 16px; }
+}
+.hp-p4[data-theme='dark'], .hp-p4-portal[data-theme='dark'] {
+  --hp-canvas: var(--hp-dark-canvas);
+  --hp-surface: var(--hp-dark-surface);
+  --hp-raised: var(--hp-dark-raised);
+  --hp-text: var(--hp-dark-text);
+  --hp-muted: var(--hp-dark-muted);
+  --hp-link: var(--hp-dark-link);
+  --hp-border: var(--hp-dark-border);
+  --hp-focus: var(--hp-dark-focus);
+  --hp-success-surface: #143c32;
+  --hp-success-text: #b3f0d0;
+  --hp-success-border: #39775b;
+  --hp-warning-surface: #3b321c;
+  --hp-warning-text: #f8d78b;
+  --hp-warning-border: #8f7540;
+  --hp-champion-surface: #3b3023;
+  --hp-champion-text: #ffe0aa;
+  --hp-fact-stripe: #132f43;
+  --background: 211 66% 10%;
+  --foreground: 207 44% 95%;
+  --card: 208 60% 16%;
+  --card-foreground: 207 44% 95%;
+  --popover: 208 60% 16%;
+  --popover-foreground: 207 44% 95%;
+  --secondary: 206 54% 20%;
+  --secondary-foreground: 207 44% 95%;
+  --muted: 206 54% 20%;
+  --muted-foreground: 207 24% 76%;
+  --accent: 206 54% 20%;
+  --accent-foreground: 207 44% 95%;
+  --border: 206 28% 34%;
+  --input: 206 28% 34%;
+  --ring: 34 100% 64%;
+  color-scheme: dark;
+}

@@ -10,7 +10,7 @@ import routes.show_appearances as appearance_routes
 import services.show_appearances as appearances
 from services.show_appearances import (
     Tree, appearance_url, apply_participant_card_links, caption, choose, extract, link_participant_cards,
-    public_team_projects, table_grid, text,
+    public_rows, public_team_projects, table_grid, text,
 )
 
 
@@ -287,6 +287,7 @@ def test_team_projects_group_members_and_reuse_public_filters():
             'members': [{
                 'person_id': 'p2', 'person_name': 'Борис', 'person_url': '/people/boris',
                 'caption': 'Финалист проекта «Альфа»', 'appearance_url': '/shows/alpha',
+                'achievement': 'finalist', 'group_kind': '', 'group_name': '',
             }],
         },
         {
@@ -294,9 +295,11 @@ def test_team_projects_group_members_and_reuse_public_filters():
             'members': [
                 {'person_id': 'p1', 'person_name': 'Анна', 'person_url': '/people/anna',
                  'caption': 'Финалист проекта «Проект»',
+                 'achievement': 'finalist', 'group_kind': '', 'group_name': '',
                  'appearance_url': '/shows/project'},
                 {'person_id': 'p2', 'person_name': 'Борис', 'person_url': '/people/boris',
-                 'caption': 'Участник проекта «Проект»', 'appearance_url': '/shows/project'},
+                 'caption': 'Участник проекта «Проект»', 'appearance_url': '/shows/project',
+                 'achievement': 'participant', 'group_kind': '', 'group_name': ''},
             ],
         },
     ]
@@ -304,6 +307,16 @@ def test_team_projects_group_members_and_reuse_public_filters():
     assert db.show_appearances.find_calls[0]['team_id'] == {'$in': [None, '']}
     assert len(db.people.find_calls) == len(db.teams.find_calls) == 1
     assert len(db.shows.find_calls) == 2
+
+    # Полная личная выдача сохраняет ручной результат и состав вместе с обеими ссылками.
+    personal = asyncio.run(public_rows(db, person_id='p1'))
+    assert len(personal) == 1
+    assert personal[0]['achievement'] == 'winner'
+    assert personal[0]['group_kind'] == 'team'
+    assert personal[0]['group_name'] == 'Ручной состав'
+    assert personal[0]['caption'] == 'Победитель проекта «Проект» в составе команды «Ручной состав»'
+    assert personal[0]['show_url'] == '/shows/project'
+    assert personal[0]['link_url'] == '/shows/project/teams/cast'
 
 
 def test_team_projects_empty_memberships_do_not_load_public_rows():

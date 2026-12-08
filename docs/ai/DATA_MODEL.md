@@ -10,7 +10,7 @@ Pydantic-модели — `backend/models/`. Они используются д�
 |---|---|---|---|
 | `people` | `Person` | content_people | `full_name`, редакционные `aliases[]` для поиска, `photo`, `bio`, `facts{}`+`facts_order[]`, `primary_tag`, `foreign_agent`, связи `team_ids/show_ids/article_ids` |
 | `teams` | `Team` | content_teams | команды КВН и команды шоу: `show_id` (пусто у КВН), `full_path` (адрес команды шоу), `team_type` («kvn» или slug корневого шоу), `name`, `logo`, `aliases[]` (для сопоставления названий), `member_ids`, `old_urls[]` — см. «Команды шоу» |
-| `kvn` | `KVN` | content_kvn | иерархия: `id` (UUID, **отдельно от `_id`**), `parent_id`, `level` 0–4, `full_path`; `season_data`, `jury_cards`, `old_urls` |
+| `kvn` | `KVN` | content_kvn | иерархия: `id` (UUID, **отдельно от `_id`**), `parent_id`, `level` 0–4, `full_path`; `season_data`, `jury_cards`, `old_urls`, optional `page_format: "modules"` |
 | `shows` | `Show` | content_shows | `aliases[]` для поиска, `facts{}`+`facts_order[]`, `social_links`, `poster` (MediaFile); иерархия: `parent_id` (= `_id` родителя), `full_path` (уникален), `level`, `order` — см. «Шоу» |
 | `articles` | `Article` | content_articles | `excerpt`, `cover_image`, `author_*`, `featured`, `related_*_ids` |
 | `news` | `News` | content_news | `content` (HTML), `important`, явные связи `related_person_ids`, `related_team_ids`, `related_show_ids`, `related_article_ids` |
@@ -20,21 +20,26 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `cities` | `City` | cities | `content_type="page"`, `aliases[]`; `related_person_ids` — редакционная подборка известных людей, `related_team_ids` — команды со страницами, `related_team_mentions` — команды из дампа без страницы |
 | `users` | `User` | auth, users | `username`, `email`, `password_hash` (bcrypt), `role`, `permissions[]`, `oauth{vk_id, yandex_id}`, `banned` |
 | `comments` | — | comments | `resource_type`+`resource_id`, `user_id`, `parent_id`, `deleted`, модерация |
-| `correction_suggestions` | `CorrectionSuggestionCreate` | correction_suggestions | анонимные предложения правок: `page_title/page_path`, выбранный `section`, plain-text `message`, необязательные `source/email`, статус `new/in_review/fixed/rejected`, решение редактора |
+| `correction_suggestions` | `CorrectionSuggestionCreate` | correction_suggestions | обращения и предложения правок: `page_title/page_path`, раздел или тема в `section`, текст `message`, необязательные `source/email/sender_name`, статус `new/in_review/fixed/rejected`, решение редактора |
 | `rating_baselines` | — | ratings | неизменяемая взвешенная база старого рейтинга: `entity_type/entity_id`, `sum`, `count`, `legacy_average`; один документ на страницу |
 | `rating_votes` | — | ratings | новые оценки 1–10; один документ на `(entity_type, entity_id, voter_hash)`, повторная оценка заменяет `score` |
-| `polls` | `Poll` | polls | вопрос, 2–20 вариантов, `draft/published/archived`, анонимные `historical_votes`, политика показа результата |
-| `poll_votes` | — | polls | один новый голос на `(poll_id, user_id)`; детерминированный `_id`, индекс пары unique, результаты агрегируются при чтении |
+| `polls` | `Poll` | polls | вопрос, 2–20 вариантов, `draft/published/archived`, анонимные `historical_votes`. При `archive_mode=true` опубликованный опрос показывает исторический результат в режиме чтения. Открытый опрос показывает итоги после голоса |
+| `poll_votes` | — | polls | один текущий голос на `(poll_id, user_id)`, детерминированный `_id`, уникальный индекс пары. Для гостя `user_id` содержит `anon-poll:` и HMAC идентификатора из подписанной cookie. У прежних голосов сохраняется ID аккаунта |
 | `tags` | — | tags | `name` и `slug` уникальны, `usage_count`, `type` |
 | `media` | — | media | `url`, `uploaded_at`, `status` (soft delete) |
 | `templates` | `PageTemplate` | templates | `name` уникально, `content_type`, `modules[]`, `is_default` |
 | `cache_meta` | — | server.py middleware | `{_id: "version", v: int}` — поколение in-memory кэша для синхронизации воркеров |
-| `site_settings` | `RelatedNewsSettings` | related_news | глобальные настройки; документ `_id="related_news"` |
+| `site_settings` | `RelatedNewsSettings`, `HomepageSettings` | related_news, homepage | настройки связанных новостей и главной. `_id="homepage"` хранит заголовки, ссылки и режим выбора опубликованных материалов |
 | `tournaments` | `competition.py` | competitions | турнир/лига/проект: `show`, `slug`, `participant_type` (team/person), ссылка на страницу — см. COMPETITIONS.md |
 | `seasons` | `SeasonUpdate` | competitions | сезон: список участников, победители, этапы → игры → результаты (ссылки на `teams._id`) — источник истины вместо `kvn.season_data` |
 | `participations` | — | competitions | производная: участие в сезоне (`kind=season`), в игре (`kind=game`), роли жюри/ведущего/редактора (`kind=role`) |
 | `memberships` | — | memberships | составы команд: человек (или имя + slug старого сайта) — команда — роли — годы; `candidate_person_id` и `link_review_status` для проверки сомнительных связей |
 | `show_appearances` | — | show_appearances | варианты участия человека в согласованных шоу: `person_id/show_id`, состав, достижение, источник и ручные решения — см. SHOW_APPEARANCES.md |
+| `show_episodes` | `EpisodeBatch`, `EpisodeEdit` | show_episodes | вопросы по выпускам двух шоу: `archive_key`, `episode_number` (может повторяться или быть null), `guest`, `questions[]`, источник, `status=draft/published`, `revision`, import hash; публично только published. Каждый новый видео-вопрос требует evidence и диапазон времени. Legacy-происхождение и внутренние поля редактора публично не выдаются |
+
+Нумерация «Контактов»: старые №1–93 сохраняются; далее нумеруются только обычные выпуски с одним гостем по ранней найденной официальной публикации. «Реванш», «Игра», зрители/улица и групповые спецвыпуски исключаются. Сверенный каталог продолжения — `backend/data/kontakty_episode_catalog.json`; `air_date` в нём означает раннюю дату публикации среди проверенных источников. Номер в названии и позиция плейлиста не определяют номер сайта. Неизвестный каталогу выпуск остаётся без номера до сверки; каталог не является полным старым архивом или гарантией полноты внешних плейлистов. Перенос вопросов/таймкодов между разными монтажами из каталога не следует.
+
+Для видео-вопросов «Громкого вопроса» исходный `questions[].text` отделён от `reconstruction={text,reason}`. Исходный текст может быть null, если есть реконструкция; evidence и обе временные отметки обязательны в любом случае. Серверные `reconstruction_reviews[question_id]` содержат fingerprint всего вопроса, confirmed_by/confirmed_at; их нельзя импортировать или прислать в обычном редактировании. Изменение вопроса инвалидирует подтверждение; публикация всего выпуска требует подтверждения каждой реконструкции. Публичная выдача помечает такие формулировки `text_kind=reconstruction`. Старые документы не мигрируются, новая пустая reconstruction не меняет прежний import hash.
 
 Индексы создаются при каждом старте в `server.py:create_indexes` — при добавлении полей для фильтрации добавлять индекс туда.
 
@@ -339,6 +344,19 @@ kvn                                   level 0, full_path "kvn"
 - `full_path` — **источник истины для лиги** (в коде `season_data.league_slug` перепроверяется по `full_path`).
 - Команды КВН живут в отдельной коллекции `teams`, публичный URL `/kvn/teams/{slug}` (команды шоу — там же, см. «Команды шоу»).
 
+## `kvn.page_format` (R13r, 26.10.2026)
+
+Необязательный `Literal["modules"]`; отсутствующее/null значение оставляет прежний контракт.
+Явный modules обозначает модульный обзор, а не канонический сезон: нет автоматически вычисляемых
+season_data/календарной навигации/bootstrap, TV-league-shaped путь не переопределяет renderer.
+Breadcrumbs/children/авторские ссылки сохраняются. Непустой season_data и любая ассоциация
+`seasons.page_collection="kvn"/page_id=str(kvn._id)` несовместимы с marker:409, включая чтение
+противоречивого документа с отсутствующей/устаревшей проекцией. Чтение ничего не исправляет.
+Обычный partial PUT сохраняет marker; null не снимает modules. Импорт реальных legacy-страниц,
+классификация и смена формата в R13r не выполняются.
+Конфликт фонового восстановления фиксируется в существующей season_projection_recoveries
+(kind=page_format_conflict, page_id/season_id и их наблюдаемые версии), без правки доменных полей.
+
 ## `season_data` (документ сезона в `kvn`)
 
 > С этапа 1 источник истины — коллекция `seasons` (docs/ai/COMPETITIONS.md); `season_data` синхронизируется с ней автоматически и остаётся форматом для публичной страницы и старого редактора.
@@ -390,6 +408,10 @@ kvn                                   level 0, full_path "kvn"
 хранится в `stages[].comment`; `stages[].notes` сохраняет прежнюю семантику HTML и не переиспользуется.
 
 `jury_cards` (на странице сезона/лиги): `{ "<Имя члена жюри>": { "photo": MediaFile, "text": "..." } }`.
+
+## Архивные опросы выпуска
+
+`Poll.archive_mode` хранится только в модели чтения, отсутствует в `PollCreate/PollUpdate`. Архив сохраняет исходные вопрос, варианты и их `historical_votes`; публичный результат всегда видим, `can_vote=false`, `selected_option_id=null`. `record_vote` отвергает запись с 409. Исторические voter identities из MODX не импортируются; сумма результата считается по сохранённым агрегатам вариантов. Архивный режим не равен `status=archived`: опубликованный архив имеет `status=published`.
 
 ## Пользователи и роли
 

@@ -1,6 +1,6 @@
 # Контракт модулей страниц
 
-Проверено 2026-09-18, этап 0 `legacy-modules-gap-plan.md`, ветка `codex/module-contract`.
+Обновлено 2026-10-21: R9/R10; исходный контракт 2026-09-18, этап 0 `legacy-modules-gap-plan.md`, ветка `codex/module-contract`.
 
 Канонический реестр: `backend/models/module_contract.json`. Backend выдаёт его через
 `GET /api/templates/modules/types`; frontend использует копию `frontend/src/moduleContract.json`.
@@ -11,6 +11,10 @@
 сохранение старых импортированных полей и метаданных важнее введения несовместимой строгой валидации
 в этом этапе. Документирующие схемы `GalleryData`, `TimelineData`, `TableData`, `ParticipantsData`
 и `TVAppearancesData` приведены к фактическому формату форм.
+
+## Редактор R10
+
+ModuleEditor координирует список и DnD; module-editor/ModuleEditDialog хранит отдельный draft, а ModuleFieldsEditor выбирает прежние формы. Неизвестные совместимые data сохраняются. Закрытие диалога, включая Escape, сохраняет draft через прежний onChange. Table headers нормализуются внутри draft, timeline items переводится в events только при правке. ModuleDataFields остаётся fallback; реестр и формат API не менялись. [Приёмка и ограничения R10](tasks/r10-editor-decomposition-2026-10-21.md).
 
 ## Типы и владельцы
 
@@ -40,6 +44,8 @@
 | `tv_appearances` | content | `ModuleEditor` | ModuleRenderer | team |
 | `games_list` | content | `ModuleEditor` | ModuleRenderer | team |
 | `episodes_list` | content | `ModuleEditor` | ModuleRenderer | show |
+| `card_collection` | content | `ModuleEditor` / `StaticCardCollectionEditor` | ModuleRenderer / CardCollection | kvn, show |
+| `episode_archive` | dynamic | `ModuleEditor` | ModuleRenderer / EpisodeQuestionArchive | show |
 | `participants` | special | `ModuleEditor` | ShowDetailPage | show |
 | `best_articles` | dynamic | `ModuleEditor` | ModuleRenderer | page, section, city |
 | `interesting` | dynamic | `ModuleEditor` | ModuleRenderer | page, section, city |
@@ -57,7 +63,23 @@
 | `cast_list` | special | `ModuleEditor` | ShowDetailPage |  |
 | `seasons_list` | special | `ModuleEditor` | ShowDetailPage |  |
 
+## Правила рендеринга R9
+
+Каждая запись backend JSON имеет добавочное поле rendering:
+
+- owner: generic / system / entity / quiz. Generic — общий renderer, включая его динамические виджеты; entity — доменный адаптер. Конкретные владельцы и переопределения для text_block/timeline/table/gallery остаются в owners.
+- placement: content / sidebar / page. table_of_contents — page: его маркер не включает и не выключает оглавление. Он не становится sidebar-блоком.
+- preview: false только у rating_widget, poll, random_page, quiz_questions и quiz_results. Остальные модули сохраняют прежние правила.
+
+Сезон — владелец целой страницы: season_data направляет SectionDetailPage в SeasonDetailPage. Отдельного типа модуля season нет, архивные modules сезона остаются без публичного рендера. Новые поля реестра не меняют формат PageModule и не расширяют разрешённый набор ZIP/конструктора.
+
+moduleContract.js читает metadata; isSystemModule использует тот же sidebar helper. selectVisibleModules сохраняет visible!==false и стабильный order, не меняя исходный массив; selectPageModules объединяет sidebar/content и preview-фильтр. null/undefined modules означают пустой список. Неизвестные типы, включая имена из Object.prototype, идут в диагностический renderer.
+
+Person/Team/Show используют общий TextModuleCard с прежними якорями, HTML, CSS и нормализацией на стороне страницы. Хронологии, участники, составы, проекты команд, игры, collapsible show text/table остаются доменными. PageLoading используется у пяти detail-страниц с прежней высотой и цветом. TOC вызывает scrollToModule с ownerDocument кнопки, поэтому работает также внутри iframe конструктора.
+
 ## Форматы и совместимость
+
+- `card_collection`: `tabs[{id,title,groups[{title,cards[{name,url,image,image_alt}]}]}]`, статические карточки без конструктора команды. `episode_archive`: `archive_key` (`gromkiy-vopros`/`kontakty`); вопросы загружаются из отдельной `show_episodes`, публично только `published`. Редакторская очередь `/admin/show-episodes` доступна editor/admin. Детали и проверка переноса: [legacy-special-archives.md](tasks/legacy-special-archives.md).
 
 - `gallery`: `images[{url, caption, alt}]`; `video`: `url,title,caption`. Имена `image_gallery/video_embed`
   преобразуются только миграцией (`migration/parsers/base.py`), форма, API и public используют canonical имена.
@@ -107,3 +129,5 @@
   SSR общего/page-specific рендера, сохранность квизов и якорей, скрытые чемпионы,
   plain-text комментарий стадии и read-only архивные модули сезона.
 - `cd frontend && yarn build` — production-сборка.
+
+Интеграция выпуска 06.11.2026: `card_collection` и `episode_archive` используют `rendering.owner=generic`, `placement=content`, `preview=true`. Формы подключены через `module-editor/ModuleFieldsEditor.jsx`, начальный `archive_key` задаётся `module-editor/operations.js`. Исходный реестр сохраняет metadata всех прежних модулей; frontend-копия синхронизируется штатным скриптом.

@@ -1,0 +1,60 @@
+.hp-p4 .hp-p4-news-index > nav { margin-bottom: 14px; }
+.hp-p4 .hp-p4-news-index > nav a { color: var(--hp-link); text-decoration: underline; }
+.hp-p4 .hp-p4-news-index > h1 { margin-bottom: 21px; }
+
+.hp-p4-news-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 29%);
+  align-items: start;
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.hp-p4 .hp-p4-news-index .hp-p4-news-list a {
+  align-items: start;
+  align-content: center;
+  gap: 7px 14px;
+  min-height: 46px;
+  padding: 9px 12px;
+  line-height: 1.35;
+}
+
+.hp-p4-news-index .hp-p4-news-list strong { grid-column: 2; font-weight: 650; overflow-wrap: anywhere; }
+.hp-p4-news-index .hp-p4-news-list a:focus-visible { outline-offset: -3px; }
+
+.hp-p4 .hp-p4-news-random h2 {
+  margin-bottom: 10px;
+  border-inline-start: 3px solid var(--hp-brand);
+  padding-inline-start: 10px;
+  font-size: 1.35rem;
+  font-weight: 720;
+}
+
+.hp-p4-news-random:not(:has(li:not([hidden]))) { visibility: hidden; }
+.hp-p4-news-random ul { display: grid; gap: 12px; }
+.hp-p4-news-random li[hidden] { display: none; }
+.hp-p4 .hp-p4-news-random .hp-p4-home-cover {
+  aspect-ratio: 2.05;
+  max-height: clamp(116px, calc(40vh - 172px), 180px);
+  background: var(--hp-raised);
+}
+.hp-p4 .hp-p4-news-random .hp-p4-home-cover img { object-position: center; }
+.hp-p4 .hp-p4-news-random .hp-p4-home-card > div:last-child { padding: 8px 12px 11px; }
+.hp-p4-news-random small { display: block; margin-bottom: 3px; }
+.hp-p4 .hp-p4-news-random h3 { line-height: 1.25; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .hp-p4 .hp-p4-news-index > nav { margin-bottom: 11px; }
+  .hp-p4 .hp-p4-news-index > h1 { margin-bottom: 16px; }
+  .hp-p4-news-columns { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+
+  .hp-p4 .hp-p4-news-index .hp-p4-news-list a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding: 8px 10px;
+  }
+
+  .hp-p4-news-index .hp-p4-news-list strong { grid-column: 1; }
+  .hp-p4-news-index .hp-p4-news-list time { font-size: .8125rem; }
+  .hp-p4 .hp-p4-news-random .hp-p4-home-cover { max-height: none; }
+  .hp-p4-news-random li:nth-child(n + 4) { display: none; }
+}

@@ -1,10 +1,24 @@
 """Database utilities"""
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
+import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
 import os
 from urllib.parse import quote_plus
 
 _client = None
 _db = None
+_read_database = ContextVar("humorpedia_read_database", default=None)
+
+
+@contextmanager
+def scoped_read_database(database):
+    """Bind existing public readers to this task only; never replace the client."""
+    token = _read_database.set((asyncio.current_task(), database))
+    try:
+        yield
+    finally:
+        _read_database.reset(token)
 
 
 def _build_mongo_url_from_parts() -> str:
@@ -26,7 +40,10 @@ def _build_mongo_url_from_parts() -> str:
 async def get_db():
     """Get database instance with optimized connection pool"""
     global _client, _db
-    
+    binding = _read_database.get()
+    if binding is not None and binding[0] is asyncio.current_task():
+        return binding[1]
+
     if _db is None:
         mongo_url = os.environ.get("MONGO_URL") or _build_mongo_url_from_parts()
         db_name = os.environ.get("DB_NAME", "humorpedia")
@@ -36,7 +53,7 @@ async def get_db():
         # minPoolSize: min number of connections to maintain
         # maxIdleTimeMS: close idle connections after 45s
         # serverSelectionTimeoutMS: timeout for server selection
-        _client = AsyncIOMotorClient(
+        _client = AsyncMongoClient(
             mongo_url,
             maxPoolSize=50,          # Up to 50 concurrent connections
             minPoolSize=10,          # Always maintain 10 connections
@@ -51,7 +68,7 @@ async def get_db():
 async def close_db():
     """Close database connection"""
     global _client, _db
-    if _client:
-        _client.close()
-        _client = None
-        _db = None
+    # Detach before awaiting: no caller can reuse a closing/failed client.
+    client, _client, _db = _client, None, None
+    if client is not None:
+        await client.close()

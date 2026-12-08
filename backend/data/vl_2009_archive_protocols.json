@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "seasons": [
+    {
+      "key": "vl-2009-broadcast-protocols",
+      "path": "kvn/vl-kvn/vl-2009",
+      "page_id": "69689b6886d41cb5cb0aa853",
+      "season_id": "a21ef0c9-97d4-578f-ba63-56c8ad77b956",
+      "games": [
+        {
+          "stage_index": 0,
+          "stage_id": "4b02641a-1cab-50a8-abcc-84a842ff78df",
+          "stage_name": "1/8 финала",
+          "game_index": 0,
+          "game_id": "5b366087-4f42-5a70-a324-f9f0a8edcb21",
+          "raw_game_id": null,
+          "game_name": "Первая 1/8 финала",
+          "sources": [
+            "https://www.youtube.com/watch?v=RT49LBLVIos&t=6574s",
+            "https://kvn.ru/news/14239"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«Триод и Диод» выиграл первую игру с 16,0 балла. Следом вышли в четвертьфинал сборная Краснодарского края и «Байкал». У хабаровского «Ботанического сада» на итоговом табло 13,0. <a href=\"https://www.youtube.com/watch?v=RT49LBLVIos&amp;t=6574s\">Итоговое табло</a>.</p>",
+                "raw": "<p>«Триод и Диод» выиграл первую игру с 16,0 балла. Следом вышли в четвертьфинал сборная Краснодарского края и «Байкал». У хабаровского «Ботанического сада» на итоговом табло 13,0. <a href=\"https://www.youtube.com/watch?v=RT49LBLVIos&amp;t=6574s\">Итоговое табло</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "4b02641a-1cab-50a8-abcc-84a842ff78df",
+          "stage_name": "1/8 финала",
+          "game_index": 1,
+          "game_id": "504c6ab9-5723-58e8-9013-d557d644fe10",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/8 финала",
+          "sources": [
+            "https://kvn.ru/journal/6467",
+            "https://kvn.ru/news/14239"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«СОК» выиграл у «Станции Спортивной» 0,8 балла. Вместе с ними в четвертьфинал прошёл «Полиграф Полиграфыч». Молодая «Астана.kz» и «7 холмов» получили шанс в зрительском голосовании. <a href=\"https://kvn.ru/journal/6467\">Репортаж с игры</a>.</p>",
+                "raw": "<p>«СОК» выиграл у «Станции Спортивной» 0,8 балла. Вместе с ними в четвертьфинал прошёл «Полиграф Полиграфыч». Молодая «Астана.kz» и «7 холмов» получили шанс в зрительском голосовании. <a href=\"https://kvn.ru/journal/6467\">Репортаж с игры</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 0,
+          "stage_id": "4b02641a-1cab-50a8-abcc-84a842ff78df",
+          "stage_name": "1/8 финала",
+          "game_index": 2,
+          "game_id": "2fe46eb8-8464-5ff8-b943-9e1d1b134f5d",
+          "raw_game_id": null,
+          "game_name": "Третья 1/8 финала",
+          "sources": [
+            "https://www.youtube.com/watch?v=yFZ0KcYyOQs&t=6587s",
+            "https://kvn.ru/news/14239",
+            "https://kvn.ru/news/6514",
+            "https://www.kvner.ru/news/news_planet/94",
+            "https://dddkursk.ru/lenta/2009/03/12/005787/"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>Победил «Фёдор Двинятин и СК РОСТРА» с 16,1 балла. «ПриМа» и «Дежа Вю» тоже прошли напрямую. Из шести участников СМС-голосования десятую путёвку в четвертьфинал получил «СТЭПиКо». <a href=\"https://www.youtube.com/watch?v=yFZ0KcYyOQs&amp;t=6587s\">Итоговое табло</a>.</p>",
+                "raw": "<p>Победил «Фёдор Двинятин и СК РОСТРА» с 16,1 балла. «ПриМа» и «Дежа Вю» тоже прошли напрямую. Из шести участников СМС-голосования десятую путёвку в четвертьфинал получил «СТЭПиКо». <a href=\"https://www.youtube.com/watch?v=yFZ0KcYyOQs&amp;t=6587s\">Итоговое табло</a>.</p>"
+              }
+            },
+            {
+              "field": "date",
+              "before": {
+                "canonical": "2009-03-12",
+                "raw": "2009-03-12"
+              },
+              "after": {
+                "canonical": "2009-03-11",
+                "raw": "2009-03-11"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 1,
+          "stage_id": "10dbfb88-fa51-5796-b829-70b68f92c908",
+          "stage_name": "1/4 финала",
+          "game_index": 0,
+          "game_id": "5a03f7e8-9c0e-5864-83cf-ee5f6107d3a2",
+          "raw_game_id": null,
+          "game_name": "Первая 1/4 финала",
+          "sources": [
+            "https://www.youtube.com/watch?v=6arLYTkE8_U&t=6623s",
+            "https://kvn.ru/news/14239"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>Сборная Краснодарского края получила максимальные оценки во всех четырёх конкурсах и набрала 14,0. В полуфиналах также сыграли «СОК», «Станция Спортивная» и добранный «Полиграф Полиграфыч». <a href=\"https://www.youtube.com/watch?v=6arLYTkE8_U&amp;t=6623s\">Объявление добора</a>.</p>",
+                "raw": "<p>Сборная Краснодарского края получила максимальные оценки во всех четырёх конкурсах и набрала 14,0. В полуфиналах также сыграли «СОК», «Станция Спортивная» и добранный «Полиграф Полиграфыч». <a href=\"https://www.youtube.com/watch?v=6arLYTkE8_U&amp;t=6623s\">Объявление добора</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 1,
+          "stage_id": "10dbfb88-fa51-5796-b829-70b68f92c908",
+          "stage_name": "1/4 финала",
+          "game_index": 1,
+          "game_id": "ba09b846-45be-5849-ab1f-f46d7a129e27",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/4 финала",
+          "sources": [
+            "https://www.youtube.com/watch?v=EHIY-Y00Klo&t=6854s",
+            "https://kvn.ru/news/14239"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«ПриМа» и «Триод и Диод» разделили первое место с 13,8 балла. Третьим стал «СТЭПиКо». Занявшего четвёртое место «Фёдора Двинятина» добрали в полуфинал. Его результат на табло — 11,8. <a href=\"https://www.youtube.com/watch?v=EHIY-Y00Klo&amp;t=6854s\">Итоговое табло</a>.</p>",
+                "raw": "<p>«ПриМа» и «Триод и Диод» разделили первое место с 13,8 балла. Третьим стал «СТЭПиКо». Занявшего четвёртое место «Фёдора Двинятина» добрали в полуфинал. Его результат на табло — 11,8. <a href=\"https://www.youtube.com/watch?v=EHIY-Y00Klo&amp;t=6854s\">Итоговое табло</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "972292e4-ca41-5bae-9135-8e6e78eccc0e",
+          "stage_name": "1/2 финала",
+          "game_index": 0,
+          "game_id": "b9365901-e9f7-5091-b7bd-a6cc18d7c5e8",
+          "raw_game_id": null,
+          "game_name": "Первая 1/2 финала",
+          "sources": [
+            "https://kvn.ru/news/14239",
+            "https://kvn.ru/news/7192"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«Триод и Диод» опередил сборную Краснодарского края на 0,2 балла и первым вышел в финал. Остальные три команды этой игры выступили в утешительном полуфинале. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>",
+                "raw": "<p>«Триод и Диод» опередил сборную Краснодарского края на 0,2 балла и первым вышел в финал. Остальные три команды этой игры выступили в утешительном полуфинале. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 2,
+          "stage_id": "972292e4-ca41-5bae-9135-8e6e78eccc0e",
+          "stage_name": "1/2 финала",
+          "game_index": 1,
+          "game_id": "d8db4c4d-9293-5bc1-a645-bd72ec16e6a4",
+          "raw_game_id": null,
+          "game_name": "Вторая 1/2 финала",
+          "sources": [
+            "https://kvn.ru/news/14239",
+            "https://dddkursk.ru/lenta/2009/10/21/007092/"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>«ПриМа» получила вторую прямую путёвку в финал. «Фёдор Двинятин», «СОК» и «Полиграф Полиграфыч» вернулись в ноябрьском спецпроекте. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>",
+                "raw": "<p>«ПриМа» получила вторую прямую путёвку в финал. «Фёдор Двинятин», «СОК» и «Полиграф Полиграфыч» вернулись в ноябрьском спецпроекте. <a href=\"https://kvn.ru/news/14239\">Протокол АМиК</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 3,
+          "stage_id": "724b66e1-58e6-5c60-b672-2f8255866253",
+          "stage_name": "Спецпроект",
+          "game_index": 0,
+          "game_id": "cae1f59b-1d99-5bdf-8d05-1cf84699034e",
+          "raw_game_id": null,
+          "game_name": "Спецпроект",
+          "sources": [
+            "https://kvn.ru/journal/7382",
+            "https://kvn.ru/news/14239",
+            "https://kvn.ru/news/7385"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>Шесть полуфиналистов разыграли путёвку в финал. Сборная Краснодарского края победила с 10,0. По предложению Константина Эрнста в финал также прошёл «Фёдор Двинятин» с 9,8. <a href=\"https://kvn.ru/journal/7382\">Репортаж с игры</a>.</p>",
+                "raw": "<p>Шесть полуфиналистов разыграли путёвку в финал. Сборная Краснодарского края победила с 10,0. По предложению Константина Эрнста в финал также прошёл «Фёдор Двинятин» с 9,8. <a href=\"https://kvn.ru/journal/7382\">Репортаж с игры</a>.</p>"
+              }
+            }
+          ]
+        },
+        {
+          "stage_index": 4,
+          "stage_id": "bf0a9e22-3273-5531-b02b-8c4160f05c11",
+          "stage_name": "Финал",
+          "game_index": 0,
+          "game_id": "2718a36f-7989-5b4f-b378-3943b660e8aa",
+          "raw_game_id": null,
+          "game_name": "Финал",
+          "sources": [
+            "https://kvn.ru/journal/7508",
+            "https://kvn.ru/news/14239",
+            "https://dddkursk.ru/lenta/2009/12/18/007459/"
+          ],
+          "updates": [
+            {
+              "field": "notes",
+              "before": {
+                "canonical": "",
+                "raw": ""
+              },
+              "after": {
+                "canonical": "<p>Курская «ПриМа» выиграла чемпионат, опередив сборную Краснодарского края на 0,1 балла. У «Фёдора Двинятина» третье место, у «Триода и Диода» четвёртое. <a href=\"https://kvn.ru/journal/7508\">Репортаж с игры</a>.</p>",
+                "raw": "<p>Курская «ПриМа» выиграла чемпионат, опередив сборную Краснодарского края на 0,1 балла. У «Фёдора Двинятина» третье место, у «Триода и Диода» четвёртое. <a href=\"https://kvn.ru/journal/7508\">Репортаж с игры</a>.</p>"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

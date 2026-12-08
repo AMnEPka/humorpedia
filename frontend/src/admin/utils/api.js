@@ -1,11 +1,8 @@
 import axios from 'axios';
+import { getApiBase } from '../../utils/apiBase';
+import { prepareEditorialRequest } from '@/lib/editorialTextColor';
 
-// В dev при USE_API_PROXY запросы идут на тот же origin (/api), проксируются на бэкенд.
-const BACKEND_URL = (typeof window !== 'undefined' && window.__BACKEND_URL__)
-  ? window.__BACKEND_URL__
-  : (process.env.REACT_APP_BACKEND_URL || `${window.location.protocol}//${window.location.hostname}:8001`);
-const USE_API_PROXY = process.env.REACT_APP_USE_API_PROXY === 'true';
-export const API_BASE = USE_API_PROXY ? '/api' : `${BACKEND_URL}/api`;
+export const API_BASE = getApiBase();
 
 console.log('[API] API_BASE:', API_BASE);
 
@@ -23,21 +20,11 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  return config;
+  return prepareEditorialRequest(config);
 });
 
 // --- Token refresh logic ---
-let isRefreshing = false;
-let refreshSubscribers = [];
-
-function onTokenRefreshed(newToken) {
-  refreshSubscribers.forEach((cb) => cb(newToken));
-  refreshSubscribers = [];
-}
-
-function addRefreshSubscriber(cb) {
-  refreshSubscribers.push(cb);
-}
+let refreshPromise = null;
 
 /**
  * Attempt to refresh the token via /auth/refresh.
@@ -62,6 +49,29 @@ async function tryRefreshToken() {
   }
 }
 
+function handleRefreshFailure() {
+  localStorage.removeItem('admin_token');
+  localStorage.removeItem('admin_user');
+  if (typeof window !== 'undefined') {
+    const path = window.location?.pathname || '';
+    const isAdminArea = path === '/admin' || path.startsWith('/admin/');
+    const isLoginPage = path === '/admin/login';
+    if (isAdminArea && !isLoginPage) {
+      window.location.assign('/admin/login');
+    }
+  }
+}
+
+function startTokenRefresh() {
+  refreshPromise = tryRefreshToken()
+    .then((newToken) => {
+      if (!newToken) handleRefreshFailure();
+      return newToken;
+    })
+    .finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
 // Handle auth errors — smart: retry with refresh, distinguish network from 401
 api.interceptors.response.use(
   (response) => response,
@@ -74,46 +84,20 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // Skip refresh for login/register/refresh endpoints themselves
+    // Skip refresh for login and refresh endpoints themselves
     const url = originalRequest?.url || '';
-    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/refresh');
+    const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/refresh');
 
-    if (error.response.status === 401 && !isAuthEndpoint && !originalRequest._retry) {
-      // Try to refresh the token before giving up
-      if (!isRefreshing) {
-        isRefreshing = true;
-        const newToken = await tryRefreshToken();
-        isRefreshing = false;
-
-        if (newToken) {
-          onTokenRefreshed(newToken);
-          // Retry the original request with new token
-          originalRequest._retry = true;
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          return api(originalRequest);
-        }
-
-        // Refresh failed — token is truly invalid
-        localStorage.removeItem('admin_token');
-        localStorage.removeItem('admin_user');
-        if (typeof window !== 'undefined') {
-          const path = window.location?.pathname || '';
-          const isAdminArea = path === '/admin' || path.startsWith('/admin/');
-          const isLoginPage = path === '/admin/login';
-          if (isAdminArea && !isLoginPage) {
-            window.location.assign('/admin/login');
-          }
-        }
-        return Promise.reject(error);
+    if (error.response.status === 401 && !isAuthEndpoint && originalRequest && !originalRequest._retry) {
+      // Mark every original request before waiting, so a retry 401 cannot refresh again.
+      originalRequest._retry = true;
+      const sharedRefresh = refreshPromise || startTokenRefresh();
+      const newToken = await sharedRefresh;
+      if (newToken) {
+        originalRequest.headers.Authorization = `Bearer ${newToken}`;
+        return api(originalRequest);
       }
-
-      // Another request hit 401 while refresh is in progress — wait for it
-      return new Promise((resolve) => {
-        addRefreshSubscriber((newToken) => {
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          resolve(api(originalRequest));
-        });
-      });
+      return Promise.reject(error);
     }
 
     return Promise.reject(error);
@@ -139,7 +123,6 @@ export const getErrorMessage = (err, defaultMsg = 'Ошибка') => {
 // Auth API
 export const authApi = {
   login: (data) => api.post('/auth/login', data),
-  register: (data) => api.post('/auth/register', data),
   me: () => api.get('/auth/me'),
   refresh: () => api.post('/auth/refresh'),
 };
@@ -180,6 +163,9 @@ export const contentApi = {
   listKvnHierarchy: () => api.get('/content/kvn-hierarchy'),
   getKvn: (id) => api.get(`/content/kvn/${id}`, { params: { raw: true } }),
   createKvn: (data) => api.post('/content/kvn', data),
+  getSeasonByPage: (pageId) => api.get(`/competitions/seasons/by-page/${pageId}`),
+  updateSeason: (id, data) => api.put(`/competitions/seasons/${id}`, data),
+  retrySeasonProjection: (id, data) => api.post(`/competitions/seasons/${id}/projections/retry`, data),
   previewSeasonImport: (data) => api.post('/competitions/seasons/import/preview', data),
   importSeason: (data) => api.post('/competitions/seasons/import', data),
   updateKvn: (id, data) => api.put(`/content/kvn/${id}`, data),
@@ -257,6 +243,7 @@ export const relatedNewsSettingsApi = {
 export const recommendationSettingsApi = {
   get: () => api.get('/recommendations/settings'),
   update: (data) => api.put('/recommendations/settings', data),
+    searchPages: (params) => api.get('/recommendations/pages', { params }),
 };
 
 // Users API
@@ -278,18 +265,16 @@ export const tagsApi = {
   delete: (id) => api.delete(`/tags/${id}`),
 };
 
-// Comments API
-export const commentsApi = {
-  list: (params) => api.get('/comments', { params }),
-  listPending: (params) => api.get('/comments/pending', { params }),
-  approve: (id) => api.post(`/comments/${id}/approve`),
-  reject: (id) => api.post(`/comments/${id}/reject`),
-  delete: (id) => api.delete(`/comments/${id}`),
-};
-
 export const correctionSuggestionsApi = {
   list: (params) => api.get('/correction-suggestions', { params }),
   review: (id, data) => api.patch(`/correction-suggestions/${id}`, data),
+  markRetentionChecked: (id) => api.patch(`/correction-suggestions/${id}/retention-check`),
+};
+
+export const homepageApi = {
+  get: () => api.get('/homepage/settings'),
+  save: data => api.put('/homepage/settings', data),
+  options: (kind, q) => api.get('/homepage/options', { params: { kind, q } }),
 };
 
 export const editorialProposalsApi = {
@@ -307,6 +292,37 @@ export const editorialImportsApi = {
   update: (id, data) => api.patch(`/editorial-imports/${id}`, data),
   approve: (id, data) => api.post(`/editorial-imports/${id}/approve`, data),
   reject: (id, data) => api.post(`/editorial-imports/${id}/reject`, data),
+};
+
+// Local page builder and reviewed page-package import.
+export const pageBuilderApi = {
+  capabilities: () => api.get('/page-packages/capabilities'),
+  listDrafts: () => api.get('/page-builder/drafts'),
+  createDraft: (data) => api.post('/page-builder/drafts', data),
+  getDraft: (id) => api.get(`/page-builder/drafts/${id}`),
+  updateDraft: (id, data) => api.put(`/page-builder/drafts/${id}`, data),
+  uploadAsset: (id, file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return api.post(`/page-builder/drafts/${id}/assets`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  getAsset: (id, assetId) => api.get(`/page-builder/drafts/${id}/assets/${assetId}`, { responseType: 'blob' }),
+  generate: (id, data) => api.post(`/page-builder/drafts/${id}/generate`, data),
+  cancel: (id) => api.post(`/page-builder/drafts/${id}/cancel`),
+  acceptVersion: (id, data) => api.post(`/page-builder/drafts/${id}/accept`, data),
+  exportDraft: (id, reviewed) => api.get(`/page-builder/drafts/${id}/export`, { params: { reviewed }, responseType: 'blob' }),
+};
+
+export const pagePackagesApi = {
+  capabilities: () => api.get('/page-packages/capabilities'),
+  preview: (file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return api.post('/page-packages/preview', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  getPreview: (id) => api.get(`/page-packages/${id}`),
+  getAsset: (id, assetId) => api.get(`/page-packages/${id}/assets/${assetId}`, { responseType: 'blob' }),
+  apply: (id, data) => api.post(`/page-packages/${id}/apply`, data),
 };
 
 // Media API

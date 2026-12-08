@@ -1,0 +1,221 @@
+:root {
+  scroll-padding-block-start: calc(var(--compare-header-height, 128px) + 16px);
+}
+
+.compare-page {
+  max-width: 1070px;
+  padding-block: 26px 56px;
+}
+
+.compare-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.compare-intro nav { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.compare-intro a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 15px;
+}
+
+.compare-page a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.compare-page a:hover { text-decoration-thickness: 2px; }
+.compare-page > section + section {
+  margin-top: 42px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.compare-profiles {
+  display: grid;
+  justify-content: center;
+  grid-template-columns: minmax(0, 334px);
+  align-items: start;
+  gap: 32px;
+  margin-top: 18px;
+}
+
+.compare-profile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compare-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 5px;
+}
+
+.compare-photo[data-orientation="portrait"] {
+  width: auto;
+  max-width: 100%;
+  max-height: 380px;
+}
+
+.compare-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  margin-block: 12px;
+}
+
+.compare-name h3 { font-size: 22px; }
+.compare-share {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--heading);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--page);
+}
+
+.compare-share:hover { background: var(--hover); }
+.compare-share-status { grid-column: 1 / -1; }
+.compare-share-status, .compare-rating-status, .compare-rating-summary {
+  color: var(--muted);
+  font-size: 14px;
+}
+.compare-share-status:empty, .compare-rating-status:empty { position: absolute; }
+
+.compare-facts {
+  margin: 0;
+  border-block: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.compare-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 41%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 8px;
+}
+.compare-facts > div:nth-child(odd) { background: var(--surface); }
+.compare-facts dt { color: var(--muted); }
+.compare-facts dd { margin: 0; color: var(--heading); font-weight: 650; }
+.compare-profile h4 { margin: 0; color: var(--heading); font-size: 16px; line-height: 1.35; }
+.compare-socials, .compare-rating, .compare-toc { margin-top: 14px; }
+.compare-socials ul, .compare-toc ol { list-style: none; padding: 0; margin: 0; }
+.compare-socials ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+.compare-social-notice { display: block; color: var(--muted); font-size: 13px; }
+
+.compare-rating-summary { margin-top: 3px; }
+.compare-rating-summary strong { color: var(--heading); }
+.compare-scores {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  margin-top: 5px;
+}
+.compare-score {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 3px 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--heading);
+}
+.compare-score:hover { background: var(--hover); }
+.compare-score:focus-visible { outline-offset: -2px; }
+.compare-score[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
+.compare-score .score-art { width: 29px; height: 29px; }
+
+.compare-toc { padding-top: 13px; border-top: 1px solid var(--line); }
+.compare-toc ol { margin-top: 5px; }
+.compare-toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.compare-toc a::before {
+  content: "";
+  flex: 0 0 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.compare-timeline-header { margin-bottom: 18px; }
+.compare-timeline-header p { margin-top: 4px; color: var(--muted); }
+.compare-events { max-width: 740px; margin: 0; padding: 0; list-style: none; }
+.compare-event {
+  --marker-size: 24px;
+  --marker-top: 2px;
+  position: relative;
+  padding: 0 0 26px 36px;
+  overflow-wrap: anywhere;
+}
+.compare-event:last-child { padding-bottom: 0; }
+.compare-event:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--marker-top) + var(--marker-size) / 2);
+  bottom: calc(-1 * (var(--marker-top) + var(--marker-size) / 2));
+  left: calc(var(--marker-size) / 2 - .5px);
+  width: 1px;
+  background: var(--accent);
+}
+.compare-event-marker {
+  position: absolute;
+  top: var(--marker-top);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: var(--marker-size);
+  height: var(--marker-size);
+  border-radius: 50%;
+  background: var(--accent);
+}
+.compare-event-marker::after {
+  content: "";
+  width: 12px;
+  height: 15px;
+  background: #fff;
+  mask: url("../p4-home-2026-11-11/search-mark.svg") center / contain no-repeat;
+}
+.compare-event-year { color: var(--muted); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.compare-event-title { margin: 3px 0 8px; }
+.compare-event-body p + p { margin-top: 10px; }
+.compare-event-body :is(.profile-rich-list, .profile-rich-image) { margin-block: 10px; }
+.compare-event-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+@media (min-width: 1100px) {
+  .compare-profiles { grid-template-columns: repeat(3, minmax(0, 334px)); }
+}
+
+@media (min-width: 541px) {
+  .compare-photo { order: -1; }
+}
+
+@media (max-width: 540px) {
+  .compare-page { padding-top: 16px; }
+  .compare-intro h1 { font-size: 26px; }
+  .compare-name { margin-block: 0 8px; }
+  .compare-photo { margin-bottom: 12px; }
+  .compare-photo[data-orientation="portrait"] { max-width: min(100%, 244px); }
+  .compare-share { width: 44px; height: 44px; }
+  .compare-toc a { min-height: 44px; }
+  .compare-scores { grid-template-columns: repeat(5, 44px); gap: 2px 5px; }
+}

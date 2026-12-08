@@ -1,3 +1,4 @@
+import ImportantNewsMark from './ImportantNewsMark';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
@@ -5,7 +6,7 @@ import { publicApi } from '../utils/api';
 import FittedImage from '@/components/FittedImage';
 import { contentImageUrl } from '@/utils/media';
 
-export default function RelatedArticles({ contentType, contentId, className = '' }) {
+export default function RelatedArticles({ contentType, contentId, className = '', compact = false }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -51,15 +52,15 @@ export default function RelatedArticles({ contentType, contentId, className = ''
               className="aspect-[16/9] w-full"
             />
             <div className="p-4">
-              {item.type_label && (
+              {!compact && item.type_label && (
                 <div className="mb-2 text-xs font-medium uppercase tracking-wide text-blue-700">
                   {item.type_label}
                 </div>
               )}
               <h3 className="font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
-                {item.title}
+                {item.title}<ImportantNewsMark important={item.type === 'news' && item.important} />
               </h3>
-              {item.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.excerpt}</p>}
+              {!compact && item.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.excerpt}</p>}
             </div>
           </Link>
         ))}

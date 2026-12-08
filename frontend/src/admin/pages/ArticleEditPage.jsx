@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { contentApi } from '../utils/api';
+import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -90,7 +90,7 @@ export default function ArticleEditPage() {
     try {
       if (isNew) { const res = await contentApi.createArticle(article); setSuccess('Создано!'); navigate(`/admin/articles/${res.data.id}`, { replace: true }); }
       else { await contentApi.updateArticle(id, article); setSuccess('Сохранено!'); }
-    } catch (err) { setError(err.response?.data?.detail || 'Ошибка'); } finally { setSaving(false); }
+    } catch (err) { setError(getErrorMessage(err, 'Ошибка')); } finally { setSaving(false); }
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -121,6 +121,7 @@ export default function ArticleEditPage() {
               <div className="space-y-2"><Label>Заголовок</Label><Input value={article.title} onChange={(e) => setArticle(p => ({ ...p, title: e.target.value, slug: p.slug || generateSlug(e.target.value) }))} placeholder="Заголовок статьи" /></div>
               <div className="space-y-2"><Label>URL (slug)</Label><Input value={article.slug} onChange={(e) => setArticle(p => ({ ...p, slug: e.target.value }))} /></div>
               <div className="space-y-2"><Label>Автор</Label><Input value={article.author_name || ''} onChange={(e) => setArticle(p => ({ ...p, author_name: e.target.value }))} placeholder="Имя автора" /></div>
+              <div className="space-y-2"><Label htmlFor="article-author-url">Ссылка на страницу автора</Label><Input id="article-author-url" type="url" value={article.author_url || ''} onChange={e => setArticle(p => ({ ...p, author_url: e.target.value || null }))} placeholder="https://…" /></div>
               <div className="space-y-2"><Label>Краткое описание</Label><Textarea value={article.excerpt || ''} onChange={(e) => setArticle(p => ({ ...p, excerpt: e.target.value }))} rows={3} /></div>
               <div className="flex items-center gap-2"><Switch checked={article.featured} onCheckedChange={(v) => setArticle(p => ({ ...p, featured: v }))} /><Label>Избранная статья</Label></div>
               <MediaSelector

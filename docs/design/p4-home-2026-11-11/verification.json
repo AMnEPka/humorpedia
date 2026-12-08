@@ -1,0 +1,425 @@
+{
+  "browser": "Chromium (Chrome)",
+  "viewports": [
+    {
+      "width": 320,
+      "theme": "light",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 1,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 143,
+      "discoveryBottom": 2600.390625
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 1,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 143,
+      "discoveryBottom": 2600.390625
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 174,
+      "discoveryBottom": 2042.5625
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 174,
+      "discoveryBottom": 2042.5625
+    },
+    {
+      "width": 680,
+      "theme": "light",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 319,
+      "discoveryBottom": 2206.953125
+    },
+    {
+      "width": 680,
+      "theme": "dark",
+      "menuLinks": 0,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": null,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 319,
+      "discoveryBottom": 2206.953125
+    },
+    {
+      "width": 681,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 303.5,
+      "discoveryBottom": 1878.796875
+    },
+    {
+      "width": 681,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 303.5,
+      "discoveryBottom": 1880.796875
+    },
+    {
+      "width": 750,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338,
+      "discoveryBottom": 1826.265625
+    },
+    {
+      "width": 750,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338,
+      "discoveryBottom": 1828.265625
+    },
+    {
+      "width": 751,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338.5,
+      "discoveryBottom": 1805.921875
+    },
+    {
+      "width": 751,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 338.5,
+      "discoveryBottom": 1807.921875
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 347,
+      "discoveryBottom": 1792.671875
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 347,
+      "discoveryBottom": 1794.671875
+    },
+    {
+      "width": 920,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 423,
+      "discoveryBottom": 1656.375
+    },
+    {
+      "width": 920,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 2,
+      "discoveryRows": 3,
+      "discoveryCardWidth": 423,
+      "discoveryBottom": 1658.375
+    },
+    {
+      "width": 921,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 277,
+      "discoveryBottom": 1392.265625
+    },
+    {
+      "width": 921,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 277,
+      "discoveryBottom": 1394.265625
+    },
+    {
+      "width": 1199,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 369.65625,
+      "discoveryBottom": 1384.1875
+    },
+    {
+      "width": 1199,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 6,
+      "discoveryRows": 2,
+      "discoveryCardWidth": 369.65625,
+      "discoveryBottom": 1386.1875
+    },
+    {
+      "width": 1200,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 216.796875,
+      "discoveryBottom": 1100.125
+    },
+    {
+      "width": 1200,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 10,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 216.796875,
+      "discoveryBottom": 1102.125
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1115.46875
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1117.46875
+    },
+    {
+      "width": 1920,
+      "theme": "light",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1115.46875
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "menuLinks": 9,
+      "newsRows": 12,
+      "newsLineOffset": 0,
+      "newsBottomGap": 0,
+      "articleColumns": 2,
+      "discoverColumns": 5,
+      "discoveryRows": 1,
+      "discoveryCardWidth": 245.59375,
+      "discoveryBottom": 1117.46875
+    }
+  ],
+  "headlineLengthCases": [
+    {
+      "count": 12,
+      "repetitions": 0,
+      "gap": 0
+    },
+    {
+      "count": 11,
+      "repetitions": 4,
+      "gap": 0
+    },
+    {
+      "count": 10,
+      "repetitions": 6,
+      "gap": 0
+    }
+  ],
+  "wideStress": {
+    "singleRow": true,
+    "allContentFits": true,
+    "resultRows": 5
+  },
+  "searchChecks": [
+    {
+      "width": 1920,
+      "theme": "light",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 1920,
+      "theme": "dark",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "categories": 3,
+      "focus": true,
+      "typedValue": true,
+      "reducedMotion": true
+    }
+  ],
+  "interactions": [
+    "larger blue desktop menu links fill the band and remain visible on scroll",
+    "rotating search examples for people, KVN teams and shows",
+    "logo and search match in height on desktop",
+    "five discovery cards in one row at 1920px",
+    "mobile menu and Escape focus",
+    "sticky mobile search",
+    "five choices, immediate simulated vote and undo with keyboard focus",
+    "quiz cover and public link",
+    "persistent theme"
+  ],
+  "menuComparisons": [
+    {
+      "theme": "light",
+      "options": 3,
+      "linksPerOption": 9,
+      "selectable": true
+    },
+    {
+      "theme": "dark",
+      "options": 3,
+      "linksPerOption": 9,
+      "selectable": true
+    }
+  ],
+  "errors": []
+}

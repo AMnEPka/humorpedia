@@ -10,6 +10,7 @@ export default function ListPageHeader({
   onSearch,
   placeholder,
   searchId,
+  searchControl,
   children,
 }) {
   return (
@@ -19,7 +20,7 @@ export default function ListPageHeader({
           <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
           {description && <p className="mt-2 text-lg text-gray-600">{description}</p>}
         </div>
-        {onSearch && <form onSubmit={onSearch} className="flex w-full gap-2 sm:w-80">
+        {searchControl ?? (onSearch && <form onSubmit={onSearch} className="flex w-full gap-2 sm:w-80">
           <label htmlFor={searchId} className="sr-only">{placeholder}</label>
           <Input
             id={searchId}
@@ -32,7 +33,7 @@ export default function ListPageHeader({
           <Button type="submit" size="icon" aria-label="Найти" className="min-w-11 min-h-11">
             <Search className="h-4 w-4" />
           </Button>
-        </form>}
+        </form>)}
       </div>
       {children}
     </div>

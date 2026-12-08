@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Команда · Humorpedia</title>
+  <link rel="icon" href="../p4-home-2026-11-11/search-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../p4-home-2026-11-11/home.css">
+  <link rel="stylesheet" href="team.css">
+  <link rel="stylesheet" href="../p4-person-2026-11-11/rating.css">
+  <link rel="stylesheet" href="../p4-person-2026-11-11/blocks.css">
+  <link rel="stylesheet" href="../p4-person-2026-11-11/person.css">
+  <link rel="stylesheet" href="team-profile.css">
+  <script src="../p4-home-2026-11-11/header.js" defer></script>
+  <script src="../p4-text-2026-11-08/toc/icons.js" defer></script>
+  <script src="team-data.js" defer></script>
+  <script src="show-team-data.js" defer></script>
+  <script src="../p4-person-2026-11-11/blocks.js" defer></script>
+  <script src="profile-navigation.js" defer></script>
+  <script src="team.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="../p4-home-2026-11-11/" aria-label="Humorpedia, главная">
+      <img src="../p4-2026-11-07/original-logo.svg" alt="Humorpedia">
+    </a>
+    <nav class="main-menu menu-band" aria-label="Главное меню">
+      <a href="https://humorpedia.ru/news">Новости</a>
+      <a href="https://humorpedia.ru/articles">Статьи</a>
+      <a href="https://humorpedia.ru/people">Люди</a>
+      <a href="https://humorpedia.ru/kvn">КВН</a>
+      <a href="https://humorpedia.ru/teams">Команды</a>
+      <a href="https://humorpedia.ru/shows">Шоу</a>
+      <a href="https://humorpedia.ru/city">География</a>
+      <a href="https://humorpedia.ru/quiz/">Квизы</a>
+      <a href="https://humorpedia.ru/contacts">Контакты</a>
+    </nav>
+    <form class="search" action="https://humorpedia.ru/search">
+      <label class="visually-hidden" for="query">Поиск по humorpedia</label>
+      <div class="search-field">
+        <input id="query" type="search" name="q" placeholder="Поиск по humorpedia" required minlength="2">
+        <span class="search-example" aria-hidden="true" hidden></span>
+      </div>
+      <button type="submit" aria-label="Найти"><img src="../p4-home-2026-11-11/search-mark.svg" width="20" height="24" alt=""></button>
+    </form>
+    <div class="header-actions">
+      <button id="theme" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+      </button>
+      <details class="header-menu">
+        <summary aria-label="Меню"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true" focusable="false"><path d="M4 12h16"></path><path d="M4 18h16"></path><path d="M4 6h16"></path></svg></summary>
+        <nav class="disclosure" aria-label="Меню сайта">
+          <a href="https://humorpedia.ru/news">Новости</a>
+          <a href="https://humorpedia.ru/articles">Статьи</a>
+          <a href="https://humorpedia.ru/people">Люди</a>
+          <a href="https://humorpedia.ru/kvn">КВН</a>
+          <a href="https://humorpedia.ru/teams">Команды</a>
+          <a href="https://humorpedia.ru/shows">Шоу</a>
+          <a href="https://humorpedia.ru/city">География</a>
+          <a href="https://humorpedia.ru/quiz/">Квизы</a>
+          <a href="https://humorpedia.ru/contacts">Контакты</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="shell person-layout" id="team-page">
+  <div class="person-intro">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки"><ol></ol></nav>
+    <ul class="team-tags" aria-label="Теги команды"></ul>
+  </div>
+  <div class="person-body">
+    <div class="person-sidebar">
+      <header class="person-profile">
+        <div class="person-title">
+          <h1 id="team-title"></h1>
+          <button class="team-share" type="button" aria-label="Поделиться" title="Поделиться">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 13.5 6.6 4M15.3 6.5l-6.6 4"></path>
+            </svg>
+          </button>
+          <span class="share-status" role="status"></span>
+        </div>
+        <figure class="person-cover" hidden></figure>
+        <section class="person-facts" aria-labelledby="team-facts-title" hidden>
+          <h2 id="team-facts-title">Сведения о команде</h2>
+          <dl class="team-facts"></dl>
+        </section>
+      </header>
+      <section class="person-actions person-rating" aria-labelledby="team-rating-title">
+        <h2 id="team-rating-title">Оценить страницу</h2>
+        <p class="person-rating-summary" hidden></p>
+        <div class="person-scores" role="group" aria-labelledby="team-rating-title"></div>
+        <p class="person-rating-status" role="status"></p>
+      </section>
+      <nav class="team-toc person-toc" aria-label="Оглавление" hidden>
+        <p class="team-toc-title">Оглавление</p>
+        <ul class="team-toc-list"></ul>
+      </nav>
+    </div>
+    <article class="person-article" id="team-content" aria-labelledby="team-title"></article>
+  </div>
+  <noscript><p>Для просмотра макета включите JavaScript.</p></noscript>
+</main>
+<footer class="site-footer team-footer">
+  <div class="shell"><span>Humorpedia</span><a class="text-link" href="https://humorpedia.ru/contacts">Контакты</a></div>
+  <nav class="shell team-examples" aria-label="Примеры страниц команд"></nav>
+</footer>
+</body>
+</html>

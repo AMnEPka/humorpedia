@@ -1,0 +1,833 @@
+{
+  "browser": "Chromium (Chrome)",
+  "base": "http://127.0.0.1:3113/p4-team-2026-11-11/",
+  "cases": [
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "light",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 331
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5061620418223742,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "light",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 331
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005544993662865,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "light",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 194
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671710720251548,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "dark",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 331
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5061620418223742,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      },
+      "logo": {
+        "pixels": 785,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 192,
+          "height": 28
+        }
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "dark",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 331
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005544993662865,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      },
+      "logo": {
+        "pixels": 785,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 192,
+          "height": 28
+        }
+      }
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "theme": "dark",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 194
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671710720251548,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      },
+      "logo": {
+        "pixels": 785,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 192,
+          "height": 28
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 269
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5062126092959043,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 269
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005239717055279,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 132
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671710720251548,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 269
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5062126092959043,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      },
+      "logo": {
+        "pixels": 1472,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 254,
+          "height": 36
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 269
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005239717055279,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      },
+      "logo": {
+        "pixels": 1472,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 254,
+          "height": 36
+        }
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 132
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671710720251548,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      },
+      "logo": {
+        "pixels": 1472,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 254,
+          "height": 36
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "light",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5062268803945746,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "light",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.500583502241877,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "light",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671964798850575,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "dark",
+      "team": "region-13",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.5062268803945746,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "dark",
+      "team": "kamyzyaki",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.500583502241877,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    },
+    {
+      "width": 768,
+      "height": 844,
+      "theme": "dark",
+      "team": "soyuz-zvezdy",
+      "toc": "horizontal",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": true,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": true,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671964798850575,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "light",
+      "team": "region-13",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.50619357547764,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "light",
+      "team": "kamyzyaki",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005647354110019,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "light",
+      "team": "soyuz-zvezdy",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671964798850575,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "dark",
+      "team": "region-13",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-2026-11-07/region-13-original.jpg",
+        "natural": [
+          604,
+          401
+        ],
+        "ratio": 1.50619357547764,
+        "objectFit": "fill",
+        "alt": "Команда «Регион-13»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "dark",
+      "team": "kamyzyaki",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-photos-2026-11-10/sources/team-landscape.jpeg",
+        "natural": [
+          1280,
+          853
+        ],
+        "ratio": 1.5005647354110019,
+        "objectFit": "fill",
+        "alt": "Команда «Камызяки»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "theme": "dark",
+      "team": "soyuz-zvezdy",
+      "toc": "sticky",
+      "section": "results",
+      "tocGeometry": {
+        "horizontal": false,
+        "sticky": true,
+        "fixed": false,
+        "hiddenScrollbar": false,
+        "scrollRange": 0
+      },
+      "image": {
+        "src": "/p4-team-2026-11-11/images/soyuz-zvezdy.jpg",
+        "natural": [
+          1170,
+          1525
+        ],
+        "ratio": 0.7671964798850575,
+        "objectFit": "fill",
+        "alt": "Команда «Союз»"
+      },
+      "logo": {
+        "pixels": 2447,
+        "style": {
+          "mask": "url(\"http://127.0.0.1:3113/p4-2026-11-07/original-logo.svg\")",
+          "background": "rgb(255, 139, 0)",
+          "width": 307,
+          "height": 44
+        }
+      }
+    }
+  ],
+  "controls": [
+    {
+      "width": 390,
+      "deviceTheme": "dark",
+      "manualTheme": "light",
+      "examples": [
+        "region-13",
+        "kamyzyaki",
+        "soyuz-zvezdy"
+      ]
+    },
+    {
+      "width": 1440,
+      "deviceTheme": "dark",
+      "manualTheme": "light",
+      "examples": [
+        "region-13",
+        "kamyzyaki",
+        "soyuz-zvezdy"
+      ]
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "personFormat": {
+    "sourceHead": "f72c044",
+    "checkedAt": "2026-11-11T11:54:50.102Z",
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "cases": 24,
+    "tocTransitions": 72,
+    "motionCases": 8,
+    "navigationCases": 2,
+    "personRegressionCases": 4,
+    "gameRows": {
+      "region-13": 11,
+      "kamyzyaki": 19,
+      "soyuz-zvezdy": 0
+    },
+    "seasonLinksAndDeepFragmentsChecked": true,
+    "errors": [],
+    "failures": [],
+    "sha256": {
+      "index.html": "ef9abe016186cbeea3527f9b1906130475d866590d2688ff2744568f1cb521fd",
+      "team-data.js": "89f2547b21a84e94f0e81d1ee90f4a581eb3b6a4a911f86e86041987f6491b8a",
+      "team.js": "9eb8fa3cec476910f1046fd2578517e83d74d669d8f2408eca17296bfcca4c3f",
+      "team-profile.css": "82ae4475b1ee4b20fe35e3f90069e062fbf16985fa9ca360321074d234e46b1d"
+    }
+  },
+  "ratingsAndRoster": {
+    "sourceHead": "3360adb",
+    "checkedAt": "2026-11-11T12:05:24.244Z",
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "teamCases": 24,
+    "personRatingCases": 8,
+    "linkedMemberPhotos": {
+      "region-13": 0,
+      "kamyzyaki": 5,
+      "soyuz-zvezdy": 7
+    },
+    "tocTransitions": 72,
+    "errors": [],
+    "sha256": {
+      "p4-person-2026-11-11/blocks.js": "3460ddcd785b20e8ecad19db49bfb78d86cf0459cd8edf8d872ddff3a0c3d41c",
+      "p4-person-2026-11-11/person.js": "543e74ab5c98508094dfa4bd0a5dd77999204f897a92e112b046a403ae82eb11",
+      "p4-team-2026-11-11/index.html": "f29067e10be2b25219b2e04c8d2101636d1c4fbdd729c88141e2f6ed8db2e493",
+      "p4-team-2026-11-11/team-data.js": "a48857d0726c195a9be30bc60655b9cd833810b4d13aaa8aaf91932ada8273a6",
+      "p4-team-2026-11-11/team.css": "806491df8b3870d95d7cb2354ecfa5e493c301e00e4ae62f65e6002b89d1f449",
+      "p4-team-2026-11-11/team.js": "dee8c88abd2d1189df112c152cd8b92f6a2696127ba36d0a35ddf3fe6a17545a"
+    }
+  },
+  "showTeams": {
+    "sourceHead": "d02b716",
+    "checkedAt": "2026-11-11T12:23:40.512Z",
+    "teams": [
+      "soyuz-zvezdy",
+      "komanda-mechty-zvezdy",
+      "derzkie-ik",
+      "fantasticheskie-ik"
+    ],
+    "viewports": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "cases": 32,
+    "tocTransitions": 104,
+    "scrollingTableChecks": 8,
+    "regressionCases": 24,
+    "errors": [],
+    "sha256": {
+      "index.html": "937941a1ac998676d0035c30aa7c5df00debb2fa42a40d52b06b5fa210e1318f",
+      "show-team-data.js": "108568b2c5379170d892a2ef255931761f0f099c5c266c296b629c2bf89fda7d",
+      "team.js": "7aff9406ced2b179fd61c11d755df18a8c01baf5f78703f3c8fbafb33a738a65",
+      "team-profile.css": "0aa42781d9e3172ac2bdce60ba28198b8c3b590fed89a5da5f66dcb482c226c0"
+    }
+  }
+}

@@ -1,64 +1,39 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CheckCircle2, Loader2, PencilLine } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { publicApi } from '../utils/api';
-
-const SECTIONS = [
-  'Заголовок / название',
-  'Фото / изображение',
-  'Основная информация',
-  'Биография / основной текст',
-  'Личная жизнь',
-  'Факты / таблица',
-  'Состав / участники',
-  'Турниры / проекты',
-  'Ссылки',
-  'Другое',
-];
-
+import { useDesignPilot } from '../design-p4/DesignPilot';
+import FeedbackConsentField, { FEEDBACK_CONSENT_REQUIRED, FEEDBACK_CONSENT_VERSION, FEEDBACK_VALIDATION_ERROR } from './FeedbackConsentField';
+const SECTIONS = ['Заголовок / название', 'Фото / изображение', 'Основная информация', 'Биография / основной текст', 'Личная жизнь', 'Факты / таблица', 'Состав / участники', 'Турниры / проекты', 'Ссылки', 'Другое'];
 const emptyForm = {
   section: '',
   message: '',
   source: '',
   email: '',
-  website: '',
+  website: ''
 };
-
 export default function CorrectionSuggestionButton() {
   const location = useLocation();
+  const {
+    theme
+  } = useDesignPilot();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [ticketId, setTicketId] = useState('');
   const [mobileExpanded, setMobileExpanded] = useState(false);
-
   useEffect(() => {
     if (!mobileExpanded) return undefined;
     const timeout = window.setTimeout(() => setMobileExpanded(false), 5000);
     return () => window.clearTimeout(timeout);
   }, [mobileExpanded]);
-
   const handleTriggerClick = () => {
     const isMobile = window.matchMedia?.('(max-width: 639px)').matches ?? window.innerWidth < 640;
     if (isMobile && !mobileExpanded) {
@@ -68,22 +43,21 @@ export default function CorrectionSuggestionButton() {
     setMobileExpanded(false);
     setOpen(true);
   };
-
   const reset = () => {
     setForm(emptyForm);
     setError('');
     setTicketId('');
     setSubmitting(false);
   };
-
-  const handleOpenChange = (nextOpen) => {
+  const handleOpenChange = nextOpen => {
     setOpen(nextOpen);
     if (!nextOpen) reset();
   };
-
-  const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
-
-  const submit = async (event) => {
+  const setField = (field, value) => setForm(current => ({
+    ...current,
+    [field]: value
+  }));
+  const submit = async event => {
     event.preventDefault();
     setError('');
     if (!form.section) {
@@ -94,7 +68,10 @@ export default function CorrectionSuggestionButton() {
       setError('Опишите исправление подробнее');
       return;
     }
-
+    if (!new FormData(event.currentTarget).has('consent_accepted')) {
+      setError(FEEDBACK_CONSENT_REQUIRED);
+      return;
+    }
     setSubmitting(true);
     try {
       const heading = document.querySelector('h1')?.textContent?.trim();
@@ -106,36 +83,30 @@ export default function CorrectionSuggestionButton() {
         source: form.source.trim() || null,
         email: form.email.trim() || null,
         website: form.website,
+        consent_accepted: true,
+        consent_version: FEEDBACK_CONSENT_VERSION
       });
-      setTicketId(response.data.id || '');
+      if (!response.data?.id) {
+        setError('Не удалось подтвердить приём предложения. Попробуйте ещё раз.');
+        return;
+      }
+      setTicketId(response.data.id);
     } catch (requestError) {
-      const detail = requestError.response?.data?.detail;
-      setError(
-        typeof detail === 'string'
-          ? detail
-          : 'Не удалось отправить предложение. Попробуйте ещё раз.'
-      );
+      const status = requestError.response?.status;
+      if (status === 429) setError('Слишком много сообщений. Попробуйте отправить предложение позже.');else if (status === 422) setError(FEEDBACK_VALIDATION_ERROR);else setError('Не удалось отправить предложение. Попробуйте ещё раз.');
     } finally {
       setSubmitting(false);
     }
   };
-
-  return (
-    <>
-      <Button
-        type="button"
-        className={`fixed bottom-4 right-4 z-40 h-11 rounded-full shadow-lg sm:bottom-6 sm:right-6 sm:h-9 ${mobileExpanded ? 'w-auto px-4' : 'w-11 p-0 sm:w-auto sm:px-4'}`}
-        onClick={handleTriggerClick}
-        aria-label="Предложить исправление"
-      >
-        <PencilLine className={`h-4 w-4 shrink-0 ${mobileExpanded ? 'mr-2' : 'sm:mr-2'}`} />
+  return <>
+      <Button type="button" className={`hp-correction-trigger fixed bottom-4 right-4 z-40 h-11 rounded-full shadow-lg sm:bottom-6 sm:right-6 sm:h-9 ${mobileExpanded ? 'w-auto px-4' : 'w-11 p-0 sm:w-auto sm:px-4'}`} onClick={handleTriggerClick} aria-label="Предложить исправление" aria-haspopup="dialog">
+        <PencilLine aria-hidden="true" className={`h-4 w-4 shrink-0 ${mobileExpanded ? 'mr-2' : 'sm:mr-2'}`} />
         <span className={mobileExpanded ? '' : 'hidden sm:inline'}>Предложить исправление</span>
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
-          {ticketId ? (
-            <div className="py-8 text-center" aria-live="polite">
+        <DialogContent className={`max-h-[92vh] overflow-y-auto sm:max-w-xl${' hp-p4-portal'}`} data-theme={theme}>
+          {ticketId ? <div className="py-8 text-center" aria-live="polite">
               <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
               <DialogTitle className="text-xl">Предложение отправлено</DialogTitle>
               <DialogDescription className="mt-3">
@@ -145,9 +116,7 @@ export default function CorrectionSuggestionButton() {
                 Номер обращения: <span className="font-mono">{ticketId}</span>
               </p>
               <Button className="mt-6" onClick={() => handleOpenChange(false)}>Закрыть</Button>
-            </div>
-          ) : (
-            <form onSubmit={submit} className="space-y-5">
+            </div> : <form onSubmit={submit} className="space-y-5">
               <DialogHeader>
                 <DialogTitle>Предложить исправление</DialogTitle>
                 <DialogDescription>
@@ -164,52 +133,30 @@ export default function CorrectionSuggestionButton() {
 
               <div className="space-y-2">
                 <Label htmlFor="correction-section">Раздел страницы</Label>
-                <Select value={form.section} onValueChange={(value) => setField('section', value)}>
+                <Select value={form.section} onValueChange={value => setField('section', value)}>
                   <SelectTrigger id="correction-section">
                     <SelectValue placeholder="Выберите раздел" />
                   </SelectTrigger>
-                  <SelectContent>
-                    {SECTIONS.map((section) => (
-                      <SelectItem key={section} value={section}>{section}</SelectItem>
-                    ))}
+                  <SelectContent className={'hp-p4-portal'} data-theme={theme}>
+                    {SECTIONS.map(section => <SelectItem key={section} value={section}>{section}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="correction-message">Предлагаемое исправление</Label>
-                <Textarea
-                  id="correction-message"
-                  value={form.message}
-                  onChange={(event) => setField('message', event.target.value)}
-                  rows={7}
-                  maxLength={5000}
-                  placeholder="Напишите, что сейчас указано неверно и как должно быть"
-                  required
-                />
+                <Textarea id="correction-message" value={form.message} onChange={event => setField('message', event.target.value)} rows={7} maxLength={5000} placeholder="Напишите, что сейчас указано неверно и как должно быть" required />
                 <p className="text-right text-xs text-muted-foreground">{form.message.length} / 5000</p>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="correction-source">Источник информации — необязательно</Label>
-                <Input
-                  id="correction-source"
-                  value={form.source}
-                  onChange={(event) => setField('source', event.target.value)}
-                  maxLength={1000}
-                  placeholder="Ссылка или краткое пояснение"
-                />
+                <Input id="correction-source" value={form.source} onChange={event => setField('source', event.target.value)} maxLength={1000} placeholder="Ссылка или краткое пояснение" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="correction-email">Email для ответа — необязательно</Label>
-                <Input
-                  id="correction-email"
-                  type="email"
-                  value={form.email}
-                  onChange={(event) => setField('email', event.target.value)}
-                  placeholder="name@example.com"
-                />
+                <Input id="correction-email" type="email" value={form.email} onChange={event => setField('email', event.target.value)} placeholder="name@example.com" />
                 <p className="text-xs text-muted-foreground">
                   Используем только для ответа по этому обращению.
                 </p>
@@ -217,14 +164,10 @@ export default function CorrectionSuggestionButton() {
 
               <div className="hidden" aria-hidden="true">
                 <Label htmlFor="correction-website">Сайт</Label>
-                <Input
-                  id="correction-website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={form.website}
-                  onChange={(event) => setField('website', event.target.value)}
-                />
+                <Input id="correction-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={event => setField('website', event.target.value)} />
               </div>
+
+              <FeedbackConsentField disabled={submitting} />
 
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
@@ -237,10 +180,8 @@ export default function CorrectionSuggestionButton() {
                   Отправить предложение
                 </Button>
               </DialogFooter>
-            </form>
-          )}
+            </form>}
         </DialogContent>
       </Dialog>
-    </>
-  );
+    </>;
 }

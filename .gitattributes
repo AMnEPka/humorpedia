@@ -1,2 +1,5 @@
 # Git hooks run under sh, including on Windows.
 .githooks/* text eol=lf
+scripts/ci/*.sh text eol=lf
+frontend/public/design-p4/logo.svg -text
+frontend/public/design-p4/OFL.txt -text whitespace=-blank-at-eol

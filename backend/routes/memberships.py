@@ -2,7 +2,7 @@
 import uuid
 from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from services.memberships import (
@@ -11,7 +11,8 @@ from services.memberships import (
     membership_review_status, name_key, now_iso,
 )
 from services.show_teams import attach_show_info, team_id_or_kvn_slug_query, team_url
-from utils.auth import require_admin, require_editor, require_editor_on_write
+from services.membership_tags import sync_membership_tags
+from utils.auth import require_admin, require_editor, require_editor_on_write, get_current_user, EDITOR_ROLES
 from utils.database import get_db
 
 router = APIRouter(prefix="/competitions", tags=["memberships"], dependencies=[Depends(require_editor_on_write)])
@@ -79,10 +80,14 @@ def _years_overlap(membership: dict, year: Optional[int]) -> bool:
 # ─── Состав команды ────────────────────────────────────────────────────────────
 
 @router.get("/teams/{id_or_slug}/members")
-async def team_members(id_or_slug: str):
+async def team_members(id_or_slug: str, request: Request = None):
     """Состав команды: текущие и бывшие участники; roster_blocks — какие текстовые блоки разобраны полностью."""
     db = await get_db()
     team = await _find_team(db, id_or_slug)
+    if team.get('status') == 'archived':
+        user = await get_current_user(request) if request else None
+        if not user or user.get('role') not in EDITOR_ROLES:
+            raise HTTPException(404, 'Команда не найдена')
     members = await db.memberships.find({"team_id": team["_id"]}).sort([("status", 1), ("order", 1)]).to_list(None)
 
     person_ids = [m["person_id"] for m in members if m.get("person_id")]
@@ -107,6 +112,8 @@ async def create_membership(data: MembershipIn):
     now = now_iso()
     doc.update({"_id": str(uuid.uuid4()), "source": SOURCE_MANUAL, "created_at": now, "updated_at": now})
     await db.memberships.insert_one(doc)
+    await _mark_package_edit(db, doc)
+    await sync_membership_tags(db, [doc["team_id"]])
     return doc
 
 
@@ -135,17 +142,31 @@ async def update_membership(membership_id: str, data: MembershipIn):
     else:
         doc.update({"candidate_person_id": None, "rejected_person_id": None, "link_review_status": None})
     doc.update({"source": SOURCE_MANUAL, "updated_at": now_iso()})
+    await _mark_package_edit(db, existing)
     await db.memberships.update_one({"_id": membership_id}, {"$set": doc})
+    await _mark_package_edit(db, doc)
+    await sync_membership_tags(db, [existing.get("team_id"), doc["team_id"]])
     return {**existing, **doc}
 
 
 @router.delete("/memberships/{membership_id}")
 async def delete_membership(membership_id: str):
     db = await get_db()
+    existing = await db.memberships.find_one({'_id': membership_id})
+    if existing:
+        await _mark_package_edit(db, existing)
     result = await db.memberships.delete_one({"_id": membership_id})
     if not result.deleted_count:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
+    await sync_membership_tags(db, [(existing or {}).get("team_id")])
     return {"success": True}
+
+
+async def _mark_package_edit(db, row):
+    # A recovery must not recreate a roster deliberately edited/deleted by an editor.
+    if row.get('team_id'):
+        await db.teams.update_one({'_id': row['team_id'], 'page_package_state': 'preparing'},
+                                  {'$set': {'page_package_manual_change': True}})
 
 
 async def _prepare_membership(db, data: MembershipIn) -> dict:
@@ -153,10 +174,12 @@ async def _prepare_membership(db, data: MembershipIn) -> dict:
         raise HTTPException(status_code=422, detail="status: current или former")
     if data.from_year and data.to_year and data.from_year > data.to_year:
         raise HTTPException(status_code=422, detail="Год начала позже года окончания")
-    await _find_team(db, data.team_id)
+    team = await _find_team(db, data.team_id)
     doc = data.model_dump()
+    doc["team_id"] = team["_id"]
     if data.person_id:
         person = await _find_person(db, data.person_id)
+        doc["person_id"] = person["_id"]
         doc["person_name"] = doc["person_name"] or person.get("full_name") or person.get("title") or ""
         doc["matched_by"] = "manual"
         doc["person_link_disabled"] = False
@@ -316,20 +339,26 @@ async def review_membership_link(
         "reviewed_at": now_iso(),
         "updated_at": now_iso(),
     })
+    await _mark_package_edit(db, membership)
     await db.memberships.update_one({"_id": membership_id}, {"$set": changes})
+    await sync_membership_tags(db, [membership.get("team_id")])
     return {"ok": True, "review_status": changes["link_review_status"]}
 
 
 # ─── Карьера человека ──────────────────────────────────────────────────────────
 
 @router.get("/people/{id_or_slug}/career")
-async def person_career(id_or_slug: str):
+async def person_career(id_or_slug: str, request: Request = None):
     """
     Команды человека (из составов), сезоны этих команд в годы его участия и роли в турнирах (жюри, ведущий, редактор).
     Публично используются только сохранённые person_id; кандидаты проверяются отдельно в админке.
     """
     db = await get_db()
     person = await _find_person(db, id_or_slug)
+    if person.get('status') == 'archived':
+        user = await get_current_user(request) if request else None
+        if not user or user.get('role') not in EDITOR_ROLES:
+            raise HTTPException(404, 'Человек не найден')
     person_id = person["_id"]
     memberships = await db.memberships.find({"person_id": person_id}).sort([("from_year", 1)]).to_list(None)
 
@@ -343,6 +372,7 @@ async def person_career(id_or_slug: str):
 
     tournaments = await _tournament_cards(db, {r["tournament_id"] for r in team_seasons})
     team_items = []
+    section_teams = {}
     for membership in memberships:
         team = teams.get(membership["team_id"])
         if not team or team.get("status") == "archived":
@@ -352,7 +382,18 @@ async def person_career(id_or_slug: str):
             for row in team_seasons
             if row["team_id"] == team["_id"] and _years_overlap(membership, row.get("season_year"))
         ]
-        team_items.append({"membership": membership, "team": _team_card(team), "seasons": seasons})
+        if membership.get("roster_section") and team.get("show_id"):
+            previous = section_teams.get(team["_id"])
+            if previous:
+                previous["membership_sections"].append(membership)
+                season_ids = {row["_id"] for row in previous["seasons"]}
+                previous["seasons"].extend(row for row in seasons if row["_id"] not in season_ids)
+                continue
+        item = {"membership": membership, "team": _team_card(team), "seasons": seasons}
+        if membership.get("roster_section") and team.get("show_id"):
+            item["membership_sections"] = [membership]
+            section_teams[team["_id"]] = item
+        team_items.append(item)
 
     roles = await db.participations.find({
         "kind": "role", "season_status": {"$ne": "draft"}, "person_id": person_id,

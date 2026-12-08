@@ -1,0 +1,123 @@
+{
+  "status": "approved",
+  "artifacts": [
+    {
+      "file": "01-both.png",
+      "bytes": 181880,
+      "sha256": "68d4ae9f86b537f8fc7d1a730a9a1e516c0f9fdbfd13cf8ef36e0d09fc0d04c3",
+      "dimensions": [
+        1440,
+        1448
+      ]
+    },
+    {
+      "file": "01-mobile-dark.png",
+      "bytes": 107347,
+      "sha256": "affd0200e4fbcb0fccc43a1e1dc77a075a61037dfb35272e9aa21093af1642a4",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "01-mobile-light.png",
+      "bytes": 106483,
+      "sha256": "fee0b75bd3822a43127949f0a828cb9f079688c59c91f91954dff238e3662e6b",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "02-both.png",
+      "bytes": 188193,
+      "sha256": "26de54b8a6149782210d6cdc2fd936f306d56d31957d4f50262dd15678ed8bf1",
+      "dimensions": [
+        1440,
+        1448
+      ]
+    },
+    {
+      "file": "02-mobile-dark.png",
+      "bytes": 106802,
+      "sha256": "681eefec3294afcb1e2e760dd31369d1b1419cc6b6c7d5716c6c61a11092c232",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "02-mobile-light.png",
+      "bytes": 105499,
+      "sha256": "08c7ca51ebc12881c3cb5437dd11468e2ed1e068489a8ca10c3aa8a97df5aa36",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "03-both.png",
+      "bytes": 184480,
+      "sha256": "743da4662e1e4a2e8a0e87d1ce15cfd3f1e233348b13ff66429ef5a39c1c10fd",
+      "dimensions": [
+        1440,
+        1448
+      ]
+    },
+    {
+      "file": "03-mobile-dark.png",
+      "bytes": 105648,
+      "sha256": "de03678c005933115bb1278cf56f0b8fff56a8485f74fbc88ef0c0d55bd0c0b2",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "03-mobile-light.png",
+      "bytes": 104827,
+      "sha256": "7949dd133c435186f744b256a44f72fb869ca2a49b1fd215f4a31490b2974c1d",
+      "dimensions": [
+        390,
+        1593
+      ]
+    },
+    {
+      "file": "approved-text-integrity.json",
+      "bytes": 262,
+      "sha256": "48b8ee0c2751e6cc74a2bd005e643a40c849533518c83554053745579eacca57"
+    },
+    {
+      "file": "controls.css",
+      "bytes": 6960,
+      "sha256": "67cd22ff52cf13baf0522c562ac4839b199a1562469bb9457530894b7c6c6ef2"
+    },
+    {
+      "file": "controls.js",
+      "bytes": 3884,
+      "sha256": "a3fae17d9234468fb24b5720cdaece4c882a474c3ec37440f6929de05b1c8e1b"
+    },
+    {
+      "file": "icons.js",
+      "bytes": 1722,
+      "sha256": "d06a48deed5cf4c3638438a5465b0505a081d0b8dc6515a61c281c45833dbc99"
+    },
+    {
+      "file": "index.html",
+      "bytes": 6662,
+      "sha256": "b5ff9643ecca65b30f891694cd5ebdb052ed89f4bccb4282ce93ed8aa46d18ae"
+    },
+    {
+      "file": "README.md",
+      "bytes": 8081,
+      "sha256": "243bd8c7197c7eb899e58987ad0f6b294ada52cb88dd605b6f20565594e9be1b"
+    },
+    {
+      "file": "verification.json",
+      "bytes": 13914,
+      "sha256": "041d31682a8fc7e883cdd49ca1eb0314549a17b061c79b37b59bd4beb9c353d6"
+    }
+  ],
+  "approved_variant": 1,
+  "approved_on": "2026-11-10"
+}

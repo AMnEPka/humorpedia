@@ -1,0 +1,23 @@
+/* Each button displays one region of the approved 1717×916 artwork.
+   Offsets select a 308×308 source area. The mask hides its sheet margins. */
+.score-art {
+  display: block;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  background-image: url("../p4-ratings-2026-11-10/score-tab-scale/01-light.png");
+  background-repeat: no-repeat;
+  background-size: 557.4675% 297.4026%;
+  background-position: var(--score-x) var(--score-y, 15.46%);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 308 308'%3E%3Cellipse cx='159.3' cy='154' rx='147.2' ry='149.5'/%3E%3Crect x='3.5' y='222' width='107' height='80' rx='28'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.score-art:is([data-score="1"], [data-score="6"]) { --score-x: 3.66%; }
+.score-art:is([data-score="2"], [data-score="7"]) { --score-x: 26.69%; }
+.score-art:is([data-score="3"], [data-score="8"]) { --score-x: 49.70%; }
+.score-art:is([data-score="4"], [data-score="9"]) { --score-x: 72.69%; }
+.score-art:is([data-score="5"], [data-score="10"]) { --score-x: 95.76%; }
+.score-art:is([data-score="6"], [data-score="7"], [data-score="8"], [data-score="9"], [data-score="10"]) { --score-y: 83.80%; }
+
+[data-theme="dark"] .score-art { background-image: url("../p4-ratings-2026-11-10/score-tab-scale/02-dark.png"); }
+[data-theme="dark"] .score-art:is([data-score="6"], [data-score="7"], [data-score="8"], [data-score="9"], [data-score="10"]) { --score-y: 83.55%; }

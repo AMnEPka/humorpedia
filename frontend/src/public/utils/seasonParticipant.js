@@ -5,3 +5,7 @@ export function seasonParticipantLabel(participant, current = {}) {
   const city = Object.prototype.hasOwnProperty.call(stored, 'city') ? stored.city : current.city;
   return city && !name.includes(`(${city})`) ? `${name} (${city})` : name;
 }
+
+export function seasonTeamPath(slug, teamData) {
+  return slug && teamData && Object.hasOwn(teamData, slug) ? `/kvn/teams/${encodeURIComponent(slug)}` : null;
+}

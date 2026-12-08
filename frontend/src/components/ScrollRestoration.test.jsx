@@ -123,3 +123,57 @@ test('cancels delayed restoration when the user starts interacting', async () =>
 
   expect(window.scrollY).toBe(100);
 });
+
+test('waits for a protocol loaded asynchronously and decodes its canonical ID', async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={['/kvn/season#game-%D0%B8%D0%B3%D1%80%D0%B0%20%2F%20%23']}>
+    <ScrollRestoration />
+  </MemoryRouter>));
+  const target = document.createElement('div');
+  target.id = 'game-игра / #';
+  target.tabIndex = -1;
+  target.scrollIntoView = jest.fn();
+  host.appendChild(target);
+  await act(async () => jest.advanceTimersByTime(100));
+  expect(target.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+  expect(document.activeElement).toBe(target);
+  await act(async () => jest.advanceTimersByTime(500));
+  expect(target.scrollIntoView).toHaveBeenCalledTimes(1);
+});
+
+test('does not replace a saved POP position with the protocol anchor', async () => {
+  window.sessionStorage.setItem('scroll:protocol:/kvn/season#game-id', '450');
+  const target = document.createElement('div');
+  target.id = 'game-id';
+  target.scrollIntoView = jest.fn();
+  host.appendChild(target);
+  await act(async () => root.render(<MemoryRouter initialEntries={[{ pathname: '/kvn/season', hash: '#game-id', key: 'protocol' }]}>
+    <ScrollRestoration />
+  </MemoryRouter>));
+  expect(window.scrollY).toBe(450);
+  expect(target.scrollIntoView).not.toHaveBeenCalled();
+});
+
+test('cancels pending protocol navigation on user interaction', async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={['/kvn/season#game-id']}>
+    <ScrollRestoration />
+  </MemoryRouter>));
+  window.dispatchEvent(new WheelEvent('wheel'));
+  const target = document.createElement('div');
+  target.id = 'game-id';
+  target.scrollIntoView = jest.fn();
+  host.appendChild(target);
+  await act(async () => jest.advanceTimersByTime(500));
+  expect(target.scrollIntoView).not.toHaveBeenCalled();
+});
+
+test('ignores malformed protocol hashes without scheduling restoration', async () => {
+  const interval = jest.spyOn(window, 'setInterval');
+  try {
+    await act(async () => root.render(<MemoryRouter initialEntries={['/kvn/season#game-%broken']}>
+      <ScrollRestoration />
+    </MemoryRouter>));
+    expect(interval).not.toHaveBeenCalled();
+  } finally {
+    interval.mockRestore();
+  }
+});

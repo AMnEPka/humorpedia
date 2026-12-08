@@ -1,5 +1,5 @@
 """Module definitions for modular page builder"""
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import Optional, List, Dict, Any, Union, Literal
 from enum import Enum
 
@@ -16,6 +16,8 @@ class ModuleType(str, Enum):
     GALLERY = "gallery"               # Image gallery
     VIDEO = "video"                   # Video embed
     QUOTE = "quote"                   # Quote block
+    CARD_COLLECTION = "card_collection"  # Static themed groups of linked cards
+    EPISODE_ARCHIVE = "episode_archive"  # Published show questions by episode
     
     # System modules (sidebar/meta)
     POSTER_PHOTO = "poster_photo"     # Poster/profile photo
@@ -293,8 +295,7 @@ class PageModule(BaseModel):
             raise ValueError("Для модуля poll требуется poll_id")
         return self
     
-    class Config:
-        use_enum_values = True
+    model_config = ConfigDict(use_enum_values=True)
 
 
 # --- Page Template ---

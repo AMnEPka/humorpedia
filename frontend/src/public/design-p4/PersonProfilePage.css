@@ -1,0 +1,91 @@
+.hp-p4 .hp-person-profile-page { --hp-person-actions-gap: 16px; }
+
+.hp-person-actions { margin-top: var(--hp-person-actions-gap); }
+.hp-person-actions .hp-team-rating { margin-top: 0; }
+.hp-person-socials + .hp-team-rating { margin-top: 14px; }
+.hp-p4 .hp-person-socials h2 { font-size: 16px; line-height: 1.35; font-weight: 720; }
+.hp-person-social-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+.hp-person-social-links svg { width: 20px; height: 20px; }
+.hp-p4 main .hp-person-social-links a[title='Instagram'] { background: linear-gradient(35deg, #ffdc80, #f56040, #c13584); }
+.hp-p4 main .hp-person-social-links a[title='Instagram'] svg { color: #fff; }
+
+.hp-p4 .hp-person-profile-page .hp-team-tags a { color: var(--hp-team-heading); }
+.hp-p4 .hp-person-profile-page .hp-team-tags button span { background: var(--hp-team-stripe); }
+.hp-p4 .hp-person-profile-page .hp-team-toc a { align-items: center; }
+.hp-p4 .hp-person-profile-page .hp-team-toc a[aria-current='location'] { border-color: var(--hp-brand); }
+
+.hp-person-article > * + * { margin-top: 28px; }
+.hp-person-article .hp-team-prose :is(p, ul, ol) + :is(p, ul, ol) { margin-top: 12px; }
+.hp-person-article .hp-team-prose ul { list-style-type: circle; }
+.hp-person-article .hp-team-prose img { margin-block: 12px; }
+.hp-person-article .hp-team-prose li > :is(p, div, img) { margin-top: 0; }
+.hp-p4 .hp-person-article h2.sr-only::before { display: none; }
+
+.hp-p4 .hp-person-article > :is(#section-career-teams, #section-career-roles, #section-shows) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.hp-p4 .hp-person-article > :is(#section-career-teams, #section-career-roles, #section-shows) > div { padding: 0; }
+.hp-person-article > :is(#section-career-teams, #section-career-roles, #section-shows) > div:first-child > div,
+.hp-p4 .hp-person-article > .hp-person-related > h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--hp-team-heading);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 720;
+  letter-spacing: normal;
+  margin-bottom: 12px;
+}
+.hp-person-article > :is(#section-career-teams, #section-career-roles, #section-shows) > div:first-child > div::before {
+  content: '';
+  flex: 0 0 3px;
+  height: .95em;
+  background: var(--hp-brand);
+}
+.hp-person-article > :is(#section-career-teams, #section-career-roles, #section-shows) > div:first-child svg { display: none; }
+.hp-person-article > :is(#section-career-teams, #section-shows) li { margin: 0; }
+.hp-person-article > :is(#section-career-teams, #section-shows) li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.hp-person-events > li { position: relative; padding: 0 0 24px 36px; }
+.hp-person-events > li:last-child { padding-bottom: 0; }
+.hp-person-events > li::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: -14px;
+  left: 11.5px;
+  width: 1px;
+  background: var(--hp-brand);
+}
+.hp-person-events > li:last-child::before { bottom: 0; }
+.hp-person-events > li > h3 { margin: 3px 0 8px; }
+
+.hp-p4 .hp-person-article > .hp-person-related { margin-top: 28px; }
+.hp-person-related > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 14px;
+}
+.hp-p4 .hp-person-article .hp-person-related a {
+  border-color: var(--hp-team-line);
+  border-radius: 5px;
+  background: var(--hp-surface);
+  text-decoration: none;
+}
+.hp-p4 .hp-person-article .hp-person-related a:hover { background: var(--hp-raised); transform: none; box-shadow: none; }
+.hp-person-related a > div:last-child { padding: 10px 12px 12px; }
+.hp-p4 .hp-person-article .hp-person-related h3 { font-size: 16px; }
+.hp-person-related a:hover h3 { text-decoration: underline var(--hp-brand); text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hp-p4 .hp-p4-body:has(.hp-person-profile-page) { padding-top: 16px; }
+  .hp-p4 .hp-person-profile-page { --hp-person-actions-gap: 14px; }
+  .hp-person-profile-page .hp-team-toc a { min-height: 54px; }
+}

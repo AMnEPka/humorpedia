@@ -1,0 +1,146 @@
+{
+  "season": {
+    "path": "/kvn/vl-kvn/vl-2011",
+    "title": "Сезон 2011 Высшей лиги",
+    "source_kind": "kvn",
+    "year": 2011,
+    "teams": 21,
+    "games": 10,
+    "cover": null,
+    "final": {
+      "contests": [
+        "Приветствие",
+        "Комби-разминка",
+        "МДЗ"
+      ],
+      "date": "2011-12-16",
+      "host": "",
+      "jury": [
+        "Дмитрий Нагиев",
+        "Леонид Ярмольник",
+        "Игорь Верник",
+        "Константин Эрнст",
+        "Михаил Ефремов",
+        "Юлий Гусман"
+      ],
+      "name": "Финал",
+      "notes": "",
+      "order": 1,
+      "teams": [
+        {
+          "city": "Самара",
+          "is_additional": false,
+          "is_winner": true,
+          "passed": false,
+          "place": 1,
+          "scores": {
+            "Комби-разминка": 5.2,
+            "МДЗ": 6.8,
+            "Приветствие": 4.7
+          },
+          "team_name": "СОК",
+          "team_slug": "sok",
+          "total": 16.7
+        },
+        {
+          "city": "Москва",
+          "is_additional": false,
+          "is_winner": false,
+          "passed": false,
+          "place": 2,
+          "scores": {
+            "Комби-разминка": 4.8,
+            "МДЗ": 7,
+            "Приветствие": 4.7
+          },
+          "team_name": "Станция Спортивная",
+          "team_slug": "sportivnaya",
+          "total": 16.5
+        },
+        {
+          "city": "Пятигорск",
+          "is_additional": false,
+          "is_winner": false,
+          "passed": false,
+          "place": 3,
+          "scores": {
+            "Комби-разминка": 4.5,
+            "МДЗ": 6,
+            "Приветствие": 4.7
+          },
+          "team_name": "ГородЪ ПятигорскЪ",
+          "team_slug": "gorod-pyatigorsk",
+          "total": 15.2
+        },
+        {
+          "city": "Москва",
+          "is_additional": false,
+          "is_winner": false,
+          "passed": false,
+          "place": 4,
+          "scores": {
+            "Комби-разминка": 3.8,
+            "МДЗ": 5.8,
+            "Приветствие": 4.7
+          },
+          "team_name": "Парапапарам",
+          "team_slug": "parapaparam",
+          "total": 14.3
+        }
+      ]
+    }
+  },
+  "team": {
+    "path": "/kvn/teams/region-13",
+    "title": "Регион-13",
+    "image": "region-13-original.jpg",
+    "source_kind": "teams",
+    "facts": {
+      "Высшая лига": "1/8 финала (2004, 2005)",
+      "Год основания": "2000",
+      "Город": "Саранск",
+      "Капитан": "Сергей Михеев",
+      "КиВиНы": "-",
+      "Премьер-лига": "чемпионы (2003)"
+    },
+    "timeline": [
+      {
+        "date": "",
+        "description": "",
+        "title": "Образование команды",
+        "year": "2000"
+      },
+      {
+        "date": "",
+        "description": "",
+        "title": "Финал Лиги Поволжья",
+        "year": "2001"
+      },
+      {
+        "date": "",
+        "description": "",
+        "title": "Чемпионы Поволжья, финалисты Слобожанки",
+        "year": "2002"
+      },
+      {
+        "date": "",
+        "description": "",
+        "title": "Чемпионы Премьер-лиги",
+        "year": "2003"
+      },
+      {
+        "date": "",
+        "description": "",
+        "title": "Вылет из вышки, Финал премьерки",
+        "year": "2004"
+      },
+      {
+        "date": "",
+        "description": "",
+        "title": "Высшая лига",
+        "year": "2005"
+      }
+    ],
+    "intro_html": "<div>Команда КВН «Регион-13» (Саранск) – чемпионы первого сезона <a href=\"/kvn/premier-liga\">Премьер-лиги</a> 2003 года, финалисты Премьер-лиги 2004 года, участники двух сезонов <a href=\"/kvn/vl-kvn\">Высшей лиги КВН</a>.</div>"
+  }
+}

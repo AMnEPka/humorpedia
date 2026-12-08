@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-10",
+  "snapshot": ".cache/release/legacy-run/metadata/release-copy.jsonl",
+  "published_articles": 117,
+  "published_news": 1008,
+  "records_with_nonempty_author_name_or_author": 0,
+  "records_with_author_id": 0,
+  "live_database_checked": false,
+  "demo_author": {
+    "name": "Алексей Волков",
+    "initials": "АВ",
+    "fictional": true,
+    "attribution_to_existing_content": false
+  },
+  "demo_text": "У каждой команды — своя история. А у каждой истории есть продолжение.",
+  "signature_status": "New fictional decorative art; static storyboard only; not a real person's autograph or implemented animation"
+}
