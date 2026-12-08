@@ -1,4 +1,5 @@
 from dataclasses import replace
+from html.parser import HTMLParser
 
 import pytest
 from services.page_metadata import build_page_metadata
@@ -51,6 +52,27 @@ def test_native_error_retains_status_metadata_and_styles_without_running_react()
     assert '<h1>Страница недоступна</h1>' in html
     assert 'href="/assets/main.css"' in html
     assert '<script type="module"' not in html
+
+
+def test_native_logos_reserve_the_svg_ratio_before_image_loading():
+    from services.public_design_shell import render_home_design, render_native_design
+
+    class Images(HTMLParser):
+        def __init__(self, html):
+            super().__init__()
+            self.logos = []
+            self.feed(html)
+
+        def handle_starttag(self, tag, attrs):
+            values = dict(attrs)
+            if tag == 'img' and values.get('src') == '/design-p4/logo.svg':
+                self.logos.append(values)
+
+    for render, count in ((render_home_design, 2), (render_native_design, 1)):
+        images = Images(render('<main>Текст</main>')).logos
+        assert len(images) == count
+        for image in images:
+            assert (image['width'], image['height']) == ('307', '44')
 
 @pytest.mark.parametrize("template",[TEMPLATE.replace('<div id="root"></div>',''),TEMPLATE.replace('<div id="root"></div>','<div id="root">old</div>'),TEMPLATE.replace('</body>','<div id="root"></div></body>')])
 def test_invalid_shell_is_rejected(template):

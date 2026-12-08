@@ -71,7 +71,7 @@ def render_native_design(body, path="/", *, section_links=()):
 
     current = max((href for _, href in items if matches(href)), key=len, default="")
     navigation = _links(items, current)
-    logo = '<img src="/design-p4/logo.svg" width="236" height="48" alt="Humorpedia">'
+    logo = '<img src="/design-p4/logo.svg" width="307" height="44" alt="Humorpedia">'
     return "".join((
         '<a class="hp-native-skip" href="#hp-native-content">Перейти к содержанию</a>',
         '<header class="hp-native-header"><div class="hp-native-frame hp-native-header-row">',
@@ -94,7 +94,7 @@ def render_native_design(body, path="/", *, section_links=()):
 def render_home_design(body, *, section_links=()):
     """Общий каркас P4; details сохраняет доступное меню без JavaScript."""
     navigation = _links((*_NAVIGATION, *section_links))
-    logo = '<span class="hp-p4-logo"><img src="/design-p4/logo.svg" width="236" height="48" alt="Humorpedia — энциклопедия юмора"></span>'
+    logo = '<span class="hp-p4-logo"><img src="/design-p4/logo.svg" width="307" height="44" alt="Humorpedia — энциклопедия юмора"></span>'
     return ''.join((
         '<a class="hp-p4-skip" href="#hp-p4-main">Перейти к содержанию</a>',
         '<header class="sticky top-0 z-50 border-b hp-p4-header"><div>',
