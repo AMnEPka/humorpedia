@@ -5,7 +5,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import publicApi from '../utils/api';
-import { LeagueSeasonsNav, normalizeLeagueSeasons } from '../components/LeagueSeasonsNav';
+import { LeagueSeasonsNav } from '../components/LeagueSeasonsNav';
 import { usePageTitle } from '@/utils/pageTitle';
 import { teamStorage } from '../utils/teamStorage';
 // Вспомогательная функция для извлечения города из facts
@@ -36,7 +36,8 @@ export default function SeasonDetailPage({
   }, [location.pathname]);
   usePublicPageReady({
     loading,
-    error: error
+    error: error,
+    serverRendered: Boolean(season?.season_data && !error)
   });
   useEffect(() => {
     // Если данные уже переданы через props - используем их
@@ -138,9 +139,9 @@ export default function SeasonDetailPage({
       return;
     }
     let cancelled = false;
-    publicApi.getKvnChildren(leagueSlug).then(res => {
+    publicApi.getKvnSeasonsNav(leagueSlug).then(res => {
       if (cancelled) return;
-      const normalized = normalizeLeagueSeasons(res.data.items || []);
+      const normalized = res.data.items || [];
       setLeagueSeasons(normalized);
       const currentSlug = season?.slug || currentSeasonSlugFromUrl;
       if (!currentSlug) {

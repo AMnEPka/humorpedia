@@ -111,7 +111,7 @@ export function usePublicPageReady({loading = false, error = null, enabled = tru
   useEffect(() => {
     if (!enabled || loading || !isHtmlPilotEnabled() || /^\/(admin|preview|api)(\/|$)/.test(pathname)) return undefined;
     const token = beginPage(pathname + search, key);
-    if (serverRendered && hasHtmlFallback(pathname + search)) {
+    if (serverRendered && !error && hasHtmlFallback(pathname + search)) {
       // Проверенные метаданные текущего серверного документа уже находятся в head.
       setResult({token, status: 'ready', metadata: null});
       return undefined;
