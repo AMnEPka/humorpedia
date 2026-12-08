@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from routes.redirects import _try_pattern_redirect
 from services.public_html import HtmlPage, load_html_page
 from services.public_pages import load_public_path
+from services.service_pages import SUPPORT_PATH, SUPPORT_SLUG
 from utils.database import get_db
 
 @dataclass(frozen=True)
@@ -41,6 +42,9 @@ async def lookup_legacy(path, *, options, get_database, load_page):
                 return LegacyResult("known_unavailable") if unquote(page.canonical_path) == path else LegacyResult("redirect", page)
         target = _try_pattern_redirect(path)
         if target:
+            if target == SUPPORT_PATH:
+                page = await load_page("articles", SUPPORT_SLUG, **options)
+                return LegacyResult("redirect", page)
             parts = target.strip("/").split("/")
             if len(parts) == 2 and parts[0] in {"people", "articles"}:
                 page = await load_page(parts[0], parts[1], **options)

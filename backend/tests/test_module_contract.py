@@ -98,6 +98,7 @@ def test_recommendation_filter_excludes_archived_before_pagination(article_clien
     response = client.get('/api/content/articles', params={'exclude_archived': True, 'limit': 3, 'sort': '-rating'})
     assert response.status_code == 200
     assert calls[0]['query']['$and'][-1] == {'status': {'$ne': 'archived'}}
+    assert calls[0]['query']['$and'][0]['slug'] == {'$ne': 'support'}
     assert calls[0]['sort_field'] == 'rating'
 
 
@@ -185,6 +186,7 @@ def test_article_recommendation_sort_and_featured_filter_reach_query(article_cli
     assert call["collection"] == "articles"
     assert (call["skip"], call["limit"], call["sort_field"]) == (2, 3, sort_field)
     assert call["query"]["status"] == "published"
+    assert call["query"]["slug"] == {"$ne": "support"}
     if featured is None:
         assert "featured" not in call["query"]
     else:

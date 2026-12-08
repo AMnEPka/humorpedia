@@ -13,6 +13,7 @@ from services.html_text import parse_text, normalize_person_rich_text, safe_url
 from services.link_resolver import LinkResolver
 from services.page_metadata import PageMetadata, build_page_metadata
 from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
+from services.service_pages import is_support_article
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
 _TEXT_TYPES = {"text_block", "quote", "timeline"}
@@ -109,7 +110,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     metadata = build_page_metadata(kind, document, site_origin=site_origin, indexing_enabled=indexing_enabled, default_image_url=default_image_url)
     raw = document.get("modules") or []
     visible = sorted((m for m in raw if m.get("visible") is not False), key=lambda m: m.get("order") or 0)
-    header_image = kind == "articles" and visible and visible[0].get("type") == "image"
+    header_image = kind == "articles" and not is_support_article(document) and visible and visible[0].get("type") == "image"
     basis = [module for module in raw if module is not visible[0]] if header_image else raw
     selected = visible[1:] if header_image else visible
     selected = [m for m in selected if m.get("type") not in _SIDEBAR]

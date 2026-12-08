@@ -51,6 +51,9 @@ export const publicApi = {
   getNewsItem: (slug) => api.get(`/content/news/${slug}`),
   
   // Articles
+  getSupportPage: () => api.get('/content/pages/support', {
+    params: isHtmlPilotEnabled() ? { include_page_metadata: 1 } : {}
+  }),
   getArticles: (params) => api.get('/content/articles', { params }),
   getArticle: (slug) => isHtmlPilotEnabled()
     ? api.get(`/content/articles/${slug}`, { params: { include_page_metadata: 1 } })

@@ -38,7 +38,8 @@ const ShowDetailPage = React.lazy(() => import('./public/pages/ShowDetailPage'))
 const QuizzesListPage = React.lazy(() => import('./public/pages/QuizzesListPage'));
 const QuizDetailPage = React.lazy(() => import('./public/pages/QuizDetailPage'));
 const ContactsPage = React.lazy(() => import('./public/pages/ContactsPage'));
-const AboutPage = React.lazy(() => import('./public/pages/AboutPage'));
+const SupportPage = React.lazy(() => import('./public/pages/SupportPage'));
+const NotFoundPage = React.lazy(() => import('./public/pages/NotFoundPage'));
 const PolicyPage = React.lazy(() => import('./public/pages/PolicyPage'));
 const SearchPage = React.lazy(() => import('./public/pages/SearchPage'));
 const TagSearchPage = React.lazy(() => import('./public/pages/TagSearchPage'));
@@ -164,6 +165,7 @@ function AppRoutes() {
           
           {/* Articles */}
           <Route path="/articles" element={<WithTitle title="Статьи"><ArticlesListPage /></WithTitle>} />
+          <Route path="/articles/support" element={<Navigate to="/support" replace />} />
           <Route path="/articles/:slug" element={<WithTitle title="Статья"><ArticleDetailPage /></WithTitle>} />
           
           {/* People */}
@@ -193,7 +195,11 @@ function AppRoutes() {
           
           {/* Static pages */}
           <Route path="/contacts" element={<WithTitle title="Контакты"><ContactsPage /></WithTitle>} />
-          <Route path="/about" element={<WithTitle title="О проекте"><AboutPage /></WithTitle>} />
+          <Route path="/about" element={<WithTitle title="Страница не найдена"><NotFoundPage /></WithTitle>} />
+          <Route path="/about.html" element={<WithTitle title="Страница не найдена"><NotFoundPage /></WithTitle>} />
+          <Route path="/support" element={<WithTitle title="Поддержать проект"><SupportPage /></WithTitle>} />
+          <Route path="/support.html" element={<Navigate to="/support" replace />} />
+          <Route path="/articles/support.html" element={<Navigate to="/support" replace />} />
           <Route path="/policy" element={<WithTitle title="Политика конфиденциальности"><PolicyPage /></WithTitle>} />
           
           {/* Search */}

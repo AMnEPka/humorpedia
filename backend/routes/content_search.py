@@ -24,6 +24,7 @@ from services.public_search import (
     PUBLIC_SEARCH_STATUS, SEARCH_PROJECTION, load_search_projection,
     search_result, search_excerpt,
 )
+from services.service_pages import SUPPORT_PATH, SUPPORT_SLUG, ARTICLE_FEED_QUERY
 
 logger = logging.getLogger(__name__)
 
@@ -465,6 +466,16 @@ async def _public_search_groups(db, query_text, search_types, limit, content_off
     ))
     if structured is None:
         groups = {kind: names for kind, (names, bodies, total) in zip(kinds, batches) if kind in search_types and names}
+    # A service page keeps its editorial source, but is never an article result.
+    page_match = any(re.search(literal_search_pattern(variant), 'Поддержать проект', re.I)
+                     for variant in search_variants(query_text))
+    if 'page' in search_types and page_match:
+        support = await db.articles.find_one({'slug': SUPPORT_SLUG, **PUBLIC_SEARCH_STATUS}, {'title': 1, 'slug': 1})
+        if support:
+            rank = _relevance_key(support, ['title'], query_text)
+            groups['page'] = [{'_id': 'support', 'title': support['title'], 'path': SUPPORT_PATH,
+                               'status': support.get('status'),
+                               '_search_key': (0, rank[0], rank[1], rank[3], rank[4], 'support')}]
     content = sorted([item for names, bodies, total in batches for item in bodies],
                      key=lambda item: item['_search_key'])[content_offset:content_offset + limit]
     if content: groups['content'] = content
@@ -487,7 +498,7 @@ async def search_all(
     if len(query_text) < 2:
         raise HTTPException(status_code=422, detail="Поисковый запрос должен содержать минимум 2 символа")
 
-    search_types = [item.strip() for item in types.split(",")] if types else [*PUBLIC_SEARCH_COLLECTIONS, 'content']
+    search_types = [item.strip() for item in types.split(",")] if types else [*PUBLIC_SEARCH_COLLECTIONS, 'page', 'content']
     groups, content_total = await _public_search_groups(db, query_text, search_types, limit, content_offset)
     result = _rank_public_groups(groups)
     if include_content_total: result['content_total'] = content_total
@@ -557,12 +568,12 @@ async def search_autocomplete(
     if len(query_text) < 2:
         raise HTTPException(status_code=422, detail="Поисковый запрос должен содержать минимум 2 символа")
 
-    groups, _total = await _public_search_groups(db, query_text, [*PUBLIC_SEARCH_COLLECTIONS, 'content'], limit)
+    groups, _total = await _public_search_groups(db, query_text, [*PUBLIC_SEARCH_COLLECTIONS, 'page', 'content'], limit)
     suggestions = []
     for order, (content_type, items) in enumerate(groups.items()):
         for item in items:
             source_type = item.get('source_type') if content_type == 'content' else content_type
-            fields = PUBLIC_SEARCH_COLLECTIONS[source_type][1]
+            fields = ['title'] if source_type == 'page' else PUBLIC_SEARCH_COLLECTIONS[source_type][1]
             suggestions.append(_suggestion(item, content_type, fields, query_text, order))
 
     suggestions.sort(key=lambda item: item["_relevance"])
@@ -601,6 +612,10 @@ async def search_by_tag(
     async def find_group(coll_name, content_type):
         collection = getattr(db, coll_name)
         query = {**PUBLIC_SEARCH_STATUS, "tags": tag}
+        if coll_name == 'articles':
+            query.update(ARTICLE_FEED_QUERY)
+        elif coll_name in {'sections', 'wiki', 'kvn'}:
+            query['full_path'] = {'$nin': ['about', '/about', 'about.html', '/about.html']}
         count = await collection.count_documents(query)
         if count > 0:
             cursor = collection.find(query, {field: value for field, value in SEARCH_PROJECTION.items()

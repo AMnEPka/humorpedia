@@ -16,6 +16,7 @@ from services.public_home import load_home_data
 from services.polls import home_poll
 from services.public_reads import read_directory, invoke_public_read
 from services.public_static_pages import STATIC_CONTENT_PATHS, read_static_pages
+from services.service_pages import SUPPORT_PATH, SUPPORT_SLUG, SUPPORT_ALIASES, is_removed_path
 
 PUBLIC_STATUSES = {None, "", "published", "draft"}
 DIRECTORIES = {
@@ -57,6 +58,8 @@ def collection_metadata(path, heading, description, query, *, options, noindex=F
 
 
 def public_link(kind, document):
+    if kind == "page" and document.get("path") == SUPPORT_PATH:
+        return (plain_text(document.get("title") or "Поддержать проект"), SUPPORT_PATH)
     if document.get("status") not in PUBLIC_STATUSES:
         return None
     if kind in URL_BUILDERS:
@@ -65,6 +68,8 @@ def public_link(kind, document):
     elif kind in {"sections", "wiki"} and document.get("full_path"):
         target = "/" + str(document["full_path"]).strip("/")
     else:
+        return None
+    if is_removed_path(target):
         return None
     label = plain_text(document.get("title") or document.get("name") or document.get("full_name") or "Материал")
     return (label + (" 🔥" if kind == "news" and document.get("important") is True else ""), target)
@@ -242,6 +247,11 @@ async def static_page(db, path, query, *, options):
 
 async def load_public_path(db, path, query="", *, options, allow_legacy=True):
     """Resolve exactly one public route; unknown routes fail closed with 404."""
+    if is_removed_path(path):
+        raise HTTPException(404, "Page not found")
+    if path == SUPPORT_PATH or path in SUPPORT_ALIASES:
+        document = require_public(await db.articles.find_one({"slug": SUPPORT_SLUG}))
+        return await load_html_page("articles", SUPPORT_SLUG, document=document, database=db, **options)
     aliases = {"/index.html":"/", "/policy.html":"/policy", "/contacts.html":"/contacts", "/novosti":"/news", "/quiz":"/quizzes", "/show":"/shows", "/kvn/team":"/teams", "/rezultaty-poiska.html":"/search", "/kvn/teams":"/teams", "/teams/kvn":"/teams"}
     if path in {"/sluzhebnye", "/error-403.html", "/error-404.html", "/error-503.html", "/user-data.html", "/all-users.html", "/all-users/profile-preview.html"}:
         raise HTTPException(404, "Technical or excluded legacy page")

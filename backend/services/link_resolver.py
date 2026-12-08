@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from services.cache import cache_service
 from services.public_static_pages import STATIC_CONTENT_PATHS
 from services.show_teams import KVN_ONLY, split_team_path, team_url
+from services.service_pages import public_article_url, is_removed_path
 from utils.database import get_db
 
 _A_RE = re.compile(r"<a\b([^>]*)>(.*?)</a\s*>", re.I | re.S)
@@ -44,7 +45,7 @@ URL_BUILDERS: Dict[str, Callable[[dict], str]] = {
     "teams": team_url,
     "kvn": lambda d: "/" + (d.get("full_path") or f"kvn/{d['slug']}").strip("/"),
     "shows": lambda d: "/shows/" + (d.get("full_path") or d["slug"]).strip("/"),
-    "articles": lambda d: f"/articles/{d['slug']}",
+    "articles": public_article_url,
     "news": lambda d: f"/news/{d['slug']}",
     "quizzes": lambda d: f"/quizzes/{d['slug']}",
     "cities": lambda d: f"/city/{d['slug']}",
@@ -76,6 +77,8 @@ def link_suffix(href: str) -> str:
 
 def direct_query(path: str) -> Optional[Tuple[str, str, str]]:
     """Путь нового сайта → (коллекция, поле, значение) для поиска документа."""
+    if path == "support":
+        return "articles", "slug", "support"
     parts = path.split("/")
     if parts[0] == "people" and len(parts) == 2:
         return "people", "slug", parts[1]
@@ -171,8 +174,8 @@ async def resolve_targets(db, keys: Set[str]) -> Dict[str, Optional[str]]:
     """Ключи ссылок → адрес на сайте или None, если страницы нет."""
     from routes.redirects import _try_pattern_redirect
 
-    result: Dict[str, Optional[str]] = {}
-    pending = set(keys)
+    result: Dict[str, Optional[str]] = {key: None for key in keys if is_removed_path(key)}
+    pending = set(keys) - result.keys()
 
     # 1. Адреса нового сайта
     queries = {k: q for k in pending if not k.startswith("~") and (q := direct_query(k))}

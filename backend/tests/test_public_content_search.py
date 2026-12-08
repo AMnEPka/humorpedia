@@ -84,6 +84,23 @@ def client_for(monkeypatch, database):
     return TestClient(app)
 
 
+def test_support_is_a_service_search_result_instead_of_an_article(monkeypatch):
+    database = Database(articles=Collection([
+        {'_id': 'support-source', 'slug': 'support', 'status': 'published', 'title': 'Поддержать проект',
+         'modules': [{'type': 'text_block', 'data': {'content': 'Авторский текст поддержки'}}]},
+        {'_id': 'article', 'slug': 'project', 'status': 'published', 'title': 'Проект на сцене'},
+    ]))
+    with client_for(monkeypatch, database) as client:
+        data = client.get('/api/content/search', params={'q': 'проект'}).json()
+        assert data['page'][0]['path'] == '/support'
+        assert data['page'][0]['title'] == 'Поддержать проект'
+        assert all(item['_id'] != 'support-source' for items in data.values() if isinstance(items, list) for item in items)
+        assert all(item['path'] != '/support' for item in client.get('/api/content/search', params={'q': 'проект', 'types': 'article'}).json()['article'])
+        suggestions = client.get('/api/content/search/autocomplete', params={'q': 'поддержать'}).json()
+        assert len(suggestions) == 1
+        assert suggestions[0]['type'] == 'page' and suggestions[0]['path'] == '/support'
+
+
 def text_module(text, **extra):
     return {'type': 'text_block', 'data': {'content': text}, **extra}
 

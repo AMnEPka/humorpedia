@@ -528,6 +528,9 @@ async def get_random_content(
     match = {"status": "published" if published_only else {"$ne": "archived"}}
     if exclude_slug:
         match["slug"] = {"$ne": exclude_slug}
+    if content_type == "article":
+        from services.service_pages import SUPPORT_SLUG
+        match["slug"] = {"$nin": [SUPPORT_SLUG, *([exclude_slug] if exclude_slug else [])]}
     pipeline = [
         {"$match": match},
         {"$sample": {"size": 1}},

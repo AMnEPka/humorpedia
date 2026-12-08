@@ -87,5 +87,15 @@ def test_every_public_family_uses_verified_hierarchical_canonical_without_draft_
 
 def test_sitemap_curated_public_catalogs_are_complete_against_literal_route_contract():
     result=set(urls(asyncio.run(render_sitemap(complete_db({}),settings=cfg()))))
-    expected_paths={"/","/people","/articles","/news","/teams","/shows","/quizzes","/city","/about","/contacts","/policy","/kvn/vl-kvn/vl-jury", "/teams/zvezdy-ntv","/teams/igra","/teams/liga-gorodov","/teams/improv-teams"}
+    expected_paths={"/","/people","/articles","/news","/teams","/shows","/quizzes","/city","/contacts","/policy","/kvn/vl-kvn/vl-jury", "/teams/zvezdy-ntv","/teams/igra","/teams/liga-gorodov","/teams/improv-teams"}
     assert result=={"https://humorpedia.ru"+path for path in expected_paths}
+
+
+def test_sitemap_support_has_only_the_service_canonical_and_about_is_excluded():
+    db = complete_db({
+        'articles': Collection([{'_id': 'support', 'slug': 'support', 'status': 'published'}]),
+        'sections': Collection([{'_id': 'about', 'slug': 'about', 'full_path': '/about', 'status': 'published'}]),
+    })
+    result = urls(asyncio.run(render_sitemap(db, settings=cfg())))
+    assert result.count('https://humorpedia.ru/support') == 1
+    assert not any('/articles/support' in url or '/about' in url for url in result)

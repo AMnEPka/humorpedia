@@ -363,14 +363,27 @@ def test_link_key_and_direct_query():
     assert link_key("people/x.html") == "people/x.html"
     assert link_key("https://humorpedia.ru/kvn/teams/dals#a") == "kvn/teams/dals"
     assert link_key("[[~116]]") == "~116"
-    for skipped in ("https://vk.com/x", "#top", "/people", "/about#top", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
+    for skipped in ("https://vk.com/x", "#top", "/people", "/tags/КВН", "/media/imported/images/a.jpg", "mailto:a@b.c"):
         assert link_key(skipped) is None
+    assert link_key("/about#top") == "about"
+    assert link_key("/about.html") == "about.html"
     assert direct_query("people/anton-shastun") == ("people", "slug", "anton-shastun")
     assert direct_query("kvn/teams/dals") == ("teams", "slug", "dals")
     assert direct_query("kvn/vl-kvn/vl-2015") == ("kvn", "full_path", "kvn/vl-kvn/vl-2015")
     assert direct_query("shows/igra/season-1") == ("shows", "full_path", "igra/season-1")
     assert direct_query("city/voronezh") == ("cities", "slug", "voronezh")
     assert direct_query("proekty/standup.html") is None
+
+
+def test_removed_service_link_is_preserved_on_import_and_unlinked_only_for_public_output():
+    raw = '<p>Авторский текст <a href="/about#top">о проекте</a>.</p>'
+    mapper = LinkMapper(site_with_resources(), _try_pattern_redirect)
+    imported = rewrite_links(raw, mapper)
+    assert imported == raw
+    assert mapper.unresolved == ["/about#top"]
+    assert collect_keys(imported) == {"about"}
+    assert replace_links(imported, {"about": None}) == '<p>Авторский текст о проекте.</p>'
+    assert raw == imported
 
 
 def test_replace_links_missing_pages_become_text():

@@ -19,7 +19,8 @@ export default function SeasonDetailPage({
   seasonsNavCache = null
 }) {
   const location = useLocation();
-  const [season, setSeason] = useState(initialSeasonData);
+  const [seasonResult, setSeasonResult] = useState({ data: initialSeasonData, path: location.pathname });
+  const season = seasonResult.data;
   const [loading, setLoading] = useState(!initialSeasonData);
   const [error, setError] = useState('');
   const [teamNames, setTeamNames] = useState({}); // Кэш полных названий команд по slug
@@ -52,12 +53,14 @@ export default function SeasonDetailPage({
   usePublicPageReady({
     loading,
     error: error,
+    contentPath: season?.full_path || seasonResult.path,
     serverRendered: Boolean(season?.season_data && !error)
   });
   useEffect(() => {
     // Если данные уже переданы через props - используем их
     if (initialSeasonData) {
-      setSeason(initialSeasonData);
+      // Те же props на новом URL пока ещё относятся к предыдущему экрану.
+      setSeasonResult(previous => previous.data === initialSeasonData ? previous : { data: initialSeasonData, path: location.pathname });
       setLoading(false);
       return;
     }
@@ -81,7 +84,7 @@ export default function SeasonDetailPage({
           setError('Сезон ещё не обработан. Используется старый формат.');
           return;
         }
-        setSeason(data);
+        setSeasonResult({ data, path });
       } catch (err) {
         if (!cancelled) {
           console.error('Error fetching season:', err);
