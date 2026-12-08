@@ -1065,7 +1065,10 @@ async def delete_team(id: str):
         result = await delete_content("teams", id, "Team not found")
         if is_kvn_team:
             await detach_team_from_seasons(team_id, db)
+    deleted_memberships = await db.memberships.find({"team_id": id}).to_list(None)
     await db.memberships.delete_many({"team_id": id})
+    if deleted_memberships:
+        await sync_membership_tags(db, [team_id], changed_rows=deleted_memberships)
     await db.teams.update_many({"related_team_ids": id}, {"$pull": {"related_team_ids": id}})
     # ─── Инвалидация кэша ─────────────────────────────────────────────
     cache_service.invalidate_team()  # flush all team cache

@@ -194,6 +194,13 @@ async def update_tags_everywhere(
             logger.info(f"Обновлено {updated_in_collection} документов в коллекции {collection_name}")
             total_updated += updated_in_collection
 
+    # Explicit roster choices use the same tag namespace. A global canonical
+    # rename must not be undone by the next roster synchronization.
+    if new_primary_tag and getattr(db, "memberships", None) is not None:
+        await db.memberships.update_many(
+            {"tag_name": {"$regex": f"^{re.escape(old_primary_tag)}$", "$options": "i"}},
+            {"$set": {"tag_name": new_primary_tag, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        )
     if total_updated > 0:
         logger.info(f"Всего обновлено {total_updated} документов при замене тега '{old_primary_tag}' на '{new_primary_tag}'")
 

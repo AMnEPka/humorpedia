@@ -40,7 +40,7 @@ def _completed_database(name):
                  "season_data": {"intro_html": "<p>" + NEW_TEXT + "</p>"}}],
         "seasons": [{"_id": SEASON_ID, "slug": "1l-2018", "page_id": PAGE_ID,
                      "intro_html": "<p>" + NEW_TEXT + "</p>"}],
-        "teams": [], "memberships": [], "people": [],
+        "teams": [], "memberships": [], "people": [], "tags": [],
     })
 
 
@@ -86,8 +86,8 @@ def test_backfill_flushes_when_sync_fails_before_result_is_recorded(monkeypatch,
     from scripts import backfill_membership_tags as script
     db = _completed_database("humorpedia_unified")
     flush = _bind(monkeypatch, db)
-    monkeypatch.setattr(script, "plan_membership_tags", lambda *_args: {
-        "changes": [{"team_id": "team"}], "summary": {"teams_changed": 1},
+    monkeypatch.setattr(script, "plan_membership_tags", lambda *_args, **_kwargs: {
+        "changes": [{"team_id": "team"}], "registry_missing": [], "summary": {"teams_changed": 1},
     })
     monkeypatch.setattr(script, "sync_membership_tags", AsyncMock(side_effect=RuntimeError("after DB write")))
     args = SimpleNamespace(report=tmp_path / "report.json", backup=tmp_path / "before.json",

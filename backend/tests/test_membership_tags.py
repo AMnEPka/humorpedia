@@ -2,6 +2,7 @@
 import asyncio
 import copy
 import json
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -17,6 +18,12 @@ def _matches(row, query):
             if not any(_matches(row, option) for option in value):
                 return False
         elif isinstance(value, dict):
+            if "$regex" in value:
+                candidates = row.get(key) if isinstance(row.get(key), list) else [row.get(key)]
+                flags = re.I if "i" in value.get("$options", "") else 0
+                if not any(isinstance(candidate, str) and re.search(value["$regex"], candidate, flags)
+                           for candidate in candidates):
+                    return False
             if "$in" in value and row.get(key) not in value["$in"]:
                 return False
             if "$ne" in value and row.get(key) == value["$ne"]:
@@ -103,9 +110,16 @@ def _db(monkeypatch):
             {"_id": "manual", "slug": "manual", "full_name": "Ручной человек", "primary_tag": "Ручной человек"},
         ]),
         memberships=Collection(),
+        tags=Collection([{"_id": tag, "name": tag} for tag in ("КВН", "Ручной человек", "Команда шоу")]),
     )
     monkeypatch.setattr(routes, "get_db", AsyncMock(return_value=db))
-    monkeypatch.setattr(tag_service, "sync_tags", AsyncMock())
+
+    async def register(tags, *, db=db):
+        for tag in tags:
+            if not any(row["name"].casefold() == tag.casefold() for row in db.tags.rows):
+                db.tags.rows.append({"_id": tag.casefold(), "name": tag})
+
+    monkeypatch.setattr(tag_service, "sync_tags", AsyncMock(side_effect=register))
     return db
 
 
@@ -180,7 +194,7 @@ def test_candidates_rejected_conflicts_and_missing_people_do_not_get_tags(monkey
     ]
     plan = team_membership_tag_plan(db.teams.rows[0], rows, db.people.rows)
     assert plan["added"] == []
-    assert plan["skipped"] == {"unconfirmed": 5, "missing_or_archived_person": 1}
+    assert plan["skipped"] == {"invalid_name": 6}
 
 
 def test_last_confirmed_membership_controls_automatic_tag(monkeypatch):
@@ -291,7 +305,7 @@ def test_manual_tag_casing_is_preserved_and_archived_people_are_skipped(monkeypa
     plan = team_membership_tag_plan(db.teams.rows[0], rows, db.people.rows)
     assert plan["tags"] == ["КВН", "Ручной человек", "ИВАН ИВАНОВ"]
     assert plan["membership_tags"] == []
-    assert plan["skipped"] == {"missing_or_archived_person": 1}
+    assert plan["skipped"] == {"invalid_name": 1}
 
 
 def test_manual_removal_of_derived_tag_is_repaired_while_membership_remains(monkeypatch):

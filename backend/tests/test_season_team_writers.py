@@ -70,6 +70,11 @@ class FakeCollection:
     async def find_one(self, query, *_args):
         return copy.deepcopy(next((doc for doc in self.documents if _matches(doc, query)), None))
 
+    def find(self, query, *_args):
+        return SimpleNamespace(to_list=AsyncMock(return_value=copy.deepcopy([
+            doc for doc in self.documents if _matches(doc, query)
+        ])))
+
     async def delete_many(self, query):
         self.deleted.append(copy.deepcopy(query))
 

@@ -506,6 +506,12 @@ def plan_roster_import(team: dict, existing_memberships: list[dict], lookup: Per
         existing = existing_roster.get(key)
         preserve_pending_public_link(doc, existing, lookup)
         if existing:
+            # Tag identity is a separate editor decision, including for a name
+            # with no card. Text refreshes must never erase that decision.
+            from services.membership_tags import TAG_DECISION_FIELDS
+            for field in TAG_DECISION_FIELDS:
+                if field in existing:
+                    doc[field] = existing[field]
             doc["_id"] = existing["_id"]
             if existing.get("created_at"):
                 doc["created_at"] = existing["created_at"]
@@ -523,10 +529,12 @@ def plan_roster_import(team: dict, existing_memberships: list[dict], lookup: Per
     return list(merged.values()), report
 
 
-async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = None) -> dict:
+async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = None, *, sync_tags=True, changed_rows_out=None) -> dict:
     """Обновить текстовые составы, сохранив ручные записи, решения и ID участников."""
     lookup = lookup or await load_person_lookup(db)
     existing = await db.memberships.find({"team_id": team["_id"]}).to_list(None)
+    if changed_rows_out is not None:
+        changed_rows_out.extend(existing)
     docs, report = plan_roster_import(team, existing, lookup)
 
     now = now_iso()
@@ -539,13 +547,16 @@ async def import_team_rosters(db, team: dict, lookup: Optional[PersonLookup] = N
     roster_meta = [{k: r[k] for k in ("module_id", "complete", "count", "roster_section") if k in r} for r in report]
     await db.teams.update_one({"_id": team["_id"]}, {"$set": {"roster_import": roster_meta}})
     from services.membership_tags import sync_membership_tags
-    await sync_membership_tags(db, [team["_id"]])
+    if sync_tags:
+        await sync_membership_tags(db, [team["_id"]], changed_rows=existing)
     return {"team_id": team["_id"], "memberships": len(docs), "blocks": report}
 
 
 async def import_all_rosters(db, query: Optional[dict] = None) -> dict:
     lookup = await load_person_lookup(db)
     stats = {"teams": 0, "memberships": 0, "complete_blocks": 0, "blocks": 0, "errors": []}
+    touched_team_ids = []
+    changed_rows = []
     base = {"$or": [
         {"modules": {"$elemMatch": {"type": "text_block", "data.title": {"$in": list(ROSTER_TITLES)}}}},
         {"show_id": {"$exists": True, "$nin": [None, ""]}, "modules": {"$elemMatch": {
@@ -554,15 +565,19 @@ async def import_all_rosters(db, query: Optional[dict] = None) -> dict:
     ]}
     async for team in db.teams.find({"$and": [base, query]} if query else base, {"modules": 1, "slug": 1, "show_id": 1}):
         try:
-            result = await import_team_rosters(db, team, lookup)
+            result = await import_team_rosters(db, team, lookup, sync_tags=False, changed_rows_out=changed_rows)
         except Exception as e:
             stats["errors"].append(f"{team.get('slug')}: {e}")
             logger.error(f"Memberships: импорт состава {team.get('slug')} не удался: {e}", exc_info=True)
             continue
         stats["teams"] += 1
+        touched_team_ids.append(team["_id"])
         stats["memberships"] += result["memberships"]
         stats["blocks"] += len(result["blocks"])
         stats["complete_blocks"] += sum(1 for b in result["blocks"] if b["complete"])
+    if stats["teams"]:
+        from services.membership_tags import sync_membership_tags
+        await sync_membership_tags(db, touched_team_ids, changed_rows=changed_rows)
     return stats
 
 
@@ -628,7 +643,7 @@ def linkable_memberships_query(slugs: list[str], keys: list[str]) -> dict:
 
 
 async def unlink_person(db, person_id: str) -> int:
-    rows = await db.memberships.find({"person_id": person_id}, {"team_id": 1}).to_list(None)
+    rows = await db.memberships.find({"$or": [{"person_id": person_id}, {"candidate_person_id": person_id}]}).to_list(None)
     result = await db.memberships.update_many(
         {"person_id": person_id},
         {
@@ -636,8 +651,12 @@ async def unlink_person(db, person_id: str) -> int:
             "$unset": {"link_review_status": "", "candidate_person_id": ""},
         },
     )
+    await db.memberships.update_many(
+        {"candidate_person_id": person_id},
+        {"$set": {"updated_at": now_iso()}, "$unset": {"candidate_person_id": "", "link_review_status": ""}},
+    )
     from services.membership_tags import sync_membership_tags
-    await sync_membership_tags(db, [row.get("team_id") for row in rows])
+    await sync_membership_tags(db, [row.get("team_id") for row in rows], changed_rows=rows)
     return result.modified_count
 
 

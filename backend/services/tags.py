@@ -3,6 +3,7 @@ import re
 from typing import List, Optional
 from datetime import datetime, timezone
 from uuid import uuid4
+from pymongo.errors import DuplicateKeyError
 
 from utils.database import get_db
 from utils.search import literal_search_pattern
@@ -46,26 +47,41 @@ class TagService:
             # Escape special regex characters in tag name to prevent regex errors
             escaped_tag_name = re.escape(tag_name)
             
-            # Check if tag already exists (case-insensitive)
-            existing = await db.tags.find_one({
+            name_query = {
                 "name": {"$regex": f"^{escaped_tag_name}$", "$options": "i"}
-            })
-            
-            if not existing:
-                # Create new tag
+            }
+            existing = await db.tags.find_one(name_query)
+            base_slug, suffix = transliterate_slug(tag_name), 1
+            while not existing:
+                slug = base_slug if suffix == 1 else f"{base_slug}-{suffix}"
+                if await db.tags.find_one({"slug": slug}):
+                    existing = await db.tags.find_one(name_query)
+                    if existing:
+                        break
+                    suffix += 1
+                    continue
                 tag_doc = {
                     "_id": str(uuid4()),
                     "name": tag_name,
-                    "slug": transliterate_slug(tag_name),
+                    "slug": slug,
                     "old_id": None,
                     "usage_count": 1,
                     "created_at": datetime.now(timezone.utc).isoformat()
                 }
                 try:
                     await db.tags.insert_one(tag_doc)
-                except Exception:
-                    pass  # Ignore duplicates
-            else:
+                    break
+                except DuplicateKeyError:
+                    # A concurrent writer may have registered this same name,
+                    # or another name with the same transliteration. Reuse the
+                    # former; only the latter needs a free suffix.
+                    existing = await db.tags.find_one(name_query)
+                    if existing:
+                        break
+                    if not await db.tags.find_one({"slug": slug}):
+                        raise  # An unrelated unique constraint must surface.
+                    suffix += 1
+            if existing:
                 # Increment usage count
                 await db.tags.update_one(
                     {"_id": existing["_id"]},
