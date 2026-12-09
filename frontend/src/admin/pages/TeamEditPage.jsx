@@ -15,6 +15,7 @@ import { Save, ArrowLeft, Loader2, Plus, X, ExternalLink } from 'lucide-react';
 import ModuleEditor from '../components/ModuleEditor';
 import TagSelector from '../components/TagSelector';
 import MediaSelector from '../components/MediaSelector';
+import AdditionalPhotosEditor from '../components/AdditionalPhotosEditor';
 import FactsEditor from '../components/FactsEditor';
 import TeamMembershipsEditor from '../components/TeamMembershipsEditor';
 import RelatedTeamsEditor from '../components/RelatedTeamsEditor';
@@ -30,6 +31,7 @@ const emptyTeam = {
   related_teams: [],     // карточки для показа (от API, не сохраняются)
   status: 'draft',
   logo: null,
+  additional_photos: [],
   facts: {},  // Гибкая таблица фактов (ключ-значение)
   facts_order: [],
   aliases: [],  // Алиасы названий команды (например, "Пермский край" для "Сборная Пермского края")
@@ -171,6 +173,7 @@ export default function TeamEditPage() {
             ...emptyTeam,
             ...response.data,
             logo: logo,
+            additional_photos: response.data.additional_photos ?? [],
             facts: validFacts,
             facts_order: response.data.facts_order || [],
             primary_tag: primaryTag,
@@ -308,6 +311,7 @@ export default function TeamEditPage() {
       delete teamToSave.url;
       delete teamToSave.full_path;
       delete teamToSave.related_teams;
+      if (team.show_id) delete teamToSave.additional_photos;
 
       // facts_order: фильтруем и дополняем по текущим ключам
       const keys = Object.keys(validFacts);
@@ -527,6 +531,12 @@ export default function TeamEditPage() {
                   onChange={(logo) => setTeam(prev => ({ ...prev, logo }))}
                   label="Логотип команды"
                 />
+                {!team.show_id && (
+                  <AdditionalPhotosEditor
+                    value={team.additional_photos}
+                    onChange={(additional_photos) => setTeam(prev => ({ ...prev, additional_photos }))}
+                  />
+                )}
               </CardContent>
             </Card>
 

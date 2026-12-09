@@ -209,7 +209,8 @@ async def create_person_record(db, data: PersonCreate, *, document_id=None, defe
         **({'id': document_id} if document_id else {}),
         title=title, slug=data.slug, full_name=full_name, aliases=data.aliases,
         foreign_agent=data.foreign_agent,
-        photo=data.photo, bio=data.bio or {}, social_links=data.social_links or {},
+        photo=data.photo, additional_photos=data.additional_photos,
+        bio=data.bio or {}, social_links=data.social_links or {},
         facts=data.facts or {}, facts_order=data.facts_order or [], primary_tag=primary_tag,
         modules=data.modules, tags=data.tags, seo=data.seo or {}, status=data.status
     )
@@ -221,6 +222,8 @@ async def create_person_record(db, data: PersonCreate, *, document_id=None, defe
 
 async def create_team_record(db, data: TeamCreate, *, document_id=None, defer_links=False, page_package_id=None):
     """Create a new team (команда шоу — с show_id, адрес /shows/{путь шоу}/teams/{slug})"""
+    if data.show_id and data.additional_photos:
+        raise HTTPException(status_code=400, detail="Дополнительные фотографии доступны только для команд КВН")
     show = await get_team_show(db, data.show_id)
     await check_team_slug_free(db, data.slug, show)
     placement = await team_placement(db, show, data.slug)
@@ -261,7 +264,7 @@ async def create_team_record(db, data: TeamCreate, *, document_id=None, defer_li
         title=data.title, slug=data.slug, name=data.name, aliases=data.aliases,
         team_type=placement.get("team_type") or data.team_type,
         show_id=placement["show_id"], full_path=placement["full_path"],
-        logo=logo,
+        logo=logo, additional_photos=data.additional_photos,
         related_team_ids=[],
         facts=scaffold_facts,
         facts_order=scaffold_order,
