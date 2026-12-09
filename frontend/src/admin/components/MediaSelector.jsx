@@ -309,7 +309,7 @@ export default function MediaSelector({ value, onChange, label = 'Изображ
       <Label>{label}</Label>
       <div className="flex items-center gap-2">
         {getValueUrl() ? (
-          <div className="relative group">
+          <div key={getValueUrl()} className="relative group">
             <img 
               src={getImageUrl(getValueUrl())} 
               alt={typeof value === 'string' ? '' : (value?.alt || '')} 

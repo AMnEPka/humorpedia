@@ -985,6 +985,8 @@ async def update_team(id: str, data: TeamUpdate):
 
     # Привязка к шоу и адрес: slug уникален в пределах шоу (у КВН — среди команд КВН)
     new_show_id = (data.show_id or None) if data.show_id is not None else current_team.get("show_id")
+    if new_show_id and data.additional_photos:
+        raise HTTPException(status_code=400, detail="Дополнительные фотографии доступны только для команд КВН")
     new_slug_value = data.slug or old_slug
     # show_id, адрес и тип команды шоу пишутся здесь, а не через update_content (None там — «не менять»)
     changes = {"show_id": None} if not new_show_id else {"show_id": None, "team_type": None}

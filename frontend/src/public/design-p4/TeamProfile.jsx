@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, MapPin, Share2, Trophy, UserRound } from 'lucide-react';
-import { placeholderImageUrl, teamLogoUrl } from '@/utils/media';
+import { CalendarDays, MapPin, Share2, Trophy, UserRound, X } from 'lucide-react';
+import { mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
 import { personHref, yearsLabel } from '../components/competitions/labels';
 import RosterPortrait from '../components/competitions/RosterPortrait';
 import useRating from '../hooks/useRating';
@@ -28,11 +28,36 @@ function TeamTag({ tag }) {
 }
 
 export function TeamPortrait({ team }) {
-  return <ProfilePortrait source={teamLogoUrl(team)} fallback={placeholderImageUrl(team)} alt={team.title} />;
+  return <ProfilePortrait source={teamLogoUrl(team)} fallback={placeholderImageUrl(team)}
+    alt={team.title} additionalPhotos={team.show_id ? undefined : team.additional_photos} />;
 }
 
-export function ProfilePortrait({ source, fallback, alt }) {
+function ProfilePhoto({ photo, source, number, profileTitle }) {
+  const dialog = useRef(null);
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" aria-label={`Открыть фотографию ${number}`} onClick={() => {
+      dialog.current.showModal();
+      setOpen(true);
+    }}>
+      <img src={mediaUrl(photo.thumbnail, source)} alt="" loading="lazy" />
+    </button>
+    <dialog ref={dialog} className="hp-profile-photo-dialog" aria-label={`Фотография ${number}`}
+      onClose={() => setOpen(false)}>
+      <button type="button" aria-label="Закрыть" onClick={() => dialog.current.close()}>
+        <X size={20} aria-hidden="true" />
+      </button>
+      {open && <img src={source} alt={photo.alt || profileTitle} />}
+      {photo.caption && <p>{photo.caption}</p>}
+    </dialog>
+  </>;
+}
+
+export function ProfilePortrait({ source, fallback, alt, additionalPhotos }) {
   const [image, setImage] = useState({ source, portrait: false });
+  const photos = (additionalPhotos ?? []).slice(0, 2)
+    .map(photo => ({ photo, source: mediaUrl(photo) }))
+    .filter(entry => entry.source);
   return <figure className="hp-team-portrait" data-portrait={image.portrait}>
     <img src={image.source} alt={alt}
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
@@ -41,6 +66,13 @@ export function ProfilePortrait({ source, fallback, alt }) {
       onError={() => {
         if (image.source !== fallback) setImage({ source: fallback, portrait: false });
       }} />
+    {photos.length > 0 && (
+      <div className="hp-profile-photo-thumbnails" role="group" aria-label="Дополнительные фотографии">
+        {photos.map(({ photo, source: photoSource }, index) => (
+          <ProfilePhoto key={index} photo={photo} source={photoSource} number={index + 2} profileTitle={alt} />
+        ))}
+      </div>
+    )}
   </figure>;
 }
 

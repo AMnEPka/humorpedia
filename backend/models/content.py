@@ -28,6 +28,7 @@ class Person(BaseContent):
     aliases: List[str] = Field(default_factory=list)  # Редакционные варианты имени и псевдонимы для поиска
     foreign_agent: bool = False
     photo: Optional[MediaFile] = None
+    additional_photos: List[MediaFile] = Field(default_factory=list, max_length=2)
     bio: PersonBio = Field(default_factory=PersonBio)
     social_links: SocialLinks = Field(default_factory=SocialLinks)
     facts: Dict[str, str] = Field(default_factory=dict)  # Facts for facts_table module
@@ -53,6 +54,7 @@ class PersonCreate(BaseModel):
     aliases: List[str] = Field(default_factory=list)
     foreign_agent: bool = False
     photo: Optional[MediaFile] = None
+    additional_photos: List[MediaFile] = Field(default_factory=list, max_length=2)
     bio: Optional[PersonBio] = None
     social_links: Optional[SocialLinks] = None
     facts: Optional[Dict[str, str]] = None
@@ -72,6 +74,7 @@ class PersonUpdate(BaseModel):
     aliases: Optional[List[str]] = None
     foreign_agent: Optional[bool] = None
     photo: Optional[MediaFile] = None
+    additional_photos: Optional[List[MediaFile]] = Field(default=None, max_length=2)
     bio: Optional[PersonBio] = None
     social_links: Optional[SocialLinks] = None
     facts: Optional[Dict[str, str]] = None
@@ -100,6 +103,7 @@ class Team(BaseContent):
     # Basic info
     name: str
     logo: Optional[MediaFile] = None
+    additional_photos: List[MediaFile] = Field(default_factory=list, max_length=2)
     facts: Dict[str, str] = Field(default_factory=dict)  # Flexible key-value pairs for team info
     facts_order: List[str] = Field(default_factory=list)  # Stable order of facts keys
     social_links: SocialLinks = Field(default_factory=SocialLinks)
@@ -129,6 +133,7 @@ class TeamCreate(BaseModel):
     show_id: Optional[str] = None  # команда шоу; пусто — команда КВН
     related_team_ids: List[str] = Field(default_factory=list)  # та же команда в других шоу (связь двусторонняя)
     logo: Optional[MediaFile] = None
+    additional_photos: List[MediaFile] = Field(default_factory=list, max_length=2)
     facts: Optional[Dict[str, str]] = None
     facts_order: Optional[List[str]] = None
     social_links: Optional[SocialLinks] = None
@@ -150,6 +155,7 @@ class TeamUpdate(BaseModel):
     show_id: Optional[str] = None  # "" — сделать командой КВН
     related_team_ids: Optional[List[str]] = None  # та же команда в других шоу (связь двусторонняя)
     logo: Optional[MediaFile] = None
+    additional_photos: Optional[List[MediaFile]] = Field(default=None, max_length=2)
     facts: Optional[Dict[str, str]] = None
     facts_order: Optional[List[str]] = None
     social_links: Optional[SocialLinks] = None

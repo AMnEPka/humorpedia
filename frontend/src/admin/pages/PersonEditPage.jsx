@@ -20,6 +20,7 @@ import {
 import ModuleEditor from '../components/ModuleEditor';
 import TagSelector from '../components/TagSelector';
 import MediaSelector from '../components/MediaSelector';
+import AdditionalPhotosEditor from '../components/AdditionalPhotosEditor';
 import FactsEditor from '../components/FactsEditor';
 
 const emptyPerson = {
@@ -30,6 +31,7 @@ const emptyPerson = {
   foreign_agent: false,
   status: 'draft',
   photo: null,
+  additional_photos: [],
   bio: {
     birth_date: '',
     death_date: '',
@@ -176,6 +178,7 @@ export default function PersonEditPage() {
             ...emptyPerson,
             ...response.data,
             photo: photo,
+            additional_photos: response.data.additional_photos ?? [],
             bio: { ...emptyPerson.bio, ...response.data.bio },
             facts: validFacts,
             facts_order: response.data.facts_order || [],
@@ -328,6 +331,7 @@ export default function PersonEditPage() {
             ...prev,
             ...response.data,
             photo: photo,
+            additional_photos: response.data.additional_photos ?? [],
             bio: { ...emptyPerson.bio, ...response.data.bio },
             facts: validFacts,
             social_links: { ...emptyPerson.social_links, ...response.data.social_links },
@@ -452,6 +456,10 @@ export default function PersonEditPage() {
                   value={person.photo}
                   onChange={(photo) => setPerson(prev => ({ ...prev, photo }))}
                   label="Основная фотография"
+                />
+                <AdditionalPhotosEditor
+                  value={person.additional_photos}
+                  onChange={(additional_photos) => setPerson(prev => ({ ...prev, additional_photos }))}
                 />
 
                 <div className="space-y-2">

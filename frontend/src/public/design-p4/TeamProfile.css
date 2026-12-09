@@ -71,8 +71,38 @@
 .hp-team-title [role='status'] { grid-column: 1 / -1; color: var(--hp-team-muted); font-size: 14px; }
 .hp-team-title [role='status']:empty { position: absolute; }
 .hp-team-portrait { order: -1; }
-.hp-team-portrait img { display: block; width: 100%; height: auto; margin-inline: auto; border-radius: 5px; }
-.hp-team-portrait[data-portrait='true'] img { width: auto; max-width: 100%; max-height: 380px; }
+.hp-team-portrait > img { display: block; width: 100%; height: auto; margin-inline: auto; border-radius: 5px; }
+.hp-team-portrait[data-portrait='true'] > img { width: auto; max-width: 100%; max-height: 380px; }
+.hp-profile-photo-thumbnails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.hp-profile-photo-thumbnails > button { overflow: hidden; border: 1px solid var(--hp-team-line); border-radius: 5px; cursor: zoom-in; }
+.hp-profile-photo-thumbnails > button img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.hp-profile-photo-dialog {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  max-width: min(92vw, 960px);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 48px 8px 8px;
+  border: 1px solid var(--hp-team-line);
+  border-radius: 8px;
+  background: var(--hp-surface);
+  color: var(--hp-text);
+}
+.hp-profile-photo-dialog::backdrop { background: rgb(0 0 0 / 80%); }
+.hp-profile-photo-dialog > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--hp-team-line);
+  border-radius: 5px;
+}
+.hp-profile-photo-dialog img { display: block; max-width: 100%; max-height: 75dvh; margin: auto; object-fit: contain; }
+.hp-profile-photo-dialog p { margin: 8px 4px 0; }
 
 .hp-p4 :is(.hp-team-facts, .hp-team-rating) h2 { font-size: 16px; line-height: 1.35; font-weight: 720; }
 .hp-team-facts h2, .hp-team-article > section > h2 { display: flex; align-items: center; gap: 7px; }
@@ -252,5 +282,5 @@
   .hp-team-article table :is(th, td) { padding-inline: 7px; }
 }
 @media (max-width: 540px) {
-  .hp-team-portrait[data-portrait='true'] img { max-width: min(100%, 244px); }
+  .hp-team-portrait[data-portrait='true'] > img { max-width: min(100%, 244px); }
 }

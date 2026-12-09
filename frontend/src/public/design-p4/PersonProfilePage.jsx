@@ -59,7 +59,10 @@ export default function PersonProfilePage({ person, showPhoto, showFacts, showTa
       <div className="hp-team-sidebar">
         <header className="hp-team-dossier">
           <TeamTitle title={person.title} id="person-title" marker={person.foreign_agent && <ForeignAgentMarker />} />
-          {showPhoto && <ProfilePortrait key={photo} source={photo} fallback={placeholderImageUrl(person)} alt={person.title} />}
+          {showPhoto && (
+            <ProfilePortrait key={photo} source={photo} fallback={placeholderImageUrl(person)}
+              alt={person.title} additionalPhotos={person.additional_photos} />
+          )}
           {showFacts && <PersonFacts person={person} pilot />}
         </header>
         {mobile ? [toc, actions] : [actions, toc]}
