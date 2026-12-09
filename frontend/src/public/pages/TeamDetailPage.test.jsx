@@ -75,7 +75,10 @@ async function renderPilot(team, members) {
   ));
 }
 
-test('P4 KVN teams put chronology after the lead and show photos and real game links', async () => {
+test('P4 KVN teams show the rating, chronology, roster photos, and game links', async () => {
+  publicApi.getRating.mockResolvedValue({
+    data: { average: 7.9, votes_label: 'менее 50 голосов', my_score: null },
+  });
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'season', season_year: 2014, season_path: 'kvn/vl-kvn/vl-2014', is_champion: true,
     tournament: { title: 'Высшая лига' },
@@ -110,7 +113,9 @@ test('P4 KVN teams put chronology after the lead and show photos and real game l
   await act(async () => host.querySelector('#results button[aria-expanded]').click());
   expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
   expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014#game-final-id');
-  expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
+  const rating = host.querySelector('.hp-team-rating-summary');
+  expect(rating.textContent).toBe('7,9 из 10 · менее 50 голосов');
+  expect(rating.nextElementSibling.querySelectorAll('button')).toHaveLength(10);
 });
 
 test('every KVN team keeps history continuation together after chronology and roster', async () => {

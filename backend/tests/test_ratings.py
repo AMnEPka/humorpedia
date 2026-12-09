@@ -8,6 +8,7 @@ from models.rating import RatingVoteRequest
 from server import app
 from services.ratings import (
     create_voter_cookie,
+    get_rating_snapshot,
     normalize_legacy_rating,
     set_rating,
     verify_voter_cookie,
@@ -119,19 +120,44 @@ def test_score_is_strict_integer_from_one_to_ten(score):
         RatingVoteRequest(score=score)
 
 
+@pytest.mark.parametrize(
+    "collection,entity_type,extra,legacy_average,count,expected",
+    [
+        ("teams", "team", {}, 8.8, 5, 7.9),
+        ("teams", "team", {"show_id": "show-1"}, 8.8, 5, 8.1),
+        ("teams", "team", {}, 8.8, 500, 8.8),
+        ("shows", "show", {}, 10, 1, 8.5),
+        ("teams", "team", {}, 0, 0, None),
+    ],
+)
+def test_snapshot_uses_calibrated_prior_and_real_vote_milestone(
+    collection, entity_type, extra, legacy_average, count, expected,
+):
+    entity = {
+        "_id": "entity-1",
+        "status": "published",
+        "rating": {"average": legacy_average, "count": count},
+        **extra,
+    }
+    db = _Db(entity, collection)
+    snapshot = asyncio.run(get_rating_snapshot(db, entity_type, "entity-1", "visitor"))
+    assert snapshot == {"average": expected, "votes_label": votes_label(count), "my_score": None}
+    assert not db.rating_baselines.documents
+
+
 def test_replacing_vote_keeps_one_document_and_recalculates_average():
     db = _Db({"_id": "article-1", "status": "published", "rating": 8.0, "votes_count": 2})
 
     async def scenario():
         first = await set_rating(db, "article", "article-1", "visitor-a", 10)
-        assert first == {"average": 8.7, "votes_label": "менее 50 голосов", "my_score": 10}
+        assert first == {"average": 9.0, "votes_label": "менее 50 голосов", "my_score": 10}
 
         replaced = await set_rating(db, "article", "article-1", "visitor-a", 2)
-        assert replaced == {"average": 6.0, "votes_label": "менее 50 голосов", "my_score": 2}
+        assert replaced == {"average": 7.4, "votes_label": "менее 50 голосов", "my_score": 2}
         assert len(db.rating_votes.documents) == 1
 
         another = await set_rating(db, "article", "article-1", "visitor-b", 10)
-        assert another == {"average": 7.0, "votes_label": "менее 50 голосов", "my_score": 10}
+        assert another == {"average": 7.8, "votes_label": "менее 50 голосов", "my_score": 10}
         assert len(db.rating_votes.documents) == 2
 
     asyncio.run(scenario())
@@ -153,7 +179,7 @@ def test_public_api_sets_cookie_and_never_returns_exact_count(monkeypatch):
 
     first = client.get("/api/ratings/person/person-1")
     assert first.status_code == 200
-    assert first.json() == {"average": 9.0, "votes_label": "менее 50 голосов", "my_score": None}
+    assert first.json() == {"average": 8.0, "votes_label": "менее 50 голосов", "my_score": None}
     assert "hp_rating_voter=" in first.headers["set-cookie"]
     assert first.headers["cache-control"] == "private, no-store"
     assert first.headers["vary"] == "Cookie"
@@ -161,6 +187,7 @@ def test_public_api_sets_cookie_and_never_returns_exact_count(monkeypatch):
 
     voted = client.put("/api/ratings/person/person-1", json={"score": 7})
     assert voted.status_code == 200
+    assert voted.json()["average"] == 7.9
     assert voted.json()["my_score"] == 7
     assert "count" not in voted.text
 

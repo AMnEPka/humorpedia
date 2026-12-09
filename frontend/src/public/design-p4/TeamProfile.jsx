@@ -4,13 +4,9 @@ import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Share2, Trophy, UserRo
 import { isPlaceholderMedia, mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
 import { personHref, yearsLabel } from '../components/competitions/labels';
 import RosterPortrait from '../components/competitions/RosterPortrait';
-import useRating from '../hooks/useRating';
 import { sharePage } from '../utils/share';
 import { usePublicPreview } from '../utils/previewMode';
 import { TagDisclosureButton, useTagDisclosure } from '../components/TagDisclosure';
-
-const SCORES = Array.from({ length: 10 }, (_, index) => index + 1);
-const scoreFormat = new Intl.NumberFormat('ru', { maximumFractionDigits: 2 });
 
 export function TeamTags({ tags, label = 'Теги команды' }) {
   const disclosure = useTagDisclosure(tags || []);
@@ -144,30 +140,6 @@ export function TeamProfileFacts({ entries }) {
         <dd dangerouslySetInnerHTML={{ __html: String(value) }} />
       </div>;
     })}</dl>
-  </section>;
-}
-
-export function TeamProfileRating({ teamId, showSummary }) {
-  const { rating, loading, submitting, error, submitScore, readOnly } = useRating('team', teamId);
-  const hasAverage = rating.average !== null && Number.isFinite(Number(rating.average));
-  return <section className="hp-team-rating" aria-labelledby="team-rating-title">
-    <h2 id="team-rating-title">Оценить страницу</h2>
-    {showSummary && <p className="hp-team-rating-summary" aria-live="polite">
-      {loading ? 'Загружаем рейтинг…' : hasAverage ? <>
-        <strong>{scoreFormat.format(rating.average)} из 10</strong>
-        {rating.votes_label && ` · ${rating.votes_label}`}
-      </> : 'Пока нет оценок'}
-    </p>}
-    <div className="hp-team-scores" role="group" aria-label="Оценка от 1 до 10">
-      {SCORES.map(value => <button key={value} type="button" aria-label={`Оценить на ${value} из 10`}
-        aria-pressed={rating.my_score === value} disabled={readOnly || loading || submitting || !teamId}
-        onClick={() => submitScore(value)}>
-        <span className="hp-team-score-art" data-score={value} aria-hidden="true" />
-        <span className="hp-team-score-number" aria-hidden="true">{value}</span>
-      </button>)}
-    </div>
-    <p className="hp-team-rating-status" role="status">{submitting ? 'Сохраняем оценку…' : rating.my_score !== null ? `Ваша оценка: ${rating.my_score}` : null}</p>
-    {error && <p className="hp-team-rating-error" role="alert">{error}</p>}
   </section>;
 }
 

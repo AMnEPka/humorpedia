@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { TeamGames, TeamSeasonResults, useTeamSeasons } from '../components/competitions/TeamParticipations';
+import RatingCard from '../components/RatingCard';
 import RelatedArticles from '../components/RelatedArticles';
 import RelatedNews from '../components/RelatedNews';
 import { isTeamProjectsModule, TeamProjectsContent } from '../components/TeamProjects';
@@ -9,7 +10,7 @@ import { hideBrokenRosterPortrait } from '../components/competitions/RosterPortr
 import { usePublicPreview } from '../utils/previewMode';
 import { htmlToText } from '@/utils/htmlText';
 import {
-  TeamMemberList, TeamPortrait, TeamProfileFacts, TeamProfileRating, TeamTags, TeamTimeline, TeamTitle,
+  TeamMemberList, TeamPortrait, TeamProfileFacts, TeamTags, TeamTimeline, TeamTitle,
 } from './TeamProfile';
 import TeamProfileToc from './TeamProfileToc';
 import './TeamProfile.css';
@@ -226,7 +227,7 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
           {showPhoto && <TeamPortrait team={team} />}
           <TeamProfileFacts entries={factEntries} />
         </header>
-        <TeamProfileRating teamId={teamId} showSummary={isShowTeam} />
+        <RatingCard entityType="team" entityId={teamId} illustrated />
         <TeamProfileToc items={toc} article={article} page={page} manageFragmentScroll />
       </div>
       <article className="hp-team-article" id="team-content" ref={article} aria-labelledby="team-title"
