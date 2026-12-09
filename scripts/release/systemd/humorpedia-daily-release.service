@@ -1,0 +1,12 @@
+[Unit]
+Description=Activate the verified Humorpedia main release
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/lib/humorpedia-daily-release
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/humorpedia-daily-release/daily_release.py --site /opt/humorpedia --work-dir /var/lib/humorpedia-daily-release --public-url https://humorpedia.ru run
+TimeoutStartSec=infinity
