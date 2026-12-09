@@ -13,6 +13,7 @@ from services.html_text import parse_text, normalize_person_rich_text, safe_url
 from services.link_resolver import LinkResolver
 from services.page_metadata import PageMetadata, build_page_metadata
 from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
+from services.kvn_stage_labels import kvn_stage_label
 from services.service_pages import is_support_article
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
@@ -328,7 +329,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
         matrix = document.get("protocol_game_ids") or []
         for stage_index, stage in enumerate(stages):
             protocol_ids = matrix[stage_index] if stage_index < len(matrix) else []
-            rich(stage.get("name") or stage.get("title"), "")
+            rich(kvn_stage_label(stage.get("name") or stage.get("title")), "")
             stage_notes = stage.get("notes")
             if isinstance(stage_notes, str):
                 if stage_notes: rich("Примечания к этапу", stage_notes, as_html="<" in stage_notes)
@@ -345,7 +346,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
                 rich("Дополнительно", stage["additional_notes"], as_html=False)
             for game_index, game in enumerate(stage.get("games") or []):
                 game_id = protocol_ids[game_index] if game_index < len(protocol_ids) else None
-                rich(game.get("name") or game.get("title") or "Игра", "", f"game-{game_id}" if game_id else None)
+                rich(kvn_stage_label(game.get("name") or game.get("title") or "Игра", numbered=True), "", f"game-{game_id}" if game_id else None)
                 rich("Дата", game.get("date"), as_html=False)
                 rich("Ведущий", game.get("host"), as_html=False)
                 jury = game.get("jury") or []

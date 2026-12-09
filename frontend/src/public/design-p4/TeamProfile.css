@@ -298,9 +298,10 @@
 .hp-team-seasons > .hp-team-season-group > .hp-team-season-row > :is(th, td) { vertical-align: middle; }
 .hp-team-season-row.hp-team-winner > td:nth-child(3) { font-weight: 690; }
 .hp-team-season-row.hp-team-winner > td:last-child { font-weight: inherit; }
-.hp-team-season-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 8px; border: 1px solid var(--hp-team-line); border-radius: 5px; color: var(--hp-team-heading); background: transparent; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.hp-team-season-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; inline-size: 100%; max-inline-size: 104px; min-height: 36px; padding: 4px 8px; border: 1px solid var(--hp-team-line); border-radius: 5px; color: var(--hp-team-heading); background: transparent; font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .hp-team-season-toggle:hover, .hp-team-season-toggle[aria-expanded='true'] { background: var(--hp-team-active); }
 .hp-team-season-toggle:focus-visible { outline: 2px solid var(--hp-brand); outline-offset: 2px; }
+.hp-team-season-toggle svg { flex-shrink: 0; }
 .hp-team-season-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hp-team-no-protocols { display: inline-block; color: var(--hp-team-muted); font-size: 13px; }
 .hp-team-season-details[hidden] { display: none; }
@@ -337,11 +338,11 @@
   .hp-team-article table :is(th, td) { padding-inline: 7px; }
   .hp-p4 main .hp-team-article .hp-team-seasons { font-size: 13px; }
   .hp-team-seasons > thead { font-size: 12px; }
-  .hp-team-seasons > thead th:nth-child(2) { width: 38%; }
-  .hp-team-seasons > thead th:nth-child(3) { width: 26%; }
-  .hp-team-seasons > thead th:nth-child(4) { width: 23%; }
+  .hp-team-seasons > thead th:nth-child(2) { width: 37%; }
+  .hp-team-seasons > thead th:nth-child(3) { width: 24%; }
+  .hp-team-seasons > thead th:nth-child(4) { width: 26%; }
   .hp-team-article .hp-team-seasons > :is(thead, tbody) > tr > :is(th, td) { padding-inline: 5px; }
-  .hp-team-season-toggle { min-height: 42px; padding-inline: 6px; font-size: 12px; }
+  .hp-team-season-toggle { min-height: 42px; gap: 4px; padding-inline: 4px; font-size: 12px; }
   .hp-team-no-protocols { font-size: 12px; }
   .hp-team-article .hp-team-seasons > .hp-team-season-group > .hp-team-season-details > td { padding: 4px 8px 8px 12px; }
   .hp-p4 main .hp-team-article .hp-team-season-details .hp-team-games { font-size: 13px; }

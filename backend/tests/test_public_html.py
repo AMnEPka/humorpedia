@@ -519,6 +519,85 @@ def test_kvn_team_html_groups_protocols_by_season_and_keeps_seasons_without_game
     asyncio.run(check())
 
 
+@pytest.mark.parametrize("stage_name,game_name,stage_label,game_label", [
+    ("Четвертьфиналы", "Первый четвертьфинал", "1/4 финала", "Первая 1/4 финала"),
+    ("Четвертьфинал", "Вторая игра 1/4 финала", "1/4 финала", "Вторая 1/4 финала"),
+    ("Полуфиналы", "Второй полуфинал", "1/2 финала", "Вторая 1/2 финала"),
+    ("Полуфинал", "Третья игра 1/2 финала", "1/2 финала", "Третья 1/2 финала"),
+    ("1/8", "Первая игра 1/8 финала", "1/8 финала", "Первая 1/8 финала"),
+    ("1/4 финала", "Первая 1/4", "1/4 финала", "Первая 1/4 финала"),
+    ("Четвертьфиналы", "Четвертая 1/4", "1/4 финала", "Четвёртая 1/4 финала"),
+    ("1 / 4", "Первая игра 1 / 4 финала", "1/4 финала", "Первая 1/4 финала"),
+    ("Полуфинала", "Первая игра полуфинала", "1/2 финала", "Первая 1/2 финала"),
+    ("Финал", "Первый финал", "Финал", "Первый финал"),
+    ("Финалы", "Первый финал", "Финалы", "Первый финал"),
+])
+def test_kvn_season_standard_labels_do_not_rewrite_protocols_or_authored_prose(
+    monkeypatch, stage_name, game_name, stage_label, game_label,
+):
+    async def check():
+        prose = f"В тексте: {stage_name}; {game_name}."
+        document = {"slug": "season", "full_path": "kvn/league/season", "title": "Сезон",
+                    "protocol_game_ids": [["legacy-game"]], "season_data": {"stages": [{
+                        "name": stage_name, "comment": prose, "games": [{
+                            "name": game_name, "notes": [prose], "teams": [{
+                                "team_name": "Команда", "place": 2, "total": 8.5,
+                            }],
+                        }],
+                    }]}}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        assert stage_label in [block.heading for block in page.blocks]
+        game = next(block for block in page.blocks if block.anchor_id == "game-legacy-game")
+        assert game.heading == game_label
+        assert sum(block.body_text == prose for block in page.blocks) == 2
+        result = next(block for block in page.blocks if block.heading == "Результаты")
+        assert result.table[1][0] == "2" and result.table[1][-2] == "8.5"
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("name", [
+    "Утешительный полуфинал", "Первая игра двухсерийного полуфинала",
+    "1/8 + 1/4 финала", "Финал 1", "Четвертьфинал — переигровка",
+])
+def test_kvn_season_special_stage_and_game_names_are_unchanged(monkeypatch, name):
+    async def check():
+        page = await load(monkeypatch, {"slug": "season", "full_path": "kvn/league/season",
+            "title": "Сезон", "protocol_game_ids": [["special"]], "season_data": {
+                "stages": [{"name": name, "games": [{"name": name}]}],
+            }}, "kvn")
+        assert sum(block.heading == name for block in page.blocks) == 2
+        assert next(block for block in page.blocks if block.anchor_id == "game-special").heading == name
+    asyncio.run(check())
+
+
+def test_kvn_team_labels_preserve_achievements_and_do_not_change_show_teams():
+    from services.public_html_participations import render_kvn_team_seasons, render_team_participations
+    dto = {"seasons": [{
+        "season_id": "season", "season_year": 2022, "season_title": "Сезон",
+        "season_path": "kvn/league/2022", "best_stage_code": "1/2",
+        "tournament": {"title": "Лига"}, "games": [{
+            "stage_name": "Четвертьфиналы", "game_name": "Первый четвертьфинал",
+            "game_id": "quarter/game", "date": "2022-04-03", "place": 2,
+            "participants_count": 4, "total": 8.5,
+        }],
+    }]}
+    before = copy.deepcopy(dto)
+    fragment = render_kvn_team_seasons(dto, "Команда")
+    assert "<td>1/2 финала</td>" in fragment
+    assert '<td>1/4 финала</td><td><a href="/kvn/league/2022#game-quarter%2Fgame">Первая 1/4 финала</a>' in fragment
+    assert "03.04.2022" in fragment and "2 из 4" in fragment and "8,5" in fragment
+    show_fragment = render_team_participations(dto, "Команда шоу")
+    assert "Полуфинал" in show_fragment and "<td>Четвертьфиналы</td>" in show_fragment
+    assert '>Первый четвертьфинал</a>' in show_fragment
+    assert dto == before
+    dto["seasons"][0]["best_stage_code"] = "final"
+    assert "<td>Финалист</td>" in render_kvn_team_seasons(dto, "Команда")
+    dto["seasons"][0]["is_champion"] = True
+    assert "<td>Чемпион</td>" in render_kvn_team_seasons(dto, "Команда")
+
+
 @pytest.mark.parametrize("kind,title,visible", [
     ("text_block", " Список игр команды за 2022 год ", False),
     ("text_block", "СПИСОК ИГР КОМАНДЫ", False),

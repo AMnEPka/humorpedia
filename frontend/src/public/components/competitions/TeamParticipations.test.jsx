@@ -26,8 +26,8 @@ it('показывает годы глобально и сохраняет по�
     expect(host.querySelector('a[href="/kvn/vl-kvn"]')).not.toBeNull();
     await act(async () => host.querySelector('button[aria-expanded]').click());
     const rows = [...host.querySelectorAll('tbody tr')];
-    expect(rows[0].textContent).toContain('Третий четвертьфинал');
-    expect(rows[1].textContent).toContain('Четвёртая игра 1/8 финала');
+    expect(rows[0].textContent).toContain('Третья 1/4 финала');
+    expect(rows[1].textContent).toContain('Четвёртая 1/8 финала');
     expect(rows[0].querySelector('a').getAttribute('href')).toBe('/kvn/1l-kvn/1l-2025#game-one%20%2F%20%23');
     expect(host.querySelector('a[href="/kvn/1l-kvn/1l-2025"]')).not.toBeNull();
   } finally {

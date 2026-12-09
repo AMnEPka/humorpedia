@@ -6,6 +6,7 @@ import math
 import re
 
 from services.html_text import safe_url
+from services.kvn_stage_labels import kvn_stage_label
 
 
 _STAGE_RESULTS = {"final":"Финалист", "1/2":"Полуфинал", "1/4":"Четвертьфинал", "1/8":"1/8 финала"}
@@ -49,16 +50,21 @@ def _score(value):
     return format(rounded, ".2f").rstrip("0").replace(".", ",")
 
 
-def _season_result(season):
+def _season_result(season, *, kvn=False):
     if season.get("is_champion"):
         return "Чемпион"
-    return _STAGE_RESULTS.get(season.get("best_stage_code")) or season.get("best_stage_name") or "Участник сезона"
+    result = _STAGE_RESULTS.get(season.get("best_stage_code")) or season.get("best_stage_name") or "Участник сезона"
+    return kvn_stage_label(result) if kvn else result
 
 
-def _games_table(season, games):
+def _games_table(season, games, *, kvn=False):
     parts = ["<table><thead><tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr></thead><tbody>"]
     for game in games:
         name = _string(game.get("game_name") or game.get("stage_name") or "Игра")
+        stage_name = _string(game.get("stage_name"))
+        if kvn:
+            name = kvn_stage_label(name, numbered=True)
+            stage_name = kvn_stage_label(stage_name)
         season_path = game.get("season_path") or season.get("season_path") or ""
         game_id = _string(game.get("game_id"))
         if game_id.strip() and season_path.lstrip("/").startswith("kvn/"):
@@ -73,7 +79,7 @@ def _games_table(season, games):
         place = _string(game.get("place")) if game.get("place") else ""
         if place and game.get("participants_count"):
             place += " из " + str(game["participants_count"])
-        cells = [escape(_string(game.get("stage_name"))), name,
+        cells = [escape(stage_name), name,
                  escape(_date(game.get("date"))), escape(place), escape(_score(game.get("total")))]
         parts.append("<tr>" + "".join("<td>" + cell + "</td>" for cell in cells) + "</tr>")
     parts.append("</tbody></table>")
@@ -114,11 +120,11 @@ def render_kvn_team_seasons(data, team_name):
         if games:
             count = _game_count(len(games))
             summary = escape(f"{count} за {year} год, {label}", quote=True)
-            disclosure = f'<details><summary aria-label="{summary}">{count}</summary>{_games_table(season, games)}</details>'
+            disclosure = f'<details><summary aria-label="{summary}">{count}</summary>{_games_table(season, games, kvn=True)}</details>'
         identifier = escape(_string(season.get("season_id") or season.get("_id")), quote=True)
         parts.append(
             f'<tr id="participation-season-{identifier}"><th scope="row">{escape(year)}</th>'
-            f'<td>{league}</td><td>{escape(_season_result(season))}</td><td>{disclosure}</td></tr>'
+            f'<td>{league}</td><td>{escape(_season_result(season, kvn=True))}</td><td>{disclosure}</td></tr>'
         )
     parts.append("</tbody></table>")
     return "".join(parts)

@@ -126,7 +126,7 @@ function GameSeasonRow({ season, teamName }) {
         {href ? <Link to={href}>{label}</Link> : label}
         {season.name && !sameName(season.name, teamName) && <span className="hp-team-game-meta">как «{season.name}»</span>}
       </td>
-      <td>{seasonResult(season).label}</td>
+      <td>{seasonResult(season, { kvn: true }).label}</td>
       <td>{count > 0 ? <button type="button" className="hp-team-season-toggle"
         aria-label={`${countLabel} за ${year} год, ${label}`} aria-expanded={open} aria-controls={gamesId}
         onClick={() => setOpen(value => !value)}>
@@ -155,7 +155,7 @@ function GameSeasonRow({ season, teamName }) {
 
 function SeasonRow({ season, teamName }) {
   const [open, setOpen] = useState(false);
-  const result = seasonResult(season);
+  const result = seasonResult(season, { kvn: isKvnSeasonPath(season.season_path) });
   const games = season.games || [];
   const href = pagePath(season.season_path);
   const tournament = season.tournament;

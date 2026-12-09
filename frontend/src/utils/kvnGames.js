@@ -15,7 +15,7 @@ function regularStage(name) {
   return null;
 }
 
-const STAGES = { quarter: 'Четвертьфинал', semi: 'Полуфинал', eighth: '1/8 финала', final: 'Финал' };
+const STAGES = { quarter: '1/4 финала', semi: '1/2 финала', eighth: '1/8 финала', final: 'Финал' };
 
 export function normalizeKvnStageName(name) {
   return STAGES[regularStage(name)] || normalized(name);
@@ -30,8 +30,7 @@ export function normalizeKvnGameName(name) {
   const ordinal = ORDINALS.find(forms => forms.some(form => lower(form) === lower(match[1])));
   const stage = regularStage(match[2]);
   if (!ordinal || !stage) return value;
-  if (stage === 'eighth') return `${ordinal[1]} игра 1/8 финала`;
-  return `${ordinal[0]} ${STAGES[stage].toLowerCase()}`;
+  return stage === 'final' ? `${ordinal[0]} финал` : `${ordinal[1]} ${STAGES[stage]}`;
 }
 
 export function sortTeamSeasonsNewest(seasons = []) {

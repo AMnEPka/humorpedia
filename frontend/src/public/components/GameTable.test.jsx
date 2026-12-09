@@ -29,8 +29,8 @@ test('публичная таблица сортируется по числов
 });
 
 test('обычная и отменённая игра используют единые русские подписи стадий', () => {
-  expect(renderToStaticMarkup(<GameTable game={{ name: 'Третья 1/4 финала' }} />)).toContain('Третий четвертьфинал');
-  expect(renderToStaticMarkup(<GameTable game={{ name: 'Четвертая 1/8 финала', is_cancelled: true }} />)).toContain('Четвёртая игра 1/8 финала');
+  expect(renderToStaticMarkup(<GameTable game={{ name: 'Третий четвертьфинал' }} />)).toContain('Третья 1/4 финала');
+  expect(renderToStaticMarkup(<GameTable game={{ name: 'Четвертая 1/8 финала', is_cancelled: true }} />)).toContain('Четвёртая 1/8 финала');
 });
 
 test.each([false, true])('примечание относится к своей игре и выводится один раз (compact=%s)', compact => {

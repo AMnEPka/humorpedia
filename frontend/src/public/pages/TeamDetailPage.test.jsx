@@ -139,7 +139,7 @@ test('P4 keeps same-year leagues separate and each season can open and close ind
   expect(rows[0].textContent).toContain('Финалист');
   expect(rows[0].textContent).toContain('как «Другое название»');
   expect(rows[1].textContent).toContain('Премьер-лига КВН');
-  expect(rows[1].textContent).toContain('Четвертьфинал');
+  expect(rows[1].textContent).toContain('1/4 финала');
   expect(document.getElementById('participation-season-season-main-2015')).toBe(rows[0]);
   expect(document.getElementById('participation-season-premier-2015')).toBe(rows[1]);
   expect(rows[0].hidden).toBe(false);
@@ -164,8 +164,8 @@ test('P4 keeps same-year leagues separate and each season can open and close ind
   expect(premierPanel.hidden).toBe(false);
   expect(mainPanel.querySelector('a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2015#game-final%20%2F%20%23');
   expect(mainPanel.textContent).toContain('2-е место · 9,6 б.');
-  expect(premierPanel.textContent).toContain('Четвертьфинал');
-  expect(premierPanel.textContent).toContain('Вторая игра 1/8 финала');
+  expect(premierPanel.textContent).toContain('1/4 финала');
+  expect(premierPanel.textContent).toContain('Вторая 1/8 финала');
   expect(premierPanel.querySelector('a').getAttribute('href')).toBe('/kvn/pl-kvn/pl-2015#game-quarter-id');
   await act(async () => main.click());
   expect(main.getAttribute('aria-expanded')).toBe('false');
@@ -176,7 +176,7 @@ test('P4 keeps same-year leagues separate and each season can open and close ind
 test('P4 exposes a protocol-less season through games and seasons while retaining legacy anchors and manual archives', async () => {
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'no-protocols', season_year: 2001, season_path: 'kvn/vl-kvn/vl-2001',
-    tournament: { title: 'Высшая лига КВН' }, best_stage_code: '1/2', games: [],
+    tournament: { title: 'Высшая лига КВН' }, best_stage_name: 'Полуфиналы', games: [],
   }] } });
   await renderPilot({ _id: 'mgsu', slug: 'mgsu', title: 'МГСУ', modules: [
     textModule('manual-archive', 'Архив выступлений МГСУ', '<p>Редакционная история выступлений.</p>'),
@@ -186,7 +186,7 @@ test('P4 exposes a protocol-less season through games and seasons while retainin
   expect(results).not.toBeNull();
   expect(results.querySelector('h2').textContent).toBe('Игры и сезоны');
   expect(results.textContent).toContain('Нет протоколов');
-  expect(results.textContent).toContain('Полуфинал');
+  expect(results.textContent).toContain('1/2 финала');
   expect(results.querySelector('button')).toBeNull();
   expect(results.querySelector('a[href="/kvn/vl-kvn/vl-2001"]')).not.toBeNull();
   expect(results.querySelector('#section-participations')).not.toBeNull();

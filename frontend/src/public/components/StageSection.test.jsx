@@ -32,7 +32,7 @@ test('канонические ID протоколов задают уникал
   expect(html).toContain('id="game-канон / #"');
   expect(html).not.toContain('id="game-duplicate"');
   expect(html).not.toContain('id="game-missing"');
-  expect(html).toContain('Четвертьфинал');
+  expect(html).toContain('1/4 финала');
 });
 
 test('сохраняет множественное название раздела «Финалы» с несколькими играми', () => {
