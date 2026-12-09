@@ -215,7 +215,6 @@
 .hp-team-toc a[aria-current='location'] { border-color: var(--hp-brand); background: var(--hp-team-active); font-weight: 700; }
 .hp-p4 .hp-team-toc a:focus-visible { outline-offset: -3px; }
 
-.hp-team-article { max-width: 760px; }
 .hp-team-article > section + section, .hp-team-unheaded, .hp-team-supplements { margin-top: 28px; }
 .hp-team-article[data-team-layout-pilot] > [data-team-section] { margin-top: 32px; }
 .hp-p4 .hp-team-article > section > h2 { margin-bottom: 12px; gap: 9px; font-size: 22px; line-height: 1.2; font-weight: 720; }
@@ -233,7 +232,7 @@
 .hp-team-project { margin-top: 16px; }
 .hp-team-project ul { margin-top: 6px; }
 
-.hp-team-roster, .hp-p4 .team-roster-text .hp-team-roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; max-width: 74ch; padding-inline-start: 0; }
+.hp-team-roster, .hp-p4 .team-roster-text .hp-team-roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; padding-inline-start: 0; }
 .hp-team-roster li { display: flex; align-items: center; gap: 10px; min-height: 47px; padding-block: 8px; border-bottom: 1px solid var(--hp-team-line); font-size: 16px; }
 .hp-team-member-marker { display: block; flex: 0 0 36px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; color: var(--hp-team-muted); overflow: hidden; }
 .hp-team-member-marker .hp-team-member-photo { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
@@ -267,7 +266,8 @@
 }
 
 .hp-team-table-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
-.hp-p4 main .hp-team-article table { max-width: 74ch; text-align: start; font-size: 15px; }
+.hp-p4 main .hp-team-article table { text-align: start; font-size: 15px; }
+.hp-p4 main :where(.hp-editorial-page, .hp-season-profile-page:not(.hp-show-season-page)) .hp-team-article table { max-width: 74ch; }
 .hp-team-results { table-layout: fixed; }
 .hp-team-games { min-width: 390px; }
 .hp-team-article table :is(th, td) { padding: 9px 12px; border-bottom: 1px solid var(--hp-team-line); text-align: inherit; vertical-align: top; }
@@ -317,7 +317,7 @@
 .hp-team-supplements > * + * { margin-top: 20px; }
 
 @media (max-width: 900px) {
-  .hp-p4 .hp-team-profile-page { max-width: 580px; }
+  .hp-p4 .hp-team-profile-page:where(.hp-editorial-page, .hp-quiz-page, .hp-season-profile-page:not(.hp-show-season-page)) { max-width: 580px; }
   .hp-team-profile-body { display: block; margin-top: 10px; }
   .hp-team-sidebar { display: contents; }
   .hp-p4 .hp-team-title h1 { font-size: 26px; }
