@@ -572,6 +572,83 @@ def test_kvn_season_special_stage_and_game_names_are_unchanged(monkeypatch, name
     asyncio.run(check())
 
 
+def test_native_kvn_team_places_chronology_after_intro_and_groups_history(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+
+        document = {"slug": "team", "title": "Команда", "history": "<p>История из поля карточки.</p>", "modules": [
+            {"id": "intro", **module("text_block", title="", content="<p>Вступление.</p>")},
+            {"id": "roster", **module("text_block", title="Состав команды", content="<p>Участники.</p>")},
+            {"id": "history-start", **module("text_block", title="История команды", content="<p>Начало истории.</p>")},
+            {"id": "history-table", **module("text_block", title="", content="<table><tr><td>Исторический протокол</td></tr></table>")},
+            {"id": "chronology", **module("timeline", title="Хронология", items=[{"year": 1998, "title": "Дебют"}])},
+            {"id": "history-tail", **module("text_block", title="", content='<h3>Следующий сезон</h3><p><a href="/kvn/season">Сезон</a>.</p>')},
+            module("table", title="Отдельная статистика", headers=["Год"], rows=[["2001"]]),
+            module("text_block", title="", content="<p>Примечание к отдельной статистике.</p>"),
+            module("text_block", title="Сторонние проекты команды после/во время игры в КВН", content="<p>Проект.</p>"),
+        ]}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "teams")
+        assert [block.heading for block in page.blocks if block.heading and block.heading != "Факты"] == [
+            "Хронология", "1998 Дебют", "Состав команды", "История команды", "Сторонние проекты", "Отдельная статистика",
+        ]
+        assert page.blocks[0].body_text == "Вступление."
+        history = next(block for block in page.blocks if block.heading == "История команды")
+        for phrase in ("История из поля карточки.", "Начало истории.", "Исторический протокол", "Следующий сезон"):
+            assert phrase in history.body_html
+        assert "Примечание к отдельной статистике." not in history.body_html
+        html = render_html_page(page)
+        assert html.count("<h2>История команды</h2>") == 1
+        assert all(f'id="{anchor}"' in html for anchor in (
+            "история-команды", "section-history-tail", "p4-team-history", "section-team-projects",
+            "roster", "section-roster", "timeline", "p4-team-timeline-chronology", "timeline-1998",
+        ))
+        assert ("Сезон", "/kvn/season") in page.links
+        assert document == before
+
+    asyncio.run(check())
+
+
+def test_native_kvn_team_does_not_promote_a_history_continuation_to_intro(monkeypatch):
+    async def check():
+        document = {"slug": "team", "title": "Команда", "description": "Краткое описание.", "modules": [
+            module("text_block", title="История команды", content="<p>Начало.</p>"),
+            module("text_block", title="", content="<p>Продолжение.</p>"),
+            module("timeline", title="Хронология", events=[{"year": 2001, "title": "Сезон"}]),
+        ]}
+        page = await load(monkeypatch, document, "teams")
+        assert page.blocks[0].body_text == "Краткое описание."
+        assert [block.heading for block in page.blocks if block.heading and block.heading != "Факты"] == [
+            "Хронология", "2001 Сезон", "История команды",
+        ]
+        history = next(block for block in page.blocks if block.heading == "История команды")
+        assert history.body_html.count("Продолжение.") == 1
+
+    asyncio.run(check())
+
+
+def test_native_kvn_team_keeps_titled_intro_before_chronology(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+
+        document = {"slug": "team", "title": "Команда", "description": "Запасное описание.", "modules": [
+            module("timeline", title="Хронология", events=[{"year": 2001, "title": "Дебют"}]),
+            module("text_block", title="О команде", content="<p>Настоящее вступление.</p>"),
+            module("text_block", title="", content="<p>Архивная заметка.</p>"),
+        ]}
+        page = await load(monkeypatch, document, "teams")
+        assert [block.body_text for block in page.blocks[:4]] == [
+            "Настоящее вступление.", "", "", "Архивная заметка.",
+        ]
+        assert page.blocks[0].anchor_id == "о-команде"
+        assert page.blocks[1].heading == "Хронология"
+        html = render_html_page(page)
+        assert all(f'id="{anchor}"' in html for anchor in ("timeline", "history", "p4-team-history"))
+        assert "<h2>История команды</h2>" not in html
+
+    asyncio.run(check())
+
+
 def test_kvn_team_labels_preserve_achievements_and_do_not_change_show_teams():
     from services.public_html_participations import render_kvn_team_seasons, render_team_participations
     dto = {"seasons": [{

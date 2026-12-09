@@ -203,12 +203,13 @@ export function useTimelineEntrance(timeline) {
   }, [timeline]);
 }
 
-export function TeamTimeline({ modules }) {
+export function TeamTimeline({ modules, aliases = [] }) {
   const timeline = useRef(null);
   useTimelineEntrance(timeline);
   const yearOccurrences = new Map();
 
   return <div id="timeline" ref={timeline} className="hp-team-timeline" tabIndex={-1}>
+    {aliases.filter(alias => alias !== 'timeline').map(alias => <span id={alias} key={alias} className="hp-team-anchor" />)}
     {modules.map(({ id, events }) => <ol key={id} id={`p4-team-timeline-${id}`} tabIndex={-1}>
       {events.map(({ year, title, description }, index) => {
         const Year = /^\d{4}$/.test(year) ? 'time' : 'span';

@@ -75,7 +75,7 @@ async function renderPilot(team, members) {
   ));
 }
 
-test('P4 orders filled sections, keeps chronology in history and shows photos and real game links', async () => {
+test('P4 KVN teams put chronology after the lead and show photos and real game links', async () => {
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'season', season_year: 2014, season_path: 'kvn/vl-kvn/vl-2014', is_champion: true,
     tournament: { title: 'Высшая лига' },
@@ -101,7 +101,10 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   expect([...toc.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['#roster', '#history', '#projects', '#results']);
   expect(host.querySelector('#team-content > :first-child').textContent).toBe('Команда из Тюмени.');
   expect(host.querySelector('#roster img').getAttribute('src')).toBe('/media/aidar.jpg');
-  expect(host.querySelector('#history #p4-team-timeline-chronology #timeline-2014')).not.toBeNull();
+  expect(host.querySelector('.hp-team-lead').nextElementSibling.id).toBe('timeline');
+  expect(host.querySelector('#timeline').nextElementSibling.id).toBe('roster');
+  expect(host.querySelector('#history #timeline')).toBeNull();
+  expect(host.querySelector('#projects-title').textContent).toBe('Сторонние проекты');
   expect(host.querySelector('#results-title').textContent).toBe('Игры и сезоны');
   expect(host.querySelector('#results a[href="/kvn/vl-kvn/vl-2014"]')).not.toBeNull();
   await act(async () => host.querySelector('#results button[aria-expanded]').click());
@@ -110,19 +113,19 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
 });
 
-test('the 95-kvartal pilot puts chronology after the lead and keeps the history continuation together', async () => {
+test('every KVN team keeps history continuation together after chronology and roster', async () => {
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'season', season_year: 2001, season_path: 'kvn/vl-kvn/vl-2001',
   }] } });
   await renderPilot({
-    _id: 'kvartal', slug: '95-kvartal', title: '95-й квартал', modules: [
+    _id: 'kvartal', slug: 'another-kvn-team', title: 'Другая команда КВН', modules: [
       textModule('intro', '', '<p>Вступление.</p>'),
       { id: 'chronology', type: 'timeline', data: { events: [{ year: '1998', title: 'Дебют' }] } },
       textModule('roster', 'Состав команды', '<p>Участник.</p>'),
       textModule('history', 'История команды', '<h3>Неудачный дебют</h3><p>Начало истории.</p>'),
       textModule('history-table', '', '<table><tbody><tr><td>Итоги дебюта</td></tr></tbody></table>'),
       textModule('history-continuation', '', '<h3>Три сезона в открытой украинской лиге</h3><p>Продолжение истории.</p>'),
-      textModule('projects', 'Сторонние проекты команды после/во время игры в КВН', '<p>Студия Квартал-95.</p>'),
+      textModule('team-projects', 'Сторонние проекты команды после/во время игры в КВН', '<p>Студия Квартал-95.</p>'),
       textModule('unrelated', '', '<p>Отдельное примечание.</p>'),
     ],
   }, {});
@@ -137,11 +140,132 @@ test('the 95-kvartal pilot puts chronology after the lead and keeps the history 
   ]);
   expect(history.querySelector('#section-history-continuation').textContent).toContain('Продолжение истории.');
   expect(history.nextElementSibling.id).toBe('projects');
+  expect(article.querySelectorAll('[id="section-team-projects"]')).toHaveLength(1);
   expect(article.querySelector('#section-unrelated').parentElement).toBe(article);
   const toc = host.querySelector('nav[aria-label="Оглавление"]');
   expect([...toc.querySelectorAll('a')].map(a => [a.getAttribute('href'), a.textContent])).toEqual([
     ['#roster', 'Состав команды'], ['#history', 'История команды'],
     ['#projects', 'Сторонние проекты'], ['#results', 'Игры и сезоны'],
+  ]);
+});
+
+test('a KVN team without an intro keeps its first untitled history continuation in history only', async () => {
+  await renderPilot({ _id: 'no-intro', slug: 'no-intro', title: 'Команда без вступления',
+    description: 'Краткое описание вместо вступления.', modules: [
+      textModule('roster', 'Состав команды', '<p>Участник команды.</p>'),
+      textModule('history-opening', 'История команды', '<p>Начало истории.</p>'),
+      { id: 'chronology', type: 'timeline', data: { events: [{ year: '2000', title: 'Дебют' }] } },
+      textModule('history-followup', '', '<p>Продолжение без собственного заголовка.</p>'),
+    ] }, {});
+
+  const article = host.querySelector('#team-content');
+  expect(article.querySelector('.hp-team-lead').textContent).toBe('Краткое описание вместо вступления.');
+  expect(article.querySelector('.hp-team-lead').nextElementSibling.id).toBe('timeline');
+  expect(article.textContent.match(/Продолжение без собственного заголовка\./g)).toHaveLength(1);
+  expect(article.querySelector('#history #section-history-followup').textContent).toBe('Продолжение без собственного заголовка.');
+  expect(article.querySelector('#history #section-history-opening')).not.toBeNull();
+});
+
+test('KVN history continuation stops at visible standalone modules and keeps following notes separate', async () => {
+  await renderPilot({ _id: 'boundaries', slug: 'boundaries', title: 'Границы истории', modules: [
+    textModule('history-opening', 'История команды', '<p>Исторический рассказ.</p>'),
+    textModule('history-followup', '', '<p>Непосредственное продолжение.</p>'),
+    { id: 'standalone-table', type: 'table', visible: true, data: {
+      title: 'Отдельная статистика', headers: ['Год'], rows: [['2001']], hasHeaders: true,
+    } },
+    textModule('post-table-note', '', '<p>Примечание к отдельной статистике.</p>'),
+    textModule('archive', 'Архив команды', '<p>Самостоятельный архив.</p>'),
+    textModule('post-archive-note', '', '<p>Примечание после архива.</p>'),
+  ] }, {});
+
+  const article = host.querySelector('#team-content');
+  const history = article.querySelector('#history');
+  expect(article.querySelector('.hp-team-lead')).toBeNull();
+  expect(history.textContent).toContain('Непосредственное продолжение.');
+  expect(history.textContent).not.toContain('Примечание к отдельной статистике.');
+  expect(history.textContent).not.toContain('Примечание после архива.');
+  expect(article.querySelector('#section-post-table-note').parentElement).toBe(article);
+  expect(article.querySelector('#section-post-archive-note').parentElement).toBe(article);
+  expect(article.textContent.match(/Примечание к отдельной статистике\./g)).toHaveLength(1);
+  const table = [...article.querySelectorAll('table')].find(element => element.textContent.includes('2001'));
+  const tableNote = article.querySelector('#section-post-table-note');
+  expect(table.compareDocumentPosition(tableNote)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('an untitled note after a standalone KVN module cannot become the page intro', async () => {
+  await renderPilot({ _id: 'table-first', slug: 'table-first', title: 'Таблица без вступления', modules: [
+    { id: 'opening-table', type: 'table', visible: true, data: {
+      title: 'Самостоятельная таблица', headers: ['Год'], rows: [['2002']], hasHeaders: true,
+    } },
+    textModule('table-note', '', '<p>Пояснение к самостоятельной таблице.</p>'),
+  ] }, {});
+
+  const article = host.querySelector('#team-content');
+  expect(article.querySelector('.hp-team-lead')).toBeNull();
+  const note = article.querySelector('#section-table-note');
+  expect(note.parentElement).toBe(article);
+  expect(article.querySelector('table').compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test('an initial KVN О команде block remains the lead and preserves its anchor', async () => {
+  await renderPilot({ _id: 'named-intro', slug: 'named-intro', title: 'Именованное вступление', modules: [
+    { id: 'chronology', type: 'timeline', data: { events: [{ year: '2003', title: 'Дебют' }] } },
+    textModule('about', 'О команде', '<p>Настоящее вступление о команде.</p>'),
+    textModule('legacy-note', '', '<p>Старая редакционная пометка.</p>'),
+    textModule('history-opening', 'История команды', '<p>История команды.</p>'),
+  ] }, {});
+
+  const article = host.querySelector('#team-content');
+  expect(article.querySelector('.hp-team-lead').textContent).toBe('Настоящее вступление о команде.');
+  expect(article.querySelector('.hp-team-lead').id).toBe('section-about');
+  expect(article.querySelector('.hp-team-lead').nextElementSibling.id).toBe('timeline');
+  expect(article.querySelector('#section-legacy-note').parentElement).toBe(article);
+  expect(article.textContent.match(/Старая редакционная пометка\./g)).toHaveLength(1);
+});
+
+test('a timeline-only KVN team keeps old history anchors on chronology without a history section', async () => {
+  await renderPilot({ _id: 'timeline-only', slug: 'timeline-only', title: 'Только хронология', modules: [
+    { id: 'chronology', type: 'timeline', data: { events: [{ year: '2004', title: 'Дебют' }] } },
+  ] }, {});
+
+  const article = host.querySelector('#team-content');
+  const timeline = article.querySelector('#timeline');
+  expect(article.firstElementChild).toBe(timeline);
+  expect(timeline.querySelector('#history')).not.toBeNull();
+  expect(timeline.querySelector('#p4-team-history')).not.toBeNull();
+  expect(article.querySelector('#history-title')).toBeNull();
+  expect(host.querySelector('nav[aria-label="Оглавление"]')).toBeNull();
+});
+
+test('KVN teams keep all distinct roster subsections and anchors before one history section', async () => {
+  await renderPilot({ _id: 'split-roster', slug: 'split-roster', title: 'Несколько составов', modules: [
+    textModule('roster-primary', 'Состав команды', '<p>Первый участник.</p>'),
+    textModule('history-early', 'История команды', '<p>Ранний период.</p>'),
+    textModule('history-note', '', '<p>Продолжение раннего периода.</p>'),
+    textModule('authors', 'Авторская группа', '<h3>Авторы команды:</h3><p>Второй участник.</p>'),
+    textModule('after-authors', '', '<p>Пояснение к авторскому составу.</p>'),
+    textModule('history-late', 'История команды: возвращение', '<p>Поздний период.</p>'),
+  ] }, {
+    roster_blocks: [{ module_id: 'roster-primary', complete: false }, { module_id: 'authors', complete: false }],
+  });
+
+  const article = host.querySelector('#team-content');
+  expect([...article.querySelectorAll(':scope > [data-team-section]')].map(section => section.id)).toEqual([
+    'roster', 'section-authors', 'history',
+  ]);
+  expect(article.querySelector('#section-roster-primary')).not.toBeNull();
+  expect(article.querySelector('#section-authors').textContent).toContain('Второй участник.');
+  const history = article.querySelector('#history');
+  expect(history.querySelectorAll('h2')).toHaveLength(1);
+  expect(history.querySelector('#section-history-early')).not.toBeNull();
+  expect(history.querySelector('#section-history-late')).not.toBeNull();
+  expect([...history.querySelectorAll('.hp-team-prose')].map(block => block.textContent)).toEqual([
+    'Ранний период.', 'Продолжение раннего периода.', 'Поздний период.',
+  ]);
+  expect(history.textContent).not.toContain('Пояснение к авторскому составу.');
+  expect(article.querySelector('#section-after-authors').parentElement).toBe(article);
+  expect([...host.querySelectorAll('nav[aria-label="Оглавление"] a')].map(link => link.getAttribute('href'))).toEqual([
+    '#roster', '#section-authors', '#history',
   ]);
 });
 

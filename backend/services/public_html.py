@@ -14,6 +14,7 @@ from services.link_resolver import LinkResolver
 from services.page_metadata import PageMetadata, build_page_metadata
 from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
 from services.kvn_stage_labels import kvn_stage_label
+from services.kvn_team_layout import arrange_kvn_team_modules
 from services.service_pages import is_support_article
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
@@ -115,11 +116,20 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     basis = [module for module in raw if module is not visible[0]] if header_image else raw
     selected = visible[1:] if header_image else visible
     selected = [m for m in selected if m.get("type") not in _SIDEBAR]
+    kvn_team = kind == "teams" and not document.get("show_id")
+    if kvn_team:
+        fallback_intro = "" if _text(document.get("excerpt")) else _text(
+            document.get("description") or (document.get("seo") or {}).get("meta_description"),
+        )
+        selected = arrange_kvn_team_modules(selected, document.get("history"), fallback_intro)
+    kvn_has_history = kvn_team and any((module.get("data") or {}).get("anchor_id") == "history" for module in selected)
     if database is None and any(module.get("type") in {"poll", "episode_archive"} for module in selected):
         from utils.database import get_db
         database = await get_db()
     blocks, links = [], []
     person = kind == "people"
+    kvn_timeline_seen = False
+    kvn_timeline_years = {}
 
     def rich(heading, content, anchor=None, as_html=True, *, allow_disclosure=False):
         if as_html:
@@ -182,15 +192,31 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             if data.get("caption"):
                 rich("", data["caption"], as_html=False)
         elif kind_name == "timeline":
-            title = data.get("title") or ("Хронология" if person else "")
+            title = data.get("title") or ("Хронология" if person or kvn_team else "")
             period = _text(data.get("period")) if person else ""
-            rich(" ".join(filter(None, [period, _text(title)])), "", f"timeline-{index}" if person else None)
-            events = data.get("events") or []
+            timeline_anchor = f"timeline-{index}" if person else None
+            alias = ""
+            if kvn_team:
+                module_id = module.get("id")
+                if module_id:
+                    alias = f'<span id="p4-team-timeline-{escape(str(module_id), quote=True)}"></span>'
+                timeline_anchor = None if kvn_timeline_seen else "timeline"
+                if timeline_anchor and not kvn_has_history:
+                    alias += '<span id="history"></span><span id="p4-team-history"></span>'
+                kvn_timeline_seen = True
+            rich(" ".join(filter(None, [period, _text(title)])), alias, timeline_anchor)
+            events = data.get("events") or (data.get("items") if kvn_team else None) or []
             for number, event in enumerate(events):
-                heading = " ".join(filter(None, [_text(event.get("date") or event.get("year")), _text(event.get("title"))]))
+                date = event.get("date") or event.get("year")
+                heading = " ".join(filter(None, [_text(str(date) if kvn_team and date else date), _text(event.get("title"))]))
                 description = normalize(event.get("description") or "")
-                rich(heading, description, f"timeline-{index}-event-{number}" if person else None,
-                     bool(_HAS_HTML.search(description)))
+                event_anchor = f"timeline-{index}-event-{number}" if person else None
+                if kvn_team and (year := event.get("year")):
+                    event_anchor = f"timeline-{year}"
+                    count = kvn_timeline_years[event_anchor] = kvn_timeline_years.get(event_anchor, 0) + 1
+                    if count > 1:
+                        event_anchor += f"-event-{count}"
+                rich(heading, description, event_anchor, bool(_HAS_HTML.search(description)))
             if person and not events:
                 content = data.get("content_html") or normalize(data.get("content") or "")
                 rich("", content, as_html=bool(data.get("content_html") or _HAS_HTML.search(content)))
