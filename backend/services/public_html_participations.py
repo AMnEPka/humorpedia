@@ -49,6 +49,81 @@ def _score(value):
     return format(rounded, ".2f").rstrip("0").replace(".", ",")
 
 
+def _season_result(season):
+    if season.get("is_champion"):
+        return "Чемпион"
+    return _STAGE_RESULTS.get(season.get("best_stage_code")) or season.get("best_stage_name") or "Участник сезона"
+
+
+def _games_table(season, games):
+    parts = ["<table><thead><tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr></thead><tbody>"]
+    for game in games:
+        name = _string(game.get("game_name") or game.get("stage_name") or "Игра")
+        season_path = game.get("season_path") or season.get("season_path") or ""
+        game_id = _string(game.get("game_id"))
+        if game_id.strip() and season_path.lstrip("/").startswith("kvn/"):
+            target = season_path.split("#", 1)[0] + "#game-" + quote(game_id, safe="~!*'()-._")
+            name = _link(name, target)
+        else:
+            name = escape(name)
+        if game.get("passed"):
+            name += " прошла дальше"
+        if game.get("is_additional"):
+            name += " добор"
+        place = _string(game.get("place")) if game.get("place") else ""
+        if place and game.get("participants_count"):
+            place += " из " + str(game["participants_count"])
+        cells = [escape(_string(game.get("stage_name"))), name,
+                 escape(_date(game.get("date"))), escape(place), escape(_score(game.get("total")))]
+        parts.append("<tr>" + "".join("<td>" + cell + "</td>" for cell in cells) + "</tr>")
+    parts.append("</tbody></table>")
+    return "".join(parts)
+
+
+def _game_count(count):
+    if count % 100 in {11, 12, 13, 14}:
+        noun = "игр"
+    else:
+        noun = {1: "игра", 2: "игры", 3: "игры", 4: "игры"}.get(count % 10, "игр")
+    return f"{count} {noun}"
+
+
+def _season_order(season):
+    year = _string(season.get("season_year"))
+    tournament_order = (season.get("tournament") or {}).get("order")
+    return -(int(year) if year.isdecimal() else 0), tournament_order if tournament_order is not None else 999
+
+
+def render_kvn_team_seasons(data, team_name):
+    seasons = data.get("seasons") or []
+    if not seasons:
+        return ""
+    parts = [
+        '<span id="results"></span><span id="season-results"></span>',
+        '<table><thead><tr><th scope="col">Сезон</th><th scope="col">Лига</th>'
+        '<th scope="col">Итог</th><th scope="col">Игры</th></tr></thead><tbody>',
+    ]
+    for season in sorted(seasons, key=_season_order):
+        year = _string(season.get("season_year") or "—")
+        label = _title(season.get("tournament") or {}) or season.get("season_title") or "Сезон"
+        league = _link(label, season.get("season_path"))
+        if season.get("name") and not _same_name(season["name"], team_name):
+            league += "<div>как «" + escape(season["name"]) + "»</div>"
+        games = season.get("games") or []
+        disclosure = "Нет протоколов"
+        if games:
+            count = _game_count(len(games))
+            summary = escape(f"{count} за {year} год, {label}", quote=True)
+            disclosure = f'<details><summary aria-label="{summary}">{count}</summary>{_games_table(season, games)}</details>'
+        identifier = escape(_string(season.get("season_id") or season.get("_id")), quote=True)
+        parts.append(
+            f'<tr id="participation-season-{identifier}"><th scope="row">{escape(year)}</th>'
+            f'<td>{league}</td><td>{escape(_season_result(season))}</td><td>{disclosure}</td></tr>'
+        )
+    parts.append("</tbody></table>")
+    return "".join(parts)
+
+
 def render_team_participations(data, team_name):
     seasons = data.get("seasons") or []
     if not seasons: return ""
@@ -69,7 +144,7 @@ def render_team_participations(data, team_name):
             identifier = _string(season.get("season_id") or season.get("_id"))
             parts.append('<div id="participation-season-' + escape(identifier, quote=True) + '">')
             parts.append("<h4>" + _link(season.get("season_title"), season.get("season_path")) + "</h4>")
-            result = "Чемпион" if season.get("is_champion") else _STAGE_RESULTS.get(season.get("best_stage_code")) or season.get("best_stage_name") or "Участник сезона"
+            result = _season_result(season)
             summary = _string(season.get("season_year") or "—") + " · " + result
             if season.get("name") and not _same_name(season["name"], team_name): summary += " · как «" + season["name"] + "»"
             games = season.get("games") or []
@@ -78,23 +153,6 @@ def render_team_participations(data, team_name):
                 if season.get("wins"): summary += ", побед: " + str(season["wins"])
             parts.append("<p>" + escape(summary) + "</p>")
             if games:
-                parts.append("<table><thead><tr><th>Этап</th><th>Игра</th><th>Дата</th><th>Место</th><th>Баллы</th></tr></thead><tbody>")
-                for game in games:
-                    name = _string(game.get("game_name"))
-                    season_path = season.get("season_path") or ""
-                    game_id = game.get("game_id")
-                    if game_id and season_path.lstrip("/").startswith("kvn/"):
-                        target = season_path.split("#", 1)[0] + "#game-" + quote(str(game_id), safe="")
-                        name = _link(name, target)
-                    else:
-                        name = escape(name)
-                    if game.get("passed"): name += " прошла дальше"
-                    if game.get("is_additional"): name += " добор"
-                    place = _string(game.get("place")) if game.get("place") else ""
-                    if place and game.get("participants_count"): place += " из " + str(game["participants_count"])
-                    cells = [escape(_string(game.get("stage_name"))), name,
-                             escape(_date(game.get("date"))), escape(place), escape(_score(game.get("total")))]
-                    parts.append("<tr>" + "".join("<td>" + cell + "</td>" for cell in cells) + "</tr>")
-                parts.append("</tbody></table>")
+                parts.append(_games_table(season, games))
             parts.append("</div>")
     return "".join(parts)

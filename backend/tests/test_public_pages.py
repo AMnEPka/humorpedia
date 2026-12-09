@@ -531,7 +531,7 @@ def test_team_participations_html_reuses_actual_public_reader_without_writes():
     page=asyncio.run(load_public_path(database,"/kvn/teams/one",options=OPTIONS))
     block=next(block for block in page.blocks if block.anchor_id=="section-participations")
     fragment=str(block.body_html)
-    assert "Public season" in fragment and "Public game" in fragment and "Финалист" in fragment
+    assert 'href="/kvn/league/2022">League</a>' in fragment and "Public game" in fragment and "Финалист" in fragment
     assert "03.04.2022" in fragment and "2 из 4" in fragment and "2,13" in fragment
     assert "SECRET" not in fragment
     assert (database.teams.documents,database.participations.documents,database.tournaments.documents)==before

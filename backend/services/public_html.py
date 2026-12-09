@@ -120,13 +120,13 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     blocks, links = [], []
     person = kind == "people"
 
-    def rich(heading, content, anchor=None, as_html=True):
+    def rich(heading, content, anchor=None, as_html=True, *, allow_disclosure=False):
         if as_html:
             text, found = parse_text(content)
             links.extend(found)
         else:
             text = _text(content)
-        projected = project_html(content) if as_html else None
+        projected = project_html(content, allow_disclosure=allow_disclosure) if as_html else None
         if heading or text or anchor or projected:
             blocks.append(TextBlock(_text(heading), text, anchor, body_html=projected))
 
@@ -369,10 +369,17 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             notes("Дополнительные материалы", section)
     if kind == "teams" and database is not None and document.get("_id"):
         from services.public_reads import invoke_public_read
-        from services.public_html_participations import render_team_participations
+        from services.public_html_participations import render_kvn_team_seasons, render_team_participations
         participations = await invoke_public_read(database, "team_participations", id_or_slug=str(document["_id"]), games=True)
-        fragment = render_team_participations(participations, document.get("name") or document.get("title"))
-        if fragment: rich("Телевизионные лиги КВН", fragment, "section-participations")
+        team_name = document.get("name") or document.get("title")
+        if document.get("show_id"):
+            fragment = render_team_participations(participations, team_name)
+            if fragment:
+                rich("Телевизионные лиги КВН", fragment, "section-participations")
+        else:
+            fragment = render_kvn_team_seasons(participations, team_name)
+            if fragment:
+                rich("Игры и сезоны", fragment, "section-participations", allow_disclosure=True)
     excerpt = _text(document.get("excerpt"))
     if excerpt and not canonical_season:
         blocks.insert(0, TextBlock("", excerpt))

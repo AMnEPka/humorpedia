@@ -433,7 +433,7 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         from services import public_html
         from utils.database import get_db
         database = SimpleNamespace()
-        document = {"_id":"actual-team-id", "id":"different-business-id", "slug":"one", "title":"Current team", "status":"published", "modules":[
+        document = {"_id":"actual-team-id", "id":"different-business-id", "slug":"one", "title":"Current team", "status":"published", "show_id":"show-id", "modules":[
             module("text_block", title=" Список игр команды за 2022 год ", content="<table><tr><td>LEGACY_GAMES_SECRET</td></tr></table>"),
             module("text_block", title="History", content="<p>Ordinary biography</p>")]}
         dto = {"seasons":[
@@ -467,6 +467,55 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         rendered = public_html.render_html_page(page)
         assert "Ordinary biography" in rendered
         assert (document, dto) == before
+    asyncio.run(check())
+
+
+def test_kvn_team_html_groups_protocols_by_season_and_keeps_seasons_without_games(monkeypatch):
+    async def check():
+        from types import SimpleNamespace
+        from routes import competitions
+        from services import public_html
+
+        dto = {"seasons": [
+            {"season_id": "premier", "season_year": 2022, "season_title": "Premier 2022",
+             "season_path": "kvn/premier/2022", "best_stage_code": "1/2",
+             "tournament": {"title": "Premier <league>", "order": 2},
+             "games": [{"game_name": "Second game", "game_id": "second/game", "total": 3}]},
+            {"season_id": "higher", "season_year": 2022, "season_title": "Higher 2022",
+             "season_path": "kvn/higher/2022", "is_champion": True,
+             "tournament": {"title": "Higher league", "order": 1},
+             "games": [{"game_name": "First <game>", "game_id": "first", "stage_name": "Финал",
+                        "date": "2022-04-03", "place": 1, "participants_count": 4, "total": 8.5}]},
+            {"season_id": "archive", "season_year": 2000, "season_title": "Archive season",
+             "season_path": "kvn/archive/2000", "best_stage_code": "1/8",
+             "games": []},
+        ]}
+
+        async def reader(id_or_slug, games=False):
+            assert id_or_slug == "team-id" and games
+            return dto
+
+        monkeypatch.setattr(competitions, "team_participations", reader)
+        monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=lambda doc: doc))
+        monkeypatch.setattr(public_html, "decorate_document", AsyncMock(side_effect=lambda doc: doc))
+        document = {"_id": "team-id", "slug": "one", "title": "Team", "status": "published"}
+        page = await public_html.load_html_page("teams", "one", document=document, database=SimpleNamespace(), **OPTIONS)
+        block = next(block for block in page.blocks if block.anchor_id == "section-participations")
+        assert block.heading == "Игры и сезоны"
+        fragment = str(block.body_html)
+        assert fragment.index('id="participation-season-higher"') < fragment.index('id="participation-season-premier"')
+        assert fragment.count("<details>") == 2
+        assert 'aria-label="1 игра за 2022 год, Higher league"' in fragment
+        assert 'aria-label="1 игра за 2022 год, Premier &lt;league&gt;"' in fragment
+        assert 'href="/kvn/higher/2022#game-first">First &lt;game&gt;</a>' in fragment
+        assert 'href="/kvn/premier/2022#game-second%2Fgame">Second game</a>' in fragment
+        assert 'href="/kvn/archive/2000">Archive season</a>' in fragment
+        assert "Нет протоколов" in fragment and "1/8 финала" in fragment
+        assert "03.04.2022" in fragment and "1 из 4" in fragment and "8,5" in fragment
+        rendered = public_html.render_html_page(page)
+        assert all(f'id="{anchor}"' in rendered for anchor in ("results", "season-results", "section-participations"))
+        assert ("First <game>", "/kvn/higher/2022#game-first") in page.links
+
     asyncio.run(check())
 
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Trophy } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -94,31 +94,63 @@ function gameResult(game, season) {
   ].filter(Boolean).join(' · ') || (game.passed ? 'Прошла дальше' : '—');
 }
 
-export function TeamGames({ seasons, headingId }) {
+export function TeamGames({ seasons, headingId, teamName }) {
   return <div className="hp-team-table-scroll" role="region" aria-labelledby={headingId} tabIndex={0}>
-    <table className="hp-team-results hp-team-games" aria-labelledby={headingId}>
+    <table className="hp-team-results hp-team-seasons" aria-labelledby={headingId}>
       <thead><tr>
-        <th scope="col">Сезон</th><th scope="col">Лига и игра</th><th scope="col">Результат</th>
+        <th scope="col">Сезон</th><th scope="col">Лига</th><th scope="col">Итог</th><th scope="col">Игры</th>
       </tr></thead>
-      <tbody>{seasons.flatMap((season) => {
-        const label = tournamentTitle(season.tournament) || season.season_title;
-        const href = pagePath(season.season_path);
-        return (season.games || []).map((game) => {
-          const path = game.season_path || season.season_path;
-          const protocol = gameProtocolHref(path, game.game_id);
-          const name = isKvnSeasonPath(path) ? normalizeKvnGameName(game.game_name || game.stage_name) : game.game_name || game.stage_name;
-          return <tr key={game._id}>
-          <td>{season.season_year || '—'}</td>
-          <th scope="row">
-            {protocol ? <Link to={protocol}>{name}</Link> : name}
-            {href ? <Link to={href} className="hp-team-game-meta">{label}</Link> : <span className="hp-team-game-meta">{label}</span>}
-          </th>
-          <td>{gameResult(game, season)}</td>
-        </tr>;
-        });
-      })}</tbody>
+      {seasons.map(season => <GameSeasonRow key={season._id || season.season_path} season={season} teamName={teamName} />)}
     </table>
   </div>;
+}
+
+function GameSeasonRow({ season, teamName }) {
+  const [open, setOpen] = useState(false);
+  const gamesId = `team-season-games-${useId()}`;
+  const seasonId = season.season_id || season._id;
+  const games = season.games || [];
+  const year = season.season_year || '—';
+  const label = tournamentTitle(season.tournament) || season.season_title;
+  const href = pagePath(season.season_path);
+  const count = games.length;
+  const gameWord = count % 10 === 1 && count % 100 !== 11 ? 'игра'
+    : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'игры' : 'игр';
+  const countLabel = `${count} ${gameWord}`;
+
+  return <tbody className="hp-team-season-group">
+    <tr id={seasonId ? `participation-season-${seasonId}` : undefined}
+      className={`hp-team-season-row${season.is_champion ? ' hp-team-winner' : ''}`}>
+      <th scope="row">{year}</th>
+      <td>
+        {href ? <Link to={href}>{label}</Link> : label}
+        {season.name && !sameName(season.name, teamName) && <span className="hp-team-game-meta">как «{season.name}»</span>}
+      </td>
+      <td>{seasonResult(season).label}</td>
+      <td>{count > 0 ? <button type="button" className="hp-team-season-toggle"
+        aria-label={`${countLabel} за ${year} год, ${label}`} aria-expanded={open} aria-controls={gamesId}
+        onClick={() => setOpen(value => !value)}>
+        {countLabel}<ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+      </button> : <span className="hp-team-no-protocols">Нет протоколов</span>}</td>
+    </tr>
+    {count > 0 && <tr id={gamesId} className="hp-team-season-details" hidden={!open}>
+      <td colSpan={4}>
+        <table className="hp-team-results hp-team-games" aria-label={`Игры за ${year} год, ${label}`}>
+          <thead><tr><th scope="col">Игра</th><th scope="col">Результат</th></tr></thead>
+          <tbody>{games.map(game => {
+            const path = game.season_path || season.season_path;
+            const protocol = gameProtocolHref(path, game.game_id);
+            const rawName = game.game_name || game.stage_name;
+            const name = (isKvnSeasonPath(path) ? normalizeKvnGameName(rawName) : rawName) || 'Протокол игры';
+            return <tr key={game._id || game.game_id}>
+              <th scope="row">{protocol ? <Link to={protocol}>{name}</Link> : name}</th>
+              <td>{gameResult(game, season)}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </td>
+    </tr>}
+  </tbody>;
 }
 
 function SeasonRow({ season, teamName }) {

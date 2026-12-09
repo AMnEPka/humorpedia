@@ -102,10 +102,113 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   expect(host.querySelector('#team-content > :first-child').textContent).toBe('Команда из Тюмени.');
   expect(host.querySelector('#roster img').getAttribute('src')).toBe('/media/aidar.jpg');
   expect(host.querySelector('#history #p4-team-timeline-chronology #timeline-2014')).not.toBeNull();
+  expect(host.querySelector('#results-title').textContent).toBe('Игры и сезоны');
+  expect(host.querySelector('#results a[href="/kvn/vl-kvn/vl-2014"]')).not.toBeNull();
+  await act(async () => host.querySelector('#results button[aria-expanded]').click());
   expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
   expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014#game-final-id');
-  expect(host.querySelector('#results .hp-team-games tbody a.hp-team-game-meta').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014');
   expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
+});
+
+test('P4 keeps same-year leagues separate and each season can open and close independently', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [
+    {
+      _id: 'premier-2015', season_year: 2015, season_path: 'kvn/pl-kvn/pl-2015',
+      tournament: { title: 'Премьер-лига КВН', order: 2 }, best_stage_code: '1/4',
+      games: [
+        { _id: 'premier-quarter', game_id: 'quarter-id', game_name: '1/4 финала', place: 4, total: 9.4 },
+        { _id: 'premier-eighth', game_id: 'eighth-id', game_name: 'Вторая 1/8 финала', place: 2, total: 12.6 },
+      ],
+    },
+    {
+      _id: 'main-2015', season_id: 'season-main-2015', season_year: 2015, season_path: 'kvn/vl-kvn/vl-2015',
+      tournament: { title: 'Высшая лига КВН', order: 1 }, best_stage_code: 'final', name: 'Другое название',
+      games: [{ _id: 'main-final', game_id: 'final / #', game_name: 'Финал', place: 2, total: 9.6 }],
+    },
+  ] } });
+  await renderPilot({ _id: 'team', slug: 'soyuz', title: 'Союз', modules: [] }, {});
+
+  const results = host.querySelector('#results');
+  expect(results.querySelectorAll('h2')).toHaveLength(1);
+  expect(results.querySelector('h2').textContent).toBe('Игры и сезоны');
+  expect(host.querySelectorAll('.hp-team-season-results')).toHaveLength(0);
+  const rows = [...results.querySelectorAll('.hp-team-season-row')];
+  expect(rows).toHaveLength(2);
+  expect(rows.map(row => row.querySelector('th').textContent)).toEqual(['2015', '2015']);
+  expect(rows[0].textContent).toContain('Высшая лига КВН');
+  expect(rows[0].textContent).toContain('Финалист');
+  expect(rows[0].textContent).toContain('как «Другое название»');
+  expect(rows[1].textContent).toContain('Премьер-лига КВН');
+  expect(rows[1].textContent).toContain('Четвертьфинал');
+  expect(document.getElementById('participation-season-season-main-2015')).toBe(rows[0]);
+  expect(document.getElementById('participation-season-premier-2015')).toBe(rows[1]);
+  expect(rows[0].hidden).toBe(false);
+  expect(rows[1].hidden).toBe(false);
+  const [main, premier] = rows.map(row => row.querySelector('button'));
+  expect(main.getAttribute('aria-label')).toBe('1 игра за 2015 год, Высшая лига КВН');
+  expect(premier.getAttribute('aria-label')).toBe('2 игры за 2015 год, Премьер-лига КВН');
+  const mainPanel = document.getElementById(main.getAttribute('aria-controls'));
+  const premierPanel = document.getElementById(premier.getAttribute('aria-controls'));
+  expect(mainPanel).not.toBeNull();
+  expect(premierPanel).not.toBeNull();
+  expect(mainPanel).not.toBe(premierPanel);
+  expect(mainPanel.hidden).toBe(true);
+  expect(premierPanel.hidden).toBe(true);
+
+  await act(async () => main.click());
+  expect(main.getAttribute('aria-expanded')).toBe('true');
+  expect(mainPanel.hidden).toBe(false);
+  expect(premierPanel.hidden).toBe(true);
+  await act(async () => premier.click());
+  expect(mainPanel.hidden).toBe(false);
+  expect(premierPanel.hidden).toBe(false);
+  expect(mainPanel.querySelector('a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2015#game-final%20%2F%20%23');
+  expect(mainPanel.textContent).toContain('2-е место · 9,6 б.');
+  expect(premierPanel.textContent).toContain('Четвертьфинал');
+  expect(premierPanel.textContent).toContain('Вторая игра 1/8 финала');
+  expect(premierPanel.querySelector('a').getAttribute('href')).toBe('/kvn/pl-kvn/pl-2015#game-quarter-id');
+  await act(async () => main.click());
+  expect(main.getAttribute('aria-expanded')).toBe('false');
+  expect(mainPanel.hidden).toBe(true);
+  expect(premierPanel.hidden).toBe(false);
+});
+
+test('P4 exposes a protocol-less season through games and seasons while retaining legacy anchors and manual archives', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
+    _id: 'no-protocols', season_year: 2001, season_path: 'kvn/vl-kvn/vl-2001',
+    tournament: { title: 'Высшая лига КВН' }, best_stage_code: '1/2', games: [],
+  }] } });
+  await renderPilot({ _id: 'mgsu', slug: 'mgsu', title: 'МГСУ', modules: [
+    textModule('manual-archive', 'Архив выступлений МГСУ', '<p>Редакционная история выступлений.</p>'),
+  ] }, {});
+
+  const results = host.querySelector('#results');
+  expect(results).not.toBeNull();
+  expect(results.querySelector('h2').textContent).toBe('Игры и сезоны');
+  expect(results.textContent).toContain('Нет протоколов');
+  expect(results.textContent).toContain('Полуфинал');
+  expect(results.querySelector('button')).toBeNull();
+  expect(results.querySelector('a[href="/kvn/vl-kvn/vl-2001"]')).not.toBeNull();
+  expect(results.querySelector('#section-participations')).not.toBeNull();
+  expect(results.querySelector('#season-results')).not.toBeNull();
+  expect(host.querySelector('nav[aria-label="Оглавление"] a[href="#results"]').textContent).toBe('Игры и сезоны');
+  expect(host.querySelector('#section-manual-archive').textContent).toContain('Редакционная история выступлений.');
+});
+
+test('P4 show teams retain seasons and results in history without the KVN games block', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
+    _id: 'show-season', season_year: 2025, season_path: 'shows/zvezdy-ntv/season-2',
+    tournament: { title: 'Звёзды' }, is_champion: true,
+    games: [{ _id: 'show-game', game_id: 'show-final', game_name: 'Финал' }],
+  }] } });
+  await renderPilot({ _id: 'show-team', show_id: 'show', slug: 'soyuz', title: 'Союз', modules: [] }, {});
+
+  const history = host.querySelector('#history');
+  expect(history.querySelector('#season-results').textContent).toBe('Сезоны и результаты');
+  expect(history.querySelector('a[href="/shows/zvezdy-ntv/season-2"]').textContent).toBe('Звёзды');
+  expect(history.textContent).toContain('Чемпион');
+  expect(host.querySelector('#results')).toBeNull();
+  expect(host.querySelector('.hp-team-games')).toBeNull();
 });
 
 test('P4 show team keeps a second seasonal roster, its editorial caption and a working portrait', async () => {

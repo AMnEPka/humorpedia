@@ -108,7 +108,6 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const rosterBlock = members?.roster_blocks?.find(block => block.module_id === firstRoster?.id);
   const useStructuredRoster = structured && (!firstRoster || rosterBlock?.complete);
   const hasHistory = meaningfulHtml(team.history) || history.length > 0 || timelines.length > 0;
-  const hasGames = !isShowTeam && seasons.some(season => season.games?.length > 0);
   const results = <TeamSeasonResults seasons={seasons} teamName={team.name || team.title} />;
   const sections = [];
 
@@ -130,9 +129,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
     id: 'projects', title: 'Достижения участников в других шоу', aliases: ['section-team-projects', ...projects.map(module => `section-${module.id}`)],
     content: <TeamOtherProjects items={teamProjects} manual={projects} />,
   });
-  if (hasGames) sections.push({
-    id: 'results', title: 'Список игр команды в ТВ-лигах', aliases: ['section-participations'],
-    content: <><TeamGames seasons={seasons} headingId="results-title" />{results}</>,
+  if (!isShowTeam && seasons.length > 0) sections.push({
+    id: 'results', title: 'Игры и сезоны', aliases: ['section-participations', 'season-results'],
+    content: <TeamGames seasons={seasons} headingId="results-title" teamName={team.name || team.title} />,
   });
 
   const extraModules = [...otherRosters, ...extras].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -190,7 +189,6 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
         {displayed.map(({ id, title, aliases, content }) => title
           ? <TeamSection key={id} id={id} title={title} aliases={aliases}>{content}</TeamSection>
           : <div key={id} id={id} className="hp-team-unheaded">{content}</div>)}
-        {!isShowTeam && !hasGames && results}
         {richModules.map(module => <ModuleRenderer key={module.id} module={module} />)}
         <div className="hp-team-supplements">
           {!preview && <RelatedNews entityType="team" entityId={teamId || team.slug} />}
