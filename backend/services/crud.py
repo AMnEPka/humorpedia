@@ -6,7 +6,7 @@ create / read / update / delete / list / slug operations.
 """
 from fastapi import HTTPException
 from typing import Optional
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import logging
 import re
 
@@ -18,6 +18,7 @@ from services.content_visibility import require_visible, visible_query
 
 logger = logging.getLogger(__name__)
 _NO_EXPECTED_VERSION = object()
+CATALOG_TIMEZONE = timezone(timedelta(hours=3))
 
 
 # ---------------------------------------------------------------------------
@@ -505,6 +506,11 @@ async def list_content(
     return {"items": items, "total": total, "skip": skip, "limit": limit}
 
 
+def catalog_sort_day(now: datetime | None = None) -> int:
+    """Use one deterministic rotation per Moscow calendar day."""
+    return (now or datetime.now(timezone.utc)).astimezone(CATALOG_TIMEZONE).date().toordinal()
+
+
 def build_alphabetical_pipeline(
     query: dict,
     skip: int,
@@ -513,6 +519,7 @@ def build_alphabetical_pipeline(
     exclude_modules: bool = True,
     sort: str | None = None,
     popular_team_ids: list[str] | None = None,
+    sort_day: int | None = None,
 ) -> list[dict]:
     """Build a stable Cyrillic -> Latin -> other-symbols list pipeline."""
     if not sort_fields:
@@ -560,18 +567,51 @@ def build_alphabetical_pipeline(
                 }
             }
         }},
-        {"$sort": {
-            **({"_catalog_popularity": -1} if popularity else {}),
-            "_alphabet_sort_group": 1,
-            "_alphabet_sort_value": 1,
-            "_id": 1,
-        }},
-        {"$skip": skip},
-        {"$limit": limit},
     ]
+    alphabet_order = {"_alphabet_sort_group": 1, "_alphabet_sort_value": 1, "_id": 1}
     projection = {"_alphabet_sort_value": 0, "_alphabet_sort_group": 0}
     if popularity:
+        day = catalog_sort_day() if sort_day is None else sort_day
+        window = {
+            "sortBy": alphabet_order if sort == "kvn_popular" else {"_catalog_popularity": -1, **alphabet_order},
+            "output": {
+                "_catalog_position": {"$sum": 1, "window": {"documents": ["unbounded", "current"]}},
+                "_catalog_count": {"$sum": 1, "window": {"documents": ["unbounded", "unbounded"]}},
+            },
+        }
+        if sort == "kvn_popular":
+            window["partitionBy"] = "$_catalog_popularity"
+        pipeline.append({"$setWindowFields": window})
+
+        # Rank before pagination: API limit never changes a rotation group.
+        position = {"$subtract": ["$_catalog_position", 1]}
+        group_size = "$_catalog_count"
+        if sort == "popular":
+            pipeline.extend([
+                {"$set": {"_catalog_cohort": {"$floor": {"$divide": [position, 12]}}}},
+                {"$set": {"_catalog_cohort_size": {"$min": [
+                    12, {"$subtract": ["$_catalog_count", {"$multiply": ["$_catalog_cohort", 12]}]},
+                ]}}},
+            ])
+            position = {"$mod": [position, 12]}
+            group_size = "$_catalog_cohort_size"
+            projection.update({"_catalog_cohort": 0, "_catalog_cohort_size": 0})
+        rotation = {"$mod": [{"$add": [
+            position, {"$subtract": [group_size, {"$mod": [day, group_size]}]},
+        ]}, group_size]}
+        if sort == "kvn_popular":
+            # Only the major-league semifinalists/finalists rotate; the rest stay alphabetical.
+            rotation = {"$cond": [{"$eq": ["$_catalog_popularity", 1]}, rotation, position]}
+        pipeline.append({"$set": {"_catalog_rotation_order": rotation}})
+        pipeline.append({"$sort": {
+            **({"_catalog_popularity": -1} if sort == "kvn_popular" else {"_catalog_cohort": 1}),
+            "_catalog_rotation_order": 1, "_id": 1,
+        }})
         projection["_catalog_popularity"] = 0
+        projection.update({"_catalog_position": 0, "_catalog_count": 0, "_catalog_rotation_order": 0})
+    else:
+        pipeline.append({"$sort": alphabet_order})
+    pipeline.extend([{"$skip": skip}, {"$limit": limit}])
     if exclude_modules:
         projection["modules"] = 0
     pipeline.append({"$project": projection})
@@ -649,6 +689,7 @@ async def list_alphabetical_content(
     exclude_modules: bool = True,
     availability_query: dict = None,
     sort: str | None = None,
+    sort_day: int | None = None,
 ):
     """List content alphabetically before pagination using Russian collation."""
     db = await get_db()
@@ -673,6 +714,7 @@ async def list_alphabetical_content(
         exclude_modules,
         sort,
         popular_team_ids,
+        sort_day,
     )
     cursor = await collection.aggregate(
         pipeline,

@@ -45,16 +45,32 @@ def test_alphabetical_pipeline_uses_first_non_empty_display_field():
     assert "$cond" in serialized
 
 
-def test_popular_sort_keeps_alphabetical_ties_before_pagination():
-    pipeline = build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular")
+def test_catalog_sort_day_changes_at_moscow_midnight():
+    from datetime import date, datetime, timezone
+    from services import crud
 
-    assert pipeline[3]["$sort"] == {
+    assert crud.catalog_sort_day(datetime(2026, 12, 8, 20, 59, 59, tzinfo=timezone.utc)) == date(2026, 12, 8).toordinal()
+    assert crud.catalog_sort_day(datetime(2026, 12, 8, 21, tzinfo=timezone.utc)) == date(2026, 12, 9).toordinal()
+
+
+def test_popular_sort_rotates_fixed_cohorts_before_pagination():
+    pipeline = build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", sort_day=10)
+
+    assert pipeline[3]["$setWindowFields"]["sortBy"] == {
         "_catalog_popularity": -1,
         "_alphabet_sort_group": 1,
         "_alphabet_sort_value": 1,
         "_id": 1,
     }
-    assert pipeline[4] == {"$skip": 24}
+    assert pipeline[-3] == {"$skip": 24}
+    assert pipeline[-2] == {"$limit": 24}
+    assert pipeline[-4]["$sort"] == {"_catalog_cohort": 1, "_catalog_rotation_order": 1, "_id": 1}
+    assert pipeline[3]["$setWindowFields"]["output"]["_catalog_position"] == {
+        "$sum": 1, "window": {"documents": ["unbounded", "current"]},
+    }
+    assert pipeline == build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", sort_day=10)
+    assert pipeline[:-3] == build_alphabetical_pipeline({}, 0, 12, ["title", "name"], sort="popular", sort_day=10)[:-3]
+    assert pipeline != build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", sort_day=11)
     assert pipeline[1]["$set"]["_catalog_popularity"] == {
         "$convert": {"input": "$views", "to": "double", "onError": 0, "onNull": 0}
     }
@@ -63,16 +79,18 @@ def test_popular_sort_keeps_alphabetical_ties_before_pagination():
 
 def test_kvn_popularity_groups_semifinalists_without_using_views():
     pipeline = build_alphabetical_pipeline(
-        {}, 24, 24, ["title", "name"], sort="kvn_popular", popular_team_ids=["finalist", "semifinalist"]
+        {}, 24, 24, ["title", "name"], sort="kvn_popular", popular_team_ids=["finalist", "semifinalist"], sort_day=10
     )
     assert pipeline[1]["$set"]["_catalog_popularity"] == {
         "$cond": [{"$in": ["$_id", ["finalist", "semifinalist"]]}, 1, 0]
     }
-    assert pipeline[3]["$sort"] == {
-        "_catalog_popularity": -1, "_alphabet_sort_group": 1,
+    assert pipeline[3]["$setWindowFields"]["partitionBy"] == "$_catalog_popularity"
+    assert pipeline[3]["$setWindowFields"]["sortBy"] == {
+        "_alphabet_sort_group": 1,
         "_alphabet_sort_value": 1, "_id": 1,
     }
-    assert pipeline[4] == {"$skip": 24}
+    assert pipeline[-4]["$sort"] == {"_catalog_popularity": -1, "_catalog_rotation_order": 1, "_id": 1}
+    assert pipeline[-3] == {"$skip": 24}
 
 
 def test_kvn_popularity_reads_any_major_league_semifinal_or_final(monkeypatch):

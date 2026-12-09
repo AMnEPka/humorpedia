@@ -23,6 +23,7 @@ from services.crud import (
     delete_content,
     check_primary_tag_duplicate,
     alphabet_letter_pattern,
+    catalog_sort_day,
     list_alphabetical_content,
 )
 from services.tags import tag_service
@@ -558,7 +559,8 @@ async def list_teams(
     if not editor and status == ContentStatus.ARCHIVED:
         raise HTTPException(status_code=404, detail="Teams not found")
     # ─── Кэш: проверяем ──────────────────────────────────────────────
-    cache_key = f"tl:{int(editor)}:{skip}:{limit}:{status}:{team_type}:{tag}:{search}:{letter}:{show_id}:{city}:{league}:{year}:{show}:{sort}"
+    sort_day = catalog_sort_day() if sort == "popular" else None
+    cache_key = f"tl:{int(editor)}:{skip}:{limit}:{status}:{team_type}:{tag}:{search}:{letter}:{show_id}:{city}:{league}:{year}:{show}:{sort}:{sort_day}"
     cached = cache_service.get_team_list(cache_key)
     if cached is not None:
         return cached
@@ -609,6 +611,7 @@ async def list_teams(
         "teams", skip, limit, query, ["title", "name"],
         availability_query=availability_query,
         sort="kvn_popular" if sort == "popular" and team_type == "kvn" else sort,
+        sort_day=sort_day,
     )
     items = result["items"]
     await attach_show_info(db, items, include_archived=editor)

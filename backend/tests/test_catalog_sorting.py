@@ -38,3 +38,33 @@ def test_only_kvn_catalog_uses_major_league_popularity(monkeypatch, team_type, s
     monkeypatch.setattr(content_teams, "teams_filter_options", AsyncMock(return_value={}))
     monkeypatch.setattr(content_teams, "cache_service", CacheService())
     assert asyncio.run(invoke_public_read(object(), "teams", team_type=team_type, sort=sort))["items"] == []
+
+
+def test_team_popularity_cache_and_sort_share_one_moscow_day(monkeypatch):
+    from unittest.mock import AsyncMock
+    from routes import content_teams
+    from services.cache import CacheService
+    from services.public_reads import invoke_public_read
+
+    days = iter([10, 10, 11])
+    sort_days = []
+
+    async def list_items(*args, **kwargs):
+        sort_days.append(kwargs["sort_day"])
+        return {"items": [{"_id": str(kwargs["sort_day"])}], "total": 1}
+
+    cache = CacheService()
+    monkeypatch.setattr(content_teams, "get_current_user", AsyncMock(return_value=None))
+    monkeypatch.setattr(content_teams, "catalog_sort_day", lambda: next(days))
+    monkeypatch.setattr(content_teams, "list_alphabetical_content", list_items)
+    monkeypatch.setattr(content_teams, "attach_show_info", AsyncMock())
+    monkeypatch.setattr(content_teams, "teams_filter_options", AsyncMock(return_value={}))
+    monkeypatch.setattr(content_teams, "cache_service", cache)
+
+    first = asyncio.run(invoke_public_read(object(), "teams", team_type="kvn", sort="popular"))
+    repeated = asyncio.run(invoke_public_read(object(), "teams", team_type="kvn", sort="popular"))
+    second = asyncio.run(invoke_public_read(object(), "teams", team_type="kvn", sort="popular"))
+    assert first["items"] == [{"_id": "10"}]
+    assert repeated == first
+    assert second["items"] == [{"_id": "11"}]
+    assert sort_days == [10, 11]

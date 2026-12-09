@@ -17,6 +17,7 @@ import logging
 import shutil
 from pathlib import Path
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from pymongo.errors import OperationFailure
 
 # Load environment variables
@@ -588,20 +589,33 @@ register_public_html(app, load_public_html_settings(os.environ))
 # CORS → SlowAPI → CacheSync → CacheControl → приложение
 from starlette.middleware.base import BaseHTTPMiddleware
 from services.cache import cache_service as _cache
+from services.crud import CATALOG_TIMEZONE
+
+_POPULAR_CATALOG_PATHS = {"/api/content/teams", "/api/content/people", "/api/content/shows"}
 
 
 class CacheControlMiddleware(BaseHTTPMiddleware):
     """Публичные GET кэшируются, авторизованные ответы браузер не переиспользует."""
     async def dispatch(self, request, call_next):
+        path = request.url.path
+        rotation_deadline = None
+        if request.method == "GET" and path in _POPULAR_CATALOG_PATHS and request.query_params.get("sort") == "popular":
+            day = datetime.now(CATALOG_TIMEZONE) + timedelta(days=1)
+            rotation_deadline = day.replace(hour=0, minute=0, second=0, microsecond=0)
         response = await call_next(request)
         if request.method == "GET" and response.status_code == 200:
-            path = request.url.path
             if "cache-control" not in response.headers:
                 if request.headers.get("Authorization"):
                     response.headers["Cache-Control"] = "private, no-store"
                 elif "/auth/" not in path and "/admin/" not in path and "/cache/" not in path:
-                    # Публичный контент: кэшируем 60с, stale-while-revalidate 5 мин
-                    response.headers["Cache-Control"] = "public, max-age=60, stale-while-revalidate=300"
+                    fresh, stale = 60, 300
+                    if rotation_deadline is not None:
+                        # Не переиспользуем вчерашний порядок после полуночи в Москве.
+                        remaining = max(0, int((rotation_deadline - datetime.now(CATALOG_TIMEZONE)).total_seconds()))
+                        fresh = min(fresh, remaining)
+                        stale = min(stale, remaining - fresh)
+                    revalidate = f"stale-while-revalidate={stale}" if stale else "must-revalidate"
+                    response.headers["Cache-Control"] = f"public, max-age={fresh}, {revalidate}"
         return response
 
 
