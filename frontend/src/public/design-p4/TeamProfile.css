@@ -73,9 +73,38 @@
 .hp-team-portrait { order: -1; }
 .hp-team-portrait > img { display: block; width: 100%; height: auto; margin-inline: auto; border-radius: 5px; }
 .hp-team-portrait[data-portrait='true'] > img { width: auto; max-width: 100%; max-height: 380px; }
-.hp-profile-photo-thumbnails { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.hp-profile-photo-thumbnails > button { overflow: hidden; border: 1px solid var(--hp-team-line); border-radius: 5px; cursor: zoom-in; }
-.hp-profile-photo-thumbnails > button img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.hp-profile-photo-carousel {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  background: var(--hp-surface);
+}
+.hp-profile-photo-slide { display: block; width: 100%; height: 100%; border-radius: inherit; cursor: zoom-in; overflow: hidden; }
+.hp-profile-photo-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hp-profile-photo-arrow, .hp-profile-photo-position { position: absolute; color: #fff; background: rgb(0 0 0 / 75%); }
+.hp-profile-photo-arrow {
+  top: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 50%;
+}
+.hp-profile-photo-arrow:hover { background: #000; }
+.hp-profile-photo-prev { left: 8px; }
+.hp-profile-photo-next { right: 8px; }
+.hp-profile-photo-position {
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.hp-profile-photo-carousel button:focus-visible { outline: 2px solid var(--hp-focus); outline-offset: 2px; }
 .hp-profile-photo-dialog {
   position: fixed;
   inset: 0;

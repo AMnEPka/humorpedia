@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, MapPin, Share2, Trophy, UserRound, X } from 'lucide-react';
-import { mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Share2, Trophy, UserRound, X } from 'lucide-react';
+import { isPlaceholderMedia, mediaUrl, placeholderImageUrl, teamLogoUrl } from '@/utils/media';
 import { personHref, yearsLabel } from '../components/competitions/labels';
 import RosterPortrait from '../components/competitions/RosterPortrait';
 import useRating from '../hooks/useRating';
@@ -32,32 +32,54 @@ export function TeamPortrait({ team }) {
     alt={team.title} additionalPhotos={team.show_id ? undefined : team.additional_photos} />;
 }
 
-function ProfilePhoto({ photo, source, number, profileTitle }) {
+function ProfilePhotoCarousel({ photos, fallback }) {
   const dialog = useRef(null);
+  const [selected, setSelected] = useState(0);
   const [open, setOpen] = useState(false);
-  return <>
-    <button type="button" aria-label={`Открыть фотографию ${number}`} onClick={() => {
-      dialog.current.showModal();
-      setOpen(true);
+  const index = selected % photos.length;
+  const photo = photos[index];
+  const move = step => setSelected(current => (current + step + photos.length) % photos.length);
+  const useFallback = ({ currentTarget }) => {
+    if (fallback && currentTarget.getAttribute('src') !== fallback) currentTarget.src = fallback;
+  };
+  return <figure className="hp-team-portrait">
+    <div className="hp-profile-photo-carousel" role="group" aria-label="Фотографии" onKeyDown={event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-      <img src={mediaUrl(photo.thumbnail, source)} alt="" loading="lazy" />
-    </button>
-    <dialog ref={dialog} className="hp-profile-photo-dialog" aria-label={`Фотография ${number}`}
+      <button type="button" className="hp-profile-photo-slide" aria-label={`Открыть фотографию ${index + 1}`}
+        onClick={() => {
+          dialog.current.showModal();
+          setOpen(true);
+        }}>
+        <img key={photo.source} src={photo.source} alt={photo.alt} onError={useFallback} />
+      </button>
+      <button type="button" className="hp-profile-photo-arrow hp-profile-photo-prev"
+        aria-label="Предыдущая фотография" onClick={() => move(-1)}>
+        <ChevronLeft size={22} aria-hidden="true" />
+      </button>
+      <button type="button" className="hp-profile-photo-arrow hp-profile-photo-next"
+        aria-label="Следующая фотография" onClick={() => move(1)}>
+        <ChevronRight size={22} aria-hidden="true" />
+      </button>
+      <span className="hp-profile-photo-position" aria-live="polite" aria-atomic="true">
+        {index + 1} из {photos.length}
+      </span>
+    </div>
+    <dialog ref={dialog} className="hp-profile-photo-dialog" aria-label={`Фотография ${index + 1}`}
       onClose={() => setOpen(false)}>
       <button type="button" aria-label="Закрыть" onClick={() => dialog.current.close()}>
         <X size={20} aria-hidden="true" />
       </button>
-      {open && <img src={source} alt={photo.alt || profileTitle} />}
+      {open && <img src={photo.source} alt={photo.alt} onError={useFallback} />}
       {photo.caption && <p>{photo.caption}</p>}
     </dialog>
-  </>;
+  </figure>;
 }
 
-export function ProfilePortrait({ source, fallback, alt, additionalPhotos }) {
+function ProfilePortraitImage({ source, fallback, alt }) {
   const [image, setImage] = useState({ source, portrait: false });
-  const photos = (additionalPhotos ?? []).slice(0, 2)
-    .map(photo => ({ photo, source: mediaUrl(photo) }))
-    .filter(entry => entry.source);
   return <figure className="hp-team-portrait" data-portrait={image.portrait}>
     <img src={image.source} alt={alt}
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
@@ -66,14 +88,22 @@ export function ProfilePortrait({ source, fallback, alt, additionalPhotos }) {
       onError={() => {
         if (image.source !== fallback) setImage({ source: fallback, portrait: false });
       }} />
-    {photos.length > 0 && (
-      <div className="hp-profile-photo-thumbnails" role="group" aria-label="Дополнительные фотографии">
-        {photos.map(({ photo, source: photoSource }, index) => (
-          <ProfilePhoto key={index} photo={photo} source={photoSource} number={index + 2} profileTitle={alt} />
-        ))}
-      </div>
-    )}
   </figure>;
+}
+
+export function ProfilePortrait({ source, fallback, alt, additionalPhotos }) {
+  const photos = [
+    { source, alt },
+    ...(additionalPhotos ?? []).slice(0, 2).map(photo => ({
+      source: mediaUrl(photo),
+      alt: photo?.alt || alt,
+      caption: photo?.caption,
+    })),
+  ].filter(photo => photo.source && !isPlaceholderMedia(photo.source));
+  if (photos.length > 1) return <ProfilePhotoCarousel photos={photos} fallback={fallback} />;
+
+  const photo = photos[0] || { source, alt };
+  return <ProfilePortraitImage key={photo.source} source={photo.source} alt={photo.alt} fallback={fallback} />;
 }
 
 export function TeamTitle({ title, id = 'team-title', marker }) {
