@@ -117,6 +117,44 @@ def test_anonymous_public_get_keeps_short_cache(client):
     assert response.headers["cache-control"] == "public, max-age=60, stale-while-revalidate=300"
 
 
+@pytest.mark.parametrize("path,time_to_shuffle,elapsed,expected", [
+    ("/api/content/teams?sort=popular", 540, 0, "public, max-age=60, stale-while-revalidate=300"),
+    ("/api/content/teams?sort=popular", 180, 2, "public, max-age=60, stale-while-revalidate=118"),
+    ("/api/content/people?sort=popular", 28, 1, "public, max-age=27, must-revalidate"),
+    ("/api/content/shows?sort=popular", 1, 2, "public, max-age=0, must-revalidate"),
+    ("/api/content/teams", 28, 1, "public, max-age=60, stale-while-revalidate=300"),
+])
+def test_public_popular_catalog_http_cache_expires_before_next_shuffle(
+    monkeypatch, path, time_to_shuffle, elapsed, expected,
+):
+    import server
+    from fastapi import FastAPI
+    from starlette.responses import PlainTextResponse
+
+    boundary = datetime(2026, 12, 9, 6, 50, tzinfo=timezone.utc)
+    start = boundary - timedelta(seconds=time_to_shuffle)
+    current = start
+
+    class ControlledDateTime(datetime):
+        @classmethod
+        def now(cls, tz):
+            return current.astimezone(tz)
+
+    fixture_app = FastAPI()
+
+    @fixture_app.get("/api/content/{kind}")
+    async def catalog(kind: str):
+        nonlocal current
+        current = start + timedelta(seconds=elapsed)
+        return PlainTextResponse(kind)
+
+    monkeypatch.setattr(server, "datetime", ControlledDateTime)
+    fixture_app.add_middleware(server.CacheControlMiddleware)
+    response = TestClient(fixture_app).get(path)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == expected
+
+
 # ─── Роли (БД подменяется) ─────────────────────────────────────────────────────
 
 class _FakeUsers:

@@ -45,34 +45,53 @@ def test_alphabetical_pipeline_uses_first_non_empty_display_field():
     assert "$cond" in serialized
 
 
-def test_popular_sort_keeps_alphabetical_ties_before_pagination():
-    pipeline = build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular")
+def test_catalog_shuffle_slot_changes_every_ten_minutes():
+    from datetime import datetime, timedelta, timezone
+    from services import crud
 
-    assert pipeline[3]["$sort"] == {
-        "_catalog_popularity": -1,
-        "_alphabet_sort_group": 1,
-        "_alphabet_sort_value": 1,
-        "_id": 1,
+    boundary = datetime(2026, 12, 9, 10, tzinfo=timezone.utc)
+    assert crud.CATALOG_SHUFFLE_INTERVAL_SECONDS == 600
+    assert crud.catalog_shuffle_slot(boundary - timedelta(microseconds=1)) + 1 == crud.catalog_shuffle_slot(boundary)
+    assert crud.catalog_shuffle_slot(boundary) == crud.catalog_shuffle_slot(boundary + timedelta(minutes=9, seconds=59))
+    assert crud.catalog_shuffle_slot(boundary) == crud.catalog_shuffle_slot(boundary.astimezone(timezone(timedelta(hours=3))))
+
+
+def test_popular_sort_shuffles_all_cards_before_pagination():
+    pipeline = build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", shuffle_slot=10)
+
+    assert [next(iter(stage)) for stage in pipeline] == [
+        "$match", "$set", "$set", "$sort", "$skip", "$limit", "$project",
+    ]
+    assert pipeline[-3] == {"$skip": 24}
+    assert pipeline[-2] == {"$limit": 24}
+    assert pipeline[-4]["$sort"] == {"_catalog_shuffle_score": 1, "_id": 1}
+    assert pipeline == build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", shuffle_slot=10)
+    assert pipeline[:-3] == build_alphabetical_pipeline({}, 0, 12, ["title", "name"], sort="popular", shuffle_slot=10)[:-3]
+    assert pipeline != build_alphabetical_pipeline({}, 24, 24, ["title", "name"], sort="popular", shuffle_slot=11)
+    weight = pipeline[1]["$set"]["_catalog_weight"]
+    assert weight == {"$add": [1, {"$sqrt": {"$max": [0, {
+        "$convert": {"input": "$views", "to": "long", "onError": 0, "onNull": 0},
+    }]}}]}
+    assert "$toHashedIndexKey" in repr(pipeline)
+    assert "_alphabet_sort" not in repr(pipeline)
+    assert pipeline[2]["$set"]["_catalog_shuffle_score"] == {
+        "$divide": [{"$multiply": [-1, {"$ln": "$_catalog_shuffle_uniform"}]}, "$_catalog_weight"],
     }
-    assert pipeline[4] == {"$skip": 24}
-    assert pipeline[1]["$set"]["_catalog_popularity"] == {
-        "$convert": {"input": "$views", "to": "double", "onError": 0, "onNull": 0}
+    assert pipeline[-1]["$project"] == {
+        "_catalog_weight": 0, "_catalog_shuffle_uniform": 0, "_catalog_shuffle_score": 0, "modules": 0,
     }
-    assert pipeline[-1]["$project"]["_catalog_popularity"] == 0
 
 
-def test_kvn_popularity_groups_semifinalists_without_using_views():
+def test_kvn_popularity_weights_semifinalists_without_fixed_groups_or_views():
     pipeline = build_alphabetical_pipeline(
-        {}, 24, 24, ["title", "name"], sort="kvn_popular", popular_team_ids=["finalist", "semifinalist"]
+        {}, 24, 24, ["title", "name"], sort="kvn_popular", popular_team_ids=["finalist", "semifinalist"], shuffle_slot=10,
     )
-    assert pipeline[1]["$set"]["_catalog_popularity"] == {
-        "$cond": [{"$in": ["$_id", ["finalist", "semifinalist"]]}, 1, 0]
+    assert pipeline[1]["$set"]["_catalog_weight"] == {
+        "$cond": [{"$in": ["$_id", ["finalist", "semifinalist"]]}, 16, 1],
     }
-    assert pipeline[3]["$sort"] == {
-        "_catalog_popularity": -1, "_alphabet_sort_group": 1,
-        "_alphabet_sort_value": 1, "_id": 1,
-    }
-    assert pipeline[4] == {"$skip": 24}
+    assert pipeline[-4]["$sort"] == {"_catalog_shuffle_score": 1, "_id": 1}
+    assert pipeline[-3] == {"$skip": 24}
+    assert "$views" not in repr(pipeline)
 
 
 def test_kvn_popularity_reads_any_major_league_semifinal_or_final(monkeypatch):
@@ -97,8 +116,8 @@ def test_kvn_popularity_reads_any_major_league_semifinal_or_final(monkeypatch):
         ],
     })
     pipeline = teams.aggregate.call_args.args[0]
-    assert pipeline[1]["$set"]["_catalog_popularity"] == {
-        "$cond": [{"$in": ["$_id", ["team-1"]]}, 1, 0]
+    assert pipeline[1]["$set"]["_catalog_weight"] == {
+        "$cond": [{"$in": ["$_id", ["team-1"]]}, 16, 1]
     }
     assert result["items"] == []
 
