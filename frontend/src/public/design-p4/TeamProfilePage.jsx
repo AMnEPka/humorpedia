@@ -19,8 +19,8 @@ const moduleBody = module => String(module.data?.content || '').trim();
 const meaningfulHtml = html => /<(?:img|video|iframe|audio|embed|object)\b/i.test(html) ||
   Boolean(htmlToText(html).trim());
 
-function RichText({ html, className = '' }) {
-  return <div className={`hp-team-prose${className ? ` ${className}` : ''}`} onErrorCapture={hideBrokenRosterPortrait}
+function RichText({ id, html, className = '' }) {
+  return <div id={id} className={`hp-team-prose${className ? ` ${className}` : ''}`} onErrorCapture={hideBrokenRosterPortrait}
     dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -46,12 +46,18 @@ function StructuredRoster({ members }) {
   </>;
 }
 
-function getTeamContent(modules, team, members) {
+function getTeamContent(modules, team, members, includeHistoryContinuation) {
   const text = modules.filter(module => module.type === 'text_block' && meaningfulHtml(moduleBody(module)));
   const lead = text.find(module => !moduleTitle(module));
   const rosterIds = new Set(members?.roster_blocks?.map(block => block.module_id) || []);
   const roster = text.filter(module => rosterIds.has(module.id) || /^состав(?:\s|$)/i.test(moduleTitle(module)));
-  const history = text.filter(module => /^история(?:\s|$)/i.test(moduleTitle(module)));
+  const history = [];
+  let inHistory = false;
+  for (const module of text) {
+    const title = moduleTitle(module);
+    if (title) inHistory = /^история(?:\s|$)/i.test(title);
+    if (inHistory && (title || includeHistoryContinuation)) history.push(module);
+  }
   const projects = team.show_id ? [] : text.filter(isTeamProjectsModule);
   const timelines = modules.filter(module => module.type === 'timeline')
     .map(({ id, data }) => ({
@@ -93,9 +99,10 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const teamId = team._id || team.id;
   const seasons = useTeamSeasons(teamId);
   const isShowTeam = Boolean(team.show_id);
+  const teamLayoutPilot = !isShowTeam && team.slug === '95-kvartal';
   const {
     lead, firstRoster, otherRosters, history, projects, timelines, extras,
-  } = getTeamContent(modules, team, members);
+  } = getTeamContent(modules, team, members, teamLayoutPilot);
   const otherRosterIds = new Set(otherRosters.map(module => module.id));
   const primaryMember = member => member.roster_section
     ? member.source_ref === firstRoster?.id
@@ -107,7 +114,8 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const structured = primaryMembers.current.length > 0 || primaryMembers.former.length > 0;
   const rosterBlock = members?.roster_blocks?.find(block => block.module_id === firstRoster?.id);
   const useStructuredRoster = structured && (!firstRoster || rosterBlock?.complete);
-  const hasHistory = meaningfulHtml(team.history) || history.length > 0 || timelines.length > 0;
+  const chronology = timelines.length > 0 ? <TeamTimeline modules={timelines} /> : null;
+  const hasHistory = meaningfulHtml(team.history) || history.length > 0 || (!teamLayoutPilot && timelines.length > 0);
   const results = <TeamSeasonResults seasons={seasons} teamName={team.name || team.title} />;
   const gamesSection = !isShowTeam && seasons.length > 0
     ? { id: 'results', title: 'Игры и сезоны', aliases: ['section-participations', 'season-results'] }
@@ -120,16 +128,19 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
       : <RichText html={rosterHtml(moduleBody(firstRoster), members, firstRoster?.id)} className="team-roster-text" />,
   });
   if (hasHistory || (isShowTeam && seasons.length > 0)) sections.push({
-    id: 'history', title: 'История команды', aliases: ['p4-team-history', ...history.map(module => `section-${module.id}`)],
+    id: 'history', title: 'История команды',
+    aliases: ['p4-team-history', ...history.filter(moduleTitle).map(module => `section-${module.id}`)],
     content: <>
       {meaningfulHtml(team.history) && <RichText html={team.history} />}
-      {history.map(module => <RichText key={module.id} html={moduleBody(module)} />)}
-      {timelines.length > 0 && <TeamTimeline modules={timelines} />}
+      {history.map(module => <RichText key={module.id}
+        id={moduleTitle(module) ? undefined : `section-${module.id}`} html={moduleBody(module)} />)}
+      {!teamLayoutPilot && chronology}
       {isShowTeam && results}
     </>,
   });
   if (!isShowTeam && (teamProjects.length || projects.length)) sections.push({
-    id: 'projects', title: 'Достижения участников в других шоу', aliases: ['section-team-projects', ...projects.map(module => `section-${module.id}`)],
+    id: 'projects', title: teamLayoutPilot ? 'Сторонние проекты' : 'Достижения участников в других шоу',
+    aliases: ['section-team-projects', ...projects.map(module => `section-${module.id}`)],
     content: <TeamOtherProjects items={teamProjects} manual={projects} />,
   });
   const extraModules = [...otherRosters, ...extras].sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -182,9 +193,11 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
         <TeamProfileRating teamId={teamId} showSummary={isShowTeam} />
         <TeamProfileToc items={toc} article={article} page={page} manageFragmentScroll />
       </div>
-      <article className="hp-team-article" id="team-content" ref={article} aria-labelledby="team-title">
+      <article className="hp-team-article" id="team-content" ref={article} aria-labelledby="team-title"
+        data-team-layout-pilot={teamLayoutPilot || undefined}>
         {lead ? <RichText html={moduleBody(lead)} className="hp-team-lead" /> :
           fallbackLead && <p className="hp-team-lead">{fallbackLead}</p>}
+        {teamLayoutPilot && chronology}
         {displayed.map(({ id, title, aliases, content }) => title
           ? <TeamSection key={id} id={id} title={title} aliases={aliases}>{content}</TeamSection>
           : <div key={id} id={id} className="hp-team-unheaded">{content}</div>)}

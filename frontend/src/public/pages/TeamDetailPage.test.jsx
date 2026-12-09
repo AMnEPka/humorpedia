@@ -59,7 +59,7 @@ function textModule(id, title, content) {
 }
 
 async function renderPilot(team, members) {
-  const path = team.show_id ? '/shows/zvezdy-ntv/teams/soyuz' : '/kvn/teams/soyuz';
+  const path = team.show_id ? '/shows/zvezdy-ntv/teams/soyuz' : `/kvn/teams/${team.slug}`;
   publicApi.getTeam.mockResolvedValue({ data: team });
   publicApi.getTeamByPath.mockResolvedValue({ data: team });
   publicApi.getTeamMembers.mockResolvedValue({ data: members });
@@ -108,6 +108,41 @@ test('P4 orders filled sections, keeps chronology in history and shows photos an
   expect(host.querySelector('#results .hp-team-games tbody tr').textContent).toContain('Победа · 10,3 б.');
   expect(host.querySelector('#results .hp-team-games tbody a').getAttribute('href')).toBe('/kvn/vl-kvn/vl-2014#game-final-id');
   expect(host.querySelectorAll('.hp-team-scores button')).toHaveLength(10);
+});
+
+test('the 95-kvartal pilot puts chronology after the lead and keeps the history continuation together', async () => {
+  publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
+    _id: 'season', season_year: 2001, season_path: 'kvn/vl-kvn/vl-2001',
+  }] } });
+  await renderPilot({
+    _id: 'kvartal', slug: '95-kvartal', title: '95-й квартал', modules: [
+      textModule('intro', '', '<p>Вступление.</p>'),
+      { id: 'chronology', type: 'timeline', data: { events: [{ year: '1998', title: 'Дебют' }] } },
+      textModule('roster', 'Состав команды', '<p>Участник.</p>'),
+      textModule('history', 'История команды', '<h3>Неудачный дебют</h3><p>Начало истории.</p>'),
+      textModule('history-table', '', '<table><tbody><tr><td>Итоги дебюта</td></tr></tbody></table>'),
+      textModule('history-continuation', '', '<h3>Три сезона в открытой украинской лиге</h3><p>Продолжение истории.</p>'),
+      textModule('projects', 'Сторонние проекты команды после/во время игры в КВН', '<p>Студия Квартал-95.</p>'),
+      textModule('unrelated', '', '<p>Отдельное примечание.</p>'),
+    ],
+  }, {});
+
+  const article = host.querySelector('#team-content');
+  expect(article.querySelector('.hp-team-lead').nextElementSibling.id).toBe('timeline');
+  expect(article.querySelector('#timeline').nextElementSibling.id).toBe('roster');
+  const history = article.querySelector('#history');
+  expect(history.querySelector('h2').textContent).toBe('История команды');
+  expect([...history.querySelectorAll('h3, td')].map(element => element.textContent)).toEqual([
+    'Неудачный дебют', 'Итоги дебюта', 'Три сезона в открытой украинской лиге',
+  ]);
+  expect(history.querySelector('#section-history-continuation').textContent).toContain('Продолжение истории.');
+  expect(history.nextElementSibling.id).toBe('projects');
+  expect(article.querySelector('#section-unrelated').parentElement).toBe(article);
+  const toc = host.querySelector('nav[aria-label="Оглавление"]');
+  expect([...toc.querySelectorAll('a')].map(a => [a.getAttribute('href'), a.textContent])).toEqual([
+    ['#roster', 'Состав команды'], ['#history', 'История команды'],
+    ['#projects', 'Сторонние проекты'], ['#results', 'Игры и сезоны'],
+  ]);
 });
 
 test('P4 keeps same-year leagues separate and each season can open and close independently', async () => {
