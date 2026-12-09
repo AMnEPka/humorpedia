@@ -7,7 +7,6 @@ import ListPageHeader from '../components/ListPageHeader';
 import AlphabetFilter from '../components/AlphabetFilter';
 import { PilotCatalogSearch } from '../design-p4/PilotSearch';
 import { CatalogCoverCard, CatalogPagination, PageBreadcrumbs } from '../design-p4/PageFamily';
-const cityRating = city => typeof city.rating === 'object' ? city.rating?.average : city.rating;
 export default function CitiesListPage() {
   const [cities, setCities] = useState([]);
   const [total, setTotal] = useState(0);
@@ -92,13 +91,11 @@ export default function CitiesListPage() {
     {loading ? <p className="hp-family-note" role="status">Загружаем города…</p> : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить города. Обновите страницу.</p> : !cities.length ? <p className="hp-family-note">Города не найдены</p> : <>
             <p className="mb-4" role="status">Найдено городов: {total}</p>
             <ul className="hp-family-grid">
-              {cities.map(city => {
-          const rating = cityRating(city);
-          return <CatalogCoverCard key={city._id || city.id || city.slug} title={city.name || city.title} to={`/city/${city.slug}`} image={contentImageUrl(city, city.poster)} item={city}>
+              {cities.map(city => (
+                <CatalogCoverCard key={city._id || city.id || city.slug} title={city.name || city.title} to={`/city/${city.slug}`} image={contentImageUrl(city, city.poster)} item={city}>
                   {city.description && <p>{city.description}</p>}
-                  {typeof rating === 'number' && rating > 0 && <p>Оценка: {rating.toFixed(1)}</p>}
-                </CatalogCoverCard>;
-        })}
+                </CatalogCoverCard>
+              ))}
             </ul>
             <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
           </>}
