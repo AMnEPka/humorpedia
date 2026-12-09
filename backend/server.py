@@ -17,7 +17,7 @@ import logging
 import shutil
 from pathlib import Path
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
 from pymongo.errors import OperationFailure
 
 # Load environment variables
@@ -589,7 +589,7 @@ register_public_html(app, load_public_html_settings(os.environ))
 # CORS → SlowAPI → CacheSync → CacheControl → приложение
 from starlette.middleware.base import BaseHTTPMiddleware
 from services.cache import cache_service as _cache
-from services.crud import CATALOG_TIMEZONE
+from services.crud import CATALOG_SHUFFLE_INTERVAL_SECONDS, catalog_shuffle_slot
 
 _POPULAR_CATALOG_PATHS = {"/api/content/teams", "/api/content/people", "/api/content/shows"}
 
@@ -600,8 +600,8 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
         path = request.url.path
         rotation_deadline = None
         if request.method == "GET" and path in _POPULAR_CATALOG_PATHS and request.query_params.get("sort") == "popular":
-            day = datetime.now(CATALOG_TIMEZONE) + timedelta(days=1)
-            rotation_deadline = day.replace(hour=0, minute=0, second=0, microsecond=0)
+            slot = catalog_shuffle_slot(datetime.now(timezone.utc))
+            rotation_deadline = (slot + 1) * CATALOG_SHUFFLE_INTERVAL_SECONDS
         response = await call_next(request)
         if request.method == "GET" and response.status_code == 200:
             if "cache-control" not in response.headers:
@@ -610,8 +610,8 @@ class CacheControlMiddleware(BaseHTTPMiddleware):
                 elif "/auth/" not in path and "/admin/" not in path and "/cache/" not in path:
                     fresh, stale = 60, 300
                     if rotation_deadline is not None:
-                        # Не переиспользуем вчерашний порядок после полуночи в Москве.
-                        remaining = max(0, int((rotation_deadline - datetime.now(CATALOG_TIMEZONE)).total_seconds()))
+                        # Срок ответа ограничен текущим интервалом перемешивания.
+                        remaining = max(0, int(rotation_deadline - datetime.now(timezone.utc).timestamp()))
                         fresh = min(fresh, remaining)
                         stale = min(stale, remaining - fresh)
                     revalidate = f"stale-while-revalidate={stale}" if stale else "must-revalidate"
