@@ -17,7 +17,7 @@ test('a canonical protocol fragment opens its collapsed game in the public seaso
     const second = host.querySelectorAll('details')[1];
     expect(first.id).toBe('game-first / #');
     expect(first.open).toBe(true);
-    expect(first.querySelector('strong').textContent).toBe('Первый четвертьфинал');
+    expect(first.querySelector('strong').textContent).toBe('Первая 1/4 финала');
     expect(second.open).toBe(false);
     window.history.replaceState(null, '', '#game-second');
     await act(async () => window.dispatchEvent(new Event('hashchange')));
