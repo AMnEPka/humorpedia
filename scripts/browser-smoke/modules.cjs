@@ -65,15 +65,22 @@ module.exports = async function runModuleSmoke({ browser, context, base, output,
       await scope.getByText('R9 folded body', { exact: true }).waitFor();
       await details.locator('summary').click();
     }
-    if (kind === 'person' || kind === 'team') {
+    if (kind === 'team') {
+      const timeline = scope.locator('#timeline');
       const toc = scope.getByRole('navigation', { name: 'Оглавление', exact: true });
-      // Person profiles navigate to events (title, date or ordinal fallback).
-      // KVN teams group their timeline under the History section.
-      const destinations = kind === 'person' ? [
+      assert.equal(await timeline.count(), 1, 'Team timeline is unique');
+      assert.equal(await timeline.locator('#history').count(), 1, 'Legacy history anchor is retained');
+      assert.equal(await timeline.locator('#p4-team-timeline-timeline #timeline-2031').count(), 1);
+      assert.equal(await timeline.getByText('R9 event', { exact: true }).count(), 1);
+      assert.equal(await toc.locator('a[href="#timeline"], a[href="#history"]').count(), 0);
+    }
+    if (kind === 'person') {
+      const toc = scope.getByRole('navigation', { name: 'Оглавление', exact: true });
+      const destinations = [
         ['timeline-2-event-0', 'R9 event'],
         ['timeline-2-event-1', '2032'],
         ['timeline-2-event-2', 'Событие 3'],
-      ] : [['history', 'История команды']];
+      ];
       for (const [target, title] of destinations) {
         assert.equal(await scope.locator('[id="' + target + '"]').count(), 1, 'TOC target is unique');
         const link = toc.getByRole('link', { name: title, exact: true });

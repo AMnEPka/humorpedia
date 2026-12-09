@@ -25,6 +25,16 @@ ENTITY_COLLECTIONS = {
     RatingEntityType.SHOW.value: "shows",
 }
 
+# Empirical Bayes priors (category mean, equivalent votes). See docs/ai/tasks/ratings.md.
+RATING_PRIORS = {
+    RatingEntityType.ARTICLE.value: (9.44, 2),
+    RatingEntityType.PERSON.value: (7.84, 13),
+    RatingEntityType.TEAM.value: (7.00, 5),
+    RatingEntityType.SHOW.value: (7.78, 2),
+}
+SHOW_TEAM_RATING_PRIOR = (7.15, 4)
+
+
 COOKIE_NAME = "hp_rating_voter"
 COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 _COOKIE_CONTEXT = b"humorpedia-rating-cookie-v1:"
@@ -164,8 +174,12 @@ async def get_rating_snapshot(db, entity_type: str, entity_id: str, voter: str) 
     own_vote = await db.rating_votes.find_one({
         "_id": vote_document_id(entity_type, entity_id, voter),
     })
+    prior_mean, prior_weight = RATING_PRIORS[entity_type]
+    if entity_type == RatingEntityType.TEAM.value and entity.get("show_id"):
+        prior_mean, prior_weight = SHOW_TEAM_RATING_PRIOR
     return {
-        "average": round(total_sum / total_count, 1) if total_count else None,
+        "average": round((total_sum + prior_mean * prior_weight) / (total_count + prior_weight), 1)
+        if total_count else None,
         "votes_label": votes_label(total_count),
         "my_score": own_vote.get("score") if own_vote else None,
     }

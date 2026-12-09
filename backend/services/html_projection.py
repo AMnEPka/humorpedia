@@ -12,6 +12,7 @@ class SafeHTML(str):
 
 
 _ALLOWED = set("p br div span ul ol li dl dt dd h2 h3 h4 h5 h6 blockquote pre code strong b em i u s sub sup a table caption colgroup col thead tbody tfoot tr th td img hr".split())
+_DISCLOSURE = {"details", "summary"}
 _VOID = {"br", "hr", "col", "img"}
 _BLOCKED = {"script", "style", "iframe", "object", "embed", "svg", "math", "template", "form", "button", "input", "textarea", "select"}
 TABLE_SCROLL_START = '<div class="hp-native-table" role="region" aria-label="Таблица" tabindex="0">'
@@ -41,9 +42,10 @@ def _video_link(attrs):
 
 
 class ProjectionParser(HTMLParser):
-    def __init__(self):
+    def __init__(self, allow_disclosure):
         super().__init__(convert_charrefs=True)
         self.parts, self.open, self.blocked = [], [], []
+        self.allowed = _ALLOWED | _DISCLOSURE if allow_disclosure else _ALLOWED
 
     def handle_starttag(self, tag, attrs):
         if tag in _BLOCKED:
@@ -51,7 +53,7 @@ class ProjectionParser(HTMLParser):
                 self.parts.append(f'<a href="{escape(url, quote=True)}">Смотреть видео</a>')
             if tag not in {"embed", "input"}: self.blocked.append(tag)
             return
-        if self.blocked or tag not in _ALLOWED:
+        if self.blocked or tag not in self.allowed:
             return
         cleaned = []
         for key, value in attrs:
@@ -59,6 +61,8 @@ class ProjectionParser(HTMLParser):
             if key in {"id", "name"} and len(value) <= 256 and value and not any(c.isspace() or ord(c) < 32 for c in value):
                 cleaned.append((key, value))
             elif key in {"title", "alt"}:
+                cleaned.append((key, value))
+            elif tag == "summary" and key == "aria-label":
                 cleaned.append((key, value))
             elif tag == "a" and key == "href" and (url := _link(value)):
                 cleaned.append((key, url))
@@ -103,8 +107,8 @@ class ProjectionParser(HTMLParser):
         return SafeHTML("".join(self.parts))
 
 
-def project_html(value):
-    parser = ProjectionParser()
+def project_html(value, *, allow_disclosure=False):
+    parser = ProjectionParser(allow_disclosure)
     parser.feed(value if isinstance(value, str) else "")
     parser.close()
     return parser.finish()

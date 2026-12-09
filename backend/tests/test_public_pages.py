@@ -531,7 +531,41 @@ def test_team_participations_html_reuses_actual_public_reader_without_writes():
     page=asyncio.run(load_public_path(database,"/kvn/teams/one",options=OPTIONS))
     block=next(block for block in page.blocks if block.anchor_id=="section-participations")
     fragment=str(block.body_html)
-    assert "Public season" in fragment and "Public game" in fragment and "Финалист" in fragment
+    assert 'href="/kvn/league/2022">League</a>' in fragment and "Public game" in fragment and "Финалист" in fragment
     assert "03.04.2022" in fragment and "2 из 4" in fragment and "2,13" in fragment
     assert "SECRET" not in fragment
     assert (database.teams.documents,database.participations.documents,database.tournaments.documents)==before
+
+
+@pytest.mark.parametrize("stage_name,game_name,stage_label,game_label", [
+    ("Четвертьфиналы", "Третий четвертьфинал", "1/4 финала", "Третья 1/4 финала"),
+    ("Полуфиналы", "Первый полуфинал", "1/2 финала", "Первая 1/2 финала"),
+    ("Четвертьфинала", "Вторая игра 1 / 4 финала", "1/4 финала", "Вторая 1/4 финала"),
+    ("1/8 финала", "Вторая игра 1/8 финала", "1/8 финала", "Вторая 1/8 финала"),
+    ("Финал", "Первый финал", "Финал", "Первый финал"),
+    ("Утешительный полуфинал", "Финал 1", "Утешительный полуфинал", "Финал 1"),
+])
+def test_kvn_team_public_reader_formats_legacy_labels_without_database_writes(
+    stage_name, game_name, stage_label, game_label,
+):
+    from services.public_pages import load_public_path
+    database = Database(
+        teams=Collection([{"_id": "team", "slug": "one", "title": "Команда", "status": "published"}]),
+        participations=Collection([
+            {"_id": "season", "team_id": "team", "kind": "season", "season_status": "published",
+             "season_id": "public", "tournament_id": "league", "season_year": 2022,
+             "season_title": "Сезон", "season_path": "kvn/league/2022", "best_stage_code": "final"},
+            {"_id": "game", "team_id": "team", "kind": "game", "season_status": "published",
+             "season_id": "public", "tournament_id": "league", "game_id": "legacy/game",
+             "stage_name": stage_name, "game_name": game_name, "place": 2,
+             "participants_count": 4, "total": 2.125},
+        ]),
+        tournaments=Collection([{"_id": "league", "title": "Лига", "page_path": "kvn/league"}]),
+    )
+    before = deepcopy((database.teams.documents, database.participations.documents, database.tournaments.documents))
+    page = asyncio.run(load_public_path(database, "/kvn/teams/one", options=OPTIONS))
+    fragment = str(next(block for block in page.blocks if block.anchor_id == "section-participations").body_html)
+    assert f"<td>{stage_label}</td>" in fragment
+    assert f'href="/kvn/league/2022#game-legacy%2Fgame">{game_label}</a>' in fragment
+    assert "Финалист" in fragment and "2 из 4" in fragment and "2,13" in fragment
+    assert (database.teams.documents, database.participations.documents, database.tournaments.documents) == before

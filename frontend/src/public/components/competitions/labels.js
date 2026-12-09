@@ -1,4 +1,5 @@
 import { teamUrl } from '@/utils/teams';
+import { normalizeKvnStageName } from '@/utils/kvnGames';
 
 // Общие подписи для турниров, сезонов и составов (перекрёстные ссылки).
 
@@ -10,13 +11,14 @@ const STAGE_RESULT = {
 };
 
 // Итог участника в сезоне (строка participations kind=season)
-export function seasonResult(row) {
+export function seasonResult(row, { kvn = false } = {}) {
   if (!row) return { label: '', tone: 'default' };
   if (row.is_champion) return { label: 'Чемпион', tone: 'gold' };
-  if (row.best_stage_code && STAGE_RESULT[row.best_stage_code]) {
-    return { label: STAGE_RESULT[row.best_stage_code], tone: row.best_stage_code === 'final' ? 'silver' : 'default' };
-  }
-  if (row.best_stage_name) return { label: row.best_stage_name, tone: 'default' };
+  const stage = STAGE_RESULT[row.best_stage_code] || row.best_stage_name;
+  if (stage) return {
+    label: kvn ? normalizeKvnStageName(stage) : stage,
+    tone: row.best_stage_code === 'final' ? 'silver' : 'default',
+  };
   return { label: 'Участник сезона', tone: 'muted' };
 }
 

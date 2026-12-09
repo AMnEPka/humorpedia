@@ -433,7 +433,7 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         from services import public_html
         from utils.database import get_db
         database = SimpleNamespace()
-        document = {"_id":"actual-team-id", "id":"different-business-id", "slug":"one", "title":"Current team", "status":"published", "modules":[
+        document = {"_id":"actual-team-id", "id":"different-business-id", "slug":"one", "title":"Current team", "status":"published", "show_id":"show-id", "modules":[
             module("text_block", title=" Список игр команды за 2022 год ", content="<table><tr><td>LEGACY_GAMES_SECRET</td></tr></table>"),
             module("text_block", title="History", content="<p>Ordinary biography</p>")]}
         dto = {"seasons":[
@@ -468,6 +468,211 @@ def test_team_participations_replace_only_legacy_games_with_public_dto(monkeypat
         assert "Ordinary biography" in rendered
         assert (document, dto) == before
     asyncio.run(check())
+
+
+def test_kvn_team_html_groups_protocols_by_season_and_keeps_seasons_without_games(monkeypatch):
+    async def check():
+        from types import SimpleNamespace
+        from routes import competitions
+        from services import public_html
+
+        dto = {"seasons": [
+            {"season_id": "premier", "season_year": 2022, "season_title": "Premier 2022",
+             "season_path": "kvn/premier/2022", "best_stage_code": "1/2",
+             "tournament": {"title": "Premier <league>", "order": 2},
+             "games": [{"game_name": "Second game", "game_id": "second/game", "total": 3}]},
+            {"season_id": "higher", "season_year": 2022, "season_title": "Higher 2022",
+             "season_path": "kvn/higher/2022", "is_champion": True,
+             "tournament": {"title": "Higher league", "order": 1},
+             "games": [{"game_name": "First <game>", "game_id": "first", "stage_name": "Финал",
+                        "date": "2022-04-03", "place": 1, "participants_count": 4, "total": 8.5}]},
+            {"season_id": "archive", "season_year": 2000, "season_title": "Archive season",
+             "season_path": "kvn/archive/2000", "best_stage_code": "1/8",
+             "games": []},
+        ]}
+
+        async def reader(id_or_slug, games=False):
+            assert id_or_slug == "team-id" and games
+            return dto
+
+        monkeypatch.setattr(competitions, "team_participations", reader)
+        monkeypatch.setattr(public_html.LinkResolver, "resolve_document", AsyncMock(side_effect=lambda doc: doc))
+        monkeypatch.setattr(public_html, "decorate_document", AsyncMock(side_effect=lambda doc: doc))
+        document = {"_id": "team-id", "slug": "one", "title": "Team", "status": "published"}
+        page = await public_html.load_html_page("teams", "one", document=document, database=SimpleNamespace(), **OPTIONS)
+        block = next(block for block in page.blocks if block.anchor_id == "section-participations")
+        assert block.heading == "Игры и сезоны"
+        fragment = str(block.body_html)
+        assert fragment.index('id="participation-season-higher"') < fragment.index('id="participation-season-premier"')
+        assert fragment.count("<details>") == 2
+        assert 'aria-label="1 игра за 2022 год, Higher league"' in fragment
+        assert 'aria-label="1 игра за 2022 год, Premier &lt;league&gt;"' in fragment
+        assert 'href="/kvn/higher/2022#game-first">First &lt;game&gt;</a>' in fragment
+        assert 'href="/kvn/premier/2022#game-second%2Fgame">Second game</a>' in fragment
+        assert 'href="/kvn/archive/2000">Archive season</a>' in fragment
+        assert "Нет протоколов" in fragment and "1/8 финала" in fragment
+        assert "03.04.2022" in fragment and "1 из 4" in fragment and "8,5" in fragment
+        rendered = public_html.render_html_page(page)
+        assert all(f'id="{anchor}"' in rendered for anchor in ("results", "season-results", "section-participations"))
+        assert ("First <game>", "/kvn/higher/2022#game-first") in page.links
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("stage_name,game_name,stage_label,game_label", [
+    ("Четвертьфиналы", "Первый четвертьфинал", "1/4 финала", "Первая 1/4 финала"),
+    ("Четвертьфинал", "Вторая игра 1/4 финала", "1/4 финала", "Вторая 1/4 финала"),
+    ("Полуфиналы", "Второй полуфинал", "1/2 финала", "Вторая 1/2 финала"),
+    ("Полуфинал", "Третья игра 1/2 финала", "1/2 финала", "Третья 1/2 финала"),
+    ("1/8", "Первая игра 1/8 финала", "1/8 финала", "Первая 1/8 финала"),
+    ("1/4 финала", "Первая 1/4", "1/4 финала", "Первая 1/4 финала"),
+    ("Четвертьфиналы", "Четвертая 1/4", "1/4 финала", "Четвёртая 1/4 финала"),
+    ("1 / 4", "Первая игра 1 / 4 финала", "1/4 финала", "Первая 1/4 финала"),
+    ("Полуфинала", "Первая игра полуфинала", "1/2 финала", "Первая 1/2 финала"),
+    ("Финал", "Первый финал", "Финал", "Первый финал"),
+    ("Финалы", "Первый финал", "Финалы", "Первый финал"),
+])
+def test_kvn_season_standard_labels_do_not_rewrite_protocols_or_authored_prose(
+    monkeypatch, stage_name, game_name, stage_label, game_label,
+):
+    async def check():
+        prose = f"В тексте: {stage_name}; {game_name}."
+        document = {"slug": "season", "full_path": "kvn/league/season", "title": "Сезон",
+                    "protocol_game_ids": [["legacy-game"]], "season_data": {"stages": [{
+                        "name": stage_name, "comment": prose, "games": [{
+                            "name": game_name, "notes": [prose], "teams": [{
+                                "team_name": "Команда", "place": 2, "total": 8.5,
+                            }],
+                        }],
+                    }]}}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "kvn")
+        assert stage_label in [block.heading for block in page.blocks]
+        game = next(block for block in page.blocks if block.anchor_id == "game-legacy-game")
+        assert game.heading == game_label
+        assert sum(block.body_text == prose for block in page.blocks) == 2
+        result = next(block for block in page.blocks if block.heading == "Результаты")
+        assert result.table[1][0] == "2" and result.table[1][-2] == "8.5"
+        assert document == before
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize("name", [
+    "Утешительный полуфинал", "Первая игра двухсерийного полуфинала",
+    "1/8 + 1/4 финала", "Финал 1", "Четвертьфинал — переигровка",
+])
+def test_kvn_season_special_stage_and_game_names_are_unchanged(monkeypatch, name):
+    async def check():
+        page = await load(monkeypatch, {"slug": "season", "full_path": "kvn/league/season",
+            "title": "Сезон", "protocol_game_ids": [["special"]], "season_data": {
+                "stages": [{"name": name, "games": [{"name": name}]}],
+            }}, "kvn")
+        assert sum(block.heading == name for block in page.blocks) == 2
+        assert next(block for block in page.blocks if block.anchor_id == "game-special").heading == name
+    asyncio.run(check())
+
+
+def test_native_kvn_team_places_chronology_after_intro_and_groups_history(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+
+        document = {"slug": "team", "title": "Команда", "history": "<p>История из поля карточки.</p>", "modules": [
+            {"id": "intro", **module("text_block", title="", content="<p>Вступление.</p>")},
+            {"id": "roster", **module("text_block", title="Состав команды", content="<p>Участники.</p>")},
+            {"id": "history-start", **module("text_block", title="История команды", content="<p>Начало истории.</p>")},
+            {"id": "history-table", **module("text_block", title="", content="<table><tr><td>Исторический протокол</td></tr></table>")},
+            {"id": "chronology", **module("timeline", title="Хронология", items=[{"year": 1998, "title": "Дебют"}])},
+            {"id": "history-tail", **module("text_block", title="", content='<h3>Следующий сезон</h3><p><a href="/kvn/season">Сезон</a>.</p>')},
+            module("table", title="Отдельная статистика", headers=["Год"], rows=[["2001"]]),
+            module("text_block", title="", content="<p>Примечание к отдельной статистике.</p>"),
+            module("text_block", title="Сторонние проекты команды после/во время игры в КВН", content="<p>Проект.</p>"),
+        ]}
+        before = copy.deepcopy(document)
+        page = await load(monkeypatch, document, "teams")
+        assert [block.heading for block in page.blocks if block.heading and block.heading != "Факты"] == [
+            "Хронология", "1998 Дебют", "Состав команды", "История команды", "Сторонние проекты", "Отдельная статистика",
+        ]
+        assert page.blocks[0].body_text == "Вступление."
+        history = next(block for block in page.blocks if block.heading == "История команды")
+        for phrase in ("История из поля карточки.", "Начало истории.", "Исторический протокол", "Следующий сезон"):
+            assert phrase in history.body_html
+        assert "Примечание к отдельной статистике." not in history.body_html
+        html = render_html_page(page)
+        assert html.count("<h2>История команды</h2>") == 1
+        assert all(f'id="{anchor}"' in html for anchor in (
+            "история-команды", "section-history-tail", "p4-team-history", "section-team-projects",
+            "roster", "section-roster", "timeline", "p4-team-timeline-chronology", "timeline-1998",
+        ))
+        assert ("Сезон", "/kvn/season") in page.links
+        assert document == before
+
+    asyncio.run(check())
+
+
+def test_native_kvn_team_does_not_promote_a_history_continuation_to_intro(monkeypatch):
+    async def check():
+        document = {"slug": "team", "title": "Команда", "description": "Краткое описание.", "modules": [
+            module("text_block", title="История команды", content="<p>Начало.</p>"),
+            module("text_block", title="", content="<p>Продолжение.</p>"),
+            module("timeline", title="Хронология", events=[{"year": 2001, "title": "Сезон"}]),
+        ]}
+        page = await load(monkeypatch, document, "teams")
+        assert page.blocks[0].body_text == "Краткое описание."
+        assert [block.heading for block in page.blocks if block.heading and block.heading != "Факты"] == [
+            "Хронология", "2001 Сезон", "История команды",
+        ]
+        history = next(block for block in page.blocks if block.heading == "История команды")
+        assert history.body_html.count("Продолжение.") == 1
+
+    asyncio.run(check())
+
+
+def test_native_kvn_team_keeps_titled_intro_before_chronology(monkeypatch):
+    async def check():
+        from services.public_html import render_html_page
+
+        document = {"slug": "team", "title": "Команда", "description": "Запасное описание.", "modules": [
+            module("timeline", title="Хронология", events=[{"year": 2001, "title": "Дебют"}]),
+            module("text_block", title="О команде", content="<p>Настоящее вступление.</p>"),
+            module("text_block", title="", content="<p>Архивная заметка.</p>"),
+        ]}
+        page = await load(monkeypatch, document, "teams")
+        assert [block.body_text for block in page.blocks[:4]] == [
+            "Настоящее вступление.", "", "", "Архивная заметка.",
+        ]
+        assert page.blocks[0].anchor_id == "о-команде"
+        assert page.blocks[1].heading == "Хронология"
+        html = render_html_page(page)
+        assert all(f'id="{anchor}"' in html for anchor in ("timeline", "history", "p4-team-history"))
+        assert "<h2>История команды</h2>" not in html
+
+    asyncio.run(check())
+
+
+def test_kvn_team_labels_preserve_achievements_and_do_not_change_show_teams():
+    from services.public_html_participations import render_kvn_team_seasons, render_team_participations
+    dto = {"seasons": [{
+        "season_id": "season", "season_year": 2022, "season_title": "Сезон",
+        "season_path": "kvn/league/2022", "best_stage_code": "1/2",
+        "tournament": {"title": "Лига"}, "games": [{
+            "stage_name": "Четвертьфиналы", "game_name": "Первый четвертьфинал",
+            "game_id": "quarter/game", "date": "2022-04-03", "place": 2,
+            "participants_count": 4, "total": 8.5,
+        }],
+    }]}
+    before = copy.deepcopy(dto)
+    fragment = render_kvn_team_seasons(dto, "Команда")
+    assert "<td>1/2 финала</td>" in fragment
+    assert '<td>1/4 финала</td><td><a href="/kvn/league/2022#game-quarter%2Fgame">Первая 1/4 финала</a>' in fragment
+    assert "03.04.2022" in fragment and "2 из 4" in fragment and "8,5" in fragment
+    show_fragment = render_team_participations(dto, "Команда шоу")
+    assert "Полуфинал" in show_fragment and "<td>Четвертьфиналы</td>" in show_fragment
+    assert '>Первый четвертьфинал</a>' in show_fragment
+    assert dto == before
+    dto["seasons"][0]["best_stage_code"] = "final"
+    assert "<td>Финалист</td>" in render_kvn_team_seasons(dto, "Команда")
+    dto["seasons"][0]["is_champion"] = True
+    assert "<td>Чемпион</td>" in render_kvn_team_seasons(dto, "Команда")
 
 
 @pytest.mark.parametrize("kind,title,visible", [
