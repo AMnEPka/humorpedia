@@ -173,13 +173,16 @@ test('P4 keeps same-year leagues separate and each season can open and close ind
   expect(premierPanel.hidden).toBe(false);
 });
 
-test('P4 exposes a protocol-less season through games and seasons while retaining legacy anchors and manual archives', async () => {
+test('P4 places games and seasons after editorial content and keeps protocol-less seasons and old anchors', async () => {
   publicApi.getTeamParticipations.mockResolvedValue({ data: { seasons: [{
     _id: 'no-protocols', season_year: 2001, season_path: 'kvn/vl-kvn/vl-2001',
     tournament: { title: 'Высшая лига КВН' }, best_stage_name: 'Полуфиналы', games: [],
   }] } });
   await renderPilot({ _id: 'mgsu', slug: 'mgsu', title: 'МГСУ', modules: [
     textModule('manual-archive', 'Архив выступлений МГСУ', '<p>Редакционная история выступлений.</p>'),
+    { id: 'manual-table', type: 'table', visible: true, data: {
+      title: 'Игры и фестивали', headers: ['Год'], rows: [['2001']], hasHeaders: true,
+    } },
   ] }, {});
 
   const results = host.querySelector('#results');
@@ -192,7 +195,13 @@ test('P4 exposes a protocol-less season through games and seasons while retainin
   expect(results.querySelector('#section-participations')).not.toBeNull();
   expect(results.querySelector('#season-results')).not.toBeNull();
   expect(host.querySelector('nav[aria-label="Оглавление"] a[href="#results"]').textContent).toBe('Игры и сезоны');
-  expect(host.querySelector('#section-manual-archive').textContent).toContain('Редакционная история выступлений.');
+  const archive = host.querySelector('#section-manual-archive');
+  expect(archive.textContent).toContain('Редакционная история выступлений.');
+  expect(results.compareDocumentPosition(archive)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  const archiveTable = [...host.querySelectorAll('#team-content table')].find(table => !results.contains(table));
+  expect(archiveTable.textContent).toContain('2001');
+  expect(results.compareDocumentPosition(archiveTable)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+  expect(results.nextElementSibling.classList.contains('hp-team-supplements')).toBe(true);
 });
 
 test('P4 show teams retain seasons and results in history without the KVN games block', async () => {

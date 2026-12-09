@@ -109,6 +109,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
   const useStructuredRoster = structured && (!firstRoster || rosterBlock?.complete);
   const hasHistory = meaningfulHtml(team.history) || history.length > 0 || timelines.length > 0;
   const results = <TeamSeasonResults seasons={seasons} teamName={team.name || team.title} />;
+  const gamesSection = !isShowTeam && seasons.length > 0
+    ? { id: 'results', title: 'Игры и сезоны', aliases: ['section-participations', 'season-results'] }
+    : null;
   const sections = [];
 
   if (firstRoster || structured) sections.push({
@@ -129,11 +132,6 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
     id: 'projects', title: 'Достижения участников в других шоу', aliases: ['section-team-projects', ...projects.map(module => `section-${module.id}`)],
     content: <TeamOtherProjects items={teamProjects} manual={projects} />,
   });
-  if (!isShowTeam && seasons.length > 0) sections.push({
-    id: 'results', title: 'Игры и сезоны', aliases: ['section-participations', 'season-results'],
-    content: <TeamGames seasons={seasons} headingId="results-title" teamName={team.name || team.title} />,
-  });
-
   const extraModules = [...otherRosters, ...extras].sort((a, b) => (a.order || 0) - (b.order || 0));
   const extraSections = extraModules.map(module => {
     const rosterBlock = members?.roster_blocks?.find(block => block.module_id === module.id);
@@ -159,7 +157,8 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
     ...sections.slice(0, 1), ...extraSections.filter(section => adjacentRosterIds.has(section.id)),
     ...sections.slice(1), ...extraSections.filter(section => !adjacentRosterIds.has(section.id)),
   ];
-  const toc = isShowTeam ? displayed.filter(section => section.title) : sections;
+  const toc = isShowTeam ? displayed.filter(section => section.title)
+    : gamesSection ? [...sections, gamesSection] : sections;
   const richModules = modules.filter(module => module.type !== 'text_block' && module.type !== 'timeline');
   const fallbackLead = team.description || team.seo?.meta_description;
 
@@ -190,6 +189,9 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
           ? <TeamSection key={id} id={id} title={title} aliases={aliases}>{content}</TeamSection>
           : <div key={id} id={id} className="hp-team-unheaded">{content}</div>)}
         {richModules.map(module => <ModuleRenderer key={module.id} module={module} />)}
+        {gamesSection && <TeamSection {...gamesSection}>
+          <TeamGames seasons={seasons} headingId="results-title" teamName={team.name || team.title} />
+        </TeamSection>}
         <div className="hp-team-supplements">
           {!preview && <RelatedNews entityType="team" entityId={teamId || team.slug} />}
           {sidebarExtras}
