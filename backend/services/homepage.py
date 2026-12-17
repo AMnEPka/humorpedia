@@ -52,7 +52,8 @@ async def manual_feed(db, kind, feed):
 
 
 async def public_homepage(db):
-    settings = await load_homepage_settings(db)
+    stored = await db.site_settings.find_one({"_id": SETTINGS_ID})
+    settings = HomepageSettings.model_validate(stored or {})
     result = settings.model_dump(exclude={"news": {"ids"}, "articles": {"ids"}, "cards": {"__all__": {"selected_id"}}})
     result["links"] = [link for link in result["links"] if not is_removed_path(link["path"])]
     for kind in ("news", "articles"):
@@ -63,6 +64,12 @@ async def public_homepage(db):
         if card.enabled and card.mode == "manual" and card.selected_id and card.kind != "poll":
             items = await _resolve(db, card.kind, [card.selected_id])
             payload["item"] = items[0] if items else None
+    if not stored or "cards" not in stored:
+        # Чистые дефолты следуют макету; явный редакторский порядок остаётся исходным.
+        person = next((card for card in result["cards"] if card["kind"] == "person"), None)
+        if person:
+            result["cards"].remove(person)
+            result["cards"].insert(0, person)
     return result
 
 

@@ -79,3 +79,14 @@ test('offers the full search page after autocomplete suggestions', async () => {
   await act(async () => allResultsButton.click());
   expect(mockNavigate).toHaveBeenCalledWith('/search?q=%D0%93%D1%83');
 });
+
+test('the home search placeholder stays still while article pages retain examples', async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={['/']}><Header /></MemoryRouter>));
+  await act(async () => jest.advanceTimersByTime(10800));
+  expect(host.querySelector('.hp-p4-search-example')).toBeNull();
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await act(async () => root.render(<MemoryRouter initialEntries={['/articles/test']}><Header /></MemoryRouter>));
+  await act(async () => jest.advanceTimersByTime(3600));
+  expect(host.querySelector('.hp-p4-search-example')).not.toBeNull();
+});

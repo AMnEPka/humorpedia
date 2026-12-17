@@ -69,7 +69,7 @@ test('opens the form with one tap on a wide touch screen', async () => {
   window.matchMedia = jest.fn().mockImplementation(query => ({ matches: query === '(pointer: coarse)' }));
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/people/test-person']}>
         <CorrectionSuggestionButton />
       </MemoryRouter>
     );
@@ -85,7 +85,7 @@ test('reveals the label on the first mobile tap and opens the form on the second
   window.matchMedia = jest.fn().mockReturnValue({ matches: true });
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/people/test-person']}>
         <CorrectionSuggestionButton />
       </MemoryRouter>
     );
@@ -106,7 +106,7 @@ test('collapses the mobile label after five seconds', async () => {
   window.matchMedia = jest.fn().mockReturnValue({ matches: true });
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/people/test-person']}>
         <CorrectionSuggestionButton />
       </MemoryRouter>
     );
@@ -118,4 +118,9 @@ test('collapses the mobile label after five seconds', async () => {
   await act(async () => jest.advanceTimersByTime(5000));
   expect(trigger.querySelector('span').className).toContain('hidden');
   expect(document.body.querySelector('textarea')).toBeNull();
+});
+
+test('does not offer a correction on the home page', async () => {
+  await act(async () => root.render(<MemoryRouter initialEntries={['/']}><CorrectionSuggestionButton /></MemoryRouter>));
+  expect(host.querySelector('button[aria-label="Предложить исправление"]')).toBeNull();
 });

@@ -40,6 +40,7 @@ function readPoll(path, config) {
 // Public API - no auth required
 export const publicApi = {
   getHomepage: () => api.get('/homepage'),
+  getHomeData: params => api.get('/homepage/data', { params }),
   getEpisodeArchive: (archiveKey, params) => api.get(`/show-episodes/archives/${encodeURIComponent(archiveKey)}`, { params }),
   getShowEpisode: (id) => api.get(`/show-episodes/episodes/${encodeURIComponent(id)}`),
   lookupRedirect: (path) => api.get('/redirects/lookup', { params: { path } }),
