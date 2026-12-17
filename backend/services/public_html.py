@@ -16,6 +16,7 @@ from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
 from services.kvn_stage_labels import kvn_stage_label
 from services.kvn_team_layout import arrange_kvn_team_modules
 from services.service_pages import is_support_article
+from services.show_facts import public_show_facts
 from services.news_sources import public_news_sources, render_news_sources
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
@@ -278,7 +279,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
         rich("", document["content"])
     if kind not in {"people", "articles", "quizzes"} and not canonical_season:
         rich("", document.get("description") or document.get("intro_text") or "")
-        facts = document.get("facts") or {}
+        facts = public_show_facts(document) if kind == "shows" else document.get("facts") or {}
         if isinstance(facts, dict):
             table("Факты", ["Поле", "Значение"], list(facts.items()))
     if canonical_season:

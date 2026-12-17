@@ -22,6 +22,7 @@ from services.link_resolver import LinkResolver
 from services.show_teams import move_show_teams
 from services.show_appearances import link_participant_cards
 from services.foreign_agent_notices import decorate_document
+from services.show_facts import public_show_facts
 from services.content_visibility import editor_can_view_archived, require_visible, visible_query
 
 logger = logging.getLogger(__name__)
@@ -128,6 +129,7 @@ async def get_show_by_path(path: str, request: Request = None):
     await _add_hierarchy(db, show, include_archived=editor)
     await link_participant_cards(db, show)
     await LinkResolver.resolve_document(show, LINK_FIELDS)
+    show["facts"] = public_show_facts(show)
     return await decorate_document(show)
 
 
@@ -152,6 +154,7 @@ async def get_show(id_or_slug: str, raw: bool = Query(False, description="без
     if not raw:
         await link_participant_cards(await get_db(), show)
         await LinkResolver.resolve_document(show, LINK_FIELDS)
+        show["facts"] = public_show_facts(show)
         await decorate_document(show)
     return show
 
