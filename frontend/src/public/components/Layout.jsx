@@ -1,6 +1,7 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
+import { connectPublicAds } from '../utils/adfinity';
 import { useHtmlPilotNavigation } from '../utils/htmlPilot';
 import { DesignPilotFrame, DesignPilotProvider } from '../design-p4/DesignPilot';
 
@@ -16,6 +17,7 @@ function PublicOutlet() {
 
 function PublicShell() {
   useHtmlPilotNavigation();
+  useEffect(() => connectPublicAds(), []);
   return (
     <DesignPilotFrame
       header={<Header />}
