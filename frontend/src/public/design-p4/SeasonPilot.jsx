@@ -52,7 +52,8 @@ function SeasonWinners({ winners, final, teamNames, teamData, finalLink }) {
         const path = seasonTeamPath(slug, teamData);
         const result = results.find(team => (slug && team.team_slug === slug) || (!slug && team.team_name === winner.name));
         const name = winner.name || result?.team_name || teamNames[slug]?.name || slug;
-        const city = winner.city || result?.city || teamNames[slug]?.city;
+        const city = Object.hasOwn(winner, 'city') ? winner.city
+          : result && Object.hasOwn(result, 'city') ? result.city : teamNames[slug]?.city;
         const score = formatSeasonScore(result?.total);
         const detail = [city && !name?.includes(`(${city})`) ? city : '', score ? `${score} балла в финале` : ''].filter(Boolean).join(' · ');
         return <div key={slug || index}>

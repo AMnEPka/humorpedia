@@ -82,3 +82,25 @@ test('П4 выводит счёт чемпиона из финала и оста
   expect(html.indexOf(navigation)).toBeLessThan(html.indexOf('id="season-stage-1"'));
   expect(html).not.toContain('id="p4-season-about"');
 });
+
+test('П4 сохраняет обоих чемпионов, сезонные имена и итог без отсутствующих конкурсных оценок', () => {
+  useDesignPilot.mockReturnValue({ enabled: true });
+  const season = { title: 'Сезон 2026', team_data: {
+    oleg: { name: 'Текущее имя', city: 'Другой город' }, rock: { name: 'Другое имя' },
+  }, season_data: { year: 2026, winners: [
+    { name: 'Место действия', slug: 'oleg', city: '' }, { name: 'Самая грустная рок-группа', slug: 'rock' },
+  ], stages: [{ name: 'Финал', games: [{ name: 'Финал', date: '2026-12-04', contests: [], teams: [
+    { team_slug: 'oleg', team_name: 'Место действия', city: 'Другой город', total: 19, place: 1, is_winner: true },
+    { team_slug: 'rock', team_name: 'Самая грустная рок-группа', total: 19, place: 1, is_winner: true },
+  ] }] }] } };
+  const html = renderToStaticMarkup(<SeasonDetailPage seasonData={season} />);
+  const winners = html.slice(html.indexOf('id="p4-season-winners"'), html.indexOf('id="final"'));
+  expect(winners).toContain('Чемпионы сезона');
+  expect(winners).toContain('Место действия');
+  expect(winners).toContain('Самая грустная рок-группа');
+  expect(winners.match(/19,0 балла в финале/g)).toHaveLength(2);
+  expect(winners).not.toContain('Текущее имя');
+  expect(winners).not.toContain('Другой город');
+  expect(html).toContain('4 декабря');
+  expect(html).not.toContain('Приветствие');
+});
