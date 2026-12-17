@@ -126,6 +126,26 @@ test('KVN team deep link sends league and year to the API', async () => {
   }));
 });
 
+test('applied team filters stay visible when collapsed and can be removed individually', async () => {
+  publicApi.getTeamsByCategory.mockResolvedValue({ data: { ...emptyList.data,
+    filters: { leagues: [{ value: 'vl-kvn', label: 'Высшая лига' }] } } });
+  await renderCatalog('/teams?city=Томск&league=vl-kvn&year=2024&q=Три&letter=Т&sort=alphabet&page=2', '/teams', TeamsListPage);
+  await act(async () => host.querySelector('[aria-controls="p4-teams-advanced-filters"]').click());
+  const group = host.querySelector('[aria-label="Действующие фильтры"]');
+  expect(group.closest('[hidden]')).toBeNull();
+  expect(group.textContent).toContain('Высшая лига');
+  expect(group.querySelectorAll('button')).toHaveLength(6);
+  await act(async () => group.querySelector('[data-filter="league"]').click());
+  const query = new URLSearchParams(host.querySelector('[data-testid="current-search"]').textContent);
+  expect(Object.fromEntries(query)).toEqual({city: 'Томск', year: '2024', q: 'Три', letter: 'Т', sort: 'alphabet'});
+  expect(publicApi.getTeamsByCategory).toHaveBeenLastCalledWith('kvn', expect.objectContaining({ league: undefined, skip: 0 }));
+});
+
+test('team filters ignore unrelated KVN parameters and default ordering in a show section', async () => {
+  await renderCatalog('/teams/zvezdy-ntv?league=vl-kvn&year=2026&sort=popular', '/teams/:category', TeamsListPage);
+  expect(host.querySelector('[aria-label="Действующие фильтры"]')).toBeNull();
+});
+
 test('the P4 team catalog shows a stable pattern for absent and failed images', async () => {
   const missing = { id: 'team-1', slug: 'without-image', title: 'Команда без фото' };
   const withImage = { id: 'team-2', slug: 'with-image', title: 'Команда с фото', logo: '/media/example.jpg' };

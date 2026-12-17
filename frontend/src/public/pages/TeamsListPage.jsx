@@ -1,7 +1,7 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Loader2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Loader2, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import publicApi from '../utils/api';
 import FittedImage from '@/components/FittedImage';
@@ -136,6 +136,14 @@ export default function TeamsListPage() {
     setSearch(value);
     if (!value && query) updateParam('q', '');
   };
+  const activeFilters = [
+    ['q', 'Поиск', query],
+    ['letter', 'Буква', letter === 'other' ? 'Латиница, цифры и символы' : letter],
+    ['city', 'Город', city],
+    ['league', 'Лига', activeLeague && (filterOptions.leagues?.find(item => item.value === activeLeague)?.label || activeLeague)],
+    ['year', 'Год участия', activeYear],
+    ['sort', 'Порядок', sortOptions.find(item => item.value === sort)?.label]
+  ].filter(([, , value]) => value);
   const filters = <>
     <CatalogFilters key={`${categorySlug}:${searchParams}`} searchParams={searchParams} setSearchParams={setSearchParams} fields={[{
       name: 'city',
@@ -188,6 +196,12 @@ export default function TeamsListPage() {
       </div>}
       {<div id="p4-teams-advanced-filters" hidden={!pilotFiltersOpen}>
         {filters}
+      </div>}
+      {activeFilters.length > 0 && <div className="hp-team-active-filters" role="group" aria-label="Действующие фильтры">
+        {activeFilters.map(([name, label, value]) => <button type="button" key={name}
+          aria-label={`Снять фильтр «${label}» — ${value}`} data-filter={name} onClick={() => updateParam(name, '')}>
+          <span>{label} · {value}</span><X size={15} aria-hidden="true" />
+        </button>)}
       </div>}
 
       {loading ? <div className="flex items-center justify-center min-h-[40vh]" aria-label="Загрузка команд">

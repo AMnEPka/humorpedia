@@ -65,6 +65,35 @@
 .hp-p4 .hp-p4-teams-filter-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hp-p4 .hp-p4-teams-filter-toggle:hover { text-decoration: underline; }
 
+.hp-p4 .hp-team-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.hp-p4 .hp-team-active-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--hp-border);
+  border-radius: 6px;
+  color: var(--hp-link);
+  background: var(--hp-surface);
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.hp-p4 .hp-team-active-filters svg { flex: none; }
+.hp-p4 .hp-team-active-filters button:is(:hover, :focus-visible) { border-color: var(--hp-brand); }
+
+@media (pointer: coarse) {
+  .hp-p4 .hp-team-active-filters button { min-height: 44px; }
+}
+
 .hp-p4 #p4-teams-advanced-filters:not([hidden]) {
   margin-top: 14px;
 }
