@@ -298,19 +298,37 @@ function QuizAttemptView({ quiz, questions, results, additionalContent, entry, v
   }, []);
 
   useLayoutEffect(() => {
-    const view = `${screen}-${index}`;
-    if (previousView.current === null && restored) {
-      const reference = Number.isInteger(restored.returnReference)
-        ? stage.current.querySelector(`[data-quiz-reference="${restored.returnReference}"]`) : null;
-      const target = reference || heading.current;
+    if (!restored) return;
+    const reference = Number.isInteger(restored.returnReference)
+      ? stage.current.querySelector(`[data-quiz-reference="${restored.returnReference}"]`) : null;
+    const target = reference || heading.current;
+    const focus = () => {
       target?.focus({ preventScroll: true });
       target?.scrollIntoView?.({ block: 'nearest' });
-    } else if (previousView.current !== null && previousView.current !== view) {
+    };
+    // The server-rendered page stays visible while React mounts inside a hidden root.
+    const root = stage.current.closest('#root');
+    if (!root?.hidden) {
+      focus();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (root.hidden) return;
+      observer.disconnect();
+      if (target?.isConnected) focus();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['hidden'] });
+    return () => observer.disconnect();
+  }, [restored]);
+
+  useLayoutEffect(() => {
+    const view = `${screen}-${index}`;
+    if (previousView.current !== null && previousView.current !== view) {
       heading.current?.focus({ preventScroll: true });
       stage.current.scrollIntoView?.({ block: 'start' });
     }
     previousView.current = view;
-  }, [screen, index, restored]);
+  }, [screen, index]);
 
   useLayoutEffect(() => {
     // A restored answer is already on screen. Only a new selection moves focus to Next.

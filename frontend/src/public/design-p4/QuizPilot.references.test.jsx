@@ -74,6 +74,23 @@ test('ссылки отсутствуют до ответа, затем откр
   expect(host.querySelector('progress').value).toBe(2);
 });
 
+test('при возврате фокус ждёт появления интерактивного квиза поверх серверной страницы', async () => {
+  host.id = 'root';
+  await mount();
+  await click(button('Начать квиз →'));
+  await click(host.querySelectorAll('.hp-quiz-answer')[1]);
+  await followReference(0);
+  host.hidden = true;
+  await click(button('Назад'));
+  const link = host.querySelector('[data-quiz-reference="0"]');
+  expect(link).not.toBeNull();
+  expect(document.activeElement).not.toBe(link);
+  await act(async () => { host.hidden = false; });
+  expect(document.activeElement).toBe(link);
+  await click(button('Далее'));
+  expect(host.querySelector('progress').value).toBe(2);
+});
+
 test('новое открытие того же квиза начинает заново и не подхватывает предыдущую попытку', async () => {
   await mount(); await click(button('Начать квиз →')); await click(host.querySelectorAll('.hp-quiz-answer')[0]);
   await followReference(0);
