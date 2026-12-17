@@ -22,7 +22,7 @@ const randomPageKinds = [{
   image: item => contentImageUrl(item, item.cover_image, item.image, item.poster)
 }, {
   type: 'person',
-  label: 'Человек',
+  label: 'Персона',
   list: publicApi.getPeople,
   image: personPhotoUrl
 }, {

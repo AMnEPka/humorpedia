@@ -65,3 +65,22 @@ def test_admin_search_returns_selectable_refs_and_validates_type(monkeypatch):
         ("article", "article", "/articles/article"),
     ]
     assert client.get("/api/recommendations/pages", params={"content_type": "unknown", "search": "НГУ"}).status_code == 422
+
+
+def test_person_category_is_distinct_from_editorial_title(monkeypatch):
+    client = _client(monkeypatch, _Db(people=[{
+        "_id": "p", "slug": "portrait", "title": "Человек в кадре", "status": "published",
+    }]))
+    item = client.get("/api/recommendations/pages", params={
+        "content_type": "person", "search": "Человек",
+    }).json()["items"][0]
+    assert item["type_label"] == "Персона"
+    assert item["title"] == "Человек в кадре"
+    assert item["url"] == "/people/portrait"
+
+    async def recommendations(*_args):
+        return {"items": [dict(item, type_label="Человек")]}
+
+    monkeypatch.setattr(routes, "recommendations_for", recommendations)
+    public = client.get("/api/recommendations", params={"content_type": "show", "content_id": "s"})
+    assert public.json()["items"] == [item]

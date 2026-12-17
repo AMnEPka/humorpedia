@@ -53,7 +53,7 @@ function PersonPage({
   const [career, setCareer] = useState(null);
   const [appearances, setAppearances] = useState([]);
   const [shareMessage, setShareMessage] = useState('');
-  usePageTitle(person?.title || (loading ? 'Человек' : error ? 'Человек не найден' : 'Человек'), {
+  usePageTitle(person?.title || (loading ? 'Персона' : error ? 'Персона не найдена' : 'Персона'), {
     enabled: !pilot && !preview
   });
   useEffect(() => {
@@ -80,7 +80,7 @@ function PersonPage({
         });
       } catch (err) {
         if (pilot && !active) return;
-        setError('Человек не найден');
+        setError('Персона не найдена');
         setPilotResult({
           token: pageToken,
           status: err?.response?.status === 404 ? 'not_found' : 'network_error',
@@ -158,7 +158,7 @@ function PersonPage({
   if (loading || pilotWaiting) return <PageLoading />;
   if (error || !person) {
     return <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-        <p className="text-gray-500 mb-4">{error || 'Человек не найден'}</p>
+        <p className="text-gray-500 mb-4">{error || 'Персона не найдена'}</p>
         <Button asChild>
           <Link to="/people">Вернуться к списку</Link>
         </Button>

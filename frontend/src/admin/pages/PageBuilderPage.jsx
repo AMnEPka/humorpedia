@@ -6,7 +6,7 @@ import ModuleEditor from '../components/ModuleEditor';
 import PageBuilderPreview from '../components/page-builder/PageBuilderPreview';
 import { htmlToText } from '@/utils/htmlText';
 
-const KIND_LABELS = { person: 'Человек', team: 'Команда КВН', show: 'Шоу' };
+const KIND_LABELS = { person: 'Персона', team: 'Команда КВН', show: 'Шоу' };
 const UNSUPPORTED_MODULES = { person: ['video'], team: ['video', 'team_members', 'tv_appearances', 'games_list'], show: ['video', 'episodes_list'] };
 const DEFAULT_MATERIALS = { name: '', birth_date: '', birth_place: '', occupation: '', notes: '', achievements: '', sources: '' };
 const EMPTY_PAGE = {};
@@ -312,7 +312,7 @@ export default function PageBuilderPage() {
       <header><h1 className="text-2xl font-bold">Конструктор страниц</h1><p className="text-muted-foreground">Подготовьте новую страницу, проверьте её и скачайте пакет для переноса.</p></header>
       {error && <p role="alert" className="text-red-700">{error}</p>}
       <form onSubmit={create} className="space-y-4 rounded-lg border bg-white p-5">
-        <label className="block">Тип страницы<select className="mt-1 block w-full rounded border p-2" value={kind} onChange={(event) => setKind(event.target.value)}><option value="person">Человек</option><option value="team">Команда КВН</option><option value="show">Шоу</option></select></label>
+        <label className="block">Тип страницы<select className="mt-1 block w-full rounded border p-2" value={kind} onChange={(event) => setKind(event.target.value)}><option value="person">Персона</option><option value="team">Команда КВН</option><option value="show">Шоу</option></select></label>
         <label className="block">Имя или название<input className="mt-1 block w-full rounded border p-2" value={name} onChange={(event) => setName(event.target.value)} /></label>
         <button className="rounded bg-primary px-4 py-2 text-primary-foreground" disabled={!name.trim() || loading}>Создать заготовку</button>
       </form>

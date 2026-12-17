@@ -368,7 +368,7 @@ export default function PersonEditPage() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold">
-              {isNew ? 'Новый человек' : person.title || 'Редактирование'}
+              {isNew ? 'Новая персона' : person.title || 'Редактирование'}
             </h1>
             {!isNew && (
               <p className="text-sm text-muted-foreground">/{person.slug}</p>

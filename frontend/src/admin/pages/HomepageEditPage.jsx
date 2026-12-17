@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { getErrorMessage, homepageApi } from '../utils/api';
 
-const cardLabels = { team: 'Команда КВН', person: 'Человек', show: 'Шоу', poll: 'Опрос', quiz: 'Квиз' };
+const cardLabels = { team: 'Команда КВН', person: 'Персона', show: 'Шоу', poll: 'Опрос', quiz: 'Квиз' };
 const selectClass = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
 
 function MoveButtons({ label, index, count, onMove }) {

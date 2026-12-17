@@ -171,7 +171,7 @@ function AppRoutes() {
           
           {/* People */}
           <Route path="/people" element={<WithTitle title="Люди"><PeopleListPage /></WithTitle>} />
-          <Route path="/people/:slug" element={<WithTitle title="Человек"><PersonDetailPage /></WithTitle>} />
+          <Route path="/people/:slug" element={<WithTitle title="Персона"><PersonDetailPage /></WithTitle>} />
           
           {/* Teams with categories */}
           <Route path="/teams" element={<WithTitle title="Команды"><TeamsListPage /></WithTitle>} />
