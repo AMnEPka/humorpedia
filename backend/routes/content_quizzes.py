@@ -11,6 +11,7 @@ from services.crud import (
     delete_content, get_by_id_or_slug, list_content, build_query,
 )
 from services.link_resolver import LinkResolver
+from services.quiz_references import attach_quiz_references
 
 router = APIRouter(prefix="/content", tags=["quizzes"], dependencies=[Depends(require_editor_on_write)])
 
@@ -53,11 +54,13 @@ async def list_quizzes(
 
 
 @router.get("/quizzes/{id_or_slug}", response_model=dict)
-async def get_quiz(id_or_slug: str, request: Request = None):
+async def get_quiz(id_or_slug: str, request: Request = None, references: bool = False):
     """Get quiz by ID or slug."""
     editor = await editor_can_view_archived(request, get_current_user)
     quiz = await get_by_id_or_slug("quizzes", id_or_slug, "Quiz not found", editor=editor)
     await LinkResolver.resolve_document(quiz)
+    if references:
+        attach_quiz_references(quiz)
     return quiz
 
 

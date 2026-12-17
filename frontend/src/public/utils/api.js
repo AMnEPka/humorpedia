@@ -94,7 +94,7 @@ export const publicApi = {
   
   // Quizzes
   getQuizzes: (params) => api.get('/content/quizzes', { params }),
-  getQuiz: (slug) => api.get(`/content/quizzes/${slug}`),
+  getQuiz: (slug) => api.get(`/content/quizzes/${slug}`, { params: { references: true } }),
   
   // Sections
   getSections: (params) => api.get('/sections', { params }),
