@@ -65,10 +65,19 @@ html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-global-nav { background
 .hp-p4-home .hp-p4-home-random .hp-p4-home-card > div:last-child { padding: 8px 11px 10px; }
 .hp-p4 .hp-p4-home .hp-p4-home-random .hp-p4-home-cover { aspect-ratio: 1.65; flex: 0 0 auto; max-height: none; }
 .hp-p4-home .hp-p4-home-random small { display: block; margin-bottom: 3px; color: var(--hp-muted); font-size: 13px; }
-.hp-p4-home .hp-p4-home-card--person .hp-p4-home-cover img { object-position: center 4%; }
-.hp-p4-home .hp-p4-home-card--show .hp-p4-home-cover img { object-position: center; }
-.hp-p4 .hp-p4-home .hp-p4-home-card--quiz .hp-p4-home-cover { background: var(--hp-raised); }
-.hp-p4-home .hp-p4-home-card--quiz .hp-p4-home-cover img { object-position: center; }
+.hp-p4 .hp-p4-home :is(.hp-p4-home-card--person, .hp-p4-home-card--show, .hp-p4-home-card--quiz) .hp-p4-home-cover { background: var(--hp-raised); }
+/* Узкий портрет уменьшаем максимум на 15%, широкие снимки оставляем на всю ширину. */
+.hp-p4-home .hp-p4-home-card--person .hp-p4-home-cover img {
+  width: auto;
+  min-width: 85%;
+  max-width: 100%;
+  margin-inline: auto;
+  object-position: center 14%;
+}
+.hp-p4-home :is(.hp-p4-home-card--show, .hp-p4-home-card--quiz) .hp-p4-home-cover img {
+  object-fit: contain;
+  object-position: center;
+}
 .hp-p4 .hp-p4-home .hp-home-shuffle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--hp-link); cursor: pointer; }
 .hp-p4-home .hp-home-shuffle[aria-disabled='true'] { cursor: wait; }
 .hp-home-seasons { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border: 1px solid var(--hp-border); border-radius: .35rem; padding: 10px 12px; background: var(--hp-surface); touch-action: pan-y; }
