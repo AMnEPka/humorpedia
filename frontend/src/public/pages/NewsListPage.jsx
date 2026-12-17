@@ -192,7 +192,7 @@ export default function NewsListPage() {
               {Number.isFinite(Date.parse(item.published_at)) && <time dateTime={item.published_at}>
                 {dateFormat.format(new Date(item.published_at))}
               </time>}
-              <strong>{item.title}<ImportantNewsMark important={item.important} /></strong>
+              <strong><ImportantNewsMark important={item.important} />{item.title}</strong>
             </Link>
           </li>)}
         </ul>}

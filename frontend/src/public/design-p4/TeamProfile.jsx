@@ -102,7 +102,7 @@ export function ProfilePortrait({ source, fallback, alt, additionalPhotos }) {
   return <ProfilePortraitImage key={photo.source} source={photo.source} alt={photo.alt} fallback={fallback} />;
 }
 
-export function TeamTitle({ title, id = 'team-title', marker }) {
+export function TeamTitle({ title, id = 'team-title', prefix, marker }) {
   const preview = usePublicPreview();
   const [message, setMessage] = useState('');
   const share = async () => {
@@ -112,7 +112,7 @@ export function TeamTitle({ title, id = 'team-title', marker }) {
     catch { setMessage('Не удалось скопировать ссылку'); }
   };
   return <div className="hp-team-title">
-    <h1 id={id}>{title}{marker}</h1>
+    <h1 id={id}>{prefix}{title}{marker}</h1>
     <button type="button" onClick={share} disabled={preview} aria-label="Поделиться" title="Поделиться">
       <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
     </button>

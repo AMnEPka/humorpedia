@@ -166,11 +166,8 @@ def _news_title(item):
     title = str(item.get("title") or "")
     if item.get("important") is not True:
         return escape(title)
-    mark = '<span role="img" aria-label="Важная новость" title="Важная новость" class="ms-1">🔥</span>'
-    tail = re.match(r"^([\s\S]*?)(\S+)\s*$", title)
-    if not tail:
-        return mark
-    return escape(tail[1]) + f'<span class="hp-home-news-ending">{escape(tail[2])}&nbsp;{mark}</span>'
+    mark = '<span role="img" aria-label="Важная новость" title="Важная новость">🔥</span>'
+    return f'{mark}&nbsp;{escape(title)}'
 
 def _render_feed(kind, feed, items):
     identity = "p4-home-" + kind

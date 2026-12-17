@@ -58,7 +58,7 @@ export default function RelatedArticles({ contentType, contentId, className = ''
                 </div>
               )}
               <h3 className="font-semibold leading-snug text-gray-900 group-hover:text-blue-700">
-                {item.title}<ImportantNewsMark important={item.type === 'news' && item.important} />
+                <ImportantNewsMark important={item.type === 'news' && item.important} />{item.title}
               </h3>
               {!compact && item.excerpt && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.excerpt}</p>}
             </div>

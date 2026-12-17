@@ -39,12 +39,6 @@ function rememberRandom(data) {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), signature: JSON.stringify(kinds), items: data.random.filter(([kind]) => kinds.includes(kind)) }));
   } catch { /* Недоступное хранилище не мешает подборке. */ }
 }
-function HomeNewsTitle({ item }) {
-  if (item.important !== true) return item.title;
-  const tail = String(item.title || '').match(/^([\s\S]*?)(\S+)\s*$/);
-  if (!tail) return <ImportantNewsMark important />;
-  return <>{tail[1]}<span className="hp-home-news-ending">{tail[2]}{'\u00a0'}<ImportantNewsMark important /></span></>;
-}
 function HomeSectionHeading({ id, title, to, linkLabel, children }) {
   return <div className="hp-p4-home-section-heading"><h2 id={id}>{title}</h2>
     {to && <Link to={to} className="hp-p4-editorial-link">{linkLabel} <ArrowRight size={16} aria-hidden="true" /></Link>}{children}
@@ -134,7 +128,7 @@ export default function HomePage() {
       {settings.news.enabled && <section aria-labelledby="p4-home-news">
         <HomeSectionHeading id="p4-home-news" title={settings.news.title} to="/news" linkLabel={settings.news.more_label} />
         {data.news.length > 0 ? <ul className="hp-p4-news-list" data-mode={settings.news.mode}>{data.news.map(item => <li key={item.id || item.slug}><Link to={`/news/${item.slug}`}>
-          <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time><strong><HomeNewsTitle item={item} /></strong>
+          <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time><strong><ImportantNewsMark important={item.important} />{item.title}</strong>
         </Link></li>)}</ul> : <p>Нет новостей</p>}
       </section>}
       {(settings.articles.enabled || data.recent_updates?.length > 0) && <div className="hp-home-editorial-right">

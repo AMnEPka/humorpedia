@@ -162,7 +162,7 @@ export default function SearchPage() {
                     <PilotSearchIcon type={type} />
                     <span>
                       <small>{pilotSearchLabel(type, item)}</small>
-                      <strong>{getItemTitle(item, item.source_type || type)}<ImportantNewsMark important={(item.source_type || type) === 'news' && item.important} /></strong>
+                      <strong><ImportantNewsMark important={(item.source_type || type) === 'news' && item.important} />{getItemTitle(item, item.source_type || type)}</strong>
                       {item.search_excerpt && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
                     </span>
                   </Link>

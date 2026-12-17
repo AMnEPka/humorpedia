@@ -49,8 +49,6 @@ html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-global-nav { background
 .hp-p4 .hp-p4-home .hp-p4-news-list { flex: none; overflow: hidden; border: 1px solid var(--hp-border); border-radius: .35rem; }
 .hp-p4 .hp-p4-home .hp-p4-news-list li { flex: none; }
 .hp-p4 .hp-p4-home .hp-p4-news-list > li:nth-child(n) { background: var(--hp-surface); }
-.hp-home-news-ending { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.hp-p4-home .hp-home-news-ending [role="img"] { margin-inline-start: 0; }
 .hp-p4-home .hp-p4-news-list li:first-child { border-top: 0; }
 .hp-p4 .hp-p4-home .hp-p4-news-list a { grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: 16px; padding: 8px 12px; line-height: 1.3; font-size: 16px; }
 .hp-p4-home .hp-p4-news-list strong { font-weight: 640; overflow-wrap: anywhere; }

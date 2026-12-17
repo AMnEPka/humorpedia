@@ -261,9 +261,9 @@ def test_native_sidebar_wraps_articles_then_update_cards_with_type_and_date_head
     assert html.count('Уточнены сведения') == 3
 
 
-def test_native_important_news_keeps_the_last_word_with_its_accessible_mark():
+def test_native_important_news_starts_with_its_accessible_mark():
     from services.public_home import _news_title
     html = _news_title({"title": "«Негоден» — чемпионы Высшей лиги КВН 2025!", "important": True})
-    assert '<span class="hp-home-news-ending">2025!&nbsp;' in html
-    assert 'aria-label="Важная новость"' in html and html.count('🔥') == 1
-    assert 'hp-home-news-ending' not in _news_title({"title": "Обычная новость", "important": False})
+    assert html.startswith('<span role="img" aria-label="Важная новость"')
+    assert html.endswith('🔥</span>&nbsp;«Негоден» — чемпионы Высшей лиги КВН 2025!')
+    assert _news_title({"title": "Обычная новость", "important": False}) == "Обычная новость"

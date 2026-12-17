@@ -258,7 +258,7 @@ export default function Header() {
                 }} className="hp-p4-search-suggestion">
                         <PilotSearchIcon type={item.type} />
                         <span>
-                          <strong>{item.title}<ImportantNewsMark important={(item.source_type || item.type) === 'news' && item.important} /></strong>
+                          <strong><ImportantNewsMark important={(item.source_type || item.type) === 'news' && item.important} />{item.title}</strong>
                           <small>{pilotSearchLabel(item.type, item)}</small>
                           {item.type === 'content' && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
                         </span>

@@ -158,7 +158,7 @@ def test_homepage_native_news_heading_and_link_keep_the_importance_mark(monkeypa
     }))
 
     page = asyncio.run(public_pages.static_page(Database(), "/", "", options=OPTIONS))
-    label = "Заметная новость 🔥" if important else "Заметная новость"
+    label = "🔥\u00a0Заметная новость" if important else "Заметная новость"
     assert (label, "/news/marked") in page.links
     assert f"<h2>{label}</h2>" in render_html_page(page)
 

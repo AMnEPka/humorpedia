@@ -428,7 +428,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
 
 def render_html_page(page):
     meta = page.metadata
-    news_mark = ' <span role="img" aria-label="Важная новость" title="Важная новость">🔥</span>' if page.important_news else ''
+    news_mark = '<span role="img" aria-label="Важная новость" title="Важная новость">🔥</span>&nbsp;' if page.important_news else ''
     def tag(key, value, attribute="property"):
         return f'<meta {attribute}="{key}" content="{escape(value, quote=True)}">'
     head = [
@@ -440,7 +440,7 @@ def render_html_page(page):
         tag("og:url", meta.canonical_url), tag("og:type", meta.og_type),
         tag("og:image", meta.image_url), tag("og:image:alt", meta.image_alt),
         tag("og:locale", meta.locale), tag("og:site_name", "Humorpedia"),
-        '</head><body><main><article>', f'<h1>{escape(page.heading, quote=True)}{news_mark}</h1>',
+        '</head><body><main><article>', f'<h1>{news_mark}{escape(page.heading, quote=True)}</h1>',
     ]
     for block in page.blocks:
         anchor = f' id="{escape(str(block.anchor_id), quote=True)}"' if block.anchor_id is not None else ""

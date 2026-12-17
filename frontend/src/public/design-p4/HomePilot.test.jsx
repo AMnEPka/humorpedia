@@ -428,12 +428,12 @@ test('a late font load recalculates complete rows without leaving the measuremen
   }
 });
 
-test('important news keeps its final word and accessible importance mark together', async () => {
+test('important news starts with an accessible mark attached to the first word', async () => {
   const data = snapshot();
   data.news = [{ slug: 'important', title: '«Негоден» — чемпионы Высшей лиги КВН 2025!', important: true }];
   publicApi.getHomeData.mockResolvedValue({ data });
   await renderHome();
-  const ending = host.querySelector('.hp-home-news-ending');
-  expect(ending.textContent).toBe('2025!\u00a0🔥');
-  expect(ending.querySelector('[role="img"]').getAttribute('aria-label')).toBe('Важная новость');
+  const title = host.querySelector('a[href="/news/important"] strong');
+  expect(title.textContent).toBe('🔥\u00a0' + data.news[0].title);
+  expect(title.firstElementChild.getAttribute('aria-label')).toBe('Важная новость');
 });
