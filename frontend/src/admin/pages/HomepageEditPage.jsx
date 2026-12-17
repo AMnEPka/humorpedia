@@ -1,3 +1,4 @@
+import HomepageUpdatesEditor from './HomepageUpdatesEditor';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -191,5 +192,6 @@ export default function HomepageEditPage() {
       <Button type="button" disabled={busy} onClick={save}>{busy ? 'Сохраняем…' : 'Сохранить главную'}</Button>
       <p role="status">{notice}</p>
     </fieldset>}
+    <HomepageUpdatesEditor />
   </div>;
 }

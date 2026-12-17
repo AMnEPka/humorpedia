@@ -297,12 +297,13 @@ test('shuffle removes withdrawn auto and manual cards and adds newly available k
 
 test('recent changes share the feed grid after news and articles in document order', async () => {
   const data = snapshot();
-  data.recent_updates = [{ title: 'Подтверждённая правка', kind: 'Человек', path: '/people/edit', at: '2026-09-28T10:00:00Z' }];
+  data.recent_updates = [{ title: 'Подтверждённая правка', kind: 'Человек', path: '/people/edit', at: '2026-09-28T10:00:00Z', reason: 'Уточнён год рождения' }];
   publicApi.getHomeData.mockResolvedValue({ data });
   await renderHome();
   const grid = host.querySelector('.hp-p4-home-grid');
   expect([...grid.children].map(node => node.getAttribute('aria-labelledby'))).toEqual(['p4-home-news', 'p4-home-articles', 'p4-home-updates']);
   expect(grid.querySelector('[aria-labelledby="p4-home-updates"] time').textContent).toBe('28.09.2026');
+  expect(grid.querySelector('.hp-home-update-text p').textContent).toBe('Уточнён год рождения');
 });
 
 test('inactive long-titled slides remain inert and hidden to assistive technology', async () => {

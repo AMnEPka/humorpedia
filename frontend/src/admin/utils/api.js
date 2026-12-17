@@ -277,6 +277,10 @@ export const homepageApi = {
   get: () => api.get('/homepage/settings'),
   save: data => api.put('/homepage/settings', data),
   options: (kind, q) => api.get('/homepage/options', { params: { kind, q } }),
+  updates: status => api.get('/homepage/updates', { params: { status } }),
+  updateOptions: (kind, q) => api.get('/homepage/updates/options', { params: { kind, q } }),
+  addUpdate: data => api.post('/homepage/updates/manual', data),
+  decideUpdate: (id, data) => api.post(`/homepage/updates/${id}/decision`, data),
 };
 
 export const editorialProposalsApi = {

@@ -46,3 +46,50 @@ async def get_options(kind: Literal["news", "articles", "team", "person", "show"
     if len(q.strip()) < 2:
         return []
     return await search_home_items(await get_db(), kind, q)
+
+
+# Очередь редакторских подтверждений отделена от публичных настроек главной.
+from pydantic import BaseModel, Field
+
+
+class HomepageUpdateManual(BaseModel):
+    kind: Literal["person", "team", "show", "kvn"]
+    page_id: str = Field(min_length=1, max_length=150)
+    reason: str = Field(min_length=3, max_length=140)
+    changed_at: str = Field(min_length=10, max_length=40)
+
+
+class HomepageUpdateDecision(BaseModel):
+    expected_revision: str = Field(min_length=1, max_length=100)
+    decision: Literal["approve", "hide"]
+    reason: str | None = Field(default=None, min_length=3, max_length=140)
+
+
+@router.get("/updates", dependencies=[Depends(require_editor)])
+async def list_home_updates(response: Response, status: Literal["pending", "approved", "hidden", "all"] = "pending"):
+    from services.homepage_updates import editor_list
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"items": await editor_list(await get_db(), status)}
+
+
+@router.get("/updates/options", dependencies=[Depends(require_editor)])
+async def home_update_options(response: Response, kind: Literal["person", "team", "show", "kvn"], q: str = Query(min_length=2, max_length=80)):
+    from services.homepage_updates import options
+    response.headers["Cache-Control"] = "private, no-store"
+    return await options(await get_db(), kind, q)
+
+
+@router.post("/updates/manual", dependencies=[Depends(require_editor)])
+async def manual_home_update(data: HomepageUpdateManual, response: Response):
+    from services.homepage_updates import create_manual_candidate
+    response.headers["Cache-Control"] = "private, no-store"
+    row = await create_manual_candidate(await get_db(), **data.model_dump())
+    return {"id": row["_id"], "revision": row["revision"], "status": row["status"]}
+
+
+@router.post("/updates/{candidate_id}/decision")
+async def decide_home_update(candidate_id: str, data: HomepageUpdateDecision, response: Response, user: dict = Depends(require_editor)):
+    from services.homepage_updates import decide
+    response.headers["Cache-Control"] = "private, no-store"
+    row = await decide(await get_db(), candidate_id, **data.model_dump(), actor=str(user.get("_id") or user.get("id") or "editor"))
+    return {"id": row["_id"], "revision": row["revision"], "status": row["status"]}

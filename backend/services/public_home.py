@@ -318,20 +318,8 @@ def _visible_editorial_change(page, row):
 
 
 async def load_recent_updates(db):
-    # updated_at меняют также импорты/служебные операции. Подтверждение даёт только аудит принятой редакторской правки.
-    pages = await db.people.find({"status": "published", "editorial_audit.0": {"$exists": True}},
-                                 {"slug": 1, "title": 1, "name": 1, "modules": 1, "facts": 1, "bio": 1, "editorial_audit": 1}).sort("editorial_audit.at", -1).limit(100).to_list(100)
-    result = []
-    for page in pages:
-        if not page.get("slug"):
-            continue
-        changes = [row for row in page.get("editorial_audit", []) if _visible_editorial_change(page, row)]
-        if not changes:
-            continue
-        latest = max(changes, key=lambda row: _timestamp(row["at"]))
-        result.append({"title": page.get("title") or page.get("name") or page["slug"], "kind": "Человек",
-                       "path": "/people/" + quote(page["slug"], safe="-_"), "at": str(latest["at"])})
-    return sorted(result, key=lambda row: _timestamp(row["at"]), reverse=True)[:4]
+    from services.homepage_updates import public_updates
+    return await public_updates(db)
 
 
 def _render_seasons(seasons):
@@ -354,4 +342,4 @@ def _render_recent_updates(items):
     if not items:
         return ""
     return '<section class="hp-p4-home-updates" aria-labelledby="p4-home-updates">' + _heading("p4-home-updates", "Недавно обновлено") + '<ul>' + ''.join(
-        f'<li><span>{escape(item["kind"])}</span><a href="{escape(item["path"], quote=True)}">{escape(item["title"])}</a><time datetime="{escape(item["at"], quote=True)}">{_date(item["at"])}</time></li>' for item in items) + '</ul></section>'
+        f'<li><span>{escape(item["kind"])}</span><div class="hp-home-update-text"><a href="{escape(item["path"], quote=True)}">{escape(item["title"])}</a><p>{escape(item.get("reason") or "")}</p></div><time datetime="{escape(item["at"], quote=True)}">{_date(item["at"])}</time></li>' for item in items) + '</ul></section>'

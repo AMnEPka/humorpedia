@@ -24,8 +24,12 @@ router = APIRouter(prefix="/content", tags=["people"], dependencies=[Depends(req
 
 
 @router.post("/people", response_model=dict)
-async def create_person(data: PersonCreate):
-    return await create_person_record(data)
+async def create_person(data: PersonCreate, request: Request = None):
+    from services.homepage_updates import record_saved_page
+    result = await create_person_record(data)
+    if request is not None:
+        await record_saved_page(await get_db(), "person", result["id"], source="admin_create")
+    return result
 
 
 async def create_person_record(data: PersonCreate, *, document_id=None, defer_links=False, page_package_id=None):
@@ -106,7 +110,7 @@ async def get_person(id_or_slug: str, request: Request, raw: bool = Query(False,
 
 
 @router.put("/people/{id}", response_model=dict)
-async def update_person(id: str, data: PersonUpdate):
+async def update_person(id: str, data: PersonUpdate, request: Request = None):
     """Update person."""
     if data.foreign_agent:
         data = data.model_copy(update={
@@ -114,7 +118,7 @@ async def update_person(id: str, data: PersonUpdate):
             for key in ("title", "full_name", "primary_tag")
             if getattr(data, key) is not None
         })
-    result = await update_content("people", id, data, "Person not found")
+    result = await update_content("people", id, data, "Person not found", **({"homepage_source": "admin_person"} if request is not None else {}))
     await _link_person_everywhere(id)
     return result
 

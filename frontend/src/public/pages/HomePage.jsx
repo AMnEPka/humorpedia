@@ -134,7 +134,7 @@ export default function HomePage() {
       </section>}
     {data.recent_updates?.length > 0 && <section className="hp-p4-home-updates" aria-labelledby="p4-home-updates">
       <HomeSectionHeading id="p4-home-updates" title="Недавно обновлено" />
-      <ul>{data.recent_updates.map(item => <li key={item.path}><span>{item.kind}</span><Link to={item.path}>{item.title}</Link><time dateTime={item.at}>{dateLabel(item.at)}</time></li>)}</ul>
+      <ul>{data.recent_updates.map(item => <li key={item.path}><span>{item.kind}</span><div className="hp-home-update-text"><Link to={item.path}>{item.title}</Link><p>{item.reason}</p></div><time dateTime={item.at}>{dateLabel(item.at)}</time></li>)}</ul>
     </section>}
     </div>}
   </div>;

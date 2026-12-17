@@ -103,19 +103,10 @@ def test_latest_published_seasons_use_real_counts_and_existing_links():
     assert asyncio.run(load_home_seasons(db)) == []
 
 
-def test_recent_updates_require_applied_audit_and_visible_current_content():
-    audit = {"actor": "editor", "proposal_id": "p", "change_id": "c", "at": "2026-09-28T10:00:00Z", "field": "module.m.content", "old_value": "старое", "value": "новое"}
-    page = {"slug": "person", "title": "Человек", "status": "published", "editorial_audit": [audit], "modules": [{"id": "m", "type": "text_block", "visible": True, "data": {"content": "новое"}}]}
-    db = Database(people=Collection([page, {"slug": "import", "status": "published", "updated_at": "2026-12-17"}]))
-    result = asyncio.run(load_recent_updates(db))
-    assert result == [{"title": "Человек", "kind": "Человек", "path": "/people/person", "at": "2026-09-28T10:00:00Z"}]
-    page["modules"][0]["visible"] = False
-    assert asyncio.run(load_recent_updates(db)) == []
-    page["modules"][0]["visible"] = True
-    page["modules"][0]["data"]["content"] = "снова изменено"
-    assert asyncio.run(load_recent_updates(db)) == []
-    page["modules"][0]["data"]["content"] = "новое"
-    page["status"] = "draft"
+def test_legacy_editorial_audit_does_not_approve_a_homepage_entry():
+    db = Database(people=Collection([{"slug": "person", "title": "Человек", "status": "published",
+        "editorial_audit": [{"actor": "editor", "proposal_id": "p", "change_id": "c", "at": "2026-09-28T10:00:00Z", "field": "module.m.content", "old_value": "старое", "value": "новое"}],
+        "modules": [{"id": "m", "type": "text_block", "visible": True, "data": {"content": "новое"}}]}]))
     assert asyncio.run(load_recent_updates(db)) == []
 
 

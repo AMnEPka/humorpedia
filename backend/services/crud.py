@@ -358,6 +358,7 @@ async def update_content(
     published_status=None,
     expected_updated_at=_NO_EXPECTED_VERSION,
     extra_updates: dict | None = None,
+    homepage_source: str | None = None,
 ):
     """Universal update handler.
 
@@ -439,6 +440,11 @@ async def update_content(
         if expected_updated_at is not _NO_EXPECTED_VERSION:
             raise HTTPException(status_code=409, detail='Страница изменилась во время утверждения')
         raise HTTPException(status_code=404, detail=not_found_msg)
+
+    if homepage_source and collection_name in {"people", "teams"}:
+        from services.homepage_updates import record_change
+        await record_change(db, {"people": "person", "teams": "team"}[collection_name], current_item,
+                            {**current_item, **update_data}, source=homepage_source)
 
     # Update tags everywhere if primary_tag changed
     final_new_primary_tag = update_data.get("primary_tag") or old_primary_tag

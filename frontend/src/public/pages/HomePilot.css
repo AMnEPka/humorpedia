@@ -247,3 +247,12 @@ html[data-hp-native-theme='dark'] .hp-native-home .hp-p4-global-nav { background
   line-height: 16px;
   white-space: nowrap;
 }
+
+.hp-home-update-text { min-width: 0; flex: 1; }
+.hp-p4 .hp-home-update-text p { margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--hp-muted); overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .hp-p4-home-updates li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+  .hp-p4-home-updates li > span { grid-column: 1; font-size: 12px; }
+  .hp-p4-home-updates li > time { grid-column: 2; grid-row: 1; }
+  .hp-p4-home-updates .hp-home-update-text { grid-column: 1 / -1; }
+}
