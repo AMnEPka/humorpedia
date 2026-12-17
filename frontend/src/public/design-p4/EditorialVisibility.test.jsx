@@ -75,3 +75,16 @@ test('мобильные представления таблиц огранич�
     expect(host.querySelector('table')).not.toBeNull();
   }
 });
+
+test('повтор анонса скрыт, полный абзац и переход к итогам доступны только в новости', async () => {
+  const doc = { title: 'Анонс', slug: 'game', excerpt: 'Состав игры', hide_duplicate_excerpt: true,
+    content: '<p>Состав игры и <a href="/people/host">ведущий</a>.</p>', modules: [],
+    result_link: { href: '/kvn/vl-kvn/vl-2025', title: 'Результаты игры' } };
+  await mount('news', doc);
+  expect(host.querySelector('.hp-editorial-lead')).toBeNull();
+  expect(host.querySelector('a[href="/people/host"]')).not.toBeNull();
+  expect(host.querySelector('a.hp-news-outcome').getAttribute('href')).toBe(doc.result_link.href);
+  await mount('article', doc);
+  expect(host.querySelector('.hp-editorial-lead').textContent).toBe(doc.excerpt);
+  expect(host.querySelector('.hp-news-outcome')).toBeNull();
+});

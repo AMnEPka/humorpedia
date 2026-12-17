@@ -1,7 +1,9 @@
 """News routes â€” CRUD."""
 from fastapi import APIRouter, Query, Depends, Request
 from utils.auth import get_current_user, require_editor_on_write
-from services.content_visibility import editor_can_view_archived
+from services.content_visibility import editor_can_view_archived, visible_query
+from services.news_display import news_display, publication_order
+from utils.database import get_db
 from typing import Optional
 
 from models.base import ContentStatus
@@ -41,12 +43,22 @@ async def list_news(
     status: Optional[ContentStatus] = None,
     tag: Optional[str] = None,
     search: Optional[str] = None,
+    sort: str = "-published_at",
     request: Request = None,
 ):
     """List news with pagination."""
     query = build_query(status, tag, search, ["title"])
     editor = await editor_can_view_archived(request, get_current_user)
-    return await list_content("news", skip, limit, query, editor=editor)
+    if sort != "-published_at":
+        return await list_content("news", skip, limit, query, editor=editor)
+    db = await get_db()
+    query = visible_query(query, editor)
+    cursor = await db.news.aggregate([
+        {"$match": query}, *publication_order(), {"$skip": skip}, {"$limit": limit},
+        {"$project": {"modules": 0, "_home_date": 0}},
+    ])
+    return {"items": await cursor.to_list(limit), "total": await db.news.count_documents(query),
+            "skip": skip, "limit": limit}
 
 
 @router.get("/news/{id_or_slug}", response_model=dict)
@@ -57,6 +69,7 @@ async def get_news_item(id_or_slug: str, raw: bool = Query(False, description="Ð
     if not raw:
         await LinkResolver.resolve_document(news)
         await decorate_document(news)
+        news.update(news_display(news))
     from services.news_sources import public_news_sources
     if "sources" in news:
         news["sources"] = public_news_sources(news["sources"])

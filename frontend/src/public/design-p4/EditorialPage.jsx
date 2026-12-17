@@ -60,7 +60,7 @@ function RecentNews({ slug }) {
   const [news, setNews] = useState([]);
   useEffect(() => {
     let active = true;
-    publicApi.getNews({ limit: 12 })
+    publicApi.getNews({ limit: 12, sort: '-published_at', status: 'published' })
       .then(({ data }) => {
         if (!active) return;
         const published = item => Date.parse(item.published_at || item.created_at) || 0;
@@ -156,7 +156,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
             : (material.author_name || material.author) && <span>{material.author_name || material.author}</span>}
         </div>
         {content?.lead ? <p className="hp-editorial-lead" dangerouslySetInnerHTML={{ __html: content.lead }} />
-          : material.excerpt && <p className="hp-editorial-lead">{material.excerpt}</p>}
+          : material.excerpt && (isArticle || !material.hide_duplicate_excerpt) && <p className="hp-editorial-lead">{material.excerpt}</p>}
         {image && <figure className="hp-editorial-cover">
           <img src={image} alt={cover.alt || material.title} fetchPriority="high"
             onError={({ currentTarget }) => { currentTarget.parentElement.hidden = true; }} />
@@ -179,6 +179,10 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
             <EditorialBlocks blocks={content.blocks} />
           </>}
         </div>
+        {!isArticle && /^\/(?:news|kvn)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/u.test(material.result_link?.href) &&
+          <Link className="hp-news-outcome" to={material.result_link.href}>
+            {material.result_link.title} <ArrowRight size={16} aria-hidden="true" />
+          </Link>}
         <footer className="hp-editorial-end">
           {author && <div id="material-author" className="hp-editorial-author">
             <div><span>Автор</span><strong>{author.name}</strong></div>

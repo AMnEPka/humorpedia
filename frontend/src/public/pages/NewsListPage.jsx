@@ -159,7 +159,8 @@ export default function NewsListPage() {
         const res = await publicApi.getNews({
           skip: (page - 1) * limit,
           limit,
-          sort: '-published_at'
+          sort: '-published_at',
+          status: 'published'
         });
         if (!active) return;
         setNews(res.data.items || []);
