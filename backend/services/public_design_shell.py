@@ -106,7 +106,7 @@ def render_home_design(body, *, section_links=()):
         '<div class="flex items-center hp-p4-header-actions">',
         '<div class="relative hp-p4-header-search"><div class="relative">',
         '<form class="hp-p4-search-form" role="search" action="/search" method="get">',
-        '<div class="hp-p4-search-input"><input type="search" name="q" aria-label="Поиск по энциклопедии" placeholder="Поиск по humorpedia" minlength="2" maxlength="200"></div>',
+        '<div class="hp-p4-search-input"><input type="search" name="q" aria-label="Поиск по энциклопедии" placeholder="Поиск по энциклопедии" minlength="2" maxlength="200"></div>',
         '<button class="hp-p4-search-submit" type="submit" aria-label="Найти"><img src="/design-p4/search-mark.svg" alt="" width="21" height="24"></button></form></div></div>',
         '<button type="button" class="hp-p4-theme hp-native-home-theme" aria-label="Переключить тему">',
         '<svg class="hp-native-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6.25 6.25 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>',

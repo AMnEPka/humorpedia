@@ -420,7 +420,7 @@ async def get_kvn_jury_stats(
 # ---------------------------------------------------------------------------
 
 @router.post("/kvn", response_model=dict)
-async def create_kvn(data: KVNCreate):
+async def create_kvn(data: KVNCreate, request: Request = None):
     """Create a new KVN page"""
     await check_slug_unique("kvn", data.slug)
     
@@ -531,6 +531,9 @@ async def create_kvn(data: KVNCreate):
     cache_service.invalidate_kvn_children()  # Сбрасываем кэш детей
     cache_service.invalidate_team_lists()  # Команды могут ссылаться на KVN
 
+    from services.homepage_updates import record_saved_page
+    if request is not None:
+        await record_saved_page(db, "kvn", result["id"], source="admin_create")
     return result
 
 
@@ -852,7 +855,7 @@ async def get_kvn_hierarchy(
 
 
 @router.put("/kvn/{id}", response_model=dict)
-async def update_kvn(id: str, data: KVNUpdate):
+async def update_kvn(id: str, data: KVNUpdate, request: Request = None):
     """Update KVN page"""
     try:
         db = await get_db()
@@ -961,6 +964,7 @@ async def update_kvn(id: str, data: KVNUpdate):
         update_data['old_urls'] = data.old_urls
 
     update_data = clean_editorial_fields(update_data)
+    home_projection_ready = True
     if season is not None or versioned_season_write:
         if season is None:
             league = _league_slug_from_path(update_data.get('full_path', kvn.get('full_path', '')))
@@ -983,9 +987,10 @@ async def update_kvn(id: str, data: KVNUpdate):
             if not tournament:
                 raise HTTPException(422, 'Сезон должен оставаться внутри лиги КВН')
             season.update(tournament_id=tournament['_id'], tournament_slug=tournament['slug'])
-        await save_season(db, season, write_page=True, expected_updated_at=expected_season,
+        home_saved_season = await save_season(db, season, write_page=True, expected_updated_at=expected_season,
                           expected_page_updated_at=data.expected_updated_at if 'expected_updated_at' in data.model_fields_set else kvn.get('updated_at'),
                           page_patch=update_data)
+        home_projection_ready = home_saved_season.get("projection_status") in (None, "ready")
     else:
         update_data['updated_at'] = next_version(kvn.get('updated_at'))
         result = await db.kvn.update_one(
@@ -993,6 +998,9 @@ async def update_kvn(id: str, data: KVNUpdate):
             {'$set': update_data, **({'$unset': {'season_data': ''}} if marked else {})})
         if not result.matched_count:
             raise HTTPException(409, 'Страница изменилась во время сохранения. Обновите страницу.')
+    if request is not None and home_projection_ready:
+        from services.homepage_updates import record_saved_page
+        await record_saved_page(db, "kvn", str(kvn["_id"]), kvn, source="admin_kvn")
     if data.tags is not None:
         await tag_service.sync_tags(data.tags)
 
@@ -1068,5 +1076,3 @@ async def delete_kvn(id: str):
     cache_service.breadcrumbs.clear()
 
     return {"success": True}
-
-

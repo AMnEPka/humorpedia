@@ -1,3 +1,4 @@
+import NewsSources from '../components/NewsSources';
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -46,7 +47,7 @@ function EditorialRelated({ kind }) {
     <ul>{[{ ...otherMaterial, important: linked?.important, title: linked?.title || otherMaterial.title }, RELATED_SEASON].map(entry => <li key={entry.href}>
       <Link to={entry.href}>
         <span>{entry.label}</span>
-        <strong>{entry.title}<ImportantNewsMark important={entry.important} /></strong>
+        <strong><ImportantNewsMark important={entry.important} />{entry.title}</strong>
         <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </li>)}</ul>
@@ -73,7 +74,7 @@ function RecentNews({ slug }) {
     {news.length > 0 && <ul>{news.map(item => <li key={item.slug}>
       <Link to={`/news/${item.slug}`}>
         <PublicationDate value={item.published_at || item.created_at} />
-        <span>{item.title}<ImportantNewsMark important={item.important} /></span>
+        <span><ImportantNewsMark important={item.important} />{item.title}</span>
       </Link>
     </li>)}</ul>}
     <Link className="hp-editorial-all-news" to="/news">Все новости <span aria-hidden="true">→</span></Link>
@@ -142,7 +143,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
     <article ref={article} className="hp-editorial-layout hp-team-article" aria-labelledby="material-title"
       data-toc={hasToc}>
       <header className="hp-editorial-masthead">
-        <TeamTitle title={material.title} id="material-title" marker={!isArticle && <ImportantNewsMark important={material.important} />} />
+        <TeamTitle title={material.title} id="material-title" prefix={!isArticle && <ImportantNewsMark important={material.important} />} />
         <div className="hp-editorial-meta">
           <PublicationDate value={material.published_at || material.created_at} />
           {author ? <a ref={authorLink} href="#material-author">{author.name}</a>
@@ -183,6 +184,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
           {showRating && <RatingCard entityType="article" entityId={material._id || material.id} illustrated
             className="hp-editorial-rating" title="Оценить статью" />}
         </footer>
+        {!isArticle && <NewsSources sources={material.sources} />}
         {featured && <EditorialRelated kind={kind} />}
         <RelatedArticles contentType={kind} contentId={material._id || material.id || material.slug} compact />
       </div>

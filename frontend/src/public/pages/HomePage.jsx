@@ -1,326 +1,119 @@
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { attachHomeNewsLayout } from './homeNewsLayout';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Shuffle } from 'lucide-react';
 import publicApi from '../utils/api';
 import HomePollCard, { isActiveHomePoll } from '../design-p4/HomePollCard';
+import HomeSeasonSlider from './HomeSeasonSlider';
 import FittedImage from '@/components/FittedImage';
-import { contentImageUrl, isPlaceholderMedia, personPhotoUrl, teamLogoUrl } from '@/utils/media';
+import { contentImageUrl, personPhotoUrl, teamLogoUrl } from '@/utils/media';
 import { teamSubtitle, teamUrl } from '@/utils/teams';
 import { readHomeBootstrap } from '../utils/homeBootstrap';
 import './HomePilot.css';
-const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  timeZone: 'Europe/Moscow'
-});
-const questionPlural = new Intl.PluralRules('ru');
-const questionLabels = {
-  one: 'вопрос',
-  few: 'вопроса',
-  many: 'вопросов',
-  other: 'вопроса'
-};
-const articleCover = item => contentImageUrl(item, item.cover_image, item.image, item.poster);
-const minimumNews = 10;
-const defaultHomepage = {
-  title: 'Энциклопедия юмора',
-  links: [{
-    label: 'Люди',
-    path: '/people'
-  }, {
-    label: 'Команды',
-    path: '/teams'
-  }, {
-    label: 'Шоу',
-    path: '/shows'
-  }, {
-    label: 'КВН',
-    path: '/kvn'
-  }],
-  news: {
-    title: 'Новости',
-    more_label: 'Все новости',
-    enabled: true,
-    mode: 'auto'
-  },
-  articles: {
-    title: 'Статьи',
-    more_label: 'Все статьи',
-    enabled: true,
-    mode: 'auto'
-  },
-  random_title: 'Наугад',
-  random_enabled: true,
-  cards: ['team', 'person', 'show', 'poll', 'quiz'].map(kind => ({
-    kind,
-    enabled: true,
-    mode: 'auto'
-  }))
-};
+
+const dates = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Moscow' });
+const dateLabel = value => Number.isFinite(Date.parse(value)) ? dates.format(new Date(value)) : '';
+const plural = new Intl.PluralRules('ru');
+const questionLabels = { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' };
 const randomKinds = {
-  team: {
-    title: teamSubtitle,
-    path: teamUrl,
-    image: teamLogoUrl
-  },
-  person: {
-    title: () => 'Человек',
-    path: item => `/people/${item.slug}`,
-    image: personPhotoUrl,
-    detail: item => publicApi.getPerson(item.slug)
-  },
-  show: {
-    title: () => 'Шоу',
-    path: item => `/shows/${item.full_path || item.slug}`,
-    image: item => contentImageUrl(item, item.poster, item.cover_image, item.image),
-    detail: item => publicApi.getShowByPath(item.full_path || item.slug)
-  },
-  quiz: {
-    title: item => item.questions_count > 0 ? `Квиз · ${item.questions_count} ${questionLabels[questionPlural.select(item.questions_count)]}` : 'Квиз',
-    path: item => `/quizzes/${item.slug}`,
-    image: item => contentImageUrl(item, item.cover_image, item.poster, item.image),
-    detail: item => publicApi.getQuiz(item.slug)
-  }
+  team: { title: teamSubtitle, path: teamUrl, image: teamLogoUrl },
+  person: { title: () => 'Человек', path: item => `/people/${item.slug}`, image: personPhotoUrl },
+  show: { title: () => 'Шоу', path: item => `/shows/${item.full_path || item.slug}`, image: item => contentImageUrl(item, item.poster, item.cover_image, item.image) },
+  quiz: { title: item => item.questions_count > 0 ? `Квиз · ${item.questions_count} ${questionLabels[plural.select(item.questions_count)]}` : 'Квиз', path: item => `/quizzes/${item.slug}`, image: item => contentImageUrl(item, item.cover_image, item.poster, item.image) },
 };
-function selectPilotArticles(items) {
-  const withCovers = [];
-  const withoutCovers = [];
-  for (const item of items) {
-    (isPlaceholderMedia(articleCover(item)) ? withoutCovers : withCovers).push(item);
-  }
-  return [...withCovers, ...withoutCovers].slice(0, 4);
-}
-function fitNewsToArticles(editorial, newsList, articleGrid) {
-  const rows = [...newsList.children];
-  const desktop = window.matchMedia('(min-width: 681px)');
-  const showRows = count => rows.forEach((row, index) => {
-    row.hidden = index >= count;
-  });
-  function fit() {
-    if (!desktop.matches) {
-      showRows(minimumNews);
-      return;
-    }
-    // До раскрытия React root нулевые размеры не являются результатом подбора.
-    if (!articleGrid.getBoundingClientRect().height || !newsList.getBoundingClientRect().width) return;
-    editorial.classList.add('hp-p4-home-grid--measuring');
-    showRows(rows.length);
-    const listStyle = window.getComputedStyle(newsList);
-    const available = articleGrid.getBoundingClientRect().bottom - newsList.getBoundingClientRect().top - parseFloat(listStyle.borderTopWidth) - parseFloat(listStyle.borderBottomWidth);
-    let count = 0;
-    let used = 0;
-    for (const row of rows) {
-      used += row.getBoundingClientRect().height;
-      if (used > available + 0.5) break;
-      count += 1;
-    }
-    showRows(Math.max(minimumNews, count));
-    editorial.classList.remove('hp-p4-home-grid--measuring');
-  }
-  let frame = 0;
-  const schedule = () => {
-    if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      fit();
-    });
-  };
-  fit();
-  window.addEventListener('resize', schedule);
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
-  observer?.observe(articleGrid);
-  document.fonts?.addEventListener('loadingdone', schedule);
-  return () => {
-    window.removeEventListener('resize', schedule);
-    window.cancelAnimationFrame(frame);
-    observer?.disconnect();
-    document.fonts?.removeEventListener('loadingdone', schedule);
-  };
-}
-async function randomHomeItem(type) {
-  if (type === 'team') {
-    const {
-      data
-    } = await publicApi.getTeamsByCategory('kvn', {
-      limit: 1,
-      status: 'published'
-    });
-    const skip = Math.floor(Math.random() * (data.total || 0));
-    const page = skip ? (await publicApi.getTeamsByCategory('kvn', {
-      limit: 1,
-      skip,
-      status: 'published'
-    })).data : data;
-    return page.items?.[0] ? [type, page.items[0]] : null;
-  }
-  const {
-    data
-  } = await publicApi.getRandomContent(type, {
-    published_only: true
-  });
-  if (!data?.slug) return null;
+const CACHE_KEY = 'hp-home-random-v2';
+const randomIdentity = (kind, item) => kind === 'show' ? item.full_path || item.slug : item.slug;
+const automaticKinds = settings => settings.cards.filter(card => card.enabled && card.mode !== 'manual' && card.kind !== 'poll').map(card => card.kind);
+function cachedPreference() {
   try {
-    const {
-      data: details
-    } = await randomKinds[type].detail(data);
-    return [type, {
-      ...data,
-      ...details
-    }];
-  } catch {
-    return [type, data];
-  }
+    const cache = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+    if (!cache || Date.now() - cache.at > 30 * 60 * 1000 || !Array.isArray(cache.items)) return '';
+    return cache.items.map(([kind, item]) => `${kind}:${randomIdentity(kind, item)}`).join(',');
+  } catch { return ''; }
 }
-function HomeSectionHeading({
-  id,
-  title,
-  to,
-  linkLabel
-}) {
-  return <div className="hp-p4-home-section-heading">
-    <h2 id={id}>{title}</h2>
-    {to && <Link to={to} className="hp-p4-editorial-link">{linkLabel} <ArrowRight size={16} aria-hidden="true" /></Link>}
+function rememberRandom(data) {
+  try {
+    const kinds = automaticKinds(data.settings);
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), signature: JSON.stringify(kinds), items: data.random.filter(([kind]) => kinds.includes(kind)) }));
+  } catch { /* Недоступное хранилище не мешает подборке. */ }
+}
+function HomeSectionHeading({ id, title, to, linkLabel, children }) {
+  return <div className="hp-p4-home-section-heading"><h2 id={id}>{title}</h2>
+    {to && <Link to={to} className="hp-p4-editorial-link">{linkLabel} <ArrowRight size={16} aria-hidden="true" /></Link>}{children}
   </div>;
 }
 export default function HomePage() {
   const location = useLocation();
   const [initial] = useState(() => readHomeBootstrap(location.pathname + location.search));
-  const [news, setNews] = useState(initial?.news || []);
-  const [articles, setArticles] = useState(initial?.articles || []);
-  const [loading, setLoading] = useState(!initial);
-  const [metadataError, setMetadataError] = useState(null);
-  const [pilotRandom, setPilotRandom] = useState(initial?.random || []);
-  const [homePoll, setHomePoll] = useState(initial?.poll ? { ...initial.poll, can_vote: false } : null);
-  const [homepage, setHomepage] = useState(initial?.settings || null);
-  const editorialRef = useRef(null);
-  const newsRef = useRef(null);
-  const articleRef = useRef(null);
-  usePublicPageReady({
-    loading,
-    error: metadataError,
-    serverRendered: Boolean(initial)
-  });
-  useLayoutEffect(() => {
-    if (homepage?.news.mode === 'manual' || !editorialRef.current || !newsRef.current || !articleRef.current || !window.matchMedia) return undefined;
-    return fitNewsToArticles(editorialRef.current, newsRef.current, articleRef.current);
-  }, [loading, metadataError, news, articles, homepage]);
+  const [data, setData] = useState(initial);
+  const [error, setError] = useState(null);
+  const [shuffling, setShuffling] = useState(false);
+  const [shuffleError, setShuffleError] = useState('');
+  const editorialGrid = useRef(null);
+  const shufflePending = useRef(false);
+  const alive = useRef(true);
+  const [poll, setPoll] = useState(initial?.poll ? { ...initial.poll, can_vote: false } : null);
+  usePublicPageReady({ loading: !data && !error, error, serverRendered: Boolean(initial) });
   useEffect(() => {
-    if (initial) return undefined;
-    let active = true;
-    const request = publicApi.getHomepage?.();
-    Promise.resolve(request).then(response => response?.data || defaultHomepage, () => defaultHomepage).then(settings => {
-      if (active) setHomepage(settings);
-    });
-    return () => {
-      active = false;
-    };
+    alive.current = true;
+    if (!initial) publicApi.getHomeData({ prefer: cachedPreference() }).then(({ data: snapshot }) => {
+      if (!alive.current) return;
+      const restored = snapshot;
+      setData(restored);
+      rememberRandom(restored);
+    }, reason => { if (alive.current) setError(reason); });
+    else rememberRandom(initial);
+    return () => { alive.current = false; };
   }, [initial]);
+  const hasPoll = Boolean(data?.settings.random_enabled && data?.settings.cards.some(card => card.enabled && card.kind === 'poll'));
   useEffect(() => {
-    if (!homepage?.random_enabled) return undefined;
+    if (!hasPoll) return undefined;
     let active = true;
-    const enabledCards = homepage.cards.filter(card => card.enabled);
-    const pollRequest = enabledCards.some(card => card.kind === 'poll') ? publicApi.getHomePoll().then(({
-      data
-    }) => isActiveHomePoll(data) ? data : null, () => null) : null;
-    if (initial) {
-      // Серверный снимок анонимен: сначала восстанавливаем голос этого браузера.
-      Promise.resolve(pollRequest).then(poll => { if (active) setHomePoll(poll); });
-      return () => { active = false; };
-    }
-    const randomRequest = Promise.allSettled(enabledCards.filter(card => card.kind !== 'poll').map(card => card.mode === 'manual' ? card.item ? [card.kind, card.item] : null : randomHomeItem(card.kind)));
-    Promise.all([pollRequest, randomRequest]).then(([poll, results]) => {
-      if (!active) return;
-      setHomePoll(poll);
-      setPilotRandom(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
-    });
-    return () => {
-      active = false;
-    };
-  }, [homepage, initial]);
-  useEffect(() => {
-    if (!homepage) return undefined;
-    if (initial) return undefined;
-    let active = true;
-    const fetchData = async () => {
-      setLoading(true);
-      setMetadataError(null);
-      try {
-        const [newsItems, articleItems] = await Promise.all([!homepage.news.enabled || homepage.news.mode === 'manual' ? homepage.news.items || [] : publicApi.getNews({
-          limit: 12,
-          sort: '-published_at',
-          status: 'published'
-        }).then(({
-          data
-        }) => data.items || []), !homepage.articles.enabled || homepage.articles.mode === 'manual' ? homepage.articles.items || [] : publicApi.getArticles({
-          limit: 6,
-          sort: '-published_at',
-          status: 'published'
-        }).then(({
-          data
-        }) => selectPilotArticles(data.items || []))]);
-        if (!active) return;
-        setNews(homepage.news.mode !== 'manual' ? [...newsItems].sort((left, right) => (Date.parse(right.published_at) || 0) - (Date.parse(left.published_at) || 0)) : newsItems);
-        setArticles(articleItems);
-      } catch (err) {
-        if (active) setMetadataError(err);
-      } finally {
-        if (active) setLoading(false);
-      }
-    };
-    fetchData();
-    return () => {
-      active = false;
-    };
-  }, [homepage, initial]);
-  if (loading || !homepage) {
-    return <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-      </div>;
+    publicApi.getHomePoll().then(({ data: restored }) => { if (active) setPoll(isActiveHomePoll(restored) ? restored : null); }, () => { if (active) setPoll(null); });
+    return () => { active = false; };
+  }, [hasPoll]);
+  useLayoutEffect(() => {
+    if (!editorialGrid.current) return undefined;
+    return attachHomeNewsLayout(editorialGrid.current);
+  }, [data?.news, data?.articles, data?.recent_updates, data?.settings.news.enabled, data?.settings.articles.enabled]);
+  async function shuffle() {
+    if (shufflePending.current) return;
+    shufflePending.current = true;
+    setShuffling(true);
+    setShuffleError('');
+    try {
+      const exclude = data.random.filter(([kind]) => automaticKinds(data.settings).includes(kind)).map(([kind, item]) => `${kind}:${randomIdentity(kind, item)}`).join(',');
+      const { data: fresh } = await publicApi.getHomeData({ exclude });
+      if (!alive.current) return;
+      setData(current => {
+        const next = { ...current,
+          settings: { ...current.settings, cards: fresh.settings.cards, random_enabled: fresh.settings.random_enabled, random_title: fresh.settings.random_title },
+          random: fresh.random,
+        };
+        rememberRandom(next);
+        return next;
+      });
+    } catch { if (alive.current) setShuffleError('Не удалось обновить подборку. Попробуйте ещё раз.'); }
+    finally { shufflePending.current = false; if (alive.current) setShuffling(false); }
   }
+  if (error && !data) return <p role="alert">Не удалось загрузить главную страницу.</p>;
+  if (!data) return <p className="hp-public-loading" role="status">Загрузка страницы…</p>;
+  const settings = data.settings;
+  const canShuffle = automaticKinds(settings).length > 0;
   return <div className="hp-p4-home">
-    <h1 className="sr-only">{homepage.title}</h1>
-    {homepage.links.length > 0 && <nav className="hp-p4-home-quick-links" aria-label="Каталоги">
-      {homepage.links.map(({
-        path,
-        label
-      }, index) => <Link to={path} key={`${path}-${index}`}>{label}</Link>)}
-    </nav>}
-    {metadataError && <p role="alert">Не удалось загрузить новости и статьи.</p>}
-    {!metadataError && (homepage.news.enabled || homepage.articles.enabled) && <div className={`hp-p4-home-grid${homepage.news.enabled && homepage.articles.enabled ? '' : ' hp-p4-home-grid--single'}`} ref={editorialRef}>
-      {homepage.news.enabled && <section aria-labelledby="p4-home-news">
-        <HomeSectionHeading id="p4-home-news" title={homepage.news.title} to="/news" linkLabel={homepage.news.more_label} />
-        {news.length > 0 ? <ul className="hp-p4-news-list" data-mode={homepage.news.mode} ref={newsRef}>{news.map((item, index) => <li key={item.id || item.slug} hidden={homepage.news.mode !== 'manual' && homepage.articles.enabled && articles.length > 0 && index >= minimumNews}>
-          <Link to={`/news/${item.slug}`}>
-            <time dateTime={item.published_at}>{Number.isFinite(Date.parse(item.published_at)) ? dateFormat.format(new Date(item.published_at)) : ''}</time>
-            <strong>{item.title}<ImportantNewsMark important={item.important} /></strong>
-          </Link>
-        </li>)}</ul> : <p>Нет новостей</p>}
-      </section>}
-      {homepage.articles.enabled && <section aria-labelledby="p4-home-articles">
-        <HomeSectionHeading id="p4-home-articles" title={homepage.articles.title} to="/articles" linkLabel={homepage.articles.more_label} />
-        {articles.length > 0 ? <div className="hp-p4-article-links" ref={articleRef}>
-          {articles.map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
-            <FittedImage src={articleCover(article)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
-            <div>
-              <h3>{article.title}</h3>
-              {article.excerpt && <p>{article.excerpt}</p>}
-            </div>
-          </Link>)}
-        </div> : <p>Нет статей</p>}
-      </section>}
-    </div>}
-    {homepage.random_enabled && (pilotRandom.length > 0 || homePoll) && <section className="hp-p4-home-section" aria-labelledby="p4-home-random">
-      <HomeSectionHeading id="p4-home-random" title={homepage.random_title} />
-      <div className="hp-p4-home-random">
-        {homepage.cards.filter(card => card.enabled).map(({
-          kind: type,
-          label
-        }) => {
-          if (type === 'poll') return homePoll && <HomePollCard key={homePoll.id} poll={homePoll} label={label || undefined} onChange={setHomePoll} />;
-          const item = pilotRandom.find(([kind]) => kind === type)?.[1];
+    <h1 className="sr-only">{settings.title}</h1>
+    {settings.links.length > 0 && <nav className="hp-p4-home-quick-links" aria-label="Каталоги">{settings.links.map(({ path, label }, index) => <Link to={path} key={`${path}-${index}`}>{label}</Link>)}</nav>}
+    <HomeSeasonSlider seasons={data.seasons || []} />
+    {settings.random_enabled && (data.random.length > 0 || poll) && <section className="hp-p4-home-section hp-p4-home-discovery" aria-labelledby="p4-home-random">
+      <HomeSectionHeading id="p4-home-random" title={settings.random_title}>
+        {canShuffle && <button type="button" className="hp-p4-editorial-link hp-home-shuffle" onClick={shuffle} aria-disabled={shuffling}><Shuffle size={18} aria-hidden="true" />{shuffling ? 'Обновляем…' : 'Ещё наугад'}</button>}
+      </HomeSectionHeading>
+      <div className="hp-p4-home-random" aria-busy={shuffling}>
+        {settings.cards.filter(card => card.enabled).map(({ kind: type, label }) => {
+          if (type === 'poll') return poll && <HomePollCard key={poll.id} poll={poll} label={label || undefined} onChange={setPoll} />;
+          const item = data.random.find(([kind]) => kind === type)?.[1];
           if (!item) return null;
           const kind = randomKinds[type];
           return <Link key={type} className={`hp-p4-home-card hp-p4-home-card--${type}`} to={kind.path(item)}>
@@ -329,6 +122,28 @@ export default function HomePage() {
           </Link>;
         })}
       </div>
+      {shuffleError && <p role="alert">{shuffleError}</p>}
     </section>}
+    {(settings.news.enabled || settings.articles.enabled || data.recent_updates?.length > 0) && <div ref={editorialGrid} className={`hp-p4-home-grid${settings.news.enabled && (settings.articles.enabled || data.recent_updates?.length > 0) ? '' : ' hp-p4-home-grid--single'}`}>
+      {settings.news.enabled && <section aria-labelledby="p4-home-news">
+        <HomeSectionHeading id="p4-home-news" title={settings.news.title} to="/news" linkLabel={settings.news.more_label} />
+        {data.news.length > 0 ? <ul className="hp-p4-news-list" data-mode={settings.news.mode}>{data.news.map(item => <li key={item.id || item.slug}><Link to={`/news/${item.slug}`}>
+          <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time><strong><ImportantNewsMark important={item.important} />{item.title}</strong>
+        </Link></li>)}</ul> : <p>Нет новостей</p>}
+      </section>}
+      {(settings.articles.enabled || data.recent_updates?.length > 0) && <div className="hp-home-editorial-right">
+      {settings.articles.enabled && <section aria-labelledby="p4-home-articles">
+        <HomeSectionHeading id="p4-home-articles" title={settings.articles.title} to="/articles" linkLabel={settings.articles.more_label} />
+        {data.articles.length > 0 ? <div className="hp-p4-article-links">{data.articles.map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
+          <FittedImage src={contentImageUrl(article, article.cover_image, article.image, article.poster)} fallbackKey={article} className="hp-p4-home-cover" fit="cover" />
+          <div><h3>{article.title}</h3><time dateTime={article.published_at}>{dateLabel(article.published_at)}</time></div>
+        </Link>)}</div> : <p>Нет статей</p>}
+      </section>}
+    {data.recent_updates?.length > 0 && <section className="hp-p4-home-updates" aria-labelledby="p4-home-updates">
+      <HomeSectionHeading id="p4-home-updates" title="Недавно обновлено" />
+      <ul className="hp-home-update-cards">{data.recent_updates.map(item => <li key={item.path}><span className="hp-home-update-kind">{item.kind}</span><div className="hp-home-update-text"><Link to={item.path}>{item.title}</Link><p>{item.reason}</p></div><time dateTime={item.at}>{dateLabel(item.at)}</time></li>)}</ul>
+      </section>}
+      </div>}
+    </div>}
   </div>;
 }

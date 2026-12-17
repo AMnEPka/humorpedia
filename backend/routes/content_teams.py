@@ -528,8 +528,12 @@ async def restore_team_logos(data: RestoreTeamLogosRequest, request: Request):
 # === TEAM ROUTES ===
 
 @router.post("/teams", response_model=dict)
-async def create_team(data: TeamCreate):
-    return await create_team_record(data)
+async def create_team(data: TeamCreate, request: Request = None):
+    from services.homepage_updates import record_saved_page
+    result = await create_team_record(data)
+    if request is not None:
+        await record_saved_page(await get_db(), "team", result["id"], source="admin_create")
+    return result
 
 
 async def create_team_record(data: TeamCreate, *, document_id=None, defer_links=False, page_package_id=None):
@@ -970,7 +974,7 @@ def _team_modules_changed(stored, submitted: list[PageModule] | None) -> bool:
 
 
 @router.put("/teams/{id}", response_model=dict)
-async def update_team(id: str, data: TeamUpdate):
+async def update_team(id: str, data: TeamUpdate, request: Request = None):
     """Update team"""
     db = await get_db()
     
@@ -1007,7 +1011,7 @@ async def update_team(id: str, data: TeamUpdate):
 
     # Выполняем обновление
     extra_updates = {"extra_updates": {ROSTER_REFRESH_PENDING: str(uuid.uuid4())}} if modules_changed else {}
-    result = await update_content("teams", id, data, "Team not found", **extra_updates)
+    result = await update_content("teams", id, data, "Team not found", **extra_updates, **({"homepage_source": "admin_team"} if request is not None else {}))
 
     # Получаем обновленную команду, чтобы узнать финальные значения
     updated_team = await db.teams.find_one({"_id": id})

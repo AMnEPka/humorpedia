@@ -68,8 +68,12 @@ async def _add_hierarchy(db, show: dict, include_archived: bool = False) -> dict
 
 
 @router.post("/shows", response_model=dict)
-async def create_show(data: ShowCreate):
-    return await create_show_record(data)
+async def create_show(data: ShowCreate, request: Request = None):
+    from services.homepage_updates import record_saved_page
+    result = await create_show_record(data)
+    if request is not None:
+        await record_saved_page(await get_db(), "show", result["id"], source="admin_create")
+    return result
 
 
 async def create_show_record(data: ShowCreate, *, document_id=None, page_package_id=None):
@@ -175,7 +179,7 @@ async def get_shows_hierarchy(status: Optional[ContentStatus] = None, request: R
 
 
 @router.put("/shows/{id}", response_model=dict)
-async def update_show(id: str, data: ShowUpdate):
+async def update_show(id: str, data: ShowUpdate, request: Request = None):
     """Update show."""
     db = await get_db()
     current = await db.shows.find_one({"_id": id})
@@ -216,6 +220,9 @@ async def update_show(id: str, data: ShowUpdate):
         await tag_service.sync_tags(update_data["tags"])
     update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
     await db.shows.update_one({"_id": id}, {"$set": update_data})
+    from services.homepage_updates import record_change
+    if request is not None:
+        await record_change(db, "show", current, {**current, **update_data}, source="admin_show")
 
     return {"id": id, "updated": True}
 

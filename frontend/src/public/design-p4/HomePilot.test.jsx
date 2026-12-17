@@ -1,188 +1,160 @@
+import { attachHomeNewsLayout } from '../pages/homeNewsLayout';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import HomePage from '../pages/HomePage';
+import HomeSeasonSlider from '../pages/HomeSeasonSlider';
 import publicApi from '../utils/api';
 import { DesignPilotProvider } from './DesignPilot';
 
 jest.mock('../utils/api', () => ({ __esModule: true, default: {
-  getNews: jest.fn(), getPopularArticles: jest.fn(), getArticles: jest.fn(),
-  getRandomArticle: jest.fn(), getRandomContent: jest.fn(),
-  getTeamsByCategory: jest.fn(), getPerson: jest.fn(), getShowByPath: jest.fn(), getQuiz: jest.fn(),
-  getHomePoll: jest.fn(), voteHomePoll: jest.fn(), cancelHomePollVote: jest.fn(),
+  getHomeData: jest.fn(), getHomePoll: jest.fn(), voteHomePoll: jest.fn(), cancelHomePollVote: jest.fn(),
 } }));
-jest.mock('date-fns', () => ({ formatDistanceToNow: () => 'недавно' }));
-jest.mock('date-fns/locale', () => ({ ru: {} }));
-
 let host;
 let root;
+const seasons = [
+  { path: '/kvn/vl-kvn/vl-2026', title: 'Высшая лига КВН · 2026', summary: '20 команд · 11 игр', links: [{ label: 'Участники', path: '/kvn/vl-kvn/vl-2026#p4-season-teams' }] },
+  { path: '/shows/zvezdy-ntv/season3', title: 'Звёзды (НТВ) · 3-й сезон', summary: '11 конкурсных команд', links: [{ label: 'Все сезоны', path: '/shows/zvezdy-ntv' }] },
+];
+function snapshot() {
+  return {
+    settings: { title: 'Энциклопедия юмора', links: [],
+      news: { enabled: true, title: 'Новости', more_label: 'Все новости', mode: 'auto' },
+      articles: { enabled: true, title: 'Статьи', more_label: 'Все статьи', mode: 'auto' },
+      random_enabled: true, random_title: 'Наугад', cards: ['person', 'team', 'show', 'quiz', 'poll'].map(kind => ({ kind, enabled: true, mode: 'auto' })),
+    },
+    news: [{ slug: 'news', title: 'Новость', published_at: '2026-12-08T10:00:00Z' }],
+    articles: [{ slug: 'article', title: 'Статья', cover_image: '/images/article.jpg', published_at: '2026-12-07T10:00:00Z' }],
+    random: ['person', 'team', 'show', 'quiz'].map(kind => [kind, { slug: kind, title: `Случайный ${kind}`, photo: '/images/person.jpg', questions_count: kind === 'quiz' ? 15 : undefined }]),
+    poll: null, seasons, recent_updates: [],
+  };
+}
+const renderHome = () => act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
 beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
-  publicApi.getNews.mockResolvedValue({ data: { items: [{ id: 'news', slug: 'fresh-news', title: 'Свежая новость', published_at: '2026-11-01T10:00:00Z' }] } });
-  publicApi.getPopularArticles.mockResolvedValue({ data: { items: [{ id: 'popular', slug: 'popular', title: 'Популярная статья' }] } });
-  publicApi.getArticles.mockResolvedValue({ data: { items: [{ id: 'article', slug: 'fresh-article', title: 'Свежая статья', published_at: '2026-11-02T10:00:00Z' }] } });
-  publicApi.getRandomArticle.mockResolvedValue({ data: { slug: 'random', title: 'Случайная статья' } });
-  publicApi.getRandomContent.mockImplementation(type => Promise.resolve({ data: { slug: `${type}-random`, title: `Случайный ${type}` } }));
-  publicApi.getTeamsByCategory.mockResolvedValue({ data: { total: 1, items: [{ slug: 'real-team', title: 'Команда' }] } });
-  publicApi.getPerson.mockResolvedValue({ data: { photo: { url: '/images/person.jpg' } } });
-  publicApi.getShowByPath.mockResolvedValue({ data: {} });
-  publicApi.getQuiz.mockResolvedValue({ data: {} });
+  publicApi.getHomeData.mockResolvedValue({ data: snapshot() });
   publicApi.getHomePoll.mockResolvedValue({ data: null });
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
 });
-afterEach(async () => { await act(async () => root.unmount()); host.remove(); jest.clearAllMocks(); });
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); jest.clearAllMocks(); jest.useRealTimers(); });
 
-test('pilot opening shows separate news and article feeds and links to real random items', async () => {
-  await act(async () => root.render(<MemoryRouter initialEntries={['/?design=p4']}><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-  const news = host.querySelector('[aria-labelledby="p4-home-news"]');
-  const articles = host.querySelector('[aria-labelledby="p4-home-articles"]');
-  const random = host.querySelector('[aria-labelledby="p4-home-random"]');
-  expect(publicApi.getNews).toHaveBeenCalledWith({ limit: 12, sort: '-published_at', status: 'published' });
-  expect(publicApi.getArticles).toHaveBeenCalledWith({ limit: 6, sort: '-published_at', status: 'published' });
-  expect(articles.querySelector('a[href="/articles/fresh-article"]')?.textContent).toContain('Свежая статья');
-  expect(news.querySelector('a[href="/news/fresh-news"]')?.textContent).toContain('Свежая новость');
-  expect(news.querySelector('time')?.dateTime).toBe('2026-11-01T10:00:00Z');
-  expect(random.querySelector('a[href="/kvn/teams/real-team"]')).not.toBeNull();
-  expect(random.querySelector('a[href="/shows/show-random"]')).not.toBeNull();
-  expect(random.querySelector('a[href="/quizzes/quiz-random"]')).not.toBeNull();
-  expect(random.querySelector('a[href="/people/person-random"] img')?.getAttribute('src')).toBe('/images/person.jpg');
+test('one public snapshot supplies seasons, random cards, news before articles, covers and dates', async () => {
+  await renderHome();
+  expect(publicApi.getHomeData).toHaveBeenCalledTimes(1);
+  const sections = [...host.querySelectorAll('.hp-p4-home > section, .hp-p4-home-grid > section, .hp-home-editorial-right > section')].map(section => section.getAttribute('aria-labelledby') || section.getAttribute('aria-label'));
+  expect(sections).toEqual(['Сезоны проектов', 'p4-home-random', 'p4-home-news', 'p4-home-articles']);
+  expect(host.querySelector('.hp-p4-home-random').children).toHaveLength(4);
+  expect(host.querySelector('a[href="/people/person"] img').getAttribute('src')).toBe('/images/person.jpg');
+  expect(host.querySelector('a[href="/articles/article"] time').textContent).toBe('07.12.2026');
+  expect(host.querySelector('.hp-p4-home-card--quiz small').textContent).toBe('Квиз · 15 вопросов');
+  expect(host.querySelector('[aria-labelledby="p4-home-updates"]')).toBeNull();
+});
+
+test('server snapshot supplies first React frame without requesting another selection', async () => {
+  const fallback = document.createElement('div');
+  fallback.id = 'html-pilot-fallback';
+  fallback.dataset.path = '/';
+  const script = document.createElement('script');
+  script.id = 'hp-home-data';
+  script.type = 'application/json';
+  script.textContent = JSON.stringify(snapshot());
+  fallback.appendChild(script);
+  document.body.appendChild(fallback);
+  try {
+    await renderHome();
+    expect(host.querySelector('a[href="/news/news"]')).not.toBeNull();
+    expect(publicApi.getHomeData).not.toHaveBeenCalled();
+  } finally { fallback.remove(); }
+});
+
+test('shuffle replaces automatic cards only and retains manual selection, feeds and poll vote', async () => {
+  const first = snapshot();
+  first.settings.cards.find(card => card.kind === 'team').mode = 'manual';
+  const poll = { id: 'poll', status: 'published', question: 'Вопрос?', options: [{ id: 'a', text: 'КВН' }, { id: 'b', text: 'Стендап' }], selected_option_id: 'b', results_visible: true, can_vote: false };
+  publicApi.getHomePoll.mockResolvedValue({ data: poll });
+  const fresh = snapshot();
+  fresh.random = fresh.random.map(([kind, item]) => [kind, { ...item, slug: `new-${kind}`, title: `Новый ${kind}` }]);
+  fresh.settings.cards = first.settings.cards;
+  fresh.random = fresh.random.map(([kind, item]) => kind === 'team' ? first.random.find(([type]) => type === 'team') : [kind, item]);
+  fresh.news = [{ slug: 'unrelated', title: 'Другая новость' }];
+  publicApi.getHomeData.mockResolvedValueOnce({ data: first }).mockResolvedValueOnce({ data: fresh });
+  await renderHome();
+  const pollCard = host.querySelector('[data-poll-id="poll"]');
+  const news = host.querySelector('a[href="/news/news"]');
+  await act(async () => host.querySelector('.hp-home-shuffle').click());
+  expect(publicApi.getHomeData).toHaveBeenLastCalledWith({ exclude: 'person:person,show:show,quiz:quiz' });
+  expect(host.querySelector('a[href="/kvn/teams/team"]')).not.toBeNull();
+  expect(host.querySelector('a[href="/people/new-person"]')).not.toBeNull();
+  expect(host.querySelector('a[href="/news/news"]')).toBe(news);
+  expect(host.querySelector('[data-poll-id="poll"]')).toBe(pollCard);
+  expect(pollCard.querySelector('[data-selected="true"]').textContent).toContain('Стендап');
   expect(publicApi.getHomePoll).toHaveBeenCalledTimes(1);
-  expect(random.querySelector('[data-poll-id]')).toBeNull();
 });
 
-test('bare home uses the complete public design and its feeds', async () => {
-  await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-  expect(host.querySelector('a[href="/articles/fresh-article"]')).not.toBeNull();
-  expect(publicApi.getArticles).toHaveBeenCalled();
-  expect(publicApi.getRandomContent).toHaveBeenCalled();
-  expect(publicApi.getTeamsByCategory).toHaveBeenCalled();
-  expect(publicApi.getHomePoll).toHaveBeenCalled();
+test('return sends cached slugs to the server for publication checks', async () => {
+  await renderHome();
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await renderHome();
+  expect(publicApi.getHomeData).toHaveBeenLastCalledWith({ prefer: 'person:person,team:team,show:show,quiz:quiz' });
 });
 
-test('an unmeasurable home keeps the ten initial auto news rows', async () => {
-  const previousMatchMedia = window.matchMedia;
-  window.matchMedia = jest.fn(() => ({ matches: true }));
-  host.hidden = true;
-  publicApi.getNews.mockResolvedValue({ data: { items: Array.from({ length: 12 }, (_, index) => ({
-    id: `news-${index}`, slug: `news-${index}`, title: `Новость ${index}`,
-    published_at: '2026-11-01T10:00:00Z',
-  })) } });
+test('manual-only cards hide shuffle and manual feed order remains intact', async () => {
+  const data = snapshot();
+  data.settings.cards.forEach(card => { card.mode = 'manual'; });
+  data.settings.news.mode = 'manual';
+  data.news = [{ slug: 'older', title: 'Старшая', published_at: '2020-01-01' }, ...data.news];
+  publicApi.getHomeData.mockResolvedValue({ data });
+  await renderHome();
+  expect(host.querySelector('.hp-home-shuffle')).toBeNull();
+  expect([...host.querySelectorAll('.hp-p4-news-list strong')].map(node => node.textContent)).toEqual(['Старшая', 'Новость']);
+});
+
+test('poll vote remains immediate, server-confirmed and cancellable', async () => {
+  const open = { id: 'poll', question: 'Вопрос?', status: 'published', options: [{ id: 'a', text: 'КВН', percent: 60 }, { id: 'b', text: 'Стендап', percent: 40 }], can_vote: true, results_visible: false };
+  publicApi.getHomePoll.mockResolvedValue({ data: open });
+  publicApi.voteHomePoll.mockResolvedValue({ data: { ...open, can_vote: false, selected_option_id: 'b', results_visible: true } });
+  publicApi.cancelHomePollVote.mockResolvedValue({ data: open });
+  await renderHome();
+  const card = host.querySelector('[data-poll-id="poll"]');
+  await act(async () => card.querySelector('button[value="b"]').click());
+  expect(publicApi.voteHomePoll).toHaveBeenCalledWith('poll', 'b');
+  expect(card.querySelector('[data-selected="true"]').textContent).toContain('Стендап');
+  await act(async () => card.querySelector('[aria-label="Отменить голос"]').click());
+  expect(publicApi.cancelHomePollVote).toHaveBeenCalledWith('poll');
+  expect(card.querySelectorAll('button.hp-home-poll-choice')).toHaveLength(2);
+});
+
+test('slider advances at 8 seconds, pauses, and explicitly resumes while its button retains focus', async () => {
+  jest.useFakeTimers();
+  await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={seasons} /></MemoryRouter>));
+  const slides = () => [...host.querySelectorAll('.hp-home-season-slide')];
+  expect(slides().map(node => node.hidden)).toEqual([false, true]);
+  await act(async () => jest.advanceTimersByTime(8000));
+  expect(slides().map(node => node.hidden)).toEqual([true, false]);
+  await act(async () => { const pause = host.querySelector('[aria-label="Приостановить смену проектов"]'); pause.focus(); pause.click(); });
+  await act(async () => jest.advanceTimersByTime(16000));
+  expect(slides()[1].hidden).toBe(false);
+  await act(async () => host.querySelector('[aria-label="Продолжить смену проектов"]').click());
+  await act(async () => jest.advanceTimersByTime(8000));
+  expect(slides()[0].hidden).toBe(false);
+});
+
+test('reduced motion disables automatic changes, manual controls still work', async () => {
+  jest.useFakeTimers();
+  const previous = window.matchMedia;
+  window.matchMedia = () => ({ matches: true });
   try {
-    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-    const rows = [...host.querySelectorAll('.hp-p4-news-list li')];
-    expect(rows).toHaveLength(12);
-    expect(rows.map(row => row.hidden)).toEqual([...Array(10).fill(false), true, true]);
-  } finally {
-    window.matchMedia = previousMatchMedia;
-  }
+    await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={seasons} /></MemoryRouter>));
+    await act(async () => jest.advanceTimersByTime(16000));
+    expect(host.querySelectorAll('.hp-home-season-slide')[0].hidden).toBe(false);
+    await act(async () => host.querySelector('[aria-label="Следующий проект"]').click());
+    expect(host.querySelectorAll('.hp-home-season-slide')[1].hidden).toBe(false);
+  } finally { window.matchMedia = previous; }
 });
-
-test.each([
-  ['news only', false, [], 'auto'],
-  ['empty articles', true, [], 'auto'],
-  ['manual news', true, [{ slug: 'article', title: 'Статья' }], 'manual'],
-])('%s retains all news rows without an automatic article fit', async (_name, enabled, articles, mode) => {
-  const fallback = document.createElement('div');
-  fallback.id = 'html-pilot-fallback';
-  fallback.dataset.path = '/';
-  const data = document.createElement('script');
-  data.id = 'hp-home-data';
-  data.type = 'application/json';
-  data.textContent = JSON.stringify({
-    settings: { title: 'Главная', links: [], random_enabled: false, cards: [],
-      news: { enabled: true, mode, title: 'Новости' },
-      articles: { enabled, mode: 'auto', title: 'Статьи' } },
-    news: Array.from({ length: 12 }, (_, index) => ({ slug: `news-${index}`, title: `Новость ${index}` })),
-    articles, random: [], poll: null,
-  });
-  fallback.appendChild(data);
-  document.body.appendChild(fallback);
-  try {
-    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-    const rows = [...host.querySelectorAll('.hp-p4-news-list li')];
-    expect(rows).toHaveLength(12);
-    expect(rows.every(row => !row.hidden)).toBe(true);
-  } finally {
-    fallback.remove();
-  }
-});
-
-test('the server home snapshot supplies the first React frame while public feeds are unavailable', async () => {
-  window.__HTML_PILOT__ = true;
-  host.id = 'root';
-  host.hidden = true;
-  document.title = 'Серверные метаданные';
-  const previousFetch = global.fetch;
-  global.fetch = jest.fn();
-  const fallback = document.createElement('div');
-  fallback.id = 'html-pilot-fallback';
-  fallback.dataset.path = '/';
-  const data = document.createElement('script');
-  data.id = 'hp-home-data';
-  data.type = 'application/json';
-  data.textContent = JSON.stringify({
-    settings: { title: 'Серверная главная', links: [], random_enabled: false, cards: [],
-      news: { enabled: true, mode: 'manual', title: 'Новости', more_label: 'Все новости' },
-      articles: { enabled: true, mode: 'manual', title: 'Статьи', more_label: 'Все статьи' } },
-    news: [{ slug: 'server-news', title: 'Серверная новость', published_at: '2026-12-08T10:00:00Z' }],
-    articles: [{ slug: 'server-cover', title: 'Серверная статья', cover_image: '/images/server.jpg' }],
-    random: [], poll: null,
-  });
-  fallback.appendChild(data);
-  document.body.appendChild(fallback);
-  publicApi.getNews.mockImplementation(() => new Promise(() => {}));
-  publicApi.getArticles.mockImplementation(() => new Promise(() => {}));
-  try {
-    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-    expect(host.querySelector('.hp-p4-home')).not.toBeNull();
-    expect(host.querySelector('a[href="/news/server-news"]')).not.toBeNull();
-    expect(host.querySelector('a[href="/articles/server-cover"] img')?.getAttribute('src')).toBe('/images/server.jpg');
-    expect(publicApi.getNews).not.toHaveBeenCalled();
-    expect(publicApi.getArticles).not.toHaveBeenCalled();
-    expect(global.fetch).not.toHaveBeenCalled();
-    expect(host.hidden).toBe(false);
-    expect(document.title).toBe('Серверные метаданные');
-    expect(document.getElementById('html-pilot-fallback')).toBeNull();
-  } finally {
-    fallback.remove();
-    global.fetch = previousFetch;
-    delete window.__HTML_PILOT__;
-  }
-});
-
-test('the anonymous server poll is disabled until the browser vote is restored', async () => {
-  const poll = { id: 'poll', question: 'Вопрос?', status: 'published', can_vote: true,
-    results_visible: false, options: [{ id: 'a', text: 'КВН' }, { id: 'b', text: 'Стендап' }] };
-  const fallback = document.createElement('div');
-  fallback.id = 'html-pilot-fallback';
-  fallback.dataset.path = '/';
-  const data = document.createElement('script');
-  data.id = 'hp-home-data';
-  data.type = 'application/json';
-  data.textContent = JSON.stringify({
-    settings: { title: 'Главная', links: [], random_enabled: true, random_title: 'Наугад',
-      cards: [{ kind: 'poll', enabled: true }], news: { enabled: false }, articles: { enabled: false } },
-    news: [], articles: [], random: [], poll,
-  });
-  fallback.appendChild(data);
-  document.body.appendChild(fallback);
-  let restoreVote;
-  publicApi.getHomePoll.mockImplementationOnce(() => new Promise(resolve => { restoreVote = resolve; }));
-  try {
-    await act(async () => root.render(<MemoryRouter><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-    expect(host.querySelector('.hp-home-poll-choice')?.getAttribute('aria-disabled')).toBe('true');
-    expect(publicApi.getRandomContent).not.toHaveBeenCalled();
-    await act(async () => restoreVote({ data: { ...poll, can_vote: false, selected_option_id: 'b', results_visible: true } }));
-    expect(host.querySelector('[data-selected="true"]')?.textContent).toContain('Стендап');
-    expect(host.querySelector('[aria-label="Отменить голос"]')).not.toBeNull();
-  } finally {
-    fallback.remove();
-  }
-});
-
 test('pilot sends one immediate vote, waits for the server, and restores the same choice after cancellation', async () => {
   const open = {
     id: 'poll', question: 'Что вы смотрите?', status: 'published', options: [
@@ -256,15 +228,212 @@ test('a refreshed anonymous session after unauthorized cancellation does not con
   expect(card.querySelector('.hp-home-poll-result')).toBeNull();
 });
 
-test('pilot selects the freshest four articles with real covers when available', async () => {
-  publicApi.getArticles.mockResolvedValue({ data: { items: [
-    { slug: 'first', title: 'Первая', cover_image: '/images/first.jpg' },
-    { slug: 'placeholder', title: 'Заглушка', cover_image: '/media/imported/images/pattern/1.jpg' },
-    { slug: 'second', title: 'Вторая', cover_image: { url: '/images/second.jpg' } },
-    { slug: 'third', title: 'Третья', image: '/images/third.jpg' },
-    { slug: 'fourth', title: 'Четвёртая', poster: '/images/fourth.jpg' },
-  ] } });
-  await act(async () => root.render(<MemoryRouter initialEntries={['/?design=p4']}><DesignPilotProvider><HomePage /></DesignPilotProvider></MemoryRouter>));
-  const articles = host.querySelector('[aria-labelledby="p4-home-articles"]');
-  expect([...articles.querySelectorAll('h3')].map(heading => heading.textContent)).toEqual(['Первая', 'Вторая', 'Третья', 'Четвёртая']);
+test('slider suspends on hover, keyboard focus and hidden tab, and keeps vertical swipes alone', async () => {
+  jest.useFakeTimers();
+  await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={seasons} /></MemoryRouter>));
+  const slider = host.querySelector('.hp-home-seasons');
+  const first = () => !host.querySelectorAll('.hp-home-season-slide')[0].hidden;
+  await act(async () => slider.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+  await act(async () => jest.advanceTimersByTime(8000));
+  expect(first()).toBe(true);
+  await act(async () => slider.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body })));
+  await act(async () => host.querySelector('[aria-label="Следующий проект"]').focus());
+  await act(async () => jest.advanceTimersByTime(8000));
+  expect(first()).toBe(true);
+  await act(async () => document.activeElement.blur());
+  const descriptor = Object.getOwnPropertyDescriptor(document, 'hidden');
+  try {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    await act(async () => jest.advanceTimersByTime(8000));
+    expect(first()).toBe(true);
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    await act(async () => document.dispatchEvent(new Event('visibilitychange')));
+    await act(async () => jest.advanceTimersByTime(8000));
+    expect(first()).toBe(false);
+  } finally {
+    if (descriptor) Object.defineProperty(document, 'hidden', descriptor);
+    else delete document.hidden;
+  }
+  const swipe = async (endX, endY) => {
+    const start = new Event('touchstart', { bubbles: true });
+    Object.defineProperty(start, 'touches', { value: [{ clientX: 100, clientY: 100 }] });
+    const end = new Event('touchend', { bubbles: true });
+    Object.defineProperty(end, 'changedTouches', { value: [{ clientX: endX, clientY: endY }] });
+    await act(async () => { slider.dispatchEvent(start); slider.dispatchEvent(end); });
+  };
+  await swipe(105, 200);
+  expect(first()).toBe(false);
+  await swipe(20, 100);
+  expect(first()).toBe(true);
+});
+
+test('no projects hides the slider and a single project has no rotation controls', async () => {
+  await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={[]} /></MemoryRouter>));
+  expect(host.querySelector('.hp-home-seasons')).toBeNull();
+  await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={seasons.slice(0, 1)} /></MemoryRouter>));
+  expect(host.querySelector('.hp-home-season-controls')).toBeNull();
+});
+
+test('shuffle removes withdrawn auto and manual cards and adds newly available kinds without changing other blocks', async () => {
+  const first = snapshot();
+  first.settings.cards.find(card => card.kind === 'team').mode = 'manual';
+  first.random = first.random.filter(([kind]) => kind !== 'show');
+  const fresh = snapshot();
+  fresh.settings.cards = first.settings.cards;
+  fresh.random = fresh.random.filter(([kind]) => !['person', 'team'].includes(kind));
+  publicApi.getHomeData.mockResolvedValueOnce({ data: first }).mockResolvedValueOnce({ data: fresh });
+  await renderHome();
+  const article = host.querySelector('a[href="/articles/article"]');
+  const slider = host.querySelector('.hp-home-seasons');
+  await act(async () => host.querySelector('[aria-label="Следующий проект"]').click());
+  await act(async () => host.querySelector('.hp-home-shuffle').click());
+  expect(host.querySelector('a[href="/people/person"]')).toBeNull();
+  expect(host.querySelector('a[href="/kvn/teams/team"]')).toBeNull();
+  expect(host.querySelector('a[href="/shows/show"]')).not.toBeNull();
+  expect(host.querySelector('a[href="/articles/article"]')).toBe(article);
+  expect(host.querySelector('.hp-home-seasons')).toBe(slider);
+  expect(host.querySelectorAll('.hp-home-season-slide')[1].hidden).toBe(false);
+});
+
+test('recent changes share the feed grid after news and articles in document order', async () => {
+  const data = snapshot();
+  data.recent_updates = [{ title: 'Подтверждённая правка', kind: 'Человек', path: '/people/edit', at: '2026-09-28T10:00:00Z', reason: 'Уточнён год рождения' }];
+  publicApi.getHomeData.mockResolvedValue({ data });
+  await renderHome();
+  const grid = host.querySelector('.hp-p4-home-grid');
+  expect([...grid.querySelectorAll(':scope > section, .hp-home-editorial-right > section')].map(node => node.getAttribute('aria-labelledby'))).toEqual(['p4-home-news', 'p4-home-articles', 'p4-home-updates']);
+  expect(grid.querySelector('[aria-labelledby="p4-home-updates"] time').textContent).toBe('28.09.2026');
+  expect(grid.querySelector('.hp-home-update-text p').textContent).toBe('Уточнён год рождения');
+});
+
+test('inactive long-titled slides remain inert and hidden to assistive technology', async () => {
+  const long = seasons.map(season => ({ ...season, title: `${season.title} с длинным названием проекта` }));
+  await act(async () => root.render(<MemoryRouter><HomeSeasonSlider seasons={long} /></MemoryRouter>));
+  const second = host.querySelectorAll('.hp-home-season-slide')[1];
+  expect(second.hasAttribute('inert')).toBe(true);
+  expect(second.getAttribute('aria-hidden')).toBe('true');
+  await act(async () => host.querySelector('[aria-label="Следующий проект"]').click());
+  expect(second.hasAttribute('inert')).toBe(false);
+  expect(second.getAttribute('aria-hidden')).toBe('false');
+});
+
+function layoutFixture({ heights = Array(12).fill(40), available = 400, mode = 'auto', mobile = false, updates = 0 } = {}) {
+  const grid = document.createElement('div');
+  grid.innerHTML = `<section aria-labelledby="p4-home-news"><div><a class="hp-p4-editorial-link" href="/news">Все новости</a></div><ul class="hp-p4-news-list" data-mode="${mode}">${heights.map((height, index) => `<li><a href="/news/n${index}">Новость ${index}</a></li>`).join('')}</ul></section><div class="hp-home-editorial-right"><a class="hp-p4-home-card" href="/articles/a">Статья</a><section class="hp-p4-home-updates"><ul>${Array.from({ length: updates }, (_, index) => `<li>Правка ${index}</li>`).join('')}</ul></section></div>`;
+  document.body.appendChild(grid);
+  const rows = [...grid.querySelectorAll('.hp-p4-news-list > li')];
+  const list = grid.querySelector('ul');
+  const right = grid.querySelector('.hp-home-editorial-right');
+  const media = { matches: mobile, addEventListener: jest.fn(), removeEventListener: jest.fn() };
+  const oldMedia = window.matchMedia;
+  window.matchMedia = () => media;
+  const queue = [];
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { queue.push(callback); return queue.length; });
+  const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+  let space = available;
+  let width = 1000;
+  grid.getBoundingClientRect = () => ({ width });
+  right.getBoundingClientRect = () => ({ top: 100, bottom: 150 + space, height: 50 + space });
+  list.getBoundingClientRect = () => ({ top: 150 });
+  rows.forEach((row, index) => { row.getBoundingClientRect = () => ({ height: heights[index] }); });
+  let stop;
+  return {
+    grid, rows, right, media,
+    visible: () => rows.filter(row => !row.hidden),
+    attach: () => { stop = attachHomeNewsLayout(grid); },
+    resize: value => { space = value; window.dispatchEvent(new Event('resize')); while (queue.length) queue.shift()(); },
+    flush: () => { while (queue.length) queue.shift()(); },
+    width: value => { width = value; },
+    close: () => { stop?.(); raf.mockRestore(); cancel.mockRestore(); window.matchMedia = oldMedia; grid.remove(); },
+  };
+}
+
+test.each([[0, 180, 4], [1, 260, 6], [2, 260, 6], [4, 420, 10]])('fits complete news rows beside %i approved update cards', (_updates, available, expected) => {
+  const fixture = layoutFixture({ available, updates: _updates });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(expected);
+    expect(fixture.rows.slice(expected).every(row => row.hidden)).toBe(true);
+    expect(fixture.grid.querySelector('.hp-home-news--measuring')).toBeNull();
+  } finally { fixture.close(); }
+});
+
+test('long news headings reduce the count and a resize can restore rows up to the maximum ten', () => {
+  const fixture = layoutFixture({ heights: [90, 60, 100, 50, 80, 40, 40, 40, 40, 40, 40], available: 260 });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(3);
+    fixture.resize(1000);
+    expect(fixture.visible()).toHaveLength(10);
+    fixture.resize(160);
+    expect(fixture.visible()).toHaveLength(2);
+  } finally { fixture.close(); }
+});
+
+test('hiding a focused news row moves focus to the complete feed instead of leaving an unreachable link', () => {
+  const fixture = layoutFixture({ available: 420 });
+  try {
+    fixture.attach();
+    fixture.rows[8].querySelector('a').focus();
+    fixture.resize(120);
+    expect(fixture.visible()).toHaveLength(3);
+    expect(document.activeElement).toBe(fixture.grid.querySelector('.hp-p4-editorial-link'));
+    expect(fixture.rows[8].hidden).toBe(true);
+  } finally { fixture.close(); }
+});
+
+test('mobile shows five news while a manual desktop selection keeps its complete order', () => {
+  const fixture = layoutFixture({ mode: 'manual', mobile: true });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(5);
+    fixture.media.matches = false;
+    fixture.resize(120);
+    expect(fixture.visible()).toHaveLength(12);
+    expect(fixture.rows.map(row => row.textContent)).toEqual(Array.from({ length: 12 }, (_, index) => `Новость ${index}`));
+  } finally { fixture.close(); }
+});
+
+test('a hidden React root does not turn zero measurements into an empty selection', () => {
+  const fixture = layoutFixture({ available: 200 });
+  try {
+    fixture.width(0);
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(10);
+    fixture.width(1000);
+    fixture.resize(200);
+    expect(fixture.visible()).toHaveLength(5);
+  } finally { fixture.close(); }
+});
+
+test('a late font load recalculates complete rows without leaving the measurement class behind', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(document, 'fonts');
+  const fonts = new EventTarget();
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
+  const heights = Array(10).fill(40);
+  const fixture = layoutFixture({ heights, available: 200 });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(5);
+    heights[0] = 90;
+    fonts.dispatchEvent(new Event('loadingdone'));
+    fixture.flush();
+    expect(fixture.visible()).toHaveLength(3);
+    expect(fixture.grid.querySelector('.hp-home-news--measuring')).toBeNull();
+  } finally {
+    fixture.close();
+    if (descriptor) Object.defineProperty(document, 'fonts', descriptor);
+    else delete document.fonts;
+  }
+});
+
+test('important news starts with an accessible mark attached to the first word', async () => {
+  const data = snapshot();
+  data.news = [{ slug: 'important', title: '«Негоден» — чемпионы Высшей лиги КВН 2025!', important: true }];
+  publicApi.getHomeData.mockResolvedValue({ data });
+  await renderHome();
+  const title = host.querySelector('a[href="/news/important"] strong');
+  expect(title.textContent).toBe('🔥\u00a0' + data.news[0].title);
+  expect(title.firstElementChild.getAttribute('aria-label')).toBe('Важная новость');
 });

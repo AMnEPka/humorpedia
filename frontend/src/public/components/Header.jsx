@@ -57,7 +57,7 @@ export default function Header() {
   const suggestionsRef = useRef(null);
   const navigate = useNavigate();
   useEffect(() => {
-    if (searchFormFocused || searchQuery) return undefined;
+    if (location.pathname === '/' || searchFormFocused || searchQuery) { setSearchExample(''); return undefined; }
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let timer;
     const resetExamples = () => {
@@ -81,7 +81,7 @@ export default function Header() {
       document.removeEventListener('visibilitychange', resetExamples);
       media?.removeEventListener?.('change', resetExamples);
     };
-  }, [searchFormFocused, searchQuery]);
+  }, [location.pathname, searchFormFocused, searchQuery]);
   useEffect(() => {
     const controller = new AbortController();
     let revision = 0;
@@ -226,7 +226,7 @@ export default function Header() {
                 if (!event.currentTarget.contains(event.relatedTarget)) setSearchFormFocused(false);
               }}>
                     <div className={'hp-p4-search-input'}>
-                      <Input ref={searchInputRef} type="search" aria-label="Поиск по энциклопедии" placeholder={pilotSearchPlaceholder} value={searchQuery} onChange={e => {
+                      <Input ref={searchInputRef} type="search" aria-label="Поиск по энциклопедии" placeholder={location.pathname === '/' ? 'Поиск по энциклопедии' : pilotSearchPlaceholder} value={searchQuery} onChange={e => {
                     setSearchQuery(e.target.value);
                     setShowSuggestions(e.target.value.trim().length >= 2);
                   }} onFocus={() => {
@@ -258,7 +258,7 @@ export default function Header() {
                 }} className="hp-p4-search-suggestion">
                         <PilotSearchIcon type={item.type} />
                         <span>
-                          <strong>{item.title}<ImportantNewsMark important={(item.source_type || item.type) === 'news' && item.important} /></strong>
+                          <strong><ImportantNewsMark important={(item.source_type || item.type) === 'news' && item.important} />{item.title}</strong>
                           <small>{pilotSearchLabel(item.type, item)}</small>
                           {item.type === 'content' && <span className="hp-p4-search-excerpt">{item.search_excerpt}</span>}
                         </span>

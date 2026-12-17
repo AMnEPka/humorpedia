@@ -26,6 +26,7 @@ test.each([[false, false], [false, true], [true, false], [true, true]])(
     }} /></MemoryRouter>));
     const mark = host.querySelector('h3 [aria-label="Важная новость"]');
     expect(Boolean(mark)).toBe(important);
+    expect(host.querySelector('h3').textContent).toBe(important ? '🔥\u00a0Новость' : 'Новость');
     expect(host.querySelectorAll('[aria-label="Важная новость"]')).toHaveLength(important ? 1 : 0);
     if (!compact) expect(host.querySelector('img').alt).toBe('Новость');
   },

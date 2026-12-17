@@ -13,7 +13,7 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `kvn` | `KVN` | content_kvn | иерархия: `id` (UUID, **отдельно от `_id`**), `parent_id`, `level` 0–4, `full_path`; `season_data`, `jury_cards`, `old_urls`, optional `page_format: "modules"` |
 | `shows` | `Show` | content_shows | `aliases[]` для поиска, `facts{}`+`facts_order[]`, `social_links`, `poster` (MediaFile); иерархия: `parent_id` (= `_id` родителя), `full_path` (уникален), `level`, `order` — см. «Шоу» |
 | `articles` | `Article` | content_articles | `excerpt`, `cover_image`, `author_*`, `featured`, `related_*_ids` |
-| `news` | `News` | content_news | `content` (HTML), `important`, явные связи `related_person_ids`, `related_team_ids`, `related_show_ids`, `related_article_ids` |
+| `news` | `News` | content_news | `content` (HTML), `important`, источники `sources` (массив пар `title` и `url` в порядке добавления), явные связи `related_person_ids`, `related_team_ids`, `related_show_ids`, `related_article_ids` |
 | `quizzes` | `Quiz` | content_quizzes | вопросы и результаты — в модулях `quiz_questions` / `quiz_results` |
 | `wiki` | `Wiki` | content_wiki | `content` (HTML), `has_header`, `header_facts` |
 | `sections` | `Section` | sections | иерархические разделы: `full_path` (уникален), `parent_id`, `parent_path`, `level`, `order`, `in_main_menu`, `child_types` |
@@ -30,6 +30,7 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `templates` | `PageTemplate` | templates | `name` уникально, `content_type`, `modules[]`, `is_default` |
 | `cache_meta` | — | server.py middleware | `{_id: "version", v: int}` — поколение in-memory кэша для синхронизации воркеров |
 | `site_settings` | `RelatedNewsSettings`, `HomepageSettings` | related_news, homepage | настройки связанных новостей и главной. `_id="homepage"` хранит заголовки, ссылки и режим выбора опубликованных материалов |
+| `homepage_update_candidates` | Приватная очередь | homepage | Тип и ключ страницы, `changed_at`, фрагменты изменения, `fingerprint`, подпись, решение и `revision`. В публичный ответ попадают только дата, тип, название, путь и подтверждённая подпись. |
 | `tournaments` | `competition.py` | competitions | турнир/лига/проект: `show`, `slug`, `participant_type` (team/person), ссылка на страницу — см. COMPETITIONS.md |
 | `seasons` | `SeasonUpdate` | competitions | сезон: список участников, победители, этапы → игры → результаты (ссылки на `teams._id`) — источник истины вместо `kvn.season_data` |
 | `participations` | — | competitions | производная: участие в сезоне (`kind=season`), в игре (`kind=game`), роли жюри/ведущего/редактора (`kind=role`) |

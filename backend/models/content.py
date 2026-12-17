@@ -5,6 +5,7 @@ from datetime import datetime
 from urllib.parse import urlsplit
 from .base import BaseContent, ContentType, TeamType, MediaFile, SocialLinks, SEOData, ContentStatus, generate_uuid, utc_now
 from .modules import PageModule
+from .news_source import NewsSource
 
 
 # === PERSON ===
@@ -326,6 +327,7 @@ class News(BaseContent):
     excerpt: Optional[str] = None
     cover_image: Optional[MediaFile] = None
     content: Optional[str] = None  # HTML content
+    sources: List[NewsSource] = Field(default_factory=list)
     important: bool = False  # Highlight as important
     
     # Content modules
@@ -345,6 +347,7 @@ class NewsCreate(BaseModel):
     excerpt: Optional[str] = None
     cover_image: Optional[MediaFile] = None
     content: Optional[str] = None
+    sources: List[NewsSource] = Field(default_factory=list)
     important: bool = False
     modules: List[PageModule] = Field(default_factory=list)
     tags: List[str] = Field(default_factory=list)
@@ -363,6 +366,7 @@ class NewsUpdate(BaseModel):
     excerpt: Optional[str] = None
     cover_image: Optional[MediaFile] = None
     content: Optional[str] = None
+    sources: Optional[List[NewsSource]] = None
     important: Optional[bool] = None
     modules: Optional[List[PageModule]] = None
     tags: Optional[List[str]] = None

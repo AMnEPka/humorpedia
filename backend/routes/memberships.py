@@ -113,25 +113,30 @@ async def team_members(id_or_slug: str, request: Request = None):
 
 
 @router.post("/memberships")
-async def create_membership(data: MembershipIn):
+async def create_membership(data: MembershipIn, request: Request = None):
     db = await get_db()
     doc = await _prepare_membership(db, data)
+    from services.homepage_updates import roster_before, record_roster_change
+    home_roster = await roster_before(db, doc["team_id"]) if request is not None else None
     now = now_iso()
     doc.update({"_id": str(uuid.uuid4()), "source": SOURCE_MANUAL, "created_at": now, "updated_at": now})
     await db.memberships.insert_one(doc)
     await _mark_package_edit(db, doc)
     await sync_membership_tags(db, [doc["team_id"]], changed_rows=[doc])
+    await record_roster_change(db, doc["team_id"], home_roster)
     return doc
 
 
 @router.put("/memberships/{membership_id}")
-async def update_membership(membership_id: str, data: MembershipIn):
+async def update_membership(membership_id: str, data: MembershipIn, request: Request = None):
     """Правка записи. Запись, импортированная из текста, становится ручной и больше не перезаписывается импортом."""
     db = await get_db()
     existing = await db.memberships.find_one({"_id": membership_id})
     if not existing:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
     doc = await _prepare_membership(db, data)
+    from services.homepage_updates import roster_before, record_roster_change
+    home_rosters = {team_id: await roster_before(db, team_id) for team_id in {existing.get("team_id"), doc["team_id"]} if team_id} if request is not None else {}
     # Old clients do not know tag decisions and must preserve them on PUT.
     for field in ("tag_name", "tag_disabled"):
         if field not in data.model_fields_set:
@@ -157,19 +162,25 @@ async def update_membership(membership_id: str, data: MembershipIn):
     await db.memberships.update_one({"_id": membership_id}, {"$set": doc})
     await _mark_package_edit(db, doc)
     await sync_membership_tags(db, [existing.get("team_id"), doc["team_id"]], changed_rows=[existing, doc])
+    for team_id, before in home_rosters.items():
+        await record_roster_change(db, team_id, before)
     return {**existing, **doc}
 
 
 @router.delete("/memberships/{membership_id}")
-async def delete_membership(membership_id: str):
+async def delete_membership(membership_id: str, request: Request = None):
     db = await get_db()
     existing = await db.memberships.find_one({'_id': membership_id})
+    from services.homepage_updates import roster_before, record_roster_change
+    home_roster = await roster_before(db, existing['team_id']) if request is not None and existing else None
     if existing:
         await _mark_package_edit(db, existing)
     result = await db.memberships.delete_one({"_id": membership_id})
     if not result.deleted_count:
         raise HTTPException(status_code=404, detail="Запись состава не найдена")
     await sync_membership_tags(db, [(existing or {}).get("team_id")], changed_rows=[existing] if existing else [])
+    if existing:
+        await record_roster_change(db, existing["team_id"], home_roster)
     return {"success": True}
 
 

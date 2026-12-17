@@ -22,7 +22,7 @@ async def create_news(data: NewsCreate):
     await check_slug_unique("news", data.slug)
     news = News(
         title=data.title, slug=data.slug, excerpt=data.excerpt,
-        cover_image=data.cover_image, content=data.content, important=data.important,
+        cover_image=data.cover_image, content=data.content, important=data.important, sources=data.sources,
         modules=data.modules, tags=data.tags, seo=data.seo or {}, status=data.status,
         related_person_ids=data.related_person_ids or [], related_team_ids=data.related_team_ids or [],
         related_show_ids=data.related_show_ids or [],
@@ -57,6 +57,9 @@ async def get_news_item(id_or_slug: str, raw: bool = Query(False, description="Ð
     if not raw:
         await LinkResolver.resolve_document(news)
         await decorate_document(news)
+    from services.news_sources import public_news_sources
+    if "sources" in news:
+        news["sources"] = public_news_sources(news["sources"])
     return news
 
 

@@ -320,7 +320,9 @@ def test_update_retries_slug_projection_when_team_already_has_requested_slug(mon
     async def get_db():
         return db
 
-    async def update_content(_collection, _team_id, _data, _message):
+    async def update_content(_collection, _team_id, _data, _message, *, homepage_source=None):
+        assert _collection == "teams" and _team_id == "team-1" and _data.slug == "new-slug"
+        assert _message == "Team not found" and homepage_source is None
         return {"id": "team-1", "updated": True}
 
     async def retry(old_slug, new_slug, team_id, _db):

@@ -308,3 +308,19 @@
 @media (prefers-reduced-motion: reduce) {
   .hp-p4 *, .hp-p4 *::before, .hp-p4 *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Источники новостей: без отдельного фона, одинаково в native HTML и React. */
+.hp-p4 .hp-news-sources { margin-top: 4px; color: var(--hp-team-muted, var(--hp-muted)); font-size: 13px; line-height: 1.5; }
+.hp-p4 .hp-news-sources summary { display: list-item; list-style-position: inside; width: fit-content; max-width: 100%; padding: 8px 0; cursor: pointer; font-weight: 430; user-select: none; }
+.hp-p4 .hp-news-sources summary::marker { font-size: 10px; }
+.hp-p4 article .hp-news-sources a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.hp-p4 article details.hp-news-sources a { display: block; width: fit-content; max-width: 100%; padding: 4px 0; }
+.hp-p4 article .hp-news-sources :is(summary, a):hover { color: var(--hp-text); }
+.hp-p4 article div.hp-news-sources > a { display: inline-block; max-width: 100%; padding-block: 8px; }
+@media (max-width: 570px) {
+  .hp-p4 .hp-news-sources summary { min-height: 44px; padding-block: 12px; }
+  .hp-p4 article details.hp-news-sources a,
+  .hp-p4 article div.hp-news-sources > a { min-height: 44px; padding-block: 12px; }
+}
+
+.hp-p4 .hp-editorial-end:empty:has(+ .hp-news-sources) { display: none; }

@@ -52,3 +52,15 @@ test.each(['article', 'news'])('%s retains legacy text when no modules were conf
   await mount(kind, { title: 'Архивная публикация', slug: 'legacy', modules: [], content: '<p>Текст архива</p>' });
   expect(host.textContent).toContain('Текст архива');
 });
+
+test('news sources follow the text and articles do not render the news-only field', async () => {
+  const material = { _id: 'news-source', title: 'Новость с источником', slug: 'news-source', content: '<p>Основной текст</p>', modules: [], sources: [{ title: 'Официальная публикация', url: 'https://example.org' }] };
+  await mount('news', material);
+  const sources = host.querySelector('.hp-news-sources');
+  const prose = host.querySelector('#material-content');
+  expect(sources).not.toBeNull();
+  expect(prose.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(sources.closest('.hp-editorial-reading')).not.toBeNull();
+  await mount('article', material);
+  expect(host.querySelector('.hp-news-sources')).toBeNull();
+});

@@ -72,7 +72,9 @@ def public_link(kind, document):
     if is_removed_path(target):
         return None
     label = plain_text(document.get("title") or document.get("name") or document.get("full_name") or "Материал")
-    return (label + (" 🔥" if kind == "news" and document.get("important") is True else ""), target)
+    if kind == "news" and document.get("important") is True:
+        label = "🔥\u00a0" + label
+    return (label, target)
 
 
 def directory_path(path):

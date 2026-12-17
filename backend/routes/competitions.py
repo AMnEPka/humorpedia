@@ -122,7 +122,7 @@ async def get_season(season_id: str):
 
 
 @router.put("/seasons/{season_id}")
-async def update_season(season_id: str, data: SeasonUpdate):
+async def update_season(season_id: str, data: SeasonUpdate, request: Request = None):
     if "expected_updated_at" not in data.model_fields_set:
         raise HTTPException(409, "Версия сезона не передана. Обновите страницу.")
     db = await get_db()
@@ -148,7 +148,7 @@ async def update_season(season_id: str, data: SeasonUpdate):
             })
         except ValidationError as exc:
             raise HTTPException(422, 'Некорректные поля страницы сезона') from exc
-        await update_kvn(page.get('id') or str(page['_id']), page_request)
+        await update_kvn(page.get('id') or str(page['_id']), page_request, request=request)
         saved = await _get_season(db, season_id)
     else:
         if data.page_update is not None:
@@ -159,8 +159,12 @@ async def update_season(season_id: str, data: SeasonUpdate):
         update.pop('editor_data', None)
         update.pop('page_update', None)
         lookup = await load_team_lookup(db)
+        home_before = await db.kvn.find_one(page_filter(season["page_id"])) if request is not None and season.get("page_collection") == "kvn" and season.get("page_id") else None
         season = apply_season_update(season, update, lookup)
         saved = await save_season(db, season, write_page=True, expected_updated_at=expected, lookup=lookup)
+        if home_before and saved.get("projection_status") in (None, "ready"):
+            from services.homepage_updates import record_saved_page
+            await record_saved_page(db, "kvn", str(home_before["_id"]), home_before, source="admin_season")
     _invalidate_season_cache()
     return await _season_response(db, saved)
 

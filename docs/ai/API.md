@@ -126,6 +126,7 @@ POST `/shows` ✏️ (учитывает `parent_id`, считает `full_path`
 - Список статей: `sort=-created_at` (по умолчанию) или `-rating`; `exclude_archived=true` для публичных виджетов; `featured=true` для редакционной подборки.
 - `articles`: POST `/articles` · GET `/articles` · GET `/articles/random` · GET `/articles/{id_or_slug}?raw=` · PUT `/articles/{id}` · DELETE `/articles/{id}`
 - `news`: POST/GET `/news`, GET `/news/{id_or_slug}?raw=`, PUT/DELETE `/news/{id}`
+  - В POST и PUT поле `sources` принимает массив объектов с названием `title` и абсолютной HTTP(S)-ссылкой `url`. В PUT пропуск поля сохраняет прежний список, `[]` очищает его. У старых записей поле может отсутствовать. Подписи источников в прежнем HTML автоматически не разбираются.
 - `quizzes`: POST/GET `/quizzes`, GET `/quizzes/{id_or_slug}`, PUT/DELETE `/quizzes/{id}`
 - `wiki`: POST/GET `/wiki`, GET `/wiki/{id_or_slug}`, PUT/DELETE `/wiki/{id}`
 
@@ -189,8 +190,13 @@ POST `` ✏️ · GET `` · GET `/popular` · GET `/{id_or_slug}` · PUT `/{id}`
 | Метод | Путь | Описание |
 |---|---|---|
 | GET | `` 🔓 | настройки главной и опубликованные материалы ручных подборок |
+| GET | `/data` 🔓 | Снимок главной для React и первого HTML. Параметры `prefer` и `exclude` принимают список пар `тип:slug` через запятую. Для шоу используется `full_path`. Сервер проверяет публикацию и возвращает `Cache-Control: no-store`. |
 | GET / PUT | `/settings` ✏️ | заголовок, быстрые ссылки, два блока материалов и карточки «Наугад» с ручным или автоматическим выбором |
 | GET | `/options` ✏️ | поиск опубликованных материалов указанного типа для ручной подборки |
+| GET | `/updates` ✏️ | До 60 предложений по фильтру `status=pending/approved/hidden/all`. Только редактору и администратору доступны фрагменты до и после правки. |
+| GET | `/updates/options` ✏️ | Поиск опубликованной страницы по `kind=person/team/kvn/show` и `q` для ручного добавления |
+| POST | `/updates/manual` ✏️ | Поля `kind`, `page_id`, `changed_at` и `reason` создают предложение без публикации |
+| POST | `/updates/{id}/decision` ✏️ | `expected_revision`, `decision=approve/hide`, подпись `reason`. При устаревшей версии или изменении страницы до подтверждения сервер возвращает 409. |
 
 Редактор доступен по `/admin/homepage`. Публичный React и исходный HTML используют одну конфигурацию. Устаревшая ручная ссылка на скрытый материал пропускается. Закрытая или скрытая карточка опроса исключается из выбора на главной.
 

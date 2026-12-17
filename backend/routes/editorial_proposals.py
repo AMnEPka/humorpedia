@@ -303,6 +303,9 @@ async def _apply_person_value(db, proposal: dict, change: dict, value, actor: st
          "$addToSet": {"_editorial_change_ids": idempotency_key},
          "$push": {"editorial_audit": audit}},
     )
+    if result.modified_count:
+        from services.homepage_updates import record_saved_page
+        await record_saved_page(db, "person", person_id, person, source="editorial_proposal:" + proposal["_id"])
     return result.modified_count > 0
 
 
@@ -623,6 +626,8 @@ async def _decide_claimed_proposal(db, proposal: dict, data: EditorialDecisionRe
                 proposal["person_identity"] = identity.model_dump(exclude_none=True)
                 proposal["created_person"] = created
                 proposal["created_person_id"] = created["id"]
+                from services.homepage_updates import record_saved_page
+                await record_saved_page(db, "person", created["id"], source="editorial_create:" + proposal["_id"])
                 proposal["person_id"] = created["id"]
                 proposal.pop("conflict_reason", None)
                 proposal.setdefault("audit", []).append({"action": "person_created", "person_id": created["id"], "actor": actor, "at": utc_iso()})

@@ -74,7 +74,7 @@ export default function RelatedNews({ entityType, entityId }) {
               />
               <div className="min-w-0 flex-1">
                 <h3 className="font-semibold leading-snug text-gray-900 transition-colors group-hover:text-blue-700 line-clamp-2">
-                  {item.title}<ImportantNewsMark important={item.important} />
+                  <ImportantNewsMark important={item.important} />{item.title}
                 </h3>
                 {publishedAt && (
                   <div className="mt-1 flex items-center gap-1 text-xs text-gray-500">
