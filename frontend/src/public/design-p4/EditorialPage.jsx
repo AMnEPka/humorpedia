@@ -1,3 +1,4 @@
+import NewsSources from '../components/NewsSources';
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -183,6 +184,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
           {showRating && <RatingCard entityType="article" entityId={material._id || material.id} illustrated
             className="hp-editorial-rating" title="Оценить статью" />}
         </footer>
+        {!isArticle && <NewsSources sources={material.sources} />}
         {featured && <EditorialRelated kind={kind} />}
         <RelatedArticles contentType={kind} contentId={material._id || material.id || material.slug} compact />
       </div>

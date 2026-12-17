@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { changedNewsFields, newsSourceError, publicNewsSources } from '../../utils/newsSources';
 import { useParams, useNavigate } from 'react-router-dom';
 import { contentApi, getErrorMessage } from '../utils/api';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ const emptyNews = {
   excerpt: '',
   cover_image: null,
   important: false,
+  sources: [],
   modules: [],
   tags: [],
   related_person_ids: [],
@@ -40,6 +42,7 @@ export default function NewsEditPage() {
   const isNew = id === 'new';
 
   const [news, setNews] = useState(emptyNews);
+  const savedNews = useRef(null);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -83,12 +86,15 @@ export default function NewsEditPage() {
             cover_image = getRandomPattern();
           }
           
-          setNews({ 
+          const editable = {
             ...emptyNews, 
             ...res.data, 
             cover_image: cover_image,
-            seo: { ...emptyNews.seo, ...res.data.seo } 
-          });
+            sources: Array.isArray(res.data.sources) ? res.data.sources : [],
+            seo: { ...emptyNews.seo, ...res.data.seo }
+          };
+          savedNews.current = editable;
+          setNews(editable);
         })
         .catch(() => setError('Ошибка загрузки'))
         .finally(() => setLoading(false));
@@ -116,12 +122,21 @@ export default function NewsEditPage() {
     setSuccess('');
     setSaving(true);
     try {
+      const invalid = (news.sources || []).findIndex(source => newsSourceError(source));
+      if (invalid >= 0) {
+        setError(`Источник ${invalid + 1}: ${newsSourceError(news.sources[invalid])}`);
+        document.getElementById(`news-source-${invalid}-${news.sources[invalid].title?.trim() ? 'url' : 'title'}`)?.focus();
+        return;
+      }
+      const payload = { ...news, sources: publicNewsSources(news.sources) };
       if (isNew) {
-        const res = await contentApi.createNews(news);
+        const res = await contentApi.createNews(payload);
         setSuccess('Создано!');
         navigate(`/admin/news/${res.data.id}`, { replace: true });
       } else {
-        await contentApi.updateNews(id, news);
+        const patch = changedNewsFields(savedNews.current, payload, Object.keys(emptyNews));
+        if (Object.keys(patch).length) await contentApi.updateNews(id, patch);
+        savedNews.current = payload;
         setSuccess('Сохранено!');
       }
     } catch (err) {
@@ -233,6 +248,20 @@ export default function NewsEditPage() {
                   onChange={(cover_image) => setNews(p => ({ ...p, cover_image }))}
                   label="Обложка новости"
                 />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader><CardTitle>Источники</CardTitle></CardHeader>
+              <CardContent className="space-y-4">
+                {(news.sources || []).map((source, index) => <div key={index} className="space-y-2 rounded-md border p-3">
+                  <Label htmlFor={`news-source-${index}-title`}>Название источника {index + 1}</Label>
+                  <Input id={`news-source-${index}-title`} value={source.title} maxLength={200} onChange={event => setNews(current => ({ ...current, sources: current.sources.map((item, position) => position === index ? { ...item, title: event.target.value } : item) }))} />
+                  <Label htmlFor={`news-source-${index}-url`}>URL источника {index + 1}</Label>
+                  <Input id={`news-source-${index}-url`} type="url" inputMode="url" value={source.url} maxLength={2048} placeholder="https://example.com/publication" onChange={event => setNews(current => ({ ...current, sources: current.sources.map((item, position) => position === index ? { ...item, url: event.target.value } : item) }))} />
+                  <Button type="button" variant="outline" onClick={() => setNews(current => ({ ...current, sources: current.sources.filter((_, position) => position !== index) }))} aria-label={`Удалить источник ${index + 1}`}>Удалить</Button>
+                </div>)}
+                <Button type="button" variant="outline" onClick={() => setNews(current => ({ ...current, sources: [...(current.sources || []), { title: '', url: '' }] }))}>Добавить источник</Button>
               </CardContent>
             </Card>
 

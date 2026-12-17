@@ -126,6 +126,7 @@ POST `/shows` ✏️ (учитывает `parent_id`, считает `full_path`
 - Список статей: `sort=-created_at` (по умолчанию) или `-rating`; `exclude_archived=true` для публичных виджетов; `featured=true` для редакционной подборки.
 - `articles`: POST `/articles` · GET `/articles` · GET `/articles/random` · GET `/articles/{id_or_slug}?raw=` · PUT `/articles/{id}` · DELETE `/articles/{id}`
 - `news`: POST/GET `/news`, GET `/news/{id_or_slug}?raw=`, PUT/DELETE `/news/{id}`
+  - В POST и PUT поле `sources` принимает массив объектов с названием `title` и абсолютной HTTP(S)-ссылкой `url`. В PUT пропуск поля сохраняет прежний список, `[]` очищает его. У старых записей поле может отсутствовать. Подписи источников в прежнем HTML автоматически не разбираются.
 - `quizzes`: POST/GET `/quizzes`, GET `/quizzes/{id_or_slug}`, PUT/DELETE `/quizzes/{id}`
 - `wiki`: POST/GET `/wiki`, GET `/wiki/{id_or_slug}`, PUT/DELETE `/wiki/{id}`
 

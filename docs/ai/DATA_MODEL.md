@@ -13,7 +13,7 @@ Pydantic-модели — `backend/models/`. Они используются д�
 | `kvn` | `KVN` | content_kvn | иерархия: `id` (UUID, **отдельно от `_id`**), `parent_id`, `level` 0–4, `full_path`; `season_data`, `jury_cards`, `old_urls`, optional `page_format: "modules"` |
 | `shows` | `Show` | content_shows | `aliases[]` для поиска, `facts{}`+`facts_order[]`, `social_links`, `poster` (MediaFile); иерархия: `parent_id` (= `_id` родителя), `full_path` (уникален), `level`, `order` — см. «Шоу» |
 | `articles` | `Article` | content_articles | `excerpt`, `cover_image`, `author_*`, `featured`, `related_*_ids` |
-| `news` | `News` | content_news | `content` (HTML), `important`, явные связи `related_person_ids`, `related_team_ids`, `related_show_ids`, `related_article_ids` |
+| `news` | `News` | content_news | `content` (HTML), `important`, источники `sources` (массив пар `title` и `url` в порядке добавления), явные связи `related_person_ids`, `related_team_ids`, `related_show_ids`, `related_article_ids` |
 | `quizzes` | `Quiz` | content_quizzes | вопросы и результаты — в модулях `quiz_questions` / `quiz_results` |
 | `wiki` | `Wiki` | content_wiki | `content` (HTML), `has_header`, `header_facts` |
 | `sections` | `Section` | sections | иерархические разделы: `full_path` (уникален), `parent_id`, `parent_path`, `level`, `order`, `in_main_menu`, `child_types` |
