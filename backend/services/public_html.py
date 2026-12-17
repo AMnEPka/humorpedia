@@ -45,6 +45,7 @@ class HtmlPage:
     important_news: bool = False
     home_data: dict | None = None
     news_sources: tuple[tuple[str, str], ...] = ()
+    article_tables: bool = False
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""
@@ -423,6 +424,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
                     tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)),
+                    article_tables=kind == "articles" and document.get("status") == "published" and not is_support_article(document),
                     important_news=kind == "news" and document.get("important") is True,
                     news_sources=tuple((item["title"], item["url"]) for item in public_news_sources(document.get("sources"))) if kind == "news" else ())
 
@@ -450,7 +452,9 @@ def render_html_page(page):
         if block.tags:
             head.append(_render_tags(block.tags))
         if block.body_html:
-            head.append(str(block.body_html))
+            content = str(block.body_html)
+            head.append('<div class="hp-article-tables">' + content + "</div>"
+                        if getattr(page, "article_tables", False) and "<table" in content else content)
         elif block.body_text:
             head.append(f'<p>{escape(block.body_text)}</p>')
         if block.table:

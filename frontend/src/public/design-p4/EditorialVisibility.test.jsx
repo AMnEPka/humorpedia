@@ -64,3 +64,14 @@ test('news sources follow the text and articles do not render the news-only fiel
   await mount('article', material);
   expect(host.querySelector('.hp-news-sources')).toBeNull();
 });
+
+test('мобильные представления таблиц ограничены опубликованными статьями', async () => {
+  const table = '<table><thead><tr><th>Команда</th><th>А</th><th>Б</th><th>Итого</th></tr></thead>'
+    + '<tbody><tr><td>Первая</td><td>6</td><td>5</td><td>11</td></tr></tbody></table>';
+  for (const [kind, status, enabled] of [['article', 'published', true], ['article', 'draft', false], ['news', 'published', false]]) {
+    await mount(kind, { title: 'Таблица', slug: 'table-scope', status, content: table, modules: [] });
+    expect(Boolean(host.querySelector('.hp-article-tables'))).toBe(enabled);
+    expect(Boolean(host.querySelector('.hp-article-table-controls'))).toBe(enabled);
+    expect(host.querySelector('table')).not.toBeNull();
+  }
+});

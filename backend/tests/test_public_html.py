@@ -21,6 +21,29 @@ async def load(monkeypatch, document, kind="people"):
     return page
 
 
+@pytest.mark.parametrize("kind,status,expected", [
+    ("articles", "published", True), ("articles", "draft", False), ("news", "published", False),
+])
+def test_article_table_reading_scope_only_wraps_published_article_rich_tables(monkeypatch, kind, status, expected):
+    from services import public_html
+    table = '<table><tr><td rowspan="2">Первая</td><td>19</td></tr><tr><td>20</td></tr></table>'
+    page = asyncio.run(load(monkeypatch, {"slug": "table-scope", "title": "Таблица", "status": status,
+                                        "content": table}, kind))
+    rendered = public_html.render_html_page(page)
+    assert ('class="hp-article-tables"' in rendered) is expected
+    assert 'rowspan="2"' in rendered
+    assert '>19</td>' in rendered
+    assert '>20</td>' in rendered
+    assert 'hp-native-table' in rendered
+
+
+def test_article_table_scope_does_not_change_generated_widget_tables(monkeypatch):
+    from services import public_html
+    page = asyncio.run(load(monkeypatch, {"slug": "widget-table", "title": "Таблица", "status": "published",
+                                        "modules": [module("table", headers=["Поле", "Значение"], rows=[["А", "1"]])]}, "articles"))
+    assert 'class="hp-article-tables"' not in public_html.render_html_page(page)
+
+
 @pytest.mark.parametrize("kind", ["articles", "news", "cities", "kvn", "quizzes"])
 def test_document_tags_have_one_native_disclosure_without_system_duplicates(monkeypatch, kind):
     async def check():
