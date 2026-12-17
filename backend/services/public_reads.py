@@ -19,6 +19,18 @@ def readers():
 
 
 async def invoke_public_read(database, name, **parameters):
+    if name == "news" and parameters.pop("homepage", False):
+        # Главная сортирует по видимой дате публикации ДО лимита. Общий API не меняется.
+        from services.homepage import CARD_FIELDS
+        pipeline = [
+            {"$match": {"status": "published"}},
+            {"$addFields": {"_home_date": {"$convert": {"input": "$published_at", "to": "date", "onError": None, "onNull": None}}}},
+            {"$sort": {"_home_date": -1, "_id": 1}},
+            {"$limit": min(10, max(1, parameters.get("limit", 10)))},
+            {"$project": CARD_FIELDS},
+        ]
+        cursor = await database.news.aggregate(pipeline)
+        return {"items": await cursor.to_list(10)}
     # Internal reads reuse the handler under HTTP-only rate-limit wrappers.
     # A fabricated shared client must never consume a visitor's HTTP quota.
     function = inspect.unwrap(readers()[name])

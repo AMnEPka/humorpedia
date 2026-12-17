@@ -1,3 +1,4 @@
+import { attachHomeNewsLayout } from '../pages/homeNewsLayout';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
@@ -43,7 +44,7 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); je
 test('one public snapshot supplies seasons, random cards, news before articles, covers and dates', async () => {
   await renderHome();
   expect(publicApi.getHomeData).toHaveBeenCalledTimes(1);
-  const sections = [...host.querySelectorAll('.hp-p4-home > section, .hp-p4-home-grid > section')].map(section => section.getAttribute('aria-labelledby') || section.getAttribute('aria-label'));
+  const sections = [...host.querySelectorAll('.hp-p4-home > section, .hp-p4-home-grid > section, .hp-home-editorial-right > section')].map(section => section.getAttribute('aria-labelledby') || section.getAttribute('aria-label'));
   expect(sections).toEqual(['Сезоны проектов', 'p4-home-random', 'p4-home-news', 'p4-home-articles']);
   expect(host.querySelector('.hp-p4-home-random').children).toHaveLength(4);
   expect(host.querySelector('a[href="/people/person"] img').getAttribute('src')).toBe('/images/person.jpg');
@@ -301,7 +302,7 @@ test('recent changes share the feed grid after news and articles in document ord
   publicApi.getHomeData.mockResolvedValue({ data });
   await renderHome();
   const grid = host.querySelector('.hp-p4-home-grid');
-  expect([...grid.children].map(node => node.getAttribute('aria-labelledby'))).toEqual(['p4-home-news', 'p4-home-articles', 'p4-home-updates']);
+  expect([...grid.querySelectorAll(':scope > section, .hp-home-editorial-right > section')].map(node => node.getAttribute('aria-labelledby'))).toEqual(['p4-home-news', 'p4-home-articles', 'p4-home-updates']);
   expect(grid.querySelector('[aria-labelledby="p4-home-updates"] time').textContent).toBe('28.09.2026');
   expect(grid.querySelector('.hp-home-update-text p').textContent).toBe('Уточнён год рождения');
 });
@@ -315,4 +316,124 @@ test('inactive long-titled slides remain inert and hidden to assistive technolog
   await act(async () => host.querySelector('[aria-label="Следующий проект"]').click());
   expect(second.hasAttribute('inert')).toBe(false);
   expect(second.getAttribute('aria-hidden')).toBe('false');
+});
+
+function layoutFixture({ heights = Array(12).fill(40), available = 400, mode = 'auto', mobile = false, updates = 0 } = {}) {
+  const grid = document.createElement('div');
+  grid.innerHTML = `<section aria-labelledby="p4-home-news"><div><a class="hp-p4-editorial-link" href="/news">Все новости</a></div><ul class="hp-p4-news-list" data-mode="${mode}">${heights.map((height, index) => `<li><a href="/news/n${index}">Новость ${index}</a></li>`).join('')}</ul></section><div class="hp-home-editorial-right"><a class="hp-p4-home-card" href="/articles/a">Статья</a><section class="hp-p4-home-updates"><ul>${Array.from({ length: updates }, (_, index) => `<li>Правка ${index}</li>`).join('')}</ul></section></div>`;
+  document.body.appendChild(grid);
+  const rows = [...grid.querySelectorAll('.hp-p4-news-list > li')];
+  const list = grid.querySelector('ul');
+  const right = grid.querySelector('.hp-home-editorial-right');
+  const media = { matches: mobile, addEventListener: jest.fn(), removeEventListener: jest.fn() };
+  const oldMedia = window.matchMedia;
+  window.matchMedia = () => media;
+  const queue = [];
+  const raf = jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { queue.push(callback); return queue.length; });
+  const cancel = jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+  let space = available;
+  let width = 1000;
+  grid.getBoundingClientRect = () => ({ width });
+  right.getBoundingClientRect = () => ({ top: 100, bottom: 150 + space, height: 50 + space });
+  list.getBoundingClientRect = () => ({ top: 150 });
+  rows.forEach((row, index) => { row.getBoundingClientRect = () => ({ height: heights[index] }); });
+  let stop;
+  return {
+    grid, rows, right, media,
+    visible: () => rows.filter(row => !row.hidden),
+    attach: () => { stop = attachHomeNewsLayout(grid); },
+    resize: value => { space = value; window.dispatchEvent(new Event('resize')); while (queue.length) queue.shift()(); },
+    flush: () => { while (queue.length) queue.shift()(); },
+    width: value => { width = value; },
+    close: () => { stop?.(); raf.mockRestore(); cancel.mockRestore(); window.matchMedia = oldMedia; grid.remove(); },
+  };
+}
+
+test.each([[0, 180, 4], [1, 260, 6], [2, 260, 6], [4, 420, 10]])('fits complete news rows beside %i approved update cards', (_updates, available, expected) => {
+  const fixture = layoutFixture({ available, updates: _updates });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(expected);
+    expect(fixture.rows.slice(expected).every(row => row.hidden)).toBe(true);
+    expect(fixture.grid.querySelector('.hp-home-news--measuring')).toBeNull();
+  } finally { fixture.close(); }
+});
+
+test('long news headings reduce the count and a resize can restore rows up to the maximum ten', () => {
+  const fixture = layoutFixture({ heights: [90, 60, 100, 50, 80, 40, 40, 40, 40, 40, 40], available: 260 });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(3);
+    fixture.resize(1000);
+    expect(fixture.visible()).toHaveLength(10);
+    fixture.resize(160);
+    expect(fixture.visible()).toHaveLength(2);
+  } finally { fixture.close(); }
+});
+
+test('hiding a focused news row moves focus to the complete feed instead of leaving an unreachable link', () => {
+  const fixture = layoutFixture({ available: 420 });
+  try {
+    fixture.attach();
+    fixture.rows[8].querySelector('a').focus();
+    fixture.resize(120);
+    expect(fixture.visible()).toHaveLength(3);
+    expect(document.activeElement).toBe(fixture.grid.querySelector('.hp-p4-editorial-link'));
+    expect(fixture.rows[8].hidden).toBe(true);
+  } finally { fixture.close(); }
+});
+
+test('mobile shows five news while a manual desktop selection keeps its complete order', () => {
+  const fixture = layoutFixture({ mode: 'manual', mobile: true });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(5);
+    fixture.media.matches = false;
+    fixture.resize(120);
+    expect(fixture.visible()).toHaveLength(12);
+    expect(fixture.rows.map(row => row.textContent)).toEqual(Array.from({ length: 12 }, (_, index) => `Новость ${index}`));
+  } finally { fixture.close(); }
+});
+
+test('a hidden React root does not turn zero measurements into an empty selection', () => {
+  const fixture = layoutFixture({ available: 200 });
+  try {
+    fixture.width(0);
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(10);
+    fixture.width(1000);
+    fixture.resize(200);
+    expect(fixture.visible()).toHaveLength(5);
+  } finally { fixture.close(); }
+});
+
+test('a late font load recalculates complete rows without leaving the measurement class behind', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(document, 'fonts');
+  const fonts = new EventTarget();
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
+  const heights = Array(10).fill(40);
+  const fixture = layoutFixture({ heights, available: 200 });
+  try {
+    fixture.attach();
+    expect(fixture.visible()).toHaveLength(5);
+    heights[0] = 90;
+    fonts.dispatchEvent(new Event('loadingdone'));
+    fixture.flush();
+    expect(fixture.visible()).toHaveLength(3);
+    expect(fixture.grid.querySelector('.hp-home-news--measuring')).toBeNull();
+  } finally {
+    fixture.close();
+    if (descriptor) Object.defineProperty(document, 'fonts', descriptor);
+    else delete document.fonts;
+  }
+});
+
+test('important news keeps its final word and accessible importance mark together', async () => {
+  const data = snapshot();
+  data.news = [{ slug: 'important', title: '«Негоден» — чемпионы Высшей лиги КВН 2025!', important: true }];
+  publicApi.getHomeData.mockResolvedValue({ data });
+  await renderHome();
+  const ending = host.querySelector('.hp-home-news-ending');
+  expect(ending.textContent).toBe('2025!\u00a0🔥');
+  expect(ending.querySelector('[role="img"]').getAttribute('aria-label')).toBe('Важная новость');
 });

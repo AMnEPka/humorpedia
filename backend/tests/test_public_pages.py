@@ -102,7 +102,7 @@ def test_home_first_render_uses_public_feed_cards_and_safe_bootstrap(monkeypatch
     monkeypatch.setattr(public_pages, "invoke_public_read", feed)
     page = asyncio.run(public_pages.static_page(Database(), "/", "", options=OPTIONS))
     rendered = render_react_shell(page, TEMPLATE)
-    assert reads == [("news", 3), ("articles", 6)]
+    assert reads == [("news", 10), ("articles", 6)]
     assert '<link rel="preload" href="/design-p4/MedeoSansVariable.woff2" as="font" type="font/woff2" crossorigin>' in rendered.split('</head>', 1)[0]
     assert 'class="hp-p4-home-grid"' in rendered
     assert 'class="hp-p4-global-nav"' in rendered

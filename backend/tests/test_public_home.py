@@ -67,7 +67,7 @@ def test_automatic_feeds_are_compact_but_manual_order_and_size_survive():
     articles = [{"slug": "placeholder", "title": "Без фото"}, *[{"slug": f"a{i}", "title": str(i), "cover_image": f"/images/{i}.jpg"} for i in range(4)]]
     feed = AsyncMock(side_effect=[{"items": rows}, {"items": articles}])
     data = asyncio.run(load_home_data(Database(), settings(), read_feed=feed, read_poll=AsyncMock()))
-    assert [row["slug"] for row in data["news"]] == ["n4", "n3", "n2"]
+    assert [row["slug"] for row in data["news"]] == ["n4", "n3", "n2", "n1", "n0"]
     assert [row["slug"] for row in data["articles"]] == ["a0", "a1"]
     manual = settings()
     manual["news"].update(mode="manual", items=rows)
@@ -204,3 +204,66 @@ def test_public_defaults_start_with_person_but_editorial_order_is_preserved():
     assert asyncio.run(public_homepage(db))["cards"][0]["kind"] == "person"
     db["site_settings"] = Collection([{"_id": "homepage", "cards": [{"kind": "team"}, {"kind": "person"}]}])
     assert [card["kind"] for card in asyncio.run(public_homepage(db))["cards"]] == ["team", "person"]
+
+
+def test_home_news_sorts_publication_dates_before_limit_without_changing_catalog_reads(monkeypatch):
+    from services import public_reads
+    from services.public_home import _timestamp
+
+    documents = [{"_id": f"n{index:02}", "slug": f"news-{index}", "status": "published", "published_at": f"2026-12-{index + 1:02}T10:00:00Z", "created_at": "2099-01-01" if index == 0 else "2000-01-01"} for index in range(12)]
+    documents += [{"_id": "tie-a", "slug": "tie-a", "status": "published", "published_at": "2026-12-12T13:00:00+03:00"}, {"_id": "draft", "slug": "draft", "status": "draft", "published_at": "2099-01-01"}]
+    seen = []
+    class NewsCollection:
+        async def aggregate(self, pipeline):
+            seen.append(pipeline)
+            assert list(pipeline[2]["$sort"].items()) == [("_home_date", -1), ("_id", 1)]
+            assert pipeline[1]["$addFields"]["_home_date"]["$convert"]["to"] == "date"
+            assert pipeline[3] == {"$limit": 10}
+            rows = sorted((row for row in documents if row["status"] == "published"), key=lambda row: (-_timestamp(row["published_at"]), row["_id"]))[:10]
+            return Cursor(rows)
+    db = Database(news=NewsCollection())
+    result = asyncio.run(public_reads.invoke_public_read(db, "news", homepage=True, limit=10))
+    assert len(result["items"]) == 10
+    assert [row["_id"] for row in result["items"][:2]] == ["n11", "tie-a"]
+    assert "n00" not in [row["_id"] for row in result["items"]]
+    async def ordinary_news(limit=20): return {"items": [], "limit": limit}
+    monkeypatch.setattr(public_reads, "readers", lambda: {"news": ordinary_news})
+    assert asyncio.run(public_reads.invoke_public_read(db, "news", limit=7))["limit"] == 7
+    assert len(seen) == 1
+
+
+def test_home_auto_news_payload_caps_at_ten_and_manual_selection_stays_complete():
+    config = settings()
+    rows = [{"slug": f"n{i}", "title": f"Новость {i}", "published_at": f"2026-12-{i + 1:02}"} for i in range(12)]
+    reader = AsyncMock(side_effect=[{"items": rows}, {"items": []}])
+    data = asyncio.run(load_home_data(Database(), config, read_feed=reader, read_poll=AsyncMock()))
+    assert len(data["news"]) == 10
+    assert reader.call_args_list[0].kwargs["homepage"] is True
+    config["news"].update(mode="manual", items=rows)
+    config["articles"]["enabled"] = False
+    manual = asyncio.run(load_home_data(Database(), config, read_feed=AsyncMock(), read_poll=AsyncMock()))
+    assert [row["slug"] for row in manual["news"]] == [row["slug"] for row in rows]
+    html = render_home(manual)
+    assert html.count('<li><a href="/news/') == 12
+    assert 'data-mode="manual"' in html and ' hidden' not in html
+
+
+def test_native_sidebar_wraps_articles_then_update_cards_with_type_and_date_header():
+    config = settings()
+    data = {"settings": config, "news": [{"slug": "n", "title": "Новость"}], "articles": [{"slug": "a", "title": "Статья"}], "random": [], "poll": None,
+            "recent_updates": [{"kind": "КВН", "title": str(index), "path": f"/kvn/{index}", "at": "2026-12-06T10:00:00Z", "reason": "Уточнены сведения"} for index in range(3)]}
+    html = render_home(data)
+    right = html.index('<div class="hp-home-editorial-right">')
+    assert html.index('id="p4-home-news"') < right < html.index('id="p4-home-articles"') < html.index('id="p4-home-updates"')
+    assert '<ul class="hp-home-update-cards">' in html
+    assert html.count('class="hp-home-update-kind"') == 3
+    assert html.count('class="hp-home-update-text"') == 3
+    assert html.count('Уточнены сведения') == 3
+
+
+def test_native_important_news_keeps_the_last_word_with_its_accessible_mark():
+    from services.public_home import _news_title
+    html = _news_title({"title": "«Негоден» — чемпионы Высшей лиги КВН 2025!", "important": True})
+    assert '<span class="hp-home-news-ending">2025!&nbsp;' in html
+    assert 'aria-label="Важная новость"' in html and html.count('🔥') == 1
+    assert 'hp-home-news-ending' not in _news_title({"title": "Обычная новость", "important": False})

@@ -83,19 +83,19 @@ def cover(item, kind="article"):
 
 async def load_home_data(db, settings, *, read_feed, read_poll, exclude_random=None, prefer_random=None):
     result = {"settings": settings, "news": [], "articles": [], "random": [], "poll": None}
-    for kind, limit in (("news", 3), ("articles", 6)):
+    for kind, limit in (("news", 10), ("articles", 6)):
         feed = settings[kind]
         if not feed["enabled"]:
             continue
         documents = feed.get("items", []) if feed["mode"] == "manual" else (
-            await read_feed(db, kind, skip=0, limit=limit, status="published", sort="-published_at")
+            await read_feed(db, kind, skip=0, limit=limit, status="published", sort="-published_at", **({"homepage": True} if kind == "news" else {}))
         ).get("items", [])
         items = [item for doc in documents if (item := _card(doc))]
         if feed["mode"] != "manual":
             if kind == "articles":
                 items = sorted(items, key=lambda item: cover(item) == _placeholder(item))[:2]
             else:
-                items = sorted(items, key=lambda item: _timestamp(item.get("published_at")), reverse=True)[:3]
+                items = sorted(items, key=lambda item: _timestamp(item.get("published_at")), reverse=True)[:10]
         result[kind] = items
     if settings["random_enabled"]:
         for card in settings["cards"]:
@@ -162,15 +162,24 @@ def _date(value):
         return ""
 
 
+def _news_title(item):
+    title = str(item.get("title") or "")
+    if item.get("important") is not True:
+        return escape(title)
+    mark = '<span role="img" aria-label="Важная новость" title="Важная новость" class="ms-1">🔥</span>'
+    tail = re.match(r"^([\s\S]*?)(\S+)\s*$", title)
+    if not tail:
+        return mark
+    return escape(tail[1]) + f'<span class="hp-home-news-ending">{escape(tail[2])}&nbsp;{mark}</span>'
+
 def _render_feed(kind, feed, items):
     identity = "p4-home-" + kind
     html = [f'<section aria-labelledby="{identity}">' + _heading(identity, feed["title"], "/" + kind, feed["more_label"])]
     if kind == "news":
         html.append(f'<ul class="hp-p4-news-list" data-mode="{feed["mode"]}">')
         for item in items:
-            mark = '<span role="img" aria-label="Важная новость" title="Важная новость" class="ms-1">🔥</span>' if item.get("important") is True else ""
             date = item.get("published_at") or ""
-            html.append(f'<li><a href="/news/{escape(item["slug"], quote=True)}"><time datetime="{escape(str(date), quote=True)}">{_date(date)}</time><strong>{escape(item.get("title") or "")}{mark}</strong></a></li>')
+            html.append(f'<li><a href="/news/{escape(item["slug"], quote=True)}"><time datetime="{escape(str(date), quote=True)}">{_date(date)}</time><strong>{_news_title(item)}</strong></a></li>')
         html.append('</ul>' if items else '</ul><p>Нет новостей</p>')
     else:
         html.append('<div class="hp-p4-article-links">')
@@ -224,12 +233,17 @@ def render_home(data):
     html.append(_render_seasons(data.get("seasons", [])))
     html.append(_render_random(data))
     if settings["news"]["enabled"] or settings["articles"]["enabled"] or data.get("recent_updates"):
-        single = " hp-p4-home-grid--single" if not (settings["news"]["enabled"] and settings["articles"]["enabled"]) else ""
+        has_right = settings["articles"]["enabled"] or bool(data.get("recent_updates"))
+        single = "" if settings["news"]["enabled"] and has_right else " hp-p4-home-grid--single"
         html.append(f'<div class="hp-p4-home-grid{single}">')
-        for kind in ("news", "articles"):
-            if settings[kind]["enabled"]:
-                html.append(_render_feed(kind, settings[kind], data[kind]))
-        html.append(_render_recent_updates(data.get("recent_updates", [])))
+        if settings["news"]["enabled"]:
+            html.append(_render_feed("news", settings["news"], data["news"]))
+        if has_right:
+            html.append('<div class="hp-home-editorial-right">')
+            if settings["articles"]["enabled"]:
+                html.append(_render_feed("articles", settings["articles"], data["articles"]))
+            html.append(_render_recent_updates(data.get("recent_updates", [])))
+            html.append('</div>')
         html.append('</div>')
     return ''.join(html) + '</div>'
 
@@ -341,5 +355,5 @@ def _render_seasons(seasons):
 def _render_recent_updates(items):
     if not items:
         return ""
-    return '<section class="hp-p4-home-updates" aria-labelledby="p4-home-updates">' + _heading("p4-home-updates", "Недавно обновлено") + '<ul>' + ''.join(
-        f'<li><span>{escape(item["kind"])}</span><div class="hp-home-update-text"><a href="{escape(item["path"], quote=True)}">{escape(item["title"])}</a><p>{escape(item.get("reason") or "")}</p></div><time datetime="{escape(item["at"], quote=True)}">{_date(item["at"])}</time></li>' for item in items) + '</ul></section>'
+    return '<section class="hp-p4-home-updates" aria-labelledby="p4-home-updates">' + _heading("p4-home-updates", "Недавно обновлено") + '<ul class="hp-home-update-cards">' + ''.join(
+        f'<li><span class="hp-home-update-kind">{escape(item["kind"])}</span><div class="hp-home-update-text"><a href="{escape(item["path"], quote=True)}">{escape(item["title"])}</a><p>{escape(item.get("reason") or "")}</p></div><time datetime="{escape(item["at"], quote=True)}">{_date(item["at"])}</time></li>' for item in items) + '</ul></section>'

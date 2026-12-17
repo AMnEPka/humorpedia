@@ -1,6 +1,7 @@
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { usePublicPageReady } from '../utils/htmlPilot';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { attachHomeNewsLayout } from './homeNewsLayout';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, Shuffle } from 'lucide-react';
 import publicApi from '../utils/api';
@@ -38,6 +39,12 @@ function rememberRandom(data) {
     sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), signature: JSON.stringify(kinds), items: data.random.filter(([kind]) => kinds.includes(kind)) }));
   } catch { /* Недоступное хранилище не мешает подборке. */ }
 }
+function HomeNewsTitle({ item }) {
+  if (item.important !== true) return item.title;
+  const tail = String(item.title || '').match(/^([\s\S]*?)(\S+)\s*$/);
+  if (!tail) return <ImportantNewsMark important />;
+  return <>{tail[1]}<span className="hp-home-news-ending">{tail[2]}{'\u00a0'}<ImportantNewsMark important /></span></>;
+}
 function HomeSectionHeading({ id, title, to, linkLabel, children }) {
   return <div className="hp-p4-home-section-heading"><h2 id={id}>{title}</h2>
     {to && <Link to={to} className="hp-p4-editorial-link">{linkLabel} <ArrowRight size={16} aria-hidden="true" /></Link>}{children}
@@ -50,6 +57,7 @@ export default function HomePage() {
   const [error, setError] = useState(null);
   const [shuffling, setShuffling] = useState(false);
   const [shuffleError, setShuffleError] = useState('');
+  const editorialGrid = useRef(null);
   const shufflePending = useRef(false);
   const alive = useRef(true);
   const [poll, setPoll] = useState(initial?.poll ? { ...initial.poll, can_vote: false } : null);
@@ -72,6 +80,10 @@ export default function HomePage() {
     publicApi.getHomePoll().then(({ data: restored }) => { if (active) setPoll(isActiveHomePoll(restored) ? restored : null); }, () => { if (active) setPoll(null); });
     return () => { active = false; };
   }, [hasPoll]);
+  useLayoutEffect(() => {
+    if (!editorialGrid.current) return undefined;
+    return attachHomeNewsLayout(editorialGrid.current);
+  }, [data?.news, data?.articles, data?.recent_updates, data?.settings.news.enabled, data?.settings.articles.enabled]);
   async function shuffle() {
     if (shufflePending.current) return;
     shufflePending.current = true;
@@ -118,13 +130,14 @@ export default function HomePage() {
       </div>
       {shuffleError && <p role="alert">{shuffleError}</p>}
     </section>}
-    {(settings.news.enabled || settings.articles.enabled || data.recent_updates?.length > 0) && <div className={`hp-p4-home-grid${settings.news.enabled && settings.articles.enabled ? '' : ' hp-p4-home-grid--single'}`}>
+    {(settings.news.enabled || settings.articles.enabled || data.recent_updates?.length > 0) && <div ref={editorialGrid} className={`hp-p4-home-grid${settings.news.enabled && (settings.articles.enabled || data.recent_updates?.length > 0) ? '' : ' hp-p4-home-grid--single'}`}>
       {settings.news.enabled && <section aria-labelledby="p4-home-news">
         <HomeSectionHeading id="p4-home-news" title={settings.news.title} to="/news" linkLabel={settings.news.more_label} />
         {data.news.length > 0 ? <ul className="hp-p4-news-list" data-mode={settings.news.mode}>{data.news.map(item => <li key={item.id || item.slug}><Link to={`/news/${item.slug}`}>
-          <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time><strong>{item.title}<ImportantNewsMark important={item.important} /></strong>
+          <time dateTime={item.published_at}>{dateLabel(item.published_at)}</time><strong><HomeNewsTitle item={item} /></strong>
         </Link></li>)}</ul> : <p>Нет новостей</p>}
       </section>}
+      {(settings.articles.enabled || data.recent_updates?.length > 0) && <div className="hp-home-editorial-right">
       {settings.articles.enabled && <section aria-labelledby="p4-home-articles">
         <HomeSectionHeading id="p4-home-articles" title={settings.articles.title} to="/articles" linkLabel={settings.articles.more_label} />
         {data.articles.length > 0 ? <div className="hp-p4-article-links">{data.articles.map(article => <Link className="hp-p4-home-card" key={article.id || article.slug} to={`/articles/${article.slug}`}>
@@ -134,8 +147,9 @@ export default function HomePage() {
       </section>}
     {data.recent_updates?.length > 0 && <section className="hp-p4-home-updates" aria-labelledby="p4-home-updates">
       <HomeSectionHeading id="p4-home-updates" title="Недавно обновлено" />
-      <ul>{data.recent_updates.map(item => <li key={item.path}><span>{item.kind}</span><div className="hp-home-update-text"><Link to={item.path}>{item.title}</Link><p>{item.reason}</p></div><time dateTime={item.at}>{dateLabel(item.at)}</time></li>)}</ul>
-    </section>}
+      <ul className="hp-home-update-cards">{data.recent_updates.map(item => <li key={item.path}><span className="hp-home-update-kind">{item.kind}</span><div className="hp-home-update-text"><Link to={item.path}>{item.title}</Link><p>{item.reason}</p></div><time dateTime={item.at}>{dateLabel(item.at)}</time></li>)}</ul>
+      </section>}
+      </div>}
     </div>}
   </div>;
 }
