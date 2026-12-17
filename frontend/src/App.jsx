@@ -1,7 +1,8 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { usePageTitle } from '@/utils/pageTitle';
 import { hasHtmlFallback, isHtmlPilotEnabled, isHtmlPilotDetail } from './public/utils/htmlPilot';
+import { requiresAdFreeNavigation } from './public/utils/adfinity';
 import { AuthProvider, useAuth } from './admin/hooks/useAuth';
 import ScrollRestoration from './components/ScrollRestoration';
 
@@ -153,6 +154,13 @@ function ProtectedRoute({ children, adminOnly = false, editorOnly = false }) {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  const reloadForPrivateRoute = requiresAdFreeNavigation(pathname);
+  useLayoutEffect(() => {
+    if (reloadForPrivateRoute) window.location.reload();
+  }, [reloadForPrivateRoute]);
+  if (reloadForPrivateRoute) return null;
+
   return (
     <Suspense fallback={<LazyFallback />}>
       <Routes>

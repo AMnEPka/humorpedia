@@ -1,0 +1,44 @@
+.hp-team-article > .hp-profile-ad-slot { display: none; }
+
+@media (min-width: 1100px) {
+  .hp-team-article:has(> .hp-profile-ad-slot) { display: flow-root; }
+
+  .hp-team-article > .hp-profile-ad-slot {
+    display: flex;
+    float: right;
+    width: calc((100% - 24px) / 2);
+    justify-content: flex-end;
+    margin-bottom: 28px;
+  }
+
+  .hp-profile-ad-box {
+    flex: 0 0 300px;
+    width: 300px;
+    height: 300px;
+  }
+
+  .hp-profile-ad-box > .adfinity_block_20913 { width: 100%; height: 100%; }
+
+  .hp-team-article:not(.hp-person-article) > .hp-profile-ad-slot ~ .hp-team-timeline,
+  .hp-person-article > .hp-profile-ad-slot ~ :is([data-profile-ad-side], #personal-life, #section-career-teams, #section-shows) {
+    width: calc((100% - 24px) / 2);
+  }
+
+  .hp-team-article:not(.hp-person-article) > .hp-profile-ad-slot ~ :not(.hp-team-timeline),
+  .hp-person-article > .hp-profile-ad-slot ~ :not(:is([data-profile-ad-side], #personal-life, #section-career-teams, #section-shows)) {
+    clear: both;
+  }
+
+  /* Keep small intervening cards beside the ad until the final compact section. */
+  .hp-person-article > .hp-profile-ad-slot ~ :is(#section-career-roles, [aria-labelledby^='related-news-person-']):has(~ :is([data-profile-ad-side], #personal-life, #section-career-teams, #section-shows)) {
+    clear: none;
+    width: calc((100% - 24px) / 2);
+  }
+
+  /* Without a chronology, let the first simple team section use the free column. */
+  .hp-team-article:not(.hp-person-article):not(:has(.hp-team-timeline)) > .hp-profile-ad-slot + section:not(:has(table, iframe, video, embed, object)) {
+    display: flow-root;
+    clear: none;
+    width: calc((100% - 24px) / 2);
+  }
+}

@@ -13,6 +13,7 @@ import {
   TeamMemberList, TeamPortrait, TeamProfileFacts, TeamTags, TeamTimeline, TeamTitle,
 } from './TeamProfile';
 import TeamProfileToc from './TeamProfileToc';
+import ProfileAdSlot from './ProfileAdSlot';
 import './TeamProfile.css';
 
 const moduleTitle = module => String(module.data?.title ?? module.title ?? '').trim();
@@ -235,6 +236,7 @@ export default function TeamProfilePage({ team, members, modules, factEntries, s
         {lead ? <RichText id={!isShowTeam && moduleTitle(lead) ? `section-${lead.id}` : undefined}
           html={moduleBody(lead)} className="hp-team-lead" /> :
           fallbackLead && <p className="hp-team-lead">{fallbackLead}</p>}
+        {!preview && <ProfileAdSlot />}
         {!isShowTeam && chronology}
         {displayed.map(({ id, title, aliases, content, module }) => module
           ? <ModuleRenderer key={id} module={module} />

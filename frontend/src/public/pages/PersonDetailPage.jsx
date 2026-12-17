@@ -15,6 +15,7 @@ import RelatedArticles from '../components/RelatedArticles';
 import RelatedNews from '../components/RelatedNews';
 import { personTimelineEvents, personTocItems } from '../design-p4/personTocItems';
 import PersonProfilePage, { PersonSection, PersonTimeline } from '../design-p4/PersonProfilePage';
+import ProfileAdSlot from '../design-p4/ProfileAdSlot';
 // Table of Contents component
 
 const EMPTY_PREVIEW_RELATIONS = [];
@@ -26,6 +27,10 @@ const APPEARANCE_LABELS = {
 const isTextModule = ({
   type
 }) => type === 'text' || type === 'text_block';
+const isAdSideModule = module => isTextModule(module) && /^(?:команд[аы]\s+КВН|личная жизнь|участие в других проектах)$/i.test(module.data?.title?.trim() || '');
+const markAdSideSection = section => {
+  if (section) section.setAttribute('data-profile-ad-side', '');
+};
 function PersonPage({
   preview = false,
   previewDocument = null,
@@ -179,13 +184,18 @@ function PersonPage({
     if (index === timelineModuleIndex) return 'timeline';
     return undefined;
   };
+  const firstAdSideIndex = contentModules.findIndex(isAdSideModule);
+  const adInsertIndex = Math.min(careerInsertIndex, firstAdSideIndex >= 0 ? firstAdSideIndex : leadIndex >= 0 ? leadIndex + 1 : 0);
+  const profileAd = !preview && <ProfileAdSlot />;
   const renderModule = (module, index) => <Fragment key={module.id || index}>
+    {index === adInsertIndex && index < careerInsertIndex && profileAd}
     <ModuleRenderer module={module} index={index} personId={personId} alias={getSectionAlias(index)} />
     {!preview && index === 0 && <RelatedNews entityType="person" entityId={contentId} />}
   </Fragment>;
   const emptyArticleNews = !preview && contentModules.length === 0 && <RelatedNews entityType="person" entityId={contentId} />;
   const articleContent = <>
     {contentModules.slice(0, careerInsertIndex).map(renderModule)}
+    {adInsertIndex === careerInsertIndex && profileAd}
     <PersonCareer personSlug={person.slug || person._id} career={career} />
     <ShowAppearances personId={personId} appearances={appearances} />
     {contentModules.slice(careerInsertIndex).map((module, index) => renderModule(module, careerInsertIndex + index))}
@@ -251,7 +261,8 @@ export function ModuleRenderer({
     }
     const isBiography = alias === 'biography';
     const id = module.type === 'text_block' ? `section-${index}` : `text-${index}`;
-    return <PersonSection id={id} alias={alias} title={title || (isBiography ? 'Биография' : undefined)} hiddenTitle={isBiography}>
+    return <PersonSection id={id} alias={alias} title={title || (isBiography ? 'Биография' : undefined)} hiddenTitle={isBiography}
+      sectionRef={isAdSideModule(module) ? markAdSideSection : undefined}>
       {richText(content, contentHtml)}
     </PersonSection>;
   }
