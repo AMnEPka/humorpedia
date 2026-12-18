@@ -54,14 +54,15 @@ function AppRoutes() {
 }
 
 async function mount(path = '/quizzes/liga-gorodov?design=p4') {
-  await act(async () => root.render(<MemoryRouter initialEntries={[path]}>
+  const [pathname, query = ''] = path.split('?');
+  await act(async () => root.render(<MemoryRouter initialEntries={[{ pathname, search: query ? `?${query}` : '', key: 'initial-quiz-entry' }]}>
     <DesignPilotProvider><DesignPilotFrame><AppRoutes /></DesignPilotFrame></DesignPilotProvider>
   </MemoryRouter>));
 }
 
 const button = label => [...host.querySelectorAll('button')].find(item => item.textContent.trim() === label);
 
-test('P4 locks the first answer immediately, guards double advance, and starts fresh after navigating away', async () => {
+test('P4 locks the first answer, guards double advance, and restores the same attempt on Back', async () => {
   await mount();
   const page = host.querySelector('.hp-quiz-page');
   expect(page.querySelector('figure img').getAttribute('src')).toBe('/media/quiz-cover.png');
@@ -96,7 +97,8 @@ test('P4 locks the first answer immediately, guards double advance, and starts f
   expect(host.textContent).toContain('Импровизация. Команды');
   expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('start');
   await act(async () => button('Назад').click());
-  expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('start');
+  expect(host.querySelector('.hp-quiz-page').dataset.screen).toBe('result');
+  expect(host.querySelector('.hp-quiz-ring').textContent).toBe('1из 250%');
 });
 
 test('former classic links show the same quiz design', async () => {

@@ -133,7 +133,7 @@ export default function ModuleDataFields({ type, data = {}, onChange }) {
     </div>;
     case 'random_page': return <div className="space-y-4">{title}
       <Field label="Тип случайной страницы" value={data.content_type || 'article'} onChange={content_type => update({ content_type })}
-        options={Object.entries({ person: 'Человек', team: 'Команда', show: 'Шоу', article: 'Статья', news: 'Новость', quiz: 'Квиз', city: 'Город' })} />
+        options={Object.entries({ person: 'Персона', team: 'Команда', show: 'Шоу', article: 'Статья', news: 'Новость', quiz: 'Квиз', city: 'Город' })} />
     </div>;
     case 'person_card': return <div className="space-y-4">
       {[['name', 'Имя'], ['photo', 'Фото (URL)'], ['role', 'Роль'], ['description', 'Описание']].map(([key, label]) =>

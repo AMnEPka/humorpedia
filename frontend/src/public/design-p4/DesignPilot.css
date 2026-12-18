@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './ArticleTables.css';
 
 @supports (scrollbar-gutter: stable) {
   html:has(.hp-p4) { scrollbar-gutter: stable; }

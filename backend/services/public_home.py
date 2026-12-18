@@ -11,7 +11,7 @@ from services.html_text import safe_url, plain_text, normalize_person_rich_text
 
 _MEDIA = {"photo", "logo", "cover_image", "image", "poster"}
 _FIELDS = set(CARD_FIELDS) - {"facts"}
-_KINDS = {"team": "Команда КВН", "person": "Человек", "show": "Шоу", "quiz": "Квиз"}
+_KINDS = {"team": "Команда КВН", "person": "Персона", "show": "Шоу", "quiz": "Квиз"}
 _ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
 
 

@@ -13,7 +13,7 @@ from services.html_text import plain_text, normalize_person_rich_text
 
 COLLECTION = "homepage_update_candidates"
 KINDS = {"person": "people", "team": "teams", "show": "shows", "kvn": "kvn"}
-LABELS = {"person": "Человек", "team": "Команда КВН", "show": "Шоу", "kvn": "КВН"}
+LABELS = {"person": "Персона", "team": "Команда КВН", "show": "Шоу", "kvn": "КВН"}
 _LABELS = {"title": "Название", "name": "Название", "full_name": "Полное имя", "description": "Описание", "content": "Текст", "intro_text": "Вступление", "facts": "Факты", "photo": "Фотография", "logo": "Эмблема", "poster": "Обложка", "additional_photos": "Фотографии", "season_data": "Участники и результаты сезона", "roster": "Состав команды", "bio.birth_date": "Дата рождения", "bio.death_date": "Дата смерти", "bio.occupation": "Деятельность"}
 _IGNORED = {"id", "_id", "_canonical_id", "created_at", "updated_at", "slug", "full_path", "order", "source", "source_id", "team_id", "person_id", "resolved", "link_status", "thumbnail", "width", "height", "size", "mime_type", "filename", "prev_season", "next_season"}
 _SYSTEM_MODULES = {"rating_widget", "comments", "related_articles", "related_news", "tags_cloud", "social_links", "poster_photo", "facts_table", "games_list", "team_games"}

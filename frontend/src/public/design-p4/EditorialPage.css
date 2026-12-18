@@ -213,3 +213,14 @@
   .hp-editorial-author a { display: inline-flex; align-items: center; min-height: 44px; }
   .hp-editorial-related ul { grid-template-columns: minmax(0, 1fr); }
 }
+
+.hp-editorial-reading .hp-news-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.hp-news-outcome svg { flex-shrink: 0; }

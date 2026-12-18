@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { isPlaceholderMedia, mediaUrl } from '@/utils/media';
 import { sanitizeHTML } from '../utils/sanitize';
 import { sharePage } from '../utils/share';
 import { publicApi } from '../utils/api';
 import { TeamTags } from './TeamProfile';
 import { isQuizAnswerCorrect, quizResultForPoints, quizScore } from './quizAttempt';
+import { quizReference } from './quizReference';
+import { quizEntryKey, quizReturnAllowed, quizVersion, readQuizReturn, saveQuizReturn } from './quizReturnState';
 import './TeamProfile.css';
 import './QuizPilot.css';
 
@@ -14,7 +16,7 @@ const PLURAL = new Intl.PluralRules('ru');
 const QUESTION_LABELS = { one: 'вопрос', few: 'вопроса', many: 'вопросов' };
 const CORRECT_LABELS = { one: 'верный ответ', few: 'верных ответа', many: 'верных ответов' };
 const ERROR_LABELS = { one: 'ошибка', few: 'ошибки', many: 'ошибок' };
-const INITIAL_ATTEMPT = { screen: 'start', index: 0, answers: [] };
+const INITIAL_ATTEMPT = { screen: 'start', index: 0, answers: [], reviewOpen: [0], returnReference: null };
 const quantity = (value, labels) => `${value} ${labels[PLURAL.select(value)]}`;
 const explanationFor = (question, correct) =>
   (correct ? question.success_explanation : question.error_explanation) || question.explanation;
@@ -23,6 +25,21 @@ function QuizExplanation({ explanation, outcome, verdict, live = false }) {
   return <div className="hp-quiz-explanation" data-outcome={outcome} role={live ? 'status' : undefined}>
     {verdict && <strong>{verdict}</strong>}
     {explanation && <div dangerouslySetInnerHTML={{ __html: sanitizeHTML(explanation) }} />}
+  </div>;
+}
+
+function QuizReference({ reference, index, follow }) {
+  const material = quizReference(reference);
+  if (!material) return null;
+  return <div className="mt-3">
+    <a className="hp-quiz-button hp-quiz-secondary max-w-full" href={material.href}
+      target="_blank" rel="noopener noreferrer" data-quiz-reference={index}
+      aria-label={`${material.title}. Материал к вопросу ${index + 1} откроется в новой вкладке`}
+      onClick={() => follow(index)} onAuxClick={() => follow(index)} onContextMenu={() => follow(index)}>
+      <span className="min-w-0 break-words text-left">{material.title}
+        <small className="block text-sm font-normal">Читать по теме в новой вкладке</small>
+      </span>
+    </a>
   </div>;
 }
 
@@ -76,8 +93,9 @@ function QuizStart({ quiz, questions, start, heading }) {
   </section>;
 }
 
-function QuizQuestion({ title, question, index, count, answer, select, advance, heading, nextButton }) {
-  const [draft, setDraft] = useState(question.type === 'multiple' ? [] : '');
+function QuizQuestion({ title, question, index, count, answer, select, advance, heading, nextButton, referenceFollow }) {
+  const [draft, setDraft] = useState(() => question.type === 'multiple'
+    ? (Array.isArray(answer) ? [...answer] : []) : question.type === 'text' && typeof answer === 'string' ? answer : '');
   const answered = answer !== undefined;
   const isMultiple = question.type === 'multiple';
   const isText = question.type === 'text';
@@ -121,6 +139,7 @@ function QuizQuestion({ title, question, index, count, answer, select, advance, 
     <QuizExplanation live outcome={answered ? (correct ? 'correct' : 'wrong') : undefined}
       verdict={answered ? (correct ? 'Верно!' : 'Неверно') : undefined}
       explanation={answered ? explanationFor(question, correct) : undefined} />
+    {answered && <QuizReference reference={question.reference} index={index} follow={referenceFollow} />}
     <div className="hp-quiz-question-actions">
       <button type="button" className="hp-quiz-button hp-quiz-primary" disabled={!answered} onClick={advance} ref={nextButton}>
         {index + 1 === count ? 'Показать результат' : 'Далее'}
@@ -143,13 +162,12 @@ function QuizRing({ score, count }) {
   </div>;
 }
 
-function QuizReviewItem({ question, answer, index }) {
-  const [open, setOpen] = useState(index === 0);
+function QuizReviewItem({ question, answer, index, open, toggle, referenceFollow }) {
   const correct = isQuizAnswerCorrect(question, answer);
   const outcome = correct ? 'correct' : 'wrong';
   const explanation = explanationFor(question, correct);
   const image = mediaUrl(question.image);
-  return <details className="hp-quiz-review-item" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+  return <details className="hp-quiz-review-item" open={open} onToggle={event => toggle(event.currentTarget.open)}>
     <summary>
       <span className="hp-quiz-review-question">
         <span className="hp-quiz-review-number">Вопрос {index + 1}</span><strong>{question.question}</strong>
@@ -170,11 +188,12 @@ function QuizReviewItem({ question, answer, index }) {
         })}
       </ul>}
       {explanation && <QuizExplanation explanation={explanation} outcome={outcome} />}
+      {answer !== undefined && <QuizReference reference={question.reference} index={index} follow={referenceFollow} />}
     </div>
   </details>;
 }
 
-function QuizResult({ quiz, questions, results, answers, restart, heading }) {
+function QuizResult({ quiz, questions, results, answers, restart, heading, reviewOpen, toggleReview, referenceFollow }) {
   const [shareStatus, setShareStatus] = useState('');
   const score = quizScore(questions, answers);
   const count = questions.length;
@@ -234,20 +253,39 @@ function QuizResult({ quiz, questions, results, answers, restart, heading }) {
     <section className="hp-quiz-review" aria-labelledby="quiz-review-title">
       <h2 id="quiz-review-title">Разбор ответов</h2>
       {questions.map((question, index) =>
-        <QuizReviewItem key={question.id || index} question={question} answer={answers[index]} index={index} />)}
+        <QuizReviewItem key={question.id || index} question={question} answer={answers[index]} index={index}
+          open={reviewOpen.includes(index)} toggle={open => toggleReview(index, open)} referenceFollow={referenceFollow} />)}
     </section>
   </section>;
 }
 
-export default function QuizPilot({ quiz, questions, results, additionalContent }) {
-  const [attempt, setAttempt] = useState(INITIAL_ATTEMPT);
+function QuizAttemptView({ quiz, questions, results, additionalContent, entry, version, navigationType }) {
+  const [restored] = useState(() => readQuizReturn(entry, quiz.slug, version, questions, quizReturnAllowed(entry, navigationType)));
+  const [attempt, setAttempt] = useState(() => restored || INITIAL_ATTEMPT);
   const { screen, index, answers } = attempt;
   const stage = useRef(null);
   const heading = useRef(null);
   const nextButton = useRef(null);
   const previousView = useRef(null);
   const currentAnswer = answers[index];
+  const previousAnswer = useRef(currentAnswer);
   const count = questions.length;
+
+  useEffect(() => { saveQuizReturn(entry, quiz.slug, version, attempt); }, [entry, quiz.slug, version, attempt]);
+
+  function referenceFollow(questionIndex) {
+    const next = { ...attempt, returnReference: questionIndex };
+    saveQuizReturn(entry, quiz.slug, version, next);
+    setAttempt(next);
+  }
+
+  function toggleReview(questionIndex, open) {
+    setAttempt(current => {
+      if (current.reviewOpen.includes(questionIndex) === open) return current;
+      return { ...current, reviewOpen: open ? [...current.reviewOpen, questionIndex]
+        : current.reviewOpen.filter(value => value !== questionIndex) };
+    });
+  }
 
   useLayoutEffect(() => {
     const header = stage.current.closest('.hp-p4')?.querySelector('.hp-p4-header');
@@ -260,6 +298,30 @@ export default function QuizPilot({ quiz, questions, results, additionalContent 
   }, []);
 
   useLayoutEffect(() => {
+    if (!restored) return;
+    const reference = Number.isInteger(restored.returnReference)
+      ? stage.current.querySelector(`[data-quiz-reference="${restored.returnReference}"]`) : null;
+    const target = reference || heading.current;
+    const focus = () => {
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'nearest' });
+    };
+    // The server-rendered page stays visible while React mounts inside a hidden root.
+    const root = stage.current.closest('#root');
+    if (!root?.hidden) {
+      focus();
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      if (root.hidden) return;
+      observer.disconnect();
+      if (target?.isConnected) focus();
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['hidden'] });
+    return () => observer.disconnect();
+  }, [restored]);
+
+  useLayoutEffect(() => {
     const view = `${screen}-${index}`;
     if (previousView.current !== null && previousView.current !== view) {
       heading.current?.focus({ preventScroll: true });
@@ -269,6 +331,9 @@ export default function QuizPilot({ quiz, questions, results, additionalContent 
   }, [screen, index]);
 
   useLayoutEffect(() => {
+    // A restored answer is already on screen. Only a new selection moves focus to Next.
+    if (previousAnswer.current === currentAnswer) return;
+    previousAnswer.current = currentAnswer;
     if (screen !== 'question' || currentAnswer === undefined) return;
     nextButton.current?.focus({ preventScroll: true });
     nextButton.current?.scrollIntoView?.({ block: 'nearest' });
@@ -282,7 +347,8 @@ export default function QuizPilot({ quiz, questions, results, additionalContent 
   function advance() {
     setAttempt(current => {
       if (current.screen !== 'question' || current.index !== index || current.answers[index] === undefined) return current;
-      return index + 1 === count ? { ...current, screen: 'result' } : { ...current, index: index + 1 };
+      return index + 1 === count ? { ...current, screen: 'result', returnReference: null }
+        : { ...current, index: index + 1, returnReference: null };
     });
   }
 
@@ -301,9 +367,26 @@ export default function QuizPilot({ quiz, questions, results, additionalContent 
         {additionalContent}
       </>}
       {screen === 'question' && <QuizQuestion key={index} title={quiz.title} question={questions[index]} index={index} count={count}
-        answer={currentAnswer} select={select} advance={advance} heading={heading} nextButton={nextButton} />}
+        answer={currentAnswer} select={select} advance={advance} heading={heading} nextButton={nextButton} referenceFollow={referenceFollow} />}
       {screen === 'result' && <QuizResult quiz={quiz} questions={questions} results={results} answers={answers}
-        restart={() => setAttempt(INITIAL_ATTEMPT)} heading={heading} />}
+        restart={() => setAttempt(INITIAL_ATTEMPT)} heading={heading} reviewOpen={attempt.reviewOpen}
+        toggleReview={toggleReview} referenceFollow={referenceFollow} />}
     </div>
   </div>;
+}
+
+
+export default function QuizPilot(props) {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const path = location.pathname + location.search + location.hash;
+  const routerEntry = location.key && location.key !== 'default' ? `router:${location.key}` : null;
+  const [defaultEntry, setDefaultEntry] = useState(null);
+  useLayoutEffect(() => {
+    if (!location.key || location.key === 'default') setDefaultEntry({ path: location.pathname + location.search + location.hash, key: quizEntryKey(location) });
+  }, [location]);
+  const entry = routerEntry || (defaultEntry?.path === path ? defaultEntry.key : null);
+  const version = useMemo(() => quizVersion(props.quiz, props.questions), [props.quiz, props.questions]);
+  return <QuizAttemptView key={`${entry || 'untracked'}:${props.quiz.slug}:${version}`} {...props}
+    entry={entry} version={version} navigationType={navigationType} />;
 }

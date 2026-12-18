@@ -2,6 +2,8 @@
 
 import re
 
+from services.catalog_show_people import public_shows, season_page, service_page, show_people_condition
+
 
 def combine_query(base: dict, *conditions: dict | None) -> dict:
     parts = [part for part in (base, *conditions) if part]
@@ -66,12 +68,7 @@ async def person_conditions(db, *, city=None, role=None, team=None, show=None) -
             {"_id": {"$in": [item for item in membership_ids if item]}},
         ]})
     if show:
-        show_ids = await named_ids(db.shows, show, ("slug", "full_path", "title", "name", "aliases"))
-        appearance_ids = await db.show_appearances.distinct("person_id", {"show_id": {"$in": show_ids}})
-        conditions.append({"$or": [
-            {"show_ids": {"$in": show_ids}},
-            {"_id": {"$in": [item for item in appearance_ids if item]}},
-        ]})
+        conditions.append(await show_people_condition(db, show))
     return conditions
 
 
@@ -100,10 +97,8 @@ async def people_filter_options(db, base_query: dict) -> dict:
     ).to_list(None)
     occupations = await db.people.distinct("bio.occupation", base_query)
     roles = await db.memberships.distinct("roles", {"person_id": {"$ne": None}})
-    shows = await db.shows.find(
-        {"status": {"$ne": "archived"}, "parent_id": None},
-        {"_id": 1, "title": 1, "name": 1},
-    ).to_list(None)
+    shows = [show for show in (await public_shows(db)).values()
+             if not show.get("parent_id") or not (season_page(show) or service_page(show))]
     return {
         "cities": options([{"value": city.get("slug"), "label": city.get("name") or city.get("title")}
                            for city in cities] + await db.people.distinct("bio.current_city", base_query)),

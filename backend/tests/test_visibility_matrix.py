@@ -90,6 +90,13 @@ class Collection:
         docs = await self.find(query, projection).to_list(1)
         return docs[0] if docs else None
 
+    async def aggregate(self, pipeline):
+        # Only news uses a pipeline in this fixture. The visibility test checks
+        # filtering before pagination, independent of the timestamp conversion.
+        match, _, order, skip, limit, project = pipeline
+        assert list(order["$sort"].items()) == [("_home_date", -1), ("_id", 1)]
+        return self.find(match["$match"], project["$project"]).skip(skip["$skip"]).limit(limit["$limit"])
+
     async def count_documents(self, query):
         return len([doc for doc in self.docs if matches(doc, query)])
 

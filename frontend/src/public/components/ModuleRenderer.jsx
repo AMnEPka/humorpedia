@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
 import { publicApi } from '../utils/api';
 import ContentTable from './ContentTable';
+import { articleTableHtml } from './ArticleTables';
 import CardCollection from './CardCollection';
 import EpisodeQuestionArchive from './EpisodeQuestionArchive';
 import { isGenericModule } from '@/moduleContract';
@@ -28,9 +29,11 @@ function TagsModule({ tags = [] }) {
  */
 export default function ModuleRenderer({
   module,
-  personId
+  personId,
+  articleTables = false
 }) {
   const preview = usePublicPreview();
+  const tablePrefix = useId();
   if (!module || module.visible === false) return null;
   const {
     type,
@@ -44,7 +47,11 @@ export default function ModuleRenderer({
   </ModuleFrame>;
   const isText = type === 'text_block' || type === 'html';
   const rawHtml = data?.content || '';
-  const contentHtml = isText && /<table\b/i.test(rawHtml) ? showHtmlWithTables(rawHtml, data?.title || module.title || 'Таблица') : rawHtml;
+  const contentHtml = isText && /<table\b/i.test(rawHtml)
+    ? articleTables && !preview
+      ? articleTableHtml(rawHtml, { ...articleTables, prefix: tablePrefix })
+      : showHtmlWithTables(rawHtml, data?.title || module.title || 'Таблица')
+    : rawHtml;
   switch (type) {
     case 'card_collection':
       return <ModuleFrame module={module}><CardCollection data={data} /></ModuleFrame>;

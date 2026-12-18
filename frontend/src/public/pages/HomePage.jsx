@@ -19,7 +19,7 @@ const plural = new Intl.PluralRules('ru');
 const questionLabels = { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' };
 const randomKinds = {
   team: { title: teamSubtitle, path: teamUrl, image: teamLogoUrl },
-  person: { title: () => 'Человек', path: item => `/people/${item.slug}`, image: personPhotoUrl },
+  person: { title: () => 'Персона', path: item => `/people/${item.slug}`, image: personPhotoUrl },
   show: { title: () => 'Шоу', path: item => `/shows/${item.full_path || item.slug}`, image: item => contentImageUrl(item, item.poster, item.cover_image, item.image) },
   quiz: { title: item => item.questions_count > 0 ? `Квиз · ${item.questions_count} ${questionLabels[plural.select(item.questions_count)]}` : 'Квиз', path: item => `/quizzes/${item.slug}`, image: item => contentImageUrl(item, item.cover_image, item.poster, item.image) },
 };

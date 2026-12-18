@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { getErrorMessage, homepageApi } from '../utils/api';
 
-const kinds = { person: 'Человек', team: 'Команда КВН', show: 'Шоу', kvn: 'КВН' };
+const kinds = { person: 'Персона', team: 'Команда КВН', show: 'Шоу', kvn: 'КВН' };
 const statuses = { pending: 'Ждут подтверждения', approved: 'Подтверждённые', hidden: 'Скрытые', all: 'Все предложения' };
 const selectClass = 'rounded-md border bg-background px-3 py-2 text-sm';
 const dates = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Moscow' });

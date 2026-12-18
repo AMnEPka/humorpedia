@@ -17,7 +17,7 @@ import { Save, ArrowLeft, Loader2, Star } from 'lucide-react';
 import ModuleEditor from '../components/ModuleEditor';
 
 const contentTypes = [
-  { value: 'person', label: 'Человек', description: 'Шаблон для профилей людей' },
+  { value: 'person', label: 'Персона', description: 'Шаблон для профилей людей' },
   { value: 'team', label: 'Команда', description: 'Шаблон для страниц команд' },
   { value: 'show', label: 'Шоу', description: 'Шаблон для шоу и проектов' },
   { value: 'article', label: 'Статья', description: 'Шаблон для статей' },

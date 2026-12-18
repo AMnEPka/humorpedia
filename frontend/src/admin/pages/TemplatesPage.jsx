@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Plus, Edit, Trash2, Star, Loader2, LayoutTemplate, Users, UsersRound, Tv, FileText, Newspaper, HelpCircle, BookOpen, File } from 'lucide-react';
 
 const contentTypes = [
-  { value: 'person', label: 'Человек', icon: Users },
+  { value: 'person', label: 'Персона', icon: Users },
   { value: 'team', label: 'Команда', icon: UsersRound },
   { value: 'show', label: 'Шоу', icon: Tv },
   { value: 'article', label: 'Статья', icon: FileText },

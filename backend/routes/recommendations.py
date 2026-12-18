@@ -14,6 +14,11 @@ from utils.database import get_db
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
 
+def _card_labels(items):
+    """Public category names are independent of the recommendation index."""
+    return [{**item, "type_label": "Персона"} if item.get("type") == "person" else item for item in items]
+
+
 @router.get("/settings", dependencies=[Depends(require_admin)])
 async def get_settings(response: Response):
     response.headers["Cache-Control"] = "private, no-store"
@@ -35,7 +40,8 @@ async def search_pages(
     search: str = Query(min_length=2, max_length=200),
 ):
     response.headers["Cache-Control"] = "private, no-store"
-    return {"items": await search_recommendation_pages(await get_db(), content_type, search)}
+    items = await search_recommendation_pages(await get_db(), content_type, search)
+    return {"items": _card_labels(items)}
 
 
 @router.get("")
@@ -45,4 +51,5 @@ async def get_recommendations(
     content_id: str,
     limit: int | None = Query(None, ge=1, le=12),
 ):
-    return await recommendations_for(await get_db(), content_type, content_id, limit)
+    result = await recommendations_for(await get_db(), content_type, content_id, limit)
+    return {**result, "items": _card_labels(result["items"])}

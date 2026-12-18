@@ -16,6 +16,8 @@ from services.html_projection import SafeHTML, TABLE_SCROLL_START, project_html
 from services.kvn_stage_labels import kvn_stage_label
 from services.kvn_team_layout import arrange_kvn_team_modules
 from services.service_pages import is_support_article
+from services.show_facts import public_show_facts
+from services.news_display import news_display
 from services.news_sources import public_news_sources, render_news_sources
 
 _SIDEBAR = {m["type"] for m in MODULE_CONTRACT if m.get("rendering", {}).get("placement") == "sidebar"}
@@ -45,6 +47,8 @@ class HtmlPage:
     important_news: bool = False
     home_data: dict | None = None
     news_sources: tuple[tuple[str, str], ...] = ()
+    article_tables: bool = False
+    outcome: dict | None = None
 
 def _text(value):
     return " ".join(value.split()) if isinstance(value, str) else ""
@@ -277,7 +281,7 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
         rich("", document["content"])
     if kind not in {"people", "articles", "quizzes"} and not canonical_season:
         rich("", document.get("description") or document.get("intro_text") or "")
-        facts = document.get("facts") or {}
+        facts = public_show_facts(document) if kind == "shows" else document.get("facts") or {}
         if isinstance(facts, dict):
             table("Факты", ["Поле", "Значение"], list(facts.items()))
     if canonical_season:
@@ -410,7 +414,8 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
             if fragment:
                 rich("Игры и сезоны", fragment, "section-participations", allow_disclosure=True)
     excerpt = _text(document.get("excerpt"))
-    if excerpt and not canonical_season:
+    display = news_display(document) if kind == "news" else {}
+    if excerpt and not canonical_season and not display.get("hide_duplicate_excerpt"):
         blocks.insert(0, TextBlock("", excerpt))
     show_tags = kind not in {"people", "teams", "shows"} or any(m.get("type") == "tags_cloud" for m in visible)
     if show_tags and (tags := _tag_values(document.get("tags"))):
@@ -423,7 +428,9 @@ async def load_html_page(kind, slug, *, site_origin, indexing_enabled, default_i
     return HtmlPage(metadata, heading, tuple(blocks), tuple(dict.fromkeys(links)), notices,
                     urlsplit(metadata.canonical_url).path,
                     tuple(dict.fromkeys(m.get("type", "unknown") for m in selected if m.get("type") not in supported)),
+                    article_tables=kind == "articles" and document.get("status") == "published" and not is_support_article(document),
                     important_news=kind == "news" and document.get("important") is True,
+                    outcome=display.get("result_link"),
                     news_sources=tuple((item["title"], item["url"]) for item in public_news_sources(document.get("sources"))) if kind == "news" else ())
 
 def render_html_page(page):
@@ -450,7 +457,9 @@ def render_html_page(page):
         if block.tags:
             head.append(_render_tags(block.tags))
         if block.body_html:
-            head.append(str(block.body_html))
+            content = str(block.body_html)
+            head.append('<div class="hp-article-tables">' + content + "</div>"
+                        if getattr(page, "article_tables", False) and "<table" in content else content)
         elif block.body_text:
             head.append(f'<p>{escape(block.body_text)}</p>')
         if block.table:
@@ -459,6 +468,9 @@ def render_html_page(page):
                 head.append("<tr>" + "".join(f"<td>{cell if isinstance(cell, SafeHTML) else escape(cell)}</td>" for cell in row) + "</tr>")
             head.append("</tbody></table></div>")
         head.append("</section>")
+    if page.outcome:
+        href = escape(page.outcome["href"], quote=True)
+        head.append(f'<p><a class="hp-news-outcome" href="{href}">{escape(page.outcome["title"])}</a></p>')
     head.append(render_news_sources(page.news_sources))
     head.extend(f'<p role="note">{escape(note)}</p>' for note in page.notices)
     head.append('</article>')

@@ -64,3 +64,27 @@ test('news sources follow the text and articles do not render the news-only fiel
   await mount('article', material);
   expect(host.querySelector('.hp-news-sources')).toBeNull();
 });
+
+test('мобильные представления таблиц ограничены опубликованными статьями', async () => {
+  const table = '<table><thead><tr><th>Команда</th><th>А</th><th>Б</th><th>Итого</th></tr></thead>'
+    + '<tbody><tr><td>Первая</td><td>6</td><td>5</td><td>11</td></tr></tbody></table>';
+  for (const [kind, status, enabled] of [['article', 'published', true], ['article', 'draft', false], ['news', 'published', false]]) {
+    await mount(kind, { title: 'Таблица', slug: 'table-scope', status, content: table, modules: [] });
+    expect(Boolean(host.querySelector('.hp-article-tables'))).toBe(enabled);
+    expect(Boolean(host.querySelector('.hp-article-table-controls'))).toBe(enabled);
+    expect(host.querySelector('table')).not.toBeNull();
+  }
+});
+
+test('повтор анонса скрыт, полный абзац и переход к итогам доступны только в новости', async () => {
+  const doc = { title: 'Анонс', slug: 'game', excerpt: 'Состав игры', hide_duplicate_excerpt: true,
+    content: '<p>Состав игры и <a href="/people/host">ведущий</a>.</p>', modules: [],
+    result_link: { href: '/kvn/vl-kvn/vl-2025', title: 'Результаты игры' } };
+  await mount('news', doc);
+  expect(host.querySelector('.hp-editorial-lead')).toBeNull();
+  expect(host.querySelector('a[href="/people/host"]')).not.toBeNull();
+  expect(host.querySelector('a.hp-news-outcome').getAttribute('href')).toBe(doc.result_link.href);
+  await mount('article', doc);
+  expect(host.querySelector('.hp-editorial-lead').textContent).toBe(doc.excerpt);
+  expect(host.querySelector('.hp-news-outcome')).toBeNull();
+});

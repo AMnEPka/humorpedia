@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from fastapi.params import Param
 from starlette.requests import Request
 from utils.database import scoped_read_database
+from services.news_display import publication_order
 
 
 def readers():
@@ -20,12 +21,11 @@ def readers():
 
 async def invoke_public_read(database, name, **parameters):
     if name == "news" and parameters.pop("homepage", False):
-        # Главная сортирует по видимой дате публикации ДО лимита. Общий API не меняется.
+        # One order across the home feed, the news catalog and recent stories.
         from services.homepage import CARD_FIELDS
         pipeline = [
             {"$match": {"status": "published"}},
-            {"$addFields": {"_home_date": {"$convert": {"input": "$published_at", "to": "date", "onError": None, "onNull": None}}}},
-            {"$sort": {"_home_date": -1, "_id": 1}},
+            *publication_order(),
             {"$limit": min(10, max(1, parameters.get("limit", 10)))},
             {"$project": CARD_FIELDS},
         ]
@@ -64,7 +64,8 @@ async def read_directory(database, kind, *, page=1, category="kvn", parameters=N
     if parameters.get("year"):
         try: arguments["year"] = int(parameters["year"])
         except ValueError as exc: raise HTTPException(404, "Invalid catalog year") from exc
-    if kind == "articles": arguments["sort"] = "-published_at"
+    if kind in {"articles", "news"}: arguments["sort"] = "-published_at"
+    if kind == "news": arguments["status"] = "published"
     if kind == "shows": arguments["include_children"] = False
     if kind == "cities":
         from models.base import ContentStatus

@@ -1,0 +1,1717 @@
+{
+  "changes": [
+    {
+      "collection": "kvn",
+      "slug": "kvn",
+      "field": "text",
+      "id": "a2422828-97e8-4d3f-adb3-ad9521bb8fd8",
+      "old": "<a href=\"/kvn/vl-kvn/vl-2025\">Текущий сезон Высшей лиги КВН 2025 года</a>",
+      "new": "<a href=\"/kvn/vl-kvn/vl-2026\">Сезон Высшей лиги КВН 2026 года</a>"
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/premier-liga",
+      "field": "text",
+      "id": "813f72c1-d08f-4f52-af79-96a67d7d1440",
+      "old": "<a href=\"/kvn/premier-liga/pl-2025\">Текущий сезон Премьер-лиги 2025 года</a>",
+      "new": "<a href=\"/kvn/premier-liga/pl-2026\">Сезон Премьер-лиги 2026 года</a>. Чемпионы — «Место действия» и «Самая грустная рок-группа»."
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/premier-liga",
+      "field": "text",
+      "id": "813f72c1-d08f-4f52-af79-96a67d7d1440",
+      "old": "В пяти сезонах оформлялось двойное чемпионство.",
+      "new": "В шести сезонах победу разделили две команды."
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/ml-kvn",
+      "field": "text",
+      "id": "2521f24a-b972-4de7-ad74-a4d21e8a45aa",
+      "old": "Текущий сезон Международной лиги КВН 2025 года",
+      "new": "Сезон Международной лиги КВН 2025 года"
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/1l-kvn",
+      "field": "text",
+      "id": "1ac7f399-d833-4029-aafe-32fbbe7aa145",
+      "old": "С 2026 года прописалась в Тамбове.",
+      "new": "В <a href=\"/kvn/1l-kvn/1l-2026\">сезоне 2026 года</a> игры прошли в Тамбове. Чемпионом стала команда «Не суть» из Краснодара."
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/vl-kvn",
+      "field": "fact",
+      "id": "b1261224-bb44-4538-8ad6-141808610359",
+      "old": "38",
+      "new": "40",
+      "key": "Сезоны"
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/vl-kvn",
+      "field": "fact",
+      "id": "b1261224-bb44-4538-8ad6-141808610359",
+      "old": "",
+      "new": "<a href=\"/kvn/teams/negoden\">Негоден</a> (Санкт-Петербург)",
+      "key": "Чемпион 2025"
+    },
+    {
+      "collection": "kvn",
+      "slug": "kvn/vl-kvn",
+      "field": "text",
+      "id": "b1261224-bb44-4538-8ad6-141808610359",
+      "old": "После возрождения КВН в 1986 году была единственной официальной лигой.",
+      "new": "После возрождения КВН в 1986 году была единственной официальной лигой.</p><p><a href=\"/kvn/vl-kvn/vl-2026\">Сороковой сезон Высшей лиги КВН (2026)</a>."
+    },
+    {
+      "collection": "teams",
+      "slug": "negoden",
+      "field": "intro",
+      "old": "финалисты <a href=\"/kvn/vl-kvn\">Высшей лиги</a> КВН <a href=\"/kvn/vl-kvn/vl-2025\">2025</a> года, вице-чемпионы <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2023\">2023 года</a>, чемпионы Центральной лиги МС КВН <a href=\"/kvn/neva\">«НЕВА»</a>, полуфиналисты Центральной лиги <a href=\"/kvn/lampa/\">Москвы и Подмосковья</a>",
+      "new": "чемпионы <a href=\"/kvn/vl-kvn\">Высшей лиги</a> КВН <a href=\"/kvn/vl-kvn/vl-2025\">2025</a> года, вице-чемпионы <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2023\">2023 года</a>, чемпионы Центральной лиги МС КВН <a href=\"/kvn/neva\">«НЕВА»</a>, полуфиналисты Центральной лиги <a href=\"/kvn/lampa/\">Москвы и Подмосковья</a>. В сезоне Высшей лиги КВН 2026 года команда выступает под названием «Титаны» и вышла в финал, назначенный на 23 декабря",
+      "id": "7c25544b-6476-47fa-ae51-289dd7f65c1a",
+      "start": 98,
+      "before": "0cfcd08c52279afa96b62910b7bff8fc2429423d4ebbb51c4e75009249209d03",
+      "after": "cc6a642f63ea094acfd06bb7d7f833c422cd3ac345c8bcf7259256ea08dcd792"
+    },
+    {
+      "collection": "teams",
+      "slug": "negoden",
+      "field": "description",
+      "old": "финалисты Высшей лиги КВН 2025 года, вице-чемпионы Первой лиги, чемпионы Центральной лиги МС КВН «НЕВА»",
+      "new": "чемпионы Высшей лиги КВН 2025 года, вице-чемпионы Первой лиги, чемпионы Центральной лиги МС КВН «НЕВА». В сезоне Высшей лиги КВН 2026 года команда выступает под названием «Титаны» и вышла в финал, назначенный на 23 декабря",
+      "id": "7c25544b-6476-47fa-ae51-289dd7f65c1a",
+      "start": 42,
+      "before": "2111f34380aec35c5ccfb8f70601a9bbc2842a90356f5860516c915d24579aaf",
+      "after": "fd3029b45e639b8af1ff3eff9e96e13779fd7c3f393d373e2ed77bbc1c1cfd31"
+    },
+    {
+      "collection": "teams",
+      "slug": "samaya-grustnaya-rok-gruppa",
+      "field": "intro",
+      "old": "финалисты телевизионной <a href=\"/kvn/1l-kvn\">Первой лиги</a> КВН <a href=\"/kvn/1l-kvn/1l-2025\">2025 года</a>, чемпионы <a href=\"/kvn/league/krasnodarskaya-liga\">Центральной Краснодарской лиги</a> и Официальной лиги «Армавир» 2023 года",
+      "new": "чемпионы телевизионной <a href=\"/kvn/1l-kvn\">Первой лиги</a> КВН <a href=\"/kvn/1l-kvn/1l-2025\">2025 года</a>, чемпионы <a href=\"/kvn/league/krasnodarskaya-liga\">Центральной Краснодарской лиги</a> и Официальной лиги «Армавир» 2023 года. В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Местом действия»: обе набрали в финале по 19 баллов",
+      "id": "06a3c1ae-e9bf-4fde-914a-9df31773aa2c",
+      "start": 86,
+      "before": "71b128ff0a3e07133b804dcabf995dabacc70f03bcdc72d4643cf01e24c4809d",
+      "after": "550d1fe8000347bf9ed1936fc0959dd611b322ac1434087140dc10b6023553ef"
+    },
+    {
+      "collection": "teams",
+      "slug": "samaya-grustnaya-rok-gruppa",
+      "field": "description",
+      "old": "финалисты телевизионной Первой лиги КВН 2025 года, чемпионы Центральной Краснодарской лиги и Официальной лиги «Армавир» 2023 года",
+      "new": "чемпионы телевизионной Первой лиги КВН 2025 года, чемпионы Центральной Краснодарской лиги и Официальной лиги «Армавир» 2023 года. В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Местом действия»: обе набрали в финале по 19 баллов",
+      "id": "06a3c1ae-e9bf-4fde-914a-9df31773aa2c",
+      "start": 52,
+      "before": "415f0fea5f4215f08a236d1561d9d147fa6a239b3bb6fb9de73d33f0b7b926b2",
+      "after": "03ccd5386cd0b2fbfae6217b18ccab27a9e54a2e2bba22fd1b1903436c3bddb7"
+    },
+    {
+      "collection": "teams",
+      "slug": "znak-kachestva",
+      "field": "intro",
+      "old": "полуфиналисты <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2024\">2024",
+      "new": "чемпионы <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2025\">2025",
+      "id": "c0a1e6cf-83c9-466a-99e1-3ec68fb36f58",
+      "start": 92,
+      "before": "97162773e008f33d67b3ef669d906c9009ae1dbaa17b7956d7964eb712517dcc",
+      "after": "7cfe0cbd3272e963d68dac5b553e41e08e895d203fea4b597fe30c107c12d9af"
+    },
+    {
+      "collection": "teams",
+      "slug": "znak-kachestva",
+      "field": "description",
+      "old": "полуфиналисты Международной",
+      "new": "чемпионы Международной лиги 2025 года",
+      "id": "c0a1e6cf-83c9-466a-99e1-3ec68fb36f58",
+      "start": 58,
+      "before": "06fa0dc4684051bafd7742b278586739062a9e199e95d3b956b0b56ef247b240",
+      "after": "1b1a056d4393eb8fbacf7150127683b08cef2d9c62be85a259f64d5aca60261c"
+    },
+    {
+      "collection": "teams",
+      "slug": "poslednyaya-fantasia",
+      "field": "intro",
+      "old": "полу",
+      "new": "",
+      "id": "dd474283-a1c5-4d31-b255-cbead37d807d",
+      "start": 57,
+      "before": "1887edbdd00a23cdd29055f974f57991953a43b52c7b7def1da04be45c5287b3",
+      "after": "1fc51ae035cec500108553b994b22390f32c7eb8218275d793efaa259106acdf"
+    },
+    {
+      "collection": "teams",
+      "slug": "poslednyaya-fantasia",
+      "field": "description",
+      "old": "полу",
+      "new": "",
+      "id": "dd474283-a1c5-4d31-b255-cbead37d807d",
+      "start": 54,
+      "before": "0ba8e2210cddc235d8d3488c6d97bb52de46a74670e5d8ab6907875eb948f78f",
+      "after": "999ccb17cf7da62fd3c996c49343282aa2082eb80d79f1080dc69e1b7b6a73a8"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizhe-k-detyam",
+      "field": "intro",
+      "old": "участники <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2024\">2024",
+      "new": "финалисты <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2025\">2025",
+      "id": "b33526b5-858f-4344-a719-a000a7b051af",
+      "start": 77,
+      "before": "768b8cffcebf35eb612c46edd36a1591c448c9030a77cdd489a8f69b5b6a32a6",
+      "after": "712a76a8212202365c14024dae6fc73ab2a81ec2a80bcdab3e6ac69f94301c7f"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizhe-k-detyam",
+      "field": "description",
+      "old": "участники Первой лиги 2024",
+      "new": "финалисты Первой лиги 2025",
+      "id": "b33526b5-858f-4344-a719-a000a7b051af",
+      "start": 45,
+      "before": "c3ba41d0b1ae5eae5e60f85c4731b3d62fc35a4d5b195bea76b230b461f296d1",
+      "after": "164f910b3a42a1830befcfde04b16a79e60ed8d791aceae1e5c2fdc89b64b763"
+    },
+    {
+      "collection": "teams",
+      "slug": "kambalamba",
+      "field": "intro",
+      "old": "участники </span><a href=\"/kvn/1l-kvn\">Первой лиги</a><span> </span><a href=\"/kvn/1l-kvn/1l-2024\">2024",
+      "new": "финалисты </span><a href=\"/kvn/1l-kvn\">Первой лиги</a><span> </span><a href=\"/kvn/1l-kvn/1l-2025\">2025",
+      "id": "ff2190f4-597a-4843-84f9-a55219d07b61",
+      "start": 83,
+      "before": "58a45f8357b795171c424fbb3cc61bfbba23d092d539c2b4977fefd29558b7e1",
+      "after": "bf4e13098b6b3fcebe0116cc652e851b2ed21eae4bfcd9bfe2a09468ea2e24eb"
+    },
+    {
+      "collection": "teams",
+      "slug": "kambalamba",
+      "field": "description",
+      "old": "участники Первой лиги 2024",
+      "new": "финалисты Первой лиги 2025",
+      "id": "ff2190f4-597a-4843-84f9-a55219d07b61",
+      "start": 35,
+      "before": "9d26bdd9d48d64be0a451f920a5375248bce32868e731a069997a32a58abfb24",
+      "after": "4d55f22026af2f6d02e8e2bc78b02ff3a9926fa179a6b31b8b95beb48b4bb3e7"
+    },
+    {
+      "collection": "teams",
+      "slug": "god-za-poltora",
+      "field": "intro",
+      "old": "полуфиналисты <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2024\">2024",
+      "new": "финалисты <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2025\">2025",
+      "id": "0b810109-0a02-4608-a764-82e19793650c",
+      "start": 70,
+      "before": "0fc5a01eea61f986f39f2134b582ceead7c1fdeaecff6a2622df3a3f73b6bd42",
+      "after": "cb5b598b48b6e676f690483d8345487e58a8e0c2ce0b3b9e118ace8880bee02b"
+    },
+    {
+      "collection": "teams",
+      "slug": "god-za-poltora",
+      "field": "description",
+      "old": "Команда КВН «Год за полтора» (Омск) – полуфиналисты Международной лиги 2024 года.",
+      "new": "Команда КВН «Год за полтора» (Омск) – финалисты Международной лиги 2025 года.",
+      "id": "0b810109-0a02-4608-a764-82e19793650c"
+    },
+    {
+      "collection": "teams",
+      "slug": "po-situaczii",
+      "field": "intro",
+      "old": "полуфиналисты <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2024\">2024 года</a>, бронзовые призёры Центральной Тихоокеанской лиги, полуфиналисты Центральной лиги КВН <a href=\"/kvn/asia\">«АЗИЯ»</a>",
+      "new": "финалисты <a href=\"/kvn/ml-kvn\">Международной лиги</a> <a href=\"/kvn/ml-kvn/ml-2025\">2025 года</a>, бронзовые призёры Центральной Тихоокеанской лиги, полуфиналисты Центральной лиги КВН <a href=\"/kvn/asia\">«АЗИЯ»</a>. В финале Первой лиги КВН 2026 года команда заняла третье место, набрав 84 балла",
+      "id": "401fbe41-f509-48f5-a925-0082315186d2",
+      "start": 83,
+      "before": "903121eb85ef34cad410d476a2c39b1eedc8b546383502823eebd0ebd7138d04",
+      "after": "bfec714538ebdc392874bce45dc852e152589a54ec6a4617e648ce2277e2d43f"
+    },
+    {
+      "collection": "teams",
+      "slug": "po-situaczii",
+      "field": "description",
+      "old": "полуфиналисты Международной лиги, бронзовые призёры Центральной Тихоокеанской лиги, участники Центральной лиги КВН «АЗИЯ»",
+      "new": "финалисты Международной лиги 2025 года, бронзовые призёры Центральной Тихоокеанской лиги, участники Центральной лиги КВН «АЗИЯ». В финале Первой лиги КВН 2026 года команда заняла третье место, набрав 84 балла",
+      "id": "401fbe41-f509-48f5-a925-0082315186d2",
+      "start": 28,
+      "before": "d5980cd1ee83d50a9bf814a44079de670fb4528d8a8fd9a5fd814c77cdfd99d8",
+      "after": "a4a265f368c7952fa86dca02fabd0a9eeccf2a670b87f41ef2473d5c14222955"
+    },
+    {
+      "collection": "teams",
+      "slug": "omskaya-sbornaya",
+      "field": "intro",
+      "old": "полуфиналисты Премьер-лиги <a href=\"/kvn/premier-liga/pl-2025\">2025 года</a>, финалисты Первой лиги КВН <a href=\"/kvn/1l-kvn/1l-2022\">2022 года</a>, финалисты <a href=\"/kvn/lampa\">ЦЛМиП</a> 2021 года, чемпионы Официальной Омской лиги МС КВН 2022 года, участники второго сезона шоу <a href=\"/shows/liga-gorodov/teams/omskaya\">«Лига Городов»</a>.</p> <div style=\"text-align: justify;\">Сборная состоит из трёх омских команд: «Омсквичи», «Морской подмостик» и «Радость»",
+      "new": "бронзовые призёры Премьер-лиги <a href=\"/kvn/premier-liga/pl-2025\">2025 года</a>, финалисты Первой лиги КВН <a href=\"/kvn/1l-kvn/1l-2022\">2022 года</a>, финалисты <a href=\"/kvn/lampa\">ЦЛМиП</a> 2021 года, чемпионы Официальной Омской лиги МС КВН 2022 года, участники второго сезона шоу <a href=\"/shows/liga-gorodov/teams/omskaya\">«Лига Городов»</a>.</p> <div style=\"text-align: justify;\">Сборная состоит из трёх омских команд: «Омсквичи», «Морской подмостик» и «Радость». В финале Премьер-лиги КВН 2026 года команда заняла второе место, набрав 17,2 балла. В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала",
+      "id": "0f50900b-305f-43de-90f8-dd956b311e7f",
+      "start": 95,
+      "before": "3a0ffbf420ef458fca6ee111caa5b184cf390fe3009394d1da7939ae075868e8",
+      "after": "d2621dcf795e822bd0a05c3113b089bf54b4dabe89617d73f362a90306da960e"
+    },
+    {
+      "collection": "teams",
+      "slug": "omskaya-sbornaya",
+      "field": "description",
+      "old": "полуфиналисты Премьер-лиги, финалисты Первой лиги, финалисты ЦЛМиП, участники второго сезона шоу «Лига Городов»",
+      "new": "бронзовые призёры Премьер-лиги 2025 года, финалисты Первой лиги, финалисты ЦЛМиП, участники второго сезона шоу «Лига Городов». В финале Премьер-лиги КВН 2026 года команда заняла второе место, набрав 17,2 балла. В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала",
+      "id": "0f50900b-305f-43de-90f8-dd956b311e7f",
+      "start": 38,
+      "before": "ad4244b69fb0eb8ef672df18684b68c784bfec38b4de9b531190fd490286a384",
+      "after": "513396217869e2d0f428a58f592ffcfd679af6dfb4a75c541f75e7b05e21d91b"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-irkutskoj-oblasti",
+      "field": "intro",
+      "old": "участники <a href=\"/kvn/premier-liga\">Премьер-лиги</a> КВН <a href=\"/kvn/premier-liga/pl-2025\">2025 года</a>, чемпионы <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2024\">2024 года</a>, чемпионы Байкальской лиги и региональной лиги КВН «На Енисее»",
+      "new": "полуфиналисты <a href=\"/kvn/premier-liga\">Премьер-лиги</a> КВН <a href=\"/kvn/premier-liga/pl-2025\">2025 года</a>, чемпионы <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2024\">2024 года</a>, чемпионы Байкальской лиги и региональной лиги КВН «На Енисее». В финале Премьер-лиги КВН 2026 года команда заняла третье место, набрав 16,8 балла",
+      "id": "4b691427-acc9-4371-8399-99e0d3225dbb",
+      "start": 112,
+      "before": "ce46f3f0af741a95b92e96ec577274cbd2bdcc5890098198278c86be9eda8dc4",
+      "after": "9c80e9726cb36988232935706e89e5170465c6d73e190aae9b7ed76a3fd1b4ab"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-irkutskoj-oblasti",
+      "field": "description",
+      "old": "участники Премьер-лиги КВН 2025 года, чемпионы Первой лиги 2024 года, чемпионы Байкальской лиги и региональной лиги КВН «На Енисее»",
+      "new": "полуфиналисты Премьер-лиги КВН 2025 года, чемпионы Первой лиги 2024 года, чемпионы Байкальской лиги и региональной лиги КВН «На Енисее». В финале Премьер-лиги КВН 2026 года команда заняла третье место, набрав 16,8 балла",
+      "id": "4b691427-acc9-4371-8399-99e0d3225dbb",
+      "start": 52,
+      "before": "9879135ff4e537e0f670e119f4e1c3ca9734d91daf523484647d4c0e47c398b4",
+      "after": "779dd0fe007a65e8c158b696259d2a3763f0d41983c15cb73606047809adf064"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizkie",
+      "field": "description",
+      "old": "финалисты Первой лиги сезона",
+      "new": "чемпионы Первой лиги",
+      "id": "9871b7da-f107-4b73-a004-6995e1f5d4a9",
+      "start": 112,
+      "before": "83ccb1e804cdebb14ad55be9046d6b27b65ab7820b3857995a6f402dbbdd27a7",
+      "after": "2ccc274a553b97890f78e95186fd6a79f73fce5df4f751d3e11303bf93aeba9a"
+    },
+    {
+      "collection": "teams",
+      "slug": "eurasiache",
+      "field": "description",
+      "old": "полуфиналисты Первой лиги, финалисты Международной лиги",
+      "new": "чемпионы Первой лиги 2022 года, финалисты Международной лиги. В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале",
+      "id": "e9e7c771-cefd-44e3-9f99-faadd7dda8ad",
+      "start": 89,
+      "before": "445561645362450af3f20db0e827c2a4d8f51590c60ce82f6d7802151394b502",
+      "after": "43ca3d1c5ad365affe477bfffc080a4c9ae41e87c6a0c39d48886e6fbcc26597"
+    },
+    {
+      "collection": "teams",
+      "slug": "eto-oni",
+      "field": "intro",
+      "old": "финалисты <a href=\"/kvn/vl-kvn\">Высшей лиги</a> КВН <a href=\"/kvn/vl-kvn/vl-2025\">2025 года</a>, участники <a href=\"/kvn/specproekt/sp-2022\">Кубка мэра Москвы</a>, участники <a href=\"/kvn/premier-liga\">Премьер-лиги</a> 2022 года, полуфиналисты <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2021\">2021 года</a>, вице-чемпионы <a href=\"/kvn/lampa/\">Центральной лиги Москвы и Подмосковья</a>, чемпионы <a href=\"/kvn/krasnodarskaya-liga\">Центральной Краснодарской лиги</a> 2020 года, участники шоу <a href=\"/kvn/teams/eto-oni\">«Лига Городов»</a> на ТНТ",
+      "new": "вице-чемпионы <a href=\"/kvn/vl-kvn\">Высшей лиги</a> КВН <a href=\"/kvn/vl-kvn/vl-2025\">2025 года</a>, участники <a href=\"/kvn/specproekt/sp-2022\">Кубка мэра Москвы</a>, участники <a href=\"/kvn/premier-liga\">Премьер-лиги</a> 2022 года, полуфиналисты <a href=\"/kvn/1l-kvn\">Первой лиги</a> <a href=\"/kvn/1l-kvn/1l-2021\">2021 года</a>, вице-чемпионы <a href=\"/kvn/lampa/\">Центральной лиги Москвы и Подмосковья</a>, чемпионы <a href=\"/kvn/krasnodarskaya-liga\">Центральной Краснодарской лиги</a> 2020 года, участники шоу <a href=\"/kvn/teams/eto-oni\">«Лига Городов»</a> на ТНТ. В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря",
+      "id": "ac79729f-aafb-41be-8c87-db4cc1cba971",
+      "start": 102,
+      "before": "79704b836d0334cbdbe27fa2159f985457723d68ce75d7831f28cf1b18b82256",
+      "after": "fa9f9d5f831d02ed5d3116f0b35535041f7ef263520a32462ee9c137c0a9f87b"
+    },
+    {
+      "collection": "teams",
+      "slug": "eto-oni",
+      "field": "description",
+      "old": "финалисты Высшей лиги КВН 2025 года, участники Кубка мэра Москвы и Премьер-лиги 2022 года, полуфиналисты Первой, чемпионы Центральной Краснодарской лиги",
+      "new": "вице-чемпионы Высшей лиги КВН 2025 года, участники Кубка мэра Москвы и Премьер-лиги 2022 года, полуфиналисты Первой, чемпионы Центральной Краснодарской лиги. В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря",
+      "id": "ac79729f-aafb-41be-8c87-db4cc1cba971",
+      "start": 33,
+      "before": "c8b9109979baee3d7416e65f461dc2d160067e41b745d771be944f1be5af871d",
+      "after": "28e3317759d36e4ec41d2a7cb31cbc823b944f5ee0caab01b6a8b37b8c83ace5"
+    },
+    {
+      "collection": "teams",
+      "slug": "leon-killer",
+      "field": "intro",
+      "old": "финалисты <a href=\"/kvn/vl-kvn\">Высшей лиги КВН</a> <a href=\"/kvn/vl-kvn/vl-2025\">2025 года</a>, <span lang=\"RU\">обладатели <a href=\"/kvn/kivin/kivin-2024\">Кубка чемпионов КВН 2024 года</a>,</span> финалисты <a href=\"/kvn/premier-liga/pl-2021\">Премьер-лиги 2021 года</a>, финалисты <a href=\"/kvn/1l-kvn/1l-2023\">Первой лиги</a> 2023 года, чемпионы <a href=\"/kvn/lampa\">Центральной Лиги Москвы и Подмосковья</a>, чемпионы официальной лиги «Свердловск»",
+      "new": "бронзовые призёры <a href=\"/kvn/vl-kvn\">Высшей лиги КВН</a> <a href=\"/kvn/vl-kvn/vl-2025\">2025 года</a>, <span lang=\"RU\">обладатели <a href=\"/kvn/kivin/kivin-2024\">Кубка чемпионов КВН 2024 года</a>,</span> финалисты <a href=\"/kvn/premier-liga/pl-2021\">Премьер-лиги 2021 года</a>, финалисты <a href=\"/kvn/1l-kvn/1l-2023\">Первой лиги</a> 2023 года, чемпионы <a href=\"/kvn/lampa\">Центральной Лиги Москвы и Подмосковья</a>, чемпионы официальной лиги «Свердловск». В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря",
+      "id": "cb7cbbd4-77fe-44dd-8ec7-01b041380ab2",
+      "start": 71,
+      "before": "934e99878929c8858b4a35ec7fb90ae300b287b7df410b57cac7414720b74494",
+      "after": "63f6356e30037a5f98635fdfde9912e5bc82557d4bfa4c13f6c514eb4f65fc03"
+    },
+    {
+      "collection": "teams",
+      "slug": "leon-killer",
+      "field": "description",
+      "old": "финалисты Высшей лиги КВН 2025 года, обладатели Кубка чемпионов КВН 2024 года, финалисты Премьер-лиги 2021 года",
+      "new": "бронзовые призёры Высшей лиги КВН 2025 года, обладатели Кубка чемпионов КВН 2024 года, финалисты Премьер-лиги 2021 года. В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря",
+      "id": "cb7cbbd4-77fe-44dd-8ec7-01b041380ab2",
+      "start": 39,
+      "before": "3af8c569fc5d563ec5f1a1b526244f2b6878aa1729d0ceca25b72cb23357ab55",
+      "after": "999ea21ed12943a239a430a7683c271d0e2af4112d4d800e39b39cb8c21f445b"
+    },
+    {
+      "collection": "teams",
+      "slug": "sdelano-na-sahaline",
+      "field": "intro",
+      "old": "участники",
+      "new": "полуфиналисты",
+      "id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a",
+      "start": 85,
+      "before": "01fe78578020c6925640ddd72de427c6bed93e867552c9b9319313985393c585",
+      "after": "179128b711ffc1270f86cd49c38f2130e8e422f0e4fcaa8e92724dfa8c9af824"
+    },
+    {
+      "collection": "teams",
+      "slug": "sdelano-na-sahaline",
+      "field": "description",
+      "old": "участники",
+      "new": "полуфиналисты",
+      "id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a",
+      "start": 58,
+      "before": "335fedca064c48327639718dd25bad19934108df2b2b0c1cd5ff6473565ec1ae",
+      "after": "f53c681d92ab3aba3fb33d492c69feaf5f35f77b165862b12b965d8fc74ac15b"
+    },
+    {
+      "collection": "teams",
+      "slug": "negoden",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "Финал (2025)",
+      "new": "Чемпионы (2025); вышли в финал (2026)",
+      "id": "7c25544b-6476-47fa-ae51-289dd7f65c1a"
+    },
+    {
+      "collection": "teams",
+      "slug": "samaya-grustnaya-rok-gruppa",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "Финал (2025)",
+      "new": "Чемпионы (2025)",
+      "id": "06a3c1ae-e9bf-4fde-914a-9df31773aa2c"
+    },
+    {
+      "collection": "teams",
+      "slug": "sdelano-na-sahaline",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "Финал (2025)",
+      "new": "Чемпионы (2025)",
+      "id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a"
+    },
+    {
+      "collection": "teams",
+      "slug": "dal-vorota",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "Финал (2024)",
+      "new": "Чемпионы (2024)",
+      "id": "c4fd94c3-5e9a-4a9a-8bf2-6fb377dea550"
+    },
+    {
+      "collection": "teams",
+      "slug": "znak-kachestva",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "1/2 (2024)",
+      "new": "Чемпионы (2025); финалисты (2024)",
+      "id": "c0a1e6cf-83c9-466a-99e1-3ec68fb36f58"
+    },
+    {
+      "collection": "teams",
+      "slug": "poslednyaya-fantasia",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "1/2 (2025)",
+      "new": "Финал (2025)",
+      "id": "dd474283-a1c5-4d31-b255-cbead37d807d"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizhe-k-detyam",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "1/8 (2024)",
+      "new": "Финал (2025); 1/8 (2024)",
+      "id": "b33526b5-858f-4344-a719-a000a7b051af"
+    },
+    {
+      "collection": "teams",
+      "slug": "kambalamba",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "1/8 (2024)",
+      "new": "Финал (2025); 1/8 (2024)",
+      "id": "ff2190f4-597a-4843-84f9-a55219d07b61"
+    },
+    {
+      "collection": "teams",
+      "slug": "god-za-poltora",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "1/4 (2024)",
+      "new": "Финал (2025)",
+      "id": "0b810109-0a02-4608-a764-82e19793650c"
+    },
+    {
+      "collection": "teams",
+      "slug": "po-situaczii",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "1/2 (2024)",
+      "new": "Финал (2025); 1/2 (2024)",
+      "id": "401fbe41-f509-48f5-a925-0082315186d2"
+    },
+    {
+      "collection": "teams",
+      "slug": "mtv",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "1/2 (2025)",
+      "id": "8604faed-cde2-4683-ac27-4ef70b7448d9"
+    },
+    {
+      "collection": "teams",
+      "slug": "esli-hotite",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "",
+      "new": "1/2 (2025)",
+      "id": "e6f81179-0809-473d-97b3-fcbe86c5445c"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizkie",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "Финал (2024)",
+      "new": "Вице-чемпионы (2024)",
+      "id": "9871b7da-f107-4b73-a004-6995e1f5d4a9"
+    },
+    {
+      "collection": "teams",
+      "slug": "dobrovolno-prinuditelno",
+      "field": "intro",
+      "old": "<p>Добровольно-принудительно (АМВД, Минск) - ...</p>",
+      "new": "<p>Команда КВН «Добровольно-принудительно» (АМВД, Минск) дошла до финала Международной лиги КВН 2025 года. В финале команда заняла третье место, набрав 52 балла.</p>",
+      "id": "98c24379-e876-4dab-ab8a-3acf775f594b"
+    },
+    {
+      "collection": "teams",
+      "slug": "dobrovolno-prinuditelno",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "",
+      "new": "Финал (2025)",
+      "id": "98c24379-e876-4dab-ab8a-3acf775f594b"
+    },
+    {
+      "collection": "teams",
+      "slug": "zapolyare",
+      "field": "intro",
+      "old": "<p>Заполярье (Мурманск) - ...</p>",
+      "new": "<p>Команда КВН «Заполярье» (Мурманск) дошла до финала Международной лиги КВН 2025 года. В финале команда заняла шестое место, набрав 45 баллов.</p>",
+      "id": "e4c50353-01ca-4ad8-9b4b-4ddf458ef500"
+    },
+    {
+      "collection": "teams",
+      "slug": "zapolyare",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "",
+      "new": "Финал (2025)",
+      "id": "e4c50353-01ca-4ad8-9b4b-4ddf458ef500"
+    },
+    {
+      "collection": "teams",
+      "slug": "mtv",
+      "field": "intro",
+      "old": "",
+      "new": " В 2025 году команда дошла до полуфинала Первой лиги КВН.",
+      "id": "8604faed-cde2-4683-ac27-4ef70b7448d9",
+      "start": 224,
+      "before": "fa10feb00558029d4883eb05019af68c2b3b4aa7f7ef0d7966221579197f3734",
+      "after": "85084fcb47f45feeff437a11fffee549a2b8165004b48b5526f1b58ab2264d78"
+    },
+    {
+      "collection": "teams",
+      "slug": "mtv",
+      "field": "description",
+      "old": "Команда КВН «MTV» (Владивосток) – полуфиналисты Международной лиги 2024 года.",
+      "new": "Команда КВН «MTV» (Владивосток) – полуфиналисты Международной лиги 2024 года. В 2025 году команда дошла до полуфинала Первой лиги КВН.",
+      "id": "8604faed-cde2-4683-ac27-4ef70b7448d9"
+    },
+    {
+      "collection": "teams",
+      "slug": "mtv",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Первая лига КВН 2025 года</h3><p>В 2025 году команда дошла до полуфинала Первой лиги КВН.</p>",
+      "id": "8604faed-cde2-4683-ac27-4ef70b7448d9",
+      "start": 1193,
+      "before": "2aae24de853ab0334757e1d0c97099a209b94713b5e4d01bff05e9bbd0609812",
+      "after": "475f7d899480c4e6147110ce59cce3b8481e08b66107b7bd49c48e5d29d3c06f"
+    },
+    {
+      "collection": "teams",
+      "slug": "esli-hotite",
+      "field": "intro",
+      "old": "",
+      "new": " В 2025 году команда дошла до полуфинала Международной лиги КВН.",
+      "id": "e6f81179-0809-473d-97b3-fcbe86c5445c",
+      "start": 211,
+      "before": "9c02e9cfeefdc3e71170ef6f922d94cbb8be166f655b9309b6521560614bb99c",
+      "after": "371562c952df92f580a8c735087da4576ca2399c32652e113c1904f75b952859"
+    },
+    {
+      "collection": "teams",
+      "slug": "esli-hotite",
+      "field": "description",
+      "old": "",
+      "new": " В 2025 году команда дошла до полуфинала Международной лиги КВН.",
+      "id": "e6f81179-0809-473d-97b3-fcbe86c5445c",
+      "start": 157,
+      "before": "5ea77543e6f82a625d13353c1b94007d168e5e8cd47ead8cbbd1be37f205adc1",
+      "after": "585acd71d4e0314ce94a61fce3e0eeea2fb4e543a3be32b953aee613b299410b"
+    },
+    {
+      "collection": "teams",
+      "slug": "esli-hotite",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Международная лига КВН 2025 года</h3><p>В 2025 году команда дошла до полуфинала Международной лиги КВН.</p>",
+      "id": "e6f81179-0809-473d-97b3-fcbe86c5445c",
+      "start": 1088,
+      "before": "4979ec3b5bd48a49049a402995157941bf4bbedd4e83a236f9742b28f1eea53f",
+      "after": "e5230070709833103501f9781a8753d233a82b75152e5cdf6175f287d5ab4ad0"
+    },
+    {
+      "collection": "teams",
+      "slug": "oleg",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/4 (2025)",
+      "new": "Чемпионы (2026)",
+      "id": "17d08fab-c230-4911-9b8a-8817f5fb22b2"
+    },
+    {
+      "collection": "teams",
+      "slug": "oleg",
+      "field": "intro",
+      "old": "",
+      "new": " В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Самой грустной рок-группой»: обе набрали в финале по 19 баллов.",
+      "id": "17d08fab-c230-4911-9b8a-8817f5fb22b2",
+      "start": 753,
+      "before": "747325508bcc3ebaf9f9b0d302bb483d061a64c1db97d62d87fd392ad6cc8c2f",
+      "after": "ac2af308600042110ded129f9b7507b01f945f04dd202bfda95da35d8e069ef2"
+    },
+    {
+      "collection": "teams",
+      "slug": "oleg",
+      "field": "description",
+      "old": "",
+      "new": " В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Самой грустной рок-группой»: обе набрали в финале по 19 баллов.",
+      "id": "17d08fab-c230-4911-9b8a-8817f5fb22b2",
+      "start": 212,
+      "before": "84d721e54771789ce5acb50e6e11c4938b381f5267d3477008a3db4787901288",
+      "after": "9a293d65a7b773d3a1aafa0e19e49a0635e9301d77d5fc85709160577b04116d"
+    },
+    {
+      "collection": "teams",
+      "slug": "oleg",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Премьер-лига КВН 2026 года</h3><p>В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Самой грустной рок-группой»: обе набрали в финале по 19 баллов.</p>",
+      "id": "17d08fab-c230-4911-9b8a-8817f5fb22b2",
+      "start": 2843,
+      "before": "a0541d535c624ac368ef690de84b28da8b316db308a6cf5da07281d790a98c4a",
+      "after": "1f2eb6d2b02eef103286088c177449c9bca914354af45a07166ccc1b17bdaa87"
+    },
+    {
+      "collection": "teams",
+      "slug": "samaya-grustnaya-rok-gruppa",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "",
+      "new": "Чемпионы (2026)",
+      "id": "06a3c1ae-e9bf-4fde-914a-9df31773aa2c"
+    },
+    {
+      "collection": "teams",
+      "slug": "samaya-grustnaya-rok-gruppa",
+      "field": "text",
+      "old": "",
+      "new": "\n<p>В финале Первой лиги КВН 2025 года «Самая грустная рок-группа» набрала 123 балла и стала чемпионом сезона.</p>\n<h3>Премьер-лига КВН 2026 года</h3><p>В 2026 году команда разделила чемпионство Премьер-лиги КВН с «Местом действия»: обе набрали в финале по 19 баллов.</p>",
+      "id": "06a3c1ae-e9bf-4fde-914a-9df31773aa2c",
+      "start": 2291,
+      "before": "86af94725a420a38946d07b1a32f9952793682f6209946ca002b805af31d4c59",
+      "after": "2b68bc6a0e0e8ef8465cfe6cd45863c0967031e2ea7759153ba08f030970f65d"
+    },
+    {
+      "collection": "teams",
+      "slug": "omskaya-sbornaya",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/2 (2024 и 2025)",
+      "new": "Вице-чемпионы (2026); бронзовые призёры (2025); 1/2 (2024)",
+      "id": "0f50900b-305f-43de-90f8-dd956b311e7f"
+    },
+    {
+      "collection": "teams",
+      "slug": "omskaya-sbornaya",
+      "field": "text",
+      "old": "«Премьерку», но вылетела в первой же игре.</p> </div",
+      "new": "Премьер-лигу и дошла до финала, где заняла третье место с результатом 14,7 балла.</p> </div>\n<h3>Премьер-лига КВН 2026 года</h3><p>В финале Премьер-лиги КВН 2026 года команда заняла второе место, набрав 17,2 балла.</p>\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.</p",
+      "id": "0f50900b-305f-43de-90f8-dd956b311e7f",
+      "start": 8491,
+      "before": "8390ffb57fa286ff33f31629a5aabf6eb2d9f3d55cf7b4d7f1615a505183491f",
+      "after": "64134d86ce6d562550aff802cb2e734d1db5d1f61904025171a3fe86ed05e2b0"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-irkutskoj-oblasti",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/2 (2025)",
+      "new": "Бронзовые призёры (2026); 1/2 (2025)",
+      "id": "4b691427-acc9-4371-8399-99e0d3225dbb"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-irkutskoj-oblasti",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Премьер-лига КВН 2026 года</h3><p>В финале Премьер-лиги КВН 2026 года команда заняла третье место, набрав 16,8 балла.</p>",
+      "id": "4b691427-acc9-4371-8399-99e0d3225dbb",
+      "start": 1506,
+      "before": "8486e2408927f204778d24e9b7e51410e8529d20944002bde6f03daa64f4cf85",
+      "after": "48ee8b1f2e5ad58000fca4cc42bf8a94a135c59929befb6d57b3af007aa1476e"
+    },
+    {
+      "collection": "teams",
+      "slug": "dal-vorota",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/4 (2025)",
+      "new": "Финал (2026)",
+      "id": "c4fd94c3-5e9a-4a9a-8bf2-6fb377dea550"
+    },
+    {
+      "collection": "teams",
+      "slug": "dal-vorota",
+      "field": "intro",
+      "old": "",
+      "new": " В финале Премьер-лиги КВН 2026 года команда заняла четвёртое место, набрав 16,4 балла.",
+      "id": "c4fd94c3-5e9a-4a9a-8bf2-6fb377dea550",
+      "start": 564,
+      "before": "e9f13cedcd21258135858c074889fa01c6f794ff1ed661f0cda75cb0e0786eeb",
+      "after": "bc29a684d7573c2f2f0737487e7f32fd3657da441ad8e73613a2c5e094cc755f"
+    },
+    {
+      "collection": "teams",
+      "slug": "dal-vorota",
+      "field": "description",
+      "old": "",
+      "new": " В финале Премьер-лиги КВН 2026 года команда заняла четвёртое место, набрав 16,4 балла.",
+      "id": "c4fd94c3-5e9a-4a9a-8bf2-6fb377dea550",
+      "start": 212,
+      "before": "1950b79cc299b6a215f88433856bda46a441d0c70d4c956fe8bc7c3cc9039d3f",
+      "after": "edba55cd861a01d63bc295fe947607b076d37ec6cfee24da512375c8618add75"
+    },
+    {
+      "collection": "teams",
+      "slug": "dal-vorota",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Премьер-лига КВН 2026 года</h3><p>В финале Премьер-лиги КВН 2026 года команда заняла четвёртое место, набрав 16,4 балла.</p>",
+      "id": "c4fd94c3-5e9a-4a9a-8bf2-6fb377dea550",
+      "start": 2432,
+      "before": "94859aed547de637c4452d241c20dc3beb15cca58fdcdfd9f8219b02445209d2",
+      "after": "ee14a92a7d1eacc0e82685126f1c77ecba2fdc0a40ee776cd6a749b127068dd5"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-sut",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "Чемпионы (2026)",
+      "id": "a89c542f-00dc-4c17-a7bf-50559963d385"
+    },
+    {
+      "collection": "teams",
+      "slug": "v-passivnom-poiske",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "Вице-чемпионы (2026)",
+      "id": "b288afb1-9a2e-48f0-8967-01732859c46e"
+    },
+    {
+      "collection": "teams",
+      "slug": "po-situaczii",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "Бронзовые призёры (2026)",
+      "id": "401fbe41-f509-48f5-a925-0082315186d2"
+    },
+    {
+      "collection": "teams",
+      "slug": "po-situaczii",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Международная лига КВН 2025 года</h3><p>В финале Международной лиги КВН 2025 года команда заняла пятое место с результатом 48 баллов.</p>\n<h3>Первая лига КВН 2026 года</h3><p>В финале Первой лиги КВН 2026 года команда заняла третье место, набрав 84 балла.</p>",
+      "id": "401fbe41-f509-48f5-a925-0082315186d2",
+      "start": 1107,
+      "before": "99ee3c083a4cb0291ba06513b9857a655575fd5972f0accdd274ff51d2393912",
+      "after": "d7c0f3836eca468e8c84870ca32bdc4328e30ee9c325b2267acec682d04972da"
+    },
+    {
+      "collection": "teams",
+      "slug": "plach-i-smotri",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "Финал (2026)",
+      "id": "871887bb-c39e-43fc-a1d8-d48b8ade7ce7"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-sut",
+      "field": "intro",
+      "old": "<p>Не суть (Краснодар) - ...</p>",
+      "new": "<p>Команда КВН «Не суть» (Краснодар) стала чемпионом Первой лиги КВН 2026 года и разделила чемпионство Международной лиги 2025 года со «Знаком качества». В финале Первой лиги команда набрала 89 баллов.</p>",
+      "id": "a89c542f-00dc-4c17-a7bf-50559963d385"
+    },
+    {
+      "collection": "teams",
+      "slug": "v-passivnom-poiske",
+      "field": "intro",
+      "old": "<p>В пассивном поиске (Тамбов) - ...</p>",
+      "new": "<p>Команда КВН «В пассивном поиске» (Тамбов) заняла второе место в финале Первой лиги КВН 2026 года, набрав 87 баллов.</p>",
+      "id": "b288afb1-9a2e-48f0-8967-01732859c46e"
+    },
+    {
+      "collection": "teams",
+      "slug": "plach-i-smotri",
+      "field": "intro",
+      "old": "<p>Плачь и смотри (Санкт-Петербург) - ...</p>",
+      "new": "<p>Команда КВН «Плачь и смотри» (Санкт-Петербург) дошла до финала Первой лиги КВН 2026 года, где заняла четвёртое место с результатом 80 баллов.</p>",
+      "id": "871887bb-c39e-43fc-a1d8-d48b8ade7ce7"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-sut",
+      "field": "fact",
+      "key": "Международная лига",
+      "old": "Победа (2025)",
+      "new": "Чемпионы (2025)",
+      "id": "a89c542f-00dc-4c17-a7bf-50559963d385"
+    },
+    {
+      "collection": "teams",
+      "slug": "tregub",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "1/2 (2026)",
+      "id": "cf6830eb-1103-4d42-a8a0-1ab1cbd06c3b"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-kurorta-evpatoriya",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "1/2 (2026)",
+      "id": "248f05c5-13e4-40cf-8180-40e69a225659"
+    },
+    {
+      "collection": "teams",
+      "slug": "kommunalka",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "",
+      "new": "1/2 (2026)",
+      "id": "1473f437-2d19-47ac-80c0-eeb2a53a39ab"
+    },
+    {
+      "collection": "teams",
+      "slug": "tomskaya-sbornaya",
+      "field": "fact",
+      "key": "Первая лига",
+      "old": "Финал (2024)",
+      "new": "Финал (2024); 1/2 (2026)",
+      "id": "2c7a3a18-e1cd-47be-9695-abe018e6d1df"
+    },
+    {
+      "collection": "teams",
+      "slug": "moskvichi-kvn",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "Чемпионы (2024)",
+      "new": "Чемпионы (2024); финалисты (2025); 1/2 (2026)",
+      "id": "309215ce-3754-49c8-ad46-1dbb7a4fe6b2"
+    },
+    {
+      "collection": "teams",
+      "slug": "gentleman-udachi",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "",
+      "new": "1/2 (2026)",
+      "id": "c19b1aa3-0a78-4bd7-a27a-b0ce9f41a243"
+    },
+    {
+      "collection": "teams",
+      "slug": "izhau",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/4 (2025)",
+      "new": "1/2 (2026); 1/4 (2025)",
+      "id": "4e187359-abb7-4777-b2f9-76ec3ffc9e8e"
+    },
+    {
+      "collection": "teams",
+      "slug": "s-privkusom",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "1/2 (2025)",
+      "new": "1/2 (2025, 2026)",
+      "id": "50da9a54-a6b0-4b41-a032-95b498f19670"
+    },
+    {
+      "collection": "teams",
+      "slug": "ingeborga-dapkunaite",
+      "field": "fact",
+      "key": "Премьер-лига",
+      "old": "Финал (2024)",
+      "new": "Финал (2024); 1/2 (2026)",
+      "id": "9a085149-e8d9-4818-957a-8dc8e8eaadc0"
+    },
+    {
+      "collection": "teams",
+      "slug": "kyrgyzy",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/2 (2025)",
+      "new": "1/2 (2025); 1/8 (2026)",
+      "id": "3d84ded9-8d83-4115-8966-961c2d4c2dd6"
+    },
+    {
+      "collection": "teams",
+      "slug": "kyrgyzy",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "3d84ded9-8d83-4115-8966-961c2d4c2dd6",
+      "start": 255,
+      "before": "c01c797f7b90c8823e3901f6b931d9bb5a873117440035564066937c2b694c82",
+      "after": "eda8720e88b37933883ba2dc127f1bc006ff0d67747ce8878f6bf79abcfd9932"
+    },
+    {
+      "collection": "teams",
+      "slug": "kyrgyzy",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "3d84ded9-8d83-4115-8966-961c2d4c2dd6",
+      "start": 131,
+      "before": "c5e1b2c601f3391b906614c76ddac8b993583defdfd7898d3c45ba4df9bcb5bf",
+      "after": "d77f02acfcb211a030e6aef52f9289e6eaaaac9460630911241192334ad27ece"
+    },
+    {
+      "collection": "teams",
+      "slug": "kyrgyzy",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.</p>",
+      "id": "3d84ded9-8d83-4115-8966-961c2d4c2dd6",
+      "start": 2127,
+      "before": "fd0d391f48d16c1c5eabf8872ade6cb853cf40aff41290f3e46f3af3c0eb2773",
+      "after": "0416958e3f6161baaf97286e8b3810d70db8f7b97d3fd5bbcc6b9039ebfef763"
+    },
+    {
+      "collection": "teams",
+      "slug": "leon-killer",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "Финал (2025)",
+      "new": "Бронзовые призёры (2025); вышли в финал (2026)",
+      "id": "cb7cbbd4-77fe-44dd-8ec7-01b041380ab2"
+    },
+    {
+      "collection": "teams",
+      "slug": "leon-killer",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2025 года</h3><p>В финале Высшей лиги КВН 2025 года «Леон Киллер» заняли третье место с результатом 22,5 балла.</p>\n<h3>Высшая лига КВН 2026 года</h3><p>В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря.</p>",
+      "id": "cb7cbbd4-77fe-44dd-8ec7-01b041380ab2",
+      "start": 4810,
+      "before": "694d7e246f37b92ed70d4224ceef9dd69b2261db4d8dcf69b2907e9db65f2aeb",
+      "after": "c0c5aeaec200564ecf4269e35788d958c11988f8c78b14bd8567d0b2a38ebb22"
+    },
+    {
+      "collection": "teams",
+      "slug": "long-island",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "",
+      "new": "1/4 (2026)",
+      "id": "2daa310f-cd45-46b7-9cdd-98ca4989116c"
+    },
+    {
+      "collection": "teams",
+      "slug": "long-island",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "2daa310f-cd45-46b7-9cdd-98ca4989116c",
+      "start": 413,
+      "before": "40b1316ecafe68c0beaffee8105645742007ead35f9375b0d36a358cd55116d1",
+      "after": "595dec92f120266787e6f0f73341ff165d218dcf160347c2966cba521e6a219c"
+    },
+    {
+      "collection": "teams",
+      "slug": "long-island",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "2daa310f-cd45-46b7-9cdd-98ca4989116c",
+      "start": 166,
+      "before": "9c2806e4beb263f28eb84396a5f997c38c6958db3a7e46b75fde25ca817b53b8",
+      "after": "9b6bd0a4a325f535c899ecf432d2a218be764437f24134fd36f56aa4559e8e07"
+    },
+    {
+      "collection": "teams",
+      "slug": "long-island",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "2daa310f-cd45-46b7-9cdd-98ca4989116c",
+      "start": 1972,
+      "before": "591a6c390a3ed2c3decf03e8b29bd6e0847cbf84616c562db507a3c1a11608d6",
+      "after": "6d03805405bcc62747719c0bd8fd1a5ccb2e20b1bcc4bc8004c85514b7a5c96b"
+    },
+    {
+      "collection": "teams",
+      "slug": "error-404",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2025)",
+      "new": "1/4 (2025, 2026)",
+      "id": "6127b726-e98b-4caa-aba7-83408c68ea7f"
+    },
+    {
+      "collection": "teams",
+      "slug": "error-404",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "6127b726-e98b-4caa-aba7-83408c68ea7f",
+      "start": 540,
+      "before": "c47dec37fef37c958ecc09deb879e6904021597d351acbcd78f87485a2f8fe2a",
+      "after": "569419d1f0aac0c4dba509607688b93146b86a997fa94083f710b58f7c980a6c"
+    },
+    {
+      "collection": "teams",
+      "slug": "error-404",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "6127b726-e98b-4caa-aba7-83408c68ea7f",
+      "start": 177,
+      "before": "d6f0fb2d6a299510c60a50630af06cef4451881a661da2f2169cf8b8ccc60641",
+      "after": "57b37c6a7d4ab8106a23b32444c866d5213609db44f21df13b06841c2e377483"
+    },
+    {
+      "collection": "teams",
+      "slug": "error-404",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "6127b726-e98b-4caa-aba7-83408c68ea7f",
+      "start": 1482,
+      "before": "343b8c35e12dd538859f3a7bcc172ae683a4e4ab2df711aa85b764049d274678",
+      "after": "b603cfa16a7adebbdaeea935dc98ef33ef677d3a067a28129f3b79f180b2b5c5"
+    },
+    {
+      "collection": "teams",
+      "slug": "ingeborga-dapkunaite",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2025)",
+      "new": "1/4 (2025); 1/8 (2026)",
+      "id": "9a085149-e8d9-4818-957a-8dc8e8eaadc0"
+    },
+    {
+      "collection": "teams",
+      "slug": "ingeborga-dapkunaite",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "9a085149-e8d9-4818-957a-8dc8e8eaadc0",
+      "start": 591,
+      "before": "f21f2194cd59da0658dc48a7969750eded7d1a77e376bb0d02202212f0dec9d5",
+      "after": "4242feeef0d2c12de70f4add0c55ce05c5a18be86083320df43bac0d1193d102"
+    },
+    {
+      "collection": "teams",
+      "slug": "ingeborga-dapkunaite",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "9a085149-e8d9-4818-957a-8dc8e8eaadc0",
+      "start": 191,
+      "before": "8f67595276bfd0bbc6b82be25a7ffc2262e02d9d0cd90214662eda4a012b5865",
+      "after": "464b3ac4a0ab4fd326a66e3ec19d953f49f7bed29febbcb01e3e71fbfb5cd98f"
+    },
+    {
+      "collection": "teams",
+      "slug": "ingeborga-dapkunaite",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.</p>",
+      "id": "9a085149-e8d9-4818-957a-8dc8e8eaadc0",
+      "start": 6928,
+      "before": "014ee8057506f94df4c419fb56b94c875335ee315517d2f1e258773d97ee3556",
+      "after": "3560e732ecd686f395816b4398059920e94a02623ddc0f42789d5c6ca0cb5df2"
+    },
+    {
+      "collection": "teams",
+      "slug": "eurasiache",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2024)",
+      "new": "1/2 (2025); 1/4 (2024, 2026)",
+      "id": "e9e7c771-cefd-44e3-9f99-faadd7dda8ad"
+    },
+    {
+      "collection": "teams",
+      "slug": "eurasiache",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "e9e7c771-cefd-44e3-9f99-faadd7dda8ad",
+      "start": 565,
+      "before": "b1b3414d4d8103d73d6795588c0a55f2fd808ff4aa6ec5e0a54718ed40d90c5d",
+      "after": "bb232002f49f31f58894e96f7d8a8b8dcf85c460accc87be5565f54498c7d68f"
+    },
+    {
+      "collection": "teams",
+      "slug": "negoden",
+      "field": "text",
+      "old": "",
+      "new": "\n<p>В финале Высшей лиги КВН 2025 года «Негоден» заняли первое место с результатом 23,5 балла и стали чемпионами сезона.</p>\n<h3>Высшая лига КВН 2026 года</h3><p>В сезоне Высшей лиги КВН 2026 года команда выступает под названием «Титаны» и вышла в финал, назначенный на 23 декабря.</p>",
+      "id": "7c25544b-6476-47fa-ae51-289dd7f65c1a",
+      "start": 3503,
+      "before": "09f32c7fd4ab89750993025cdf1797ef50ebd121d1996d6ec8521c058d034807",
+      "after": "d6024023ac0ebc14122ff1cafcf44744ade7586b83c6ea4ddc0904d480f45b37"
+    },
+    {
+      "collection": "teams",
+      "slug": "agrofak",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "",
+      "new": "1/4 (2026)",
+      "id": "d41679af-50b3-42d9-90b5-f135f421f23b"
+    },
+    {
+      "collection": "teams",
+      "slug": "agrofak",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "d41679af-50b3-42d9-90b5-f135f421f23b",
+      "start": 225,
+      "before": "25291ea678ce027c6a5b66712ebe47823cc92708da7052ff456f81a5baf82a33",
+      "after": "2dc58490de5bad9e9f088aaf86192a94867e9452d3840a70177e7e4a1878267e"
+    },
+    {
+      "collection": "teams",
+      "slug": "agrofak",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "d41679af-50b3-42d9-90b5-f135f421f23b",
+      "start": 120,
+      "before": "1b11c4e1a929e9080b8455ea8ad849978b6307f4994aa57a4296ff5af36946e1",
+      "after": "a65b0afd1152f295a6f08f43c7d1e8eaedff1c23b46e70ae3b0dc9927842d3e6"
+    },
+    {
+      "collection": "teams",
+      "slug": "agrofak",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "d41679af-50b3-42d9-90b5-f135f421f23b",
+      "start": 864,
+      "before": "475c4054143c33b98a441fd1e67f7b269edbc8335f3e31707012a930c817d3eb",
+      "after": "f8fe6709949aaeb3f3925b2c9131a376bef8864351b2696fd983d9fd7b1807f7"
+    },
+    {
+      "collection": "teams",
+      "slug": "omskaya-sbornaya",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "-",
+      "new": "1/8 (2026)",
+      "id": "0f50900b-305f-43de-90f8-dd956b311e7f"
+    },
+    {
+      "collection": "teams",
+      "slug": "vv-omsk",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2024)",
+      "new": "1/4 (2024); 1/8 (2026)",
+      "id": "e33b62df-1c1c-479d-a846-4fd8cd75311a"
+    },
+    {
+      "collection": "teams",
+      "slug": "vv-omsk",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "e33b62df-1c1c-479d-a846-4fd8cd75311a",
+      "start": 610,
+      "before": "877fa20e34832808d76743adc075c11e2c4f2b7ca39a78ba876302ec7a8794b7",
+      "after": "f3a2af9f5b75533ca46f7a75851b4fdd415c7f684c09fff667d2b04dea13e24f"
+    },
+    {
+      "collection": "teams",
+      "slug": "vv-omsk",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в 1/8 финала.",
+      "id": "e33b62df-1c1c-479d-a846-4fd8cd75311a",
+      "start": 149,
+      "before": "e538df4ff66435f065e82f8cb4af4db2d36082fd1422abb5e460a26043f48900",
+      "after": "fab781e1e5d85ff01f8bc29e09a7c19876ac0b3d4e9b8f802a393159aac32129"
+    },
+    {
+      "collection": "teams",
+      "slug": "kryazh",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2025)",
+      "new": "1/4 (2025, 2026)",
+      "id": "74feb2f9-c2ea-4261-a0c9-d558ace7b3d4"
+    },
+    {
+      "collection": "teams",
+      "slug": "kryazh",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "74feb2f9-c2ea-4261-a0c9-d558ace7b3d4",
+      "start": 715,
+      "before": "8e8487bd359dce30ecd1da968399e6bfdaaeb4bff83f07ab35135192fb32b2a7",
+      "after": "8a10020a28a189e7854bdb0a978c576e3cf0f0de80f0c35e59fd54426ff07780"
+    },
+    {
+      "collection": "teams",
+      "slug": "kryazh",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "74feb2f9-c2ea-4261-a0c9-d558ace7b3d4",
+      "start": 129,
+      "before": "482038be94e188cdd5d95ffa41d1a42a319c02b3e8a2a68c1a4b9e710cee04db",
+      "after": "70252c017e4ff2d5d7e4341a2a9af8c5c751a3dc61b2088006880b0946283ce0"
+    },
+    {
+      "collection": "teams",
+      "slug": "kryazh",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "74feb2f9-c2ea-4261-a0c9-d558ace7b3d4",
+      "start": 6574,
+      "before": "6be8ee1f55bc8c62bb4e7438800d2a17a58731b20dd764e09936fdb0951ffceb",
+      "after": "1fc6da797893047215725c78e7a6fe2d4954ab2592ec81c998ec3baf84346601"
+    },
+    {
+      "collection": "teams",
+      "slug": "karakuz",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/2 (2025)",
+      "new": "1/2 (2025, 2026)",
+      "id": "e3194ae9-db54-4e3b-b7d8-375b55862a3d"
+    },
+    {
+      "collection": "teams",
+      "slug": "karakuz",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "e3194ae9-db54-4e3b-b7d8-375b55862a3d",
+      "start": 476,
+      "before": "f0e5fc4e5222a6d33921f2833e53c7c8f642132742a7c2b04fbde88fac94eb17",
+      "after": "6c01f9dc1c77290149d480603d0bf2b568aeb6de562bb200b1ca5d9e9bf4030b"
+    },
+    {
+      "collection": "teams",
+      "slug": "karakuz",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "e3194ae9-db54-4e3b-b7d8-375b55862a3d",
+      "start": 195,
+      "before": "6ba9f5a4f300d6c3cb311f305be33533569c4d475717b511f23f191ef62dc272",
+      "after": "91555b6372fa411c84d0258bbc604a5a6d6e234e5055bf20549fc4b2cc2697c1"
+    },
+    {
+      "collection": "teams",
+      "slug": "karakuz",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.</p>",
+      "id": "e3194ae9-db54-4e3b-b7d8-375b55862a3d",
+      "start": 4449,
+      "before": "65ba368dcbb508460ced2f251d1cb3e2f2d70e94808f7aa89a5d7e2682ed84cc",
+      "after": "a39e0df9079bbf4a6b850697cca1e0046b44572902bc5ef87df9818b6c317d83"
+    },
+    {
+      "collection": "teams",
+      "slug": "eto-oni",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "Финал (2025)",
+      "new": "Вице-чемпионы (2025); вышли в финал (2026)",
+      "id": "ac79729f-aafb-41be-8c87-db4cc1cba971"
+    },
+    {
+      "collection": "teams",
+      "slug": "eto-oni",
+      "field": "text",
+      "old": "",
+      "new": "\n<p>В финале Высшей лиги КВН 2025 года «Это они» заняли второе место с результатом 23,2 балла и стали вице-чемпионами сезона.</p>\n<h3>Высшая лига КВН 2026 года</h3><p>В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря.</p>",
+      "id": "ac79729f-aafb-41be-8c87-db4cc1cba971",
+      "start": 6137,
+      "before": "294687a494621b4d22e694a8381da2b43eebb273be5c90330c0c57c44dead960",
+      "after": "c7e7db721dc1c68c2ccb263853e0c449800a69b951a727bc55b1bd604029fa12"
+    },
+    {
+      "collection": "teams",
+      "slug": "imeni-renata",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/2 (2024, 2025)",
+      "new": "1/2 (2024, 2025); 1/4 (2026)",
+      "id": "9c5dd37f-f04b-4469-a731-b3be0c15da14"
+    },
+    {
+      "collection": "teams",
+      "slug": "imeni-renata",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "9c5dd37f-f04b-4469-a731-b3be0c15da14",
+      "start": 637,
+      "before": "5b93bc88941043c702d6b931922c3725e4b7dfebd8ecc24fedbea7ea3b988a56",
+      "after": "aff8ffacdc65356467f2541ad77f487d1f3088fa04f576959c9e7bc61386ccfe"
+    },
+    {
+      "collection": "teams",
+      "slug": "imeni-renata",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "9c5dd37f-f04b-4469-a731-b3be0c15da14",
+      "start": 135,
+      "before": "fa4f5995ecc34ead63521746ff896d2e261951a7da3b57f5bdc5e08e53ac7233",
+      "after": "8388c4738f842f161de347161375f405b63119835e876330df4829395277feb3"
+    },
+    {
+      "collection": "teams",
+      "slug": "imeni-renata",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "9c5dd37f-f04b-4469-a731-b3be0c15da14",
+      "start": 2209,
+      "before": "6dd19b4403a2968d52365156b1c5183691b0ea7c8f2913d8c7a421b4552d0644",
+      "after": "ea75b1e3c4edade9e57d63106df9eb0cfbca614502c919667caffcb492164f02"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-bespokoit",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/8 (2026)",
+      "new": "1/2 (2026)",
+      "id": "9c4184db-5e64-4876-ab0d-e896676aa23c"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-bespokoit",
+      "field": "intro",
+      "old": "<p>Не беспокоить (Балашиха) - ...</p>",
+      "new": "<p>Команда КВН «Не беспокоить» (Балашиха) дошла до полуфинала Высшей лиги КВН 2026 года.</p>",
+      "id": "9c4184db-5e64-4876-ab0d-e896676aa23c"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-bespokoit",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.</p>",
+      "id": "9c4184db-5e64-4876-ab0d-e896676aa23c",
+      "start": 595,
+      "before": "31fe3f5f30046c3c47d8ef13ee98d85921408c3eee695b18b869b8907f38f123",
+      "after": "ebdab59add9b17cc7b729cbb191b206bc524d66b3805629ce02a54692674f9d1"
+    },
+    {
+      "collection": "teams",
+      "slug": "sdelano-na-sahaline",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/8 (2026)",
+      "new": "1/2 (2026)",
+      "id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a"
+    },
+    {
+      "collection": "teams",
+      "slug": "sdelano-na-sahaline",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.</p>",
+      "id": "3fec7d23-085b-4cf0-91dc-2e2f1f52596a",
+      "start": 1659,
+      "before": "f4e63246171504e50ef297431e40af894cca3a1b3046cab14dc96963f4d20ee6",
+      "after": "a41d4a912303a385efa1ab9e412ec231889230be1baf190928a109f44d7b8fff"
+    },
+    {
+      "collection": "teams",
+      "slug": "deddi-merfi",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "-",
+      "new": "1/4 (2026)",
+      "id": "70430b8e-f80d-4b0b-ad24-dffd6156ea60"
+    },
+    {
+      "collection": "teams",
+      "slug": "deddi-merfi",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "70430b8e-f80d-4b0b-ad24-dffd6156ea60",
+      "start": 136,
+      "before": "d5f6aaf338a4c134def43b949c5963950bb8ce5c9f472ca167a1922982ec1d00",
+      "after": "8cbd9b84ba819286c3b3ff3403a7d019d98a24e0914dc294ae69b6dc7bb3dcc2"
+    },
+    {
+      "collection": "teams",
+      "slug": "deddi-merfi",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.",
+      "id": "70430b8e-f80d-4b0b-ad24-dffd6156ea60",
+      "start": 104,
+      "before": "ee9653eaffbe109ea81b83f3d4aa0dcd6e0568b077445acc2ec11ee99eed886d",
+      "after": "2c2197d02ff64e3674d9cc7b8515e773a4361adfd155294894a9f6fa34c2fb3c"
+    },
+    {
+      "collection": "teams",
+      "slug": "deddi-merfi",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в четвертьфинале.</p>",
+      "id": "70430b8e-f80d-4b0b-ad24-dffd6156ea60",
+      "start": 814,
+      "before": "4d3811417c829abd2e55dd603d6d231edfec6bd4898e18cbdfe36e621e64a149",
+      "after": "1d5caf910b76eb12af1c845f19b7ccf55418d0457242e579d99e091ca33a87aa"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-kipiwui",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/2 (2025)",
+      "new": "1/2 (2025, 2026)",
+      "id": "3b523658-2128-45b4-a7f3-9118ab4cabf8"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-kipiwui",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "3b523658-2128-45b4-a7f3-9118ab4cabf8",
+      "start": 474,
+      "before": "c6e59298e2b4042e1e11ac0fa94e700191e90ced1c92cee7b7ea331aa8c1c75e",
+      "after": "aa5359fbfd446118227a35893b4cebde64114cd55b0eff278ec803a69c09a9ce"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-kipiwui",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "3b523658-2128-45b4-a7f3-9118ab4cabf8",
+      "start": 157,
+      "before": "b29f8c4f71a18e09148021539494d2a02e80706a16613f77e4991dabccca109d",
+      "after": "9d41e884951464455f3b773a65d05b8d13035d3adf45adb8d895a10f07255b0a"
+    },
+    {
+      "collection": "teams",
+      "slug": "ne-kipiwui",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.</p>",
+      "id": "3b523658-2128-45b4-a7f3-9118ab4cabf8",
+      "start": 5705,
+      "before": "efe403d05fb9d0dc54be6f0d717a93494a42bee1f6665864a5e984ac14d97f0a",
+      "after": "c753f1f5de6c7c485cfa393e41b64045b7622d58c09b5840cc1095cfb4999cb8"
+    },
+    {
+      "collection": "teams",
+      "slug": "oborovich",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/2 (2024)",
+      "new": "Вышли в финал (2026); 1/2 (2024)",
+      "id": "e3aa772c-01f0-4ea7-9a84-287d12484f5c"
+    },
+    {
+      "collection": "teams",
+      "slug": "oborovich",
+      "field": "intro",
+      "old": "",
+      "new": " В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря.",
+      "id": "e3aa772c-01f0-4ea7-9a84-287d12484f5c",
+      "start": 250,
+      "before": "b7c6bc073231c0772420f1f5f6c4cd99b6bb75d7c4667553b709e4c6fadfe248",
+      "after": "633ddb9fe8fec63a86e15c564b4bb3eb8c4e55f41351e76376e8eb83220fb36d"
+    },
+    {
+      "collection": "teams",
+      "slug": "oborovich",
+      "field": "description",
+      "old": "",
+      "new": " В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря.",
+      "id": "e3aa772c-01f0-4ea7-9a84-287d12484f5c",
+      "start": 132,
+      "before": "e2ed09575d07e02d28264bfaeae853d357e8f6a563a4a91db387acce788aedea",
+      "after": "c570516b5558d96bb0a377fac96d47684000660875192b2b7eace64ad428678a"
+    },
+    {
+      "collection": "teams",
+      "slug": "oborovich",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В 2026 году команда вышла в финал Высшей лиги КВН, назначенный на 23 декабря.</p>",
+      "id": "e3aa772c-01f0-4ea7-9a84-287d12484f5c",
+      "start": 4438,
+      "before": "91d69285ef7b16ef24c16ec63633120c84f5a4d9be3769b2daea4f5989a61323",
+      "after": "4d35361b74227e275bf31c4fdecfff94f2e2eeefc21cfc2068cf55a929f77d05"
+    },
+    {
+      "collection": "teams",
+      "slug": "spikl",
+      "field": "fact",
+      "key": "Высшая лига",
+      "old": "1/4 (2025)",
+      "new": "1/2 (2026); 1/4 (2025)",
+      "id": "7c6ee3c5-27f2-4e3d-b09e-239358a87fb6"
+    },
+    {
+      "collection": "teams",
+      "slug": "spikl",
+      "field": "intro",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "7c6ee3c5-27f2-4e3d-b09e-239358a87fb6",
+      "start": 430,
+      "before": "cbf4e951d84f9cbdf1ec124e1f650a33807b61ac384cdae8247d3128aab84c8e",
+      "after": "781bfa462fe877a88d131716775b619ad92fa40adf9d8ec08b7fde231951931c"
+    },
+    {
+      "collection": "teams",
+      "slug": "spikl",
+      "field": "description",
+      "old": "",
+      "new": " В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.",
+      "id": "7c6ee3c5-27f2-4e3d-b09e-239358a87fb6",
+      "start": 177,
+      "before": "bd1b05607440943cbaf05c9d106543a90c27ef863b84df62a9195a87f44a2132",
+      "after": "b3939d47735b1aa8fb17e63b35a312565500d79d5128e142531a1ba78623e587"
+    },
+    {
+      "collection": "teams",
+      "slug": "spikl",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Высшая лига КВН 2026 года</h3><p>В Высшей лиге КВН 2026 года команда завершила выступление в полуфинале.</p>",
+      "id": "7c6ee3c5-27f2-4e3d-b09e-239358a87fb6",
+      "start": 2531,
+      "before": "237851931b90c71b5f9d0e52b3e9d5937305f01dd15a5d648a25e7b114166f86",
+      "after": "6158d11cd4fa88d7eb68d3bc15b4ae75c5e766a589ab57d970d3a369c59e05f2"
+    },
+    {
+      "collection": "teams",
+      "slug": "znak-kachestva",
+      "field": "text",
+      "old": "",
+      "new": "\n<p>Сезон Международной лиги 2024 года команда завершила в финале, набрав 72 балла.</p><h3>Международная лига КВН 2025 года</h3><p>В финале Международной лиги КВН 2025 года «Знак качества» и «Не суть» набрали по 55 баллов и разделили чемпионство.</p>",
+      "id": "c0a1e6cf-83c9-466a-99e1-3ec68fb36f58",
+      "start": 1682,
+      "before": "ad0d6e85143fa6d4e1c7323bdd3c23ce4f4a44fef8629502ac57b04f401c8e0a",
+      "after": "3bccda75a0ee2762cd9566953b3fe2f489b3eb9dc39073ccab03a58fd2efa738"
+    },
+    {
+      "collection": "teams",
+      "slug": "god-za-poltora",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Международная лига КВН 2025 года</h3><p>В финале Международной лиги КВН 2025 года команда заняла четвёртое место с результатом 51 балл.</p>",
+      "id": "0b810109-0a02-4608-a764-82e19793650c",
+      "start": 3496,
+      "before": "3d0f1dde003c40ea349fdfd6cb9df949ad77c4c9292abcd2a0a2d8451a418937",
+      "after": "77629afa39d74c7ee38e2589277a426f6d9f1319e5a59cdcd4ec106aa57f6011"
+    },
+    {
+      "collection": "teams",
+      "slug": "blizhe-k-detyam",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Первая лига КВН 2025 года</h3><p>В 2025 году команда дошла до финала Первой лиги КВН, где набрала 115 баллов.</p>",
+      "id": "b33526b5-858f-4344-a719-a000a7b051af",
+      "start": 1638,
+      "before": "b97c8260adb92df505964ebc94a82ba87980faedbb3d3a396d81096f3619ca51",
+      "after": "6231f01c7e5110f9dc16459f11bcb79c8e0d926fa2302667e3f6d0d5e055a7f8"
+    },
+    {
+      "collection": "teams",
+      "slug": "kambalamba",
+      "field": "text",
+      "old": "",
+      "new": "\n<h3>Первая лига КВН 2025 года</h3><p>В 2025 году команда дошла до финала Первой лиги КВН, где набрала 113 баллов.</p>",
+      "id": "ff2190f4-597a-4843-84f9-a55219d07b61",
+      "start": 1345,
+      "before": "44860fa871555864fd3f940c2269934c2e23c6c55a053303a0d5161640265560",
+      "after": "d025a6f00d86f54edd785f3aeccaeffe7f8d7f4a482fec8247323ef0d8a51c5f"
+    },
+    {
+      "collection": "teams",
+      "slug": "poslednyaya-fantasia",
+      "field": "text",
+      "old": "",
+      "new": "\n<p>В сезоне Первой лиги КВН 2025 года команда дошла до финала, где набрала 113 баллов.</p>",
+      "id": "dd474283-a1c5-4d31-b255-cbead37d807d",
+      "start": 705,
+      "before": "b42226f0d614ac91099f08ab219de024383dd74202f55c25f9e78832a6f67cfd",
+      "after": "0fbebd3d379ff6e02292c4b1cd6c3c277ecd024514c8218fcd9a5a9115d476ee"
+    },
+    {
+      "collection": "teams",
+      "slug": "russkaya-doroga",
+      "field": "text",
+      "old": "текущего сезона Высшей лиги",
+      "new": "сезона Высшей лиги 2021 года",
+      "id": "69392e8b-95f6-4307-9cec-e4286aad2416",
+      "start": 10479,
+      "before": "0e9514a45d9a2548cb8f83a9f3cf6f88e15b6b0e6d9d8a9e2eb8bbe91f8929fe",
+      "after": "b0ff0f5c8bd4d092122e4bb27eb03011ac4e855e6b717b10a89891b65f0b11e4"
+    },
+    {
+      "collection": "teams",
+      "slug": "ip-bondarev",
+      "field": "text",
+      "old": "текущего сезона Высшей лиги",
+      "new": "сезона Высшей лиги 2021 года",
+      "id": "dca398e2-1938-486a-8807-c4e6e04134f7",
+      "start": 4153,
+      "before": "98d55c5d3e309baaa60c7553595626a7ea1e96425ba80a58ef857c22fc3b696d",
+      "after": "ace49ec140668cf5c5873dc02852260fb8abd2138832e2fde75885fd2d3e094a"
+    },
+    {
+      "collection": "teams",
+      "slug": "sbornaya-snejnogorska",
+      "field": "text",
+      "old": "текущего сезона Высшей лиги",
+      "new": "сезона Высшей лиги 2021 года",
+      "id": "f198deae-0310-49e0-8812-1fef2f08567b",
+      "start": 3492,
+      "before": "772d6c9b16c5a676f92b1e3b3278f7002228d350a7da5496ae91b397397ed40e",
+      "after": "ceaf8ed50152255d6e1f39168c494ed347267d9a1e52778e3f7d360d6533d287"
+    },
+    {
+      "collection": "people",
+      "slug": "alihan-sheriev",
+      "field": "intro",
+      "old": "финал",
+      "new": "стал чемпионом",
+      "id": "93c11e5f-4aaf-4d70-b895-2c7618361679",
+      "start": 300,
+      "before": "d39a4481b0d8afb98fd81aa7f508ae0486803a3e6512cc044a175f4007ac64b3",
+      "after": "875b8dea123e8c8dc98af01f32daadd208f392ddad88590b6f46971f8a3faa01"
+    },
+    {
+      "collection": "people",
+      "slug": "garik-pekshev",
+      "field": "intro",
+      "old": "финалист",
+      "new": "бронзовый призёр",
+      "id": "6a8babec-0079-4d55-9082-77e31ecdb2cc",
+      "start": 97,
+      "before": "d08791b130890b10bc563587b180c2fbe98e5daaaa91247d921f11dd08573bb4",
+      "after": "bc47a350048bb7d239dd485f804c43aff87fd1f80042c433304ead0da6ffaad4"
+    },
+    {
+      "collection": "people",
+      "slug": "polina-gorinova",
+      "field": "intro",
+      "old": "финалистка <a href=\"/kvn/vl-kvn\">Высшей лиги КВН</a> <a href=\"/kvn/vl-kvn/vl-2025\">2025",
+      "new": "бронзовый призёр <a href=\"/kvn/vl-kvn\">Высшей лиги КВН</a> <a href=\"/kvn/vl-kvn/vl-2025\">2025 года",
+      "id": "96606287-20c7-436b-bb07-0461f4a4159a",
+      "start": 92,
+      "before": "af5f4638a05c376fe43f81a96347aa1be0dd07d8d04594bd633dfb953193bba8",
+      "after": "df3aa1f19a533ef2bf12c85b2629e91df28a2a382761aa2779d0c045e3dc33fa"
+    },
+    {
+      "collection": "people",
+      "slug": "dmitry-faturovich",
+      "field": "intro",
+      "old": "",
+      "new": " КВН <a href=\"/kvn/vl-kvn/vl-2025\">2025 года</a>",
+      "id": "cb64d432-830c-4bdf-8bc8-7f08e855a855",
+      "start": 174,
+      "before": "22821f9a5017cfa810a3360ad6b47a5c91e5443d480ece5521f96dd96f2de06e",
+      "after": "df9f1a7d750162b2a7b9b5f5e91021bb1a98bc51f655033dd86d0a2b856a5d2c"
+    },
+    {
+      "collection": "people",
+      "slug": "irina-asalieva",
+      "field": "intro",
+      "old": " года",
+      "new": "",
+      "id": "00bdfc13-54fc-4ec4-83ef-e1e6368254ac",
+      "start": 191,
+      "before": "c63d42ab2a780b2397036073ef5532e9683d3b2001490d8cdfd98ab18ba6a363",
+      "after": "14aa935788bea64881aba9aa2211ab207951cf6c610e55f71a4622e5d25027c8"
+    }
+  ],
+  "fingerprints": {
+    "kvn/1l-kvn/1l-2026": {
+      "intro_html": "008cfe5e4ad9387c4e55584e29f7f0b25c161e696d420c2daa71b78697b23574",
+      "teams": "ac50b4f395c83be242e9126c2a06614c3ba5f72c19eecb3c982b1839767e574e",
+      "stages": "ea38f2f5af1865cfa5299efa46daf338e26c8a72cf8c09110753d29b25642e35"
+    },
+    "kvn/vl-kvn/vl-2026": {
+      "intro_html": "a8276ac99c29ae5389a10fcdc02da44f0cefd9f0b7b7f6044ef756ed1d337bb8",
+      "teams": "6b80980a39a4b17978a8ebff4a739bd2691c57e37df06b09496b0d73728076d0",
+      "stages": "9c6ed63d32d7859597382bc413b35662ddd472ccc79e354c0d0b3d254a92f420"
+    },
+    "kvn/premier-liga/pl-2026": {
+      "intro_html": "ba32e96c024c3f54e87b1af22f80a75c37e64be1b74bd1450245168879f2b75e",
+      "teams": "f69d4b4bae5142bf7f95960e258aa5dd5ec4f164853b5d20c5a03f556d7370e1",
+      "stages": "4055822219c38919c68e254366f468c969631ae327eb19fc7bb2e8ccabe78911"
+    }
+  }
+}

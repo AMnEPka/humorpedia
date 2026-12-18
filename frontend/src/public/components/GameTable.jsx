@@ -57,8 +57,9 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost, t
   const showStatus = !compact || !isFinal;
   const ResultTable = compact ? 'table' : Table;
   const displayScore = value => {
+    if (value === null || value === undefined || String(value).trim() === '') return '-';
     const result = formatDecimalTrim(value, 2);
-    return compact ? result.replace('.', ',') : result;
+    return result ? (compact ? result.replace('.', ',') : result) : '-';
   };
 
   // Загружаем названия команд из локального хранилища
@@ -248,7 +249,7 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost, t
                             : (isFinal ? 'bg-yellow-600 text-white border-yellow-700' : 'bg-green-100 text-green-800 border-green-300')
                           }
                         >
-                          {isFinal ? 'Чемпион' : (isWinner ? 'Победитель' : (isAdditional ? 'Добор' : 'Прошёл'))}
+                          {isFinal ? (isWinner ? 'Чемпион' : 'Финалист') : (isWinner ? 'Победитель' : (isAdditional ? 'Добор' : 'Прошёл'))}
                         </Badge>
                       )}
                     </TableCell>}
@@ -295,4 +296,3 @@ export function GameTable({ game, stageName = '', compact = false, seasonHost, t
     </div>
   );
 }
-

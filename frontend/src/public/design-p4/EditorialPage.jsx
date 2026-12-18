@@ -1,4 +1,6 @@
 import NewsSources from '../components/NewsSources';
+import { ArticleTableHtml } from '../components/ArticleTables';
+import { usePublicPreview } from '../utils/previewMode';
 import ImportantNewsMark from '../components/ImportantNewsMark';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -58,7 +60,7 @@ function RecentNews({ slug }) {
   const [news, setNews] = useState([]);
   useEffect(() => {
     let active = true;
-    publicApi.getNews({ limit: 12 })
+    publicApi.getNews({ limit: 12, sort: '-published_at', status: 'published' })
       .then(({ data }) => {
         if (!active) return;
         const published = item => Date.parse(item.published_at || item.created_at) || 0;
@@ -81,14 +83,15 @@ function RecentNews({ slug }) {
   </aside>;
 }
 
-function EditorialBlocks({ blocks }) {
+function EditorialBlocks({ blocks, articleTables = false }) {
   return blocks.map(({ html, module }, index) => module
-    ? <ModuleRenderer key={module.id || index} module={module} />
-    : <div className="hp-editorial-copy" key={index} dangerouslySetInnerHTML={{ __html: html }} />);
+    ? <ModuleRenderer key={module.id || index} module={module} articleTables={articleTables} />
+    : articleTables && /<table\b/iu.test(html || '') ? <ArticleTableHtml key={index} className="hp-editorial-copy" html={html} options={articleTables} />
+      : <div className="hp-editorial-copy" key={index} dangerouslySetInnerHTML={{ __html: html }} />);
 }
 
-function EditorialModules({ blocks, isArticle }) {
-  if (blocks.length) return <div className="space-y-6"><EditorialBlocks blocks={blocks} /></div>;
+function EditorialModules({ blocks, isArticle, articleTables }) {
+  if (blocks.length) return <div className="space-y-6"><EditorialBlocks blocks={blocks} articleTables={articleTables} /></div>;
   return isArticle ? null : <p>Содержимое отсутствует</p>;
 }
 
@@ -113,6 +116,9 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
   const article = useRef(null);
   const authorLink = useRef(null);
   const isArticle = kind === 'article';
+  const preview = usePublicPreview();
+  const articleTables = useMemo(() => isArticle && material.status === 'published' && !preview
+    ? { title: material.title || 'Таблица', slug: material.slug } : false, [isArticle, material.status, material.title, material.slug, preview]);
   // These two articles have an approved editorial layout and a curated cross-link.
   const featured = material.slug === EDITORIAL_SLUGS[kind];
   const content = useMemo(() => {
@@ -131,7 +137,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
   const sectionPath = isArticle ? '/articles' : '/news';
   const image = isPlaceholderMedia(cover) ? null : mediaUrl(cover);
 
-  return <div ref={page} className="hp-team-profile-page hp-editorial-page" data-kind={kind}>
+  return <div ref={page} className={`hp-team-profile-page hp-editorial-page${articleTables ? ' hp-article-tables' : ''}`} data-kind={kind}>
     <div className="hp-editorial-intro">
       <nav className="hp-team-crumbs" aria-label="Хлебные крошки"><ol>
         <li><Link to="/">Главная</Link><span aria-hidden="true">›</span></li>
@@ -150,7 +156,7 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
             : (material.author_name || material.author) && <span>{material.author_name || material.author}</span>}
         </div>
         {content?.lead ? <p className="hp-editorial-lead" dangerouslySetInnerHTML={{ __html: content.lead }} />
-          : material.excerpt && <p className="hp-editorial-lead">{material.excerpt}</p>}
+          : material.excerpt && (isArticle || !material.hide_duplicate_excerpt) && <p className="hp-editorial-lead">{material.excerpt}</p>}
         {image && <figure className="hp-editorial-cover">
           <img src={image} alt={cover.alt || material.title} fetchPriority="high"
             onError={({ currentTarget }) => { currentTarget.parentElement.hidden = true; }} />
@@ -161,18 +167,22 @@ export default function EditorialPage({ kind, material, modules, cover, showRati
         linkedAnchor={authorLink} manageFragmentScroll />}
       <div className="hp-editorial-reading">
         <div className="hp-editorial-prose" id="material-content">
-          {!featured && !hasResults ? <EditorialModules blocks={content.blocks} isArticle={isArticle} /> : isArticle ? <>
-            <EditorialBlocks blocks={content.intro} />
+          {!featured && !hasResults ? <EditorialModules blocks={content.blocks} isArticle={isArticle} articleTables={articleTables} /> : isArticle ? <>
+            <EditorialBlocks blocks={content.intro} articleTables={articleTables} />
             {content.sections.map(section => <section id={section.id} key={section.id} data-team-section aria-labelledby={`${section.id}-title`}>
               {section.alias && section.alias !== section.id && <span id={section.alias} className="hp-team-anchor" />}
               <h2 id={`${section.id}-title`}>{section.title}</h2>
-              <EditorialBlocks blocks={section.blocks} />
+              <EditorialBlocks blocks={section.blocks} articleTables={articleTables} />
             </section>)}
           </> : <>
             <FinalResults results={content.results} />
             <EditorialBlocks blocks={content.blocks} />
           </>}
         </div>
+        {!isArticle && /^\/(?:news|kvn)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/u.test(material.result_link?.href) &&
+          <Link className="hp-news-outcome" to={material.result_link.href}>
+            {material.result_link.title} <ArrowRight size={16} aria-hidden="true" />
+          </Link>}
         <footer className="hp-editorial-end">
           {author && <div id="material-author" className="hp-editorial-author">
             <div><span>Автор</span><strong>{author.name}</strong></div>

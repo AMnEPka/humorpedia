@@ -14,12 +14,79 @@ import { usePageTitle } from '@/utils/pageTitle';
 import { PageBreadcrumbs } from '../design-p4/PageFamily';
 import PilotTags from '../design-p4/PilotTags';
 import { htmlToText } from '@/utils/htmlText';
+import { seasonParticipantLabel } from '../utils/seasonParticipant';
 function sectionPath(path) {
   return `/${String(path || '').replace(/^\/+/, '')}`;
 }
 function stripHtml(input) {
   if (typeof input !== 'string') return '';
   return htmlToText(input).replace(/\s+/g, ' ');
+}
+
+function seasonChampions(season) {
+  const winners = season.season_data?.winners;
+  const finalTeams = (season.season_data?.stages || []).filter(stage => /^\s*финал(?:$|[\s.:-])/iu.test(stage.name || ''))
+    .flatMap(stage => (stage.games || []).flatMap(game => game.teams || []));
+  return (Array.isArray(winners) ? winners : []).flatMap(winner => {
+    if (!winner || (typeof winner !== 'string' && typeof winner !== 'object')) return [];
+    const slug = typeof winner === 'object' ? winner.slug : Object.hasOwn(season.team_data || {}, winner) ? winner : '';
+    const result = finalTeams.find(team => slug ? team.team_slug === slug : team.team_name === winner);
+    const historical = typeof winner === 'object' ? { ...winner } : result ? { name: result.team_name } : winner;
+    if (typeof historical === 'object') {
+      if (!historical.name) historical.name = result?.team_name;
+      if (!Object.hasOwn(historical, 'city') && result && Object.hasOwn(result, 'city')) historical.city = result.city;
+    }
+    const name = seasonParticipantLabel(historical, season.team_data?.[slug] || {}).trim();
+    return name ? [{ slug, name }] : [];
+  });
+}
+
+export function leagueSeasonSummary(seasons = [], leagueSlug) {
+  const published = seasons.filter(season => season?.status === 'published' && season.season_data)
+    .map(season => ({
+      ...season,
+      year: Number(season.season_data.year || String(season.slug || '').match(/\d{4}/)?.[0]),
+    })).filter(season => Number.isInteger(season.year) && season.year > 0)
+    .sort((a, b) => b.year - a.year);
+  const latest = published[0];
+  const championSeason = published.find(season => seasonChampions(season).length);
+  const href = season => season?.full_path ? sectionPath(season.full_path)
+    : season?.slug ? `/kvn/${leagueSlug}/${season.slug}` : null;
+  return {
+    latestSeason: latest ? { year: latest.year, href: href(latest) } : null,
+    championYear: championSeason?.year || null,
+    championSeasonHref: href(championSeason),
+    champions: championSeason ? seasonChampions(championSeason) : [],
+  };
+}
+
+export function KvnLeagueCard({ card }) {
+  const champions = card.champions || [];
+  return <Card className="hover:shadow-lg transition-shadow">
+    <CardHeader className="pb-3"><CardTitle className="text-lg">
+      <Link to={card.href} className="hover:underline">{card.title}</Link>
+    </CardTitle></CardHeader>
+    <CardContent className="space-y-3">
+      {card.blurb && <p className="text-sm text-gray-600 line-clamp-4">{card.blurb}</p>}
+      {card.latestSeason && <div className="text-sm">
+        <div className="sr-only">Последний опубликованный сезон</div>
+        {card.latestSeason.href ? <Link className="text-blue-600 hover:underline" to={card.latestSeason.href}>Сезон {card.latestSeason.year}</Link>
+          : <span>Сезон {card.latestSeason.year}</span>}
+      </div>}
+      <div className="text-sm">
+        <div className="text-gray-500">{champions.length > 1 ? 'Чемпионы' : 'Чемпион'}
+          {card.championYear && <> ({card.championSeasonHref
+            ? <Link className="hover:underline" to={card.championSeasonHref}>{card.championYear}</Link>
+            : card.championYear})</>}
+        </div>
+        <div className="font-medium text-gray-900">{champions.length ? champions.map((champion, index) => <span key={champion.slug || index}>
+          {index > 0 && ' / '}{champion.slug
+            ? <Link className="text-blue-600 hover:underline" to={`/kvn/teams/${encodeURIComponent(champion.slug)}`}>{champion.name}</Link>
+            : champion.name}
+        </span>) : <span className="text-gray-500">нет данных</span>}</div>
+      </div>
+    </CardContent>
+  </Card>;
 }
 export default function SectionDetailPage() {
   const location = useLocation();
@@ -173,7 +240,6 @@ export default function SectionDetailPage() {
   // Fetch champions for league cards on KVN root
   useEffect(() => {
     if (!isKvnRootPage) return;
-    const TARGET_YEAR = 2025; // current year minus one (per requirement)
 
     const leagueDefs = {
       main: [{
@@ -198,44 +264,6 @@ export default function SectionDetailPage() {
         title: 'Высшая украинская лига КВН',
         href: '/kvn/vul/'
       }]
-    };
-    const pickSeasonChampion = seasons => {
-      const normalized = (seasons || []).filter(s => s && s.season_data).map(s => ({
-        year: s.season_data?.year,
-        winners: Array.isArray(s.season_data?.winners) ? s.season_data.winners : [],
-        teamData: s.team_data || {}
-      })).filter(s => typeof s.year === 'number');
-      const exact = normalized.find(s => s.year === TARGET_YEAR);
-      const fallback = normalized.sort((a, b) => b.year - a.year)[0];
-      const season = exact || fallback;
-      if (!season) return {
-        year: null,
-        winner: null
-      };
-      const w0 = season.winners[0];
-      if (!w0) return {
-        year: season.year,
-        winner: null
-      };
-      if (typeof w0 === 'string') {
-        return {
-          year: season.year,
-          winner: {
-            name: w0
-          }
-        };
-      }
-      const slug = w0.slug || '';
-      const teamInfo = slug ? season.teamData?.[slug] || {} : {};
-      const name = teamInfo.name || w0.name || w0.slug || '';
-      const city = teamInfo.city || w0.city || '';
-      return {
-        year: season.year,
-        winner: {
-          slug: slug || undefined,
-          name: city && name && !name.includes(`(${city})`) ? `${name} (${city})` : name
-        }
-      };
     };
     const pickLeagueBlurb = (leagueDoc, fallbackText) => {
       const raw = stripHtml(leagueDoc?.description || '').trim();
@@ -288,17 +316,12 @@ export default function SectionDetailPage() {
           doc
         }) => {
           const blurb = pickLeagueBlurb(doc, FALLBACK_BLURBS[def.slug]);
-          const {
-            year,
-            winner
-          } = pickSeasonChampion(seasonsMap.get(def.slug));
           return {
             slug: def.slug,
             title: def.title,
             href: def.href,
             blurb,
-            championYear: year,
-            champion: winner
+            ...leagueSeasonSummary(seasonsMap.get(def.slug), def.slug)
           };
         };
         const cards = leagueDocs.map(makeCard);
@@ -354,39 +377,18 @@ export default function SectionDetailPage() {
         </div>
       </CardContent>
     </Card>;
-  const LeagueCard = ({
-    card
-  }) => {
-    const championLabel = card?.champion ? card.champion.slug ? <Link className="text-blue-600 hover:underline" to={`/kvn/teams/${card.champion.slug}`}>{card.champion.name}</Link> : <span>{card.champion.name}</span> : <span className="text-gray-500">нет данных</span>;
-    return <Card className="hover:shadow-lg transition-shadow">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg">
-            <Link to={card.href} className="hover:underline">
-              {card.title}
-            </Link>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {card.blurb && <p className="text-sm text-gray-600 line-clamp-4">{card.blurb}</p>}
-          <div className="text-sm">
-            <div className="text-gray-500">Действующий чемпион{card.championYear ? ` (${card.championYear})` : ''}</div>
-            <div className="font-medium text-gray-900">{championLabel}</div>
-          </div>
-        </CardContent>
-      </Card>;
-  };
   const renderKvnLeagueCards = () => <div className="space-y-10 mb-10">
       <section id="glavnye-ligi" className="space-y-5 scroll-mt-24">
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Главные лиги КВН</h2>
         <div className="grid lg:grid-cols-3 gap-6">
-          {kvnLeagueCards.main.map(c => <LeagueCard key={c.slug} card={c} />)}
+          {kvnLeagueCards.main.map(c => <KvnLeagueCard key={c.slug} card={c} />)}
         </div>
       </section>
 
       <section className="space-y-5">
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900">Бывшие главные лиги</h2>
         <div className="grid md:grid-cols-2 gap-6">
-          {kvnLeagueCards.former.map(c => <LeagueCard key={c.slug} card={c} />)}
+          {kvnLeagueCards.former.map(c => <KvnLeagueCard key={c.slug} card={c} />)}
         </div>
       </section>
     </div>;
@@ -576,15 +578,9 @@ function LeagueChampionsBlock({
                       {season.winners.length === 0 && <span className="text-gray-400">нет данных</span>}
                       {season.winners.length > 0 && <div className="flex flex-wrap gap-1.5">
                           {season.winners.map((winner, idx) => {
-                      const isString = typeof winner === 'string';
-                      const winnerSlug = isString ? null : winner.slug || '';
-                      const teamInfo = winnerSlug ? season.teamData?.[winnerSlug] || {} : {};
-                      let winnerName = teamInfo.name || (isString ? winner : winner.name || winner.slug || '');
-                      let winnerCity = teamInfo.city || (!isString && winner && typeof winner === 'object' ? winner.city || '' : '');
+                      const winnerSlug = typeof winner === 'object' ? winner?.slug : '';
+                      const winnerName = winner.name;
                       if (!winnerName) return null;
-                      if (winnerCity && !winnerName.includes(`(${winnerCity})`)) {
-                        winnerName = `${winnerName} (${winnerCity})`;
-                      }
                       const content = winnerSlug ? <Link to={`/kvn/teams/${winnerSlug}`} className="text-blue-600 hover:underline">
                                 {winnerName}
                               </Link> : <span>{winnerName}</span>;
@@ -610,7 +606,7 @@ export function LeagueSeasonsPage({
   seasons,
   leagueSlug
 }) {
-  const normalizeSeasons = (seasons || []).filter(s => s && s.season_data).map(s => {
+  const normalizeSeasons = (seasons || []).filter(s => s?.status === 'published' && s.season_data).map(s => {
     const sd = s.season_data || {};
     const year = sd.year || (() => {
       const m = String(s.slug || '').match(/\d{4}/);
@@ -623,7 +619,7 @@ export function LeagueSeasonsPage({
       slug: s.slug,
       full_path: s.full_path,
       year,
-      winners: Array.isArray(sd.winners) ? sd.winners : [],
+      winners: seasonChampions(s),
       venueCity,
       teamData: s.team_data || {},
       description: sd.description || s.description || ''
@@ -674,6 +670,8 @@ export function LeagueSeasonsPage({
       {(() => {
       const sortedModules = (section.modules || []).filter(module => module.visible !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       const hasChampionsMarker = (section.modules || []).some(isChampionsModule);
+      const hasStaticChampions = (section.modules || []).some(isStaticChampionTable);
+      const hasVisibleChampions = sortedModules.some(isChampionsModule);
 
       // Отслеживаем, был ли уже отрисован динамический блок чемпионов
       let championsRendered = false;
@@ -701,8 +699,9 @@ export function LeagueSeasonsPage({
             }
           }
         }
+        if (hasVisibleChampions && isStaticChampionTable(sortedModules[i])) modulesToHide.add(i);
         // Старые навигационные сетки годов — скрываем (заменены на LeagueSeasonsNav)
-        if (isStaticYearNavGrid(sortedModules[i])) {
+        if (!isStaticChampionTable(sortedModules[i]) && isStaticYearNavGrid(sortedModules[i])) {
           modulesToHide.add(i);
         }
       }
@@ -730,7 +729,7 @@ export function LeagueSeasonsPage({
         })}
 
             {/* Если ни один модуль-чемпион не нашёлся — всё равно показываем динамическую таблицу */}
-            {!championsRendered && !hasChampionsMarker && normalizeSeasons.length > 0 && <LeagueChampionsBlock normalizeSeasons={normalizeSeasons} leagueSlug={leagueSlug} />}
+            {!championsRendered && !hasChampionsMarker && !hasStaticChampions && normalizeSeasons.length > 0 && <LeagueChampionsBlock normalizeSeasons={normalizeSeasons} leagueSlug={leagueSlug} />}
           </div>;
     })()}
 

@@ -59,7 +59,7 @@ def build_page_metadata(kind, document, *, site_origin, indexing_enabled, defaul
     title = _value(seo.get("meta_title")) or heading
     if not title.lower().endswith("| humorpedia.ru"):
         title += " | humorpedia.ru"
-    label = {"people": "Человек", "articles": "Статья", "news": "Новость", "teams": "Команда",
+    label = {"people": "Персона", "articles": "Статья", "news": "Новость", "teams": "Команда",
              "shows": "Шоу", "kvn": "КВН", "quizzes": "Квиз", "cities": "Город"}.get(kind, "Страница")
     if kind == "articles" and is_support_article(document):
         label = "Страница"
