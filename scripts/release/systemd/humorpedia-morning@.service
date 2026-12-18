@@ -1,0 +1,12 @@
+[Unit]
+Description=Verified morning release %i
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/lib/humorpedia-daily-release
+UMask=0077
+ExecStart=/usr/bin/python3 -B /usr/local/lib/humorpedia-morning/current/server_run.py %i
+TimeoutStartSec=45min

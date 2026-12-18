@@ -1,0 +1,11 @@
+[Unit]
+Description=Morning release verify (Moscow)
+
+[Timer]
+Unit=humorpedia-morning@verify.service
+OnCalendar=*-*-* 07:40:00 Europe/Moscow
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

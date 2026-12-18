@@ -1,0 +1,11 @@
+[Unit]
+Description=Morning release audit (Moscow)
+
+[Timer]
+Unit=humorpedia-morning@audit.service
+OnCalendar=*-*-* 22:00:00 Europe/Moscow
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

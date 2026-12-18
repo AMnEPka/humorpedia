@@ -35,6 +35,10 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: node ../scripts/sync-module-contract.cjs --check
       - run: node --test ../scripts/vps-test/test_export_local.mjs ../scripts/seo/test_gateway_tools.cjs
+      - run: python -m unittest discover -s ../scripts/release -p test_daily_release.py
+      - run: python -m unittest discover -s ../scripts/release -p test_server_morning.py
+      - run: python -m unittest discover -s ../scripts/release -p test_stage_candidate.py
+      - run: python -m unittest discover -s ../scripts/release -p test_editorial_queue.py
       - run: pytest -q tests
       - name: Remove disposable MongoDB
         if: always()
@@ -86,6 +90,8 @@ jobs:
         run: if [ -n "$MONGO_TOOLS_CONTAINER" ]; then docker rm -fv "$MONGO_TOOLS_CONTAINER" >/dev/null 2>&1 || true; fi
 
   frontend:
+    outputs:
+      build-artifact-id: ${{ steps.browser-archive.outputs.artifact-id }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -107,10 +113,11 @@ jobs:
           CI: 'true'
           REACT_APP_USE_API_PROXY: 'true'
       - uses: actions/upload-artifact@v4
+        id: browser-archive
         with:
           name: frontend-browser-build
           path: frontend/build
-          retention-days: 3
+          retention-days: 14
 
   windows-tools:
     runs-on: windows-latest
@@ -222,3 +229,21 @@ jobs:
         env:
           MONGO_TOOLS_CONTAINER: ${{ steps.mongodb.outputs.container_id }}
         run: if [ -n "$MONGO_TOOLS_CONTAINER" ]; then docker rm -fv "$MONGO_TOOLS_CONTAINER" >/dev/null 2>&1 || true; fi
+
+  publish-browser:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'AMnEPka/humorpedia'
+    needs: [backend, mongodb-integration, frontend, windows-tools, browser-smoke]
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    concurrency: daily-browser-publication
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish only the verified browser archive for the VPS
+        run: python3 scripts/release/server_source.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ARTIFACT_ID: ${{ needs.frontend.outputs.build-artifact-id }}

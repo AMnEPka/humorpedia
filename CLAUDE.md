@@ -62,6 +62,7 @@
 | [docs/ai/tasks/public-user-experience-plan.md](docs/ai/tasks/public-user-experience-plan.md) | План улучшения публичного поиска, каталога команд и мобильных карточек; статус реализации |
 | [docs/ai/tasks/mongodb-upgrade.md](docs/ai/tasks/mongodb-upgrade.md) | Поэтапное обновление единственного локального стенда MongoDB и проверка резервных копий |
 | [docs/ai/tasks/docker-branch-sync.md](docs/ai/tasks/docker-branch-sync.md) | Автоматическая синхронизация стенда с веткой, возврат на main после PR и проверка workflow |
+| [docs/deployment/daily-vps-release.md](docs/deployment/daily-vps-release.md) | Постоянный порядок проверки на тестовом VPS и утренней доставки кода и данных |
 | [docs/ai/tasks/vps-test-deployment.md](docs/ai/tasks/vps-test-deployment.md) | Тестовый VPS с публичным HTTPS: защита, проверки и ограничения |
 | [docs/deployment/vps-test-operations.md](docs/deployment/vps-test-operations.md) | Доступ к VPS, тестовый администратор, обслуживание и резервные копии |
 
