@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the Telegram editor once paired and deployed
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=30s
+OnCalendar=*-*-* *:*:00
+AccuracySec=2s
+Unit=humorpedia-news.service
+
+[Install]
+WantedBy=timers.target

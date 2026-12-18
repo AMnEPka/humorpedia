@@ -1,0 +1,17 @@
+[Unit]
+Description=Private Telegram editor for humorpedia
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+ConditionPathExists=/etc/humorpedia-news/connection.json
+ConditionPathExists=/opt/humorpedia/code/backend/services/telegram_news.py
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/humorpedia
+UMask=0077
+StandardInput=file:/etc/humorpedia-news/connection.json
+ExecStart=/usr/bin/docker compose exec -T -w /release/backend backend python -B -m services.telegram_news
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=45
