@@ -122,7 +122,7 @@ async function main(){
     await test('archive between HTML and real API response removes stale fallback',async()=>{
       const ctx=await context();const page=await ctx.newPage();let release,entered=false;const gate=new Promise(r=>release=r);
       await page.route(/\/api\/content\/people\/alpha/,async route=>{entered=true;await gate;return route.continue();});
-      try{await page.goto('/people/alpha',{waitUntil:'domcontentloaded'});for(let i=0;!entered&&i<100;i++)await pause(20);assert(entered);await control('archive');release();await ready(page);assert((await page.locator('#root').innerText()).includes('Человек не найден'));assert.match((await head(page)).robots,/noindex/);assert.equal((await head(page)).canonical,undefined);}finally{release();await control('restore');await ctx.close();}
+      try{await page.goto('/people/alpha',{waitUntil:'domcontentloaded'});for(let i=0;!entered&&i<100;i++)await pause(20);assert(entered);await control('archive');release();await ready(page);assert((await page.locator('#root').innerText()).includes('Персона не найдена'));assert.match((await head(page)).robots,/noindex/);assert.equal((await head(page)).canonical,undefined);}finally{release();await control('restore');await ctx.close();}
     });
     await test('SPA API failure clears previous detail head',async()=>{
       const ctx=await context();const page=await ctx.newPage();
