@@ -269,6 +269,10 @@ class ImportedNewsUpdate(NewsUpdate):
 
 async def _publish(db, item, actor):
     payload = item['payload']
+    telegram_values = None
+    if item.get('telegram_draft') is True:
+        from services.telegram_editorial import publication_values
+        telegram_values = await publication_values(db, item)
     if not plain(sanitize(payload['content'])):
         raise HTTPException(422, 'Заполните текст материала')
     await validate_relations(db, payload)
@@ -281,7 +285,7 @@ async def _publish(db, item, actor):
                            and target.get('editorial_import_revision') == item['revision'])
     marker = {'import_source_url': item['source']['url'], 'editorial_import_id': item['_id'],
               'editorial_import_revision': item['revision']}
-    content = attributed_html(item)
+    content = telegram_values['content'] if telegram_values is not None else attributed_html(item)
     if not already_applied:
         if target and target.get('status') == 'archived':
             raise HTTPException(409, 'Целевая страница архивирована. Сначала восстановите её в редакторе страницы.')
@@ -289,7 +293,8 @@ async def _publish(db, item, actor):
             raise HTTPException(409, 'Страница изменилась после импорта. Сверьте изменения и выберите её заново.')
         if target and not item.get('target_id'):
             raise HTTPException(409, 'Этот источник уже опубликован другой версией. Импортируйте актуальную страницу заново.')
-        await check_slug_unique(collection_name, payload['slug'], exclude_id=target_id if target else None)
+        await check_slug_unique(collection_name, payload['slug'], exclude_id=target_id if target else None,
+                                **({'db': db} if telegram_values is not None else {}))
         if biography:
             if not target:
                 names = await db.people.find({}, {'title': 1, 'full_name': 1, 'aliases': 1}).to_list(None)
@@ -330,12 +335,20 @@ async def _publish(db, item, actor):
             values = {'title': payload['title'], 'slug': payload['slug'], 'content': content,
                       'excerpt': payload['excerpt'], 'related_person_ids': payload['related_person_ids'],
                       'related_show_ids': payload['related_show_ids'], **marker}
+            if telegram_values is not None:
+                values.update(telegram_values)
             if target:
                 await update_content('news', target_id, ImportedNewsUpdate(**values), 'Новость не найдена',
                                      expected_updated_at=item.get('base_updated_at'))
             else:
-                await create_content('news', ImportedNews(id=target_id, **values, status=ContentStatus.PUBLISHED),
-                                     published_status=ContentStatus.PUBLISHED)
+                try:
+                    await create_content('news', ImportedNews(id=target_id, **values, status=ContentStatus.PUBLISHED),
+                                         published_status=ContentStatus.PUBLISHED,
+                                         **({'db': db} if telegram_values is not None else {}))
+                except DuplicateKeyError as exc:
+                    if telegram_values is not None:
+                        raise HTTPException(409, 'Источник или адрес новости уже занят. Обновление существующей новости запрещено.') from exc
+                    raise
     if biography:
         for show_id in payload['related_show_ids']:
             exists = await db.show_appearances.find_one({'person_id': target_id, 'show_id': show_id})

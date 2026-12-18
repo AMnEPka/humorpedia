@@ -57,6 +57,7 @@
 | [docs/ai/tasks/team-projects.md](docs/ai/tasks/team-projects.md) | Единый локальный сайт на порту 3000, дизайн П4, достижения участников и составы команд КВН |
 | [docs/ai/tasks/correction-suggestions.md](docs/ai/tasks/correction-suggestions.md) | Публичные предложения исправлений и редакционная очередь |
 | [docs/ai/tasks/editorial-research.md](docs/ai/tasks/editorial-research.md) | Ручной редакционный процесс по обновлению и созданию страниц комиков, API, админка и стартовый пакет |
+| [docs/ai/tasks/telegram-news.md](docs/ai/tasks/telegram-news.md) | Подключение личного бота, локальная подготовка новостей, редакторские решения и восстановление |
 | [docs/ai/tasks/source-import-24smi.md](docs/ai/tasks/source-import-24smi.md) | Импорт 24СМИ, Вокруг ТВ, GoStandup и постов ЖАБЫ: закрытая очередь, утверждение и расписание |
 | [docs/ai/tasks/editorial-quotes.md](docs/ai/tasks/editorial-quotes.md) | Разовая нормализация редакционных кавычек, согласованные исключения, снимок данных и проверки |
 | [docs/ai/tasks/public-user-experience-plan.md](docs/ai/tasks/public-user-experience-plan.md) | План улучшения публичного поиска, каталога команд и мобильных карточек; статус реализации |
