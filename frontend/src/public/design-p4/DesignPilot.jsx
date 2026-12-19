@@ -7,7 +7,7 @@ import './DesignPilot.css';
 import { usePublicPreview, usePublicWindow } from '../utils/previewMode';
 
 const noop = () => {};
-const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, railTarget: null, setRailTarget: noop });
+const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, homeLinks: [], registerHomeLinks: noop, railTarget: null, setRailTarget: noop });
 export const useDesignPilot = () => useContext(PilotContext);
 
 export function DesignPilotProvider({ children }) {
@@ -19,6 +19,7 @@ export function DesignPilotProvider({ children }) {
   const [themeChoice, setChoice] = useState(() => validTheme(readStorage(browserStorage('localStorage', browserWindow), THEME_STORAGE_KEY)));
   const [systemDark, setSystemDark] = useState(() => browserWindow?.matchMedia?.('(prefers-color-scheme: dark)').matches || false);
   const [toc, setToc] = useState({ items: [], pageKey: '' });
+  const [homeLinks, setHomeLinks] = useState({ items: [], pageKey: '' });
   const [railTarget, setRailTarget] = useState(null);
 
   useEffect(() => {
@@ -45,9 +46,11 @@ export function DesignPilotProvider({ children }) {
     pageKey,
     toc: toc.pageKey === pageKey && !/^\/(?:$|news(?:\/|$)|quizzes(?:\/|$))/.test(location.pathname) ? toc.items : [],
     registerToc: setToc,
+    homeLinks: homeLinks.pageKey === pageKey && location.pathname === '/' ? homeLinks.items : [],
+    registerHomeLinks: setHomeLinks,
     railTarget,
     setRailTarget,
-  }), [enabled, themeChoice, systemDark, pageKey, toc, location.pathname, railTarget, browserWindow, preview]);
+  }), [enabled, themeChoice, systemDark, pageKey, toc, homeLinks, location.pathname, railTarget, browserWindow, preview]);
 
   return <PilotContext.Provider value={value}>{children}</PilotContext.Provider>;
 }
@@ -59,6 +62,14 @@ export function usePageToc(items, { disabled = false } = {}) {
     registerToc({ items, pageKey });
     return () => registerToc(previous => previous.pageKey === pageKey ? { items: [], pageKey: '' } : previous);
   }, [enabled, pageKey, registerToc, items, disabled]);
+}
+
+export function useHomeCatalogLinks(links) {
+  const { pageKey, registerHomeLinks } = useDesignPilot();
+  useEffect(() => {
+    registerHomeLinks({ items: links || [], pageKey });
+    return () => registerHomeLinks(previous => previous.pageKey === pageKey ? { items: [], pageKey: '' } : previous);
+  }, [links, pageKey, registerHomeLinks]);
 }
 
 export function PilotLogo() {
@@ -79,12 +90,13 @@ export function ThemeControl() {
   </button>;
 }
 
-export function DesignPilotFrame({ children, header, footer, correction }) {
+export function DesignPilotFrame({ children, header, banner, footer, correction }) {
   const { theme, toc, pageKey, setRailTarget } = useDesignPilot();
   const wrapperRef = useRef(null);
   return <div ref={wrapperRef} className="hp-p4" data-theme={theme}>
     <a href="#hp-p4-main" className="hp-p4-skip">Перейти к содержанию</a>
     {header}
+    {banner}
     <div className={`hp-p4-body${toc.length ? ' hp-p4-body--with-toc' : ''}`}>
       {toc.length > 0 && <PageToc key={pageKey} items={toc} supplementTargetRef={setRailTarget} />}
       <main id="hp-p4-main" className="hp-p4-content public-content" tabIndex={-1}>{children}</main>

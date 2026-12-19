@@ -1,4 +1,5 @@
 import ImportantNewsMark from '../components/ImportantNewsMark';
+import { useHomeCatalogLinks } from '../design-p4/DesignPilot';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { attachHomeNewsLayout } from './homeNewsLayout';
@@ -48,6 +49,7 @@ export default function HomePage() {
   const location = useLocation();
   const [initial] = useState(() => readHomeBootstrap(location.pathname + location.search));
   const [data, setData] = useState(initial);
+  useHomeCatalogLinks(data?.settings.links);
   const [error, setError] = useState(null);
   const [shuffling, setShuffling] = useState(false);
   const [shuffleError, setShuffleError] = useState('');
@@ -104,7 +106,6 @@ export default function HomePage() {
   const canShuffle = automaticKinds(settings).length > 0;
   return <div className="hp-p4-home">
     <h1 className="sr-only">{settings.title}</h1>
-    {settings.links.length > 0 && <nav className="hp-p4-home-quick-links" aria-label="Каталоги">{settings.links.map(({ path, label }, index) => <Link to={path} key={`${path}-${index}`}>{label}</Link>)}</nav>}
     <HomeSeasonSlider seasons={data.seasons || []} />
     {settings.random_enabled && (data.random.length > 0 || poll) && <section className="hp-p4-home-section hp-p4-home-discovery" aria-labelledby="p4-home-random">
       <HomeSectionHeading id="p4-home-random" title={settings.random_title}>

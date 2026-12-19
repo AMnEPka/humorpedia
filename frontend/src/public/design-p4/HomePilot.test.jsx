@@ -5,7 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import HomePage from '../pages/HomePage';
 import HomeSeasonSlider from '../pages/HomeSeasonSlider';
 import publicApi from '../utils/api';
-import { DesignPilotProvider } from './DesignPilot';
+import { DesignPilotFrame, DesignPilotProvider } from './DesignPilot';
+import HeaderAdSlot from '../components/HeaderAdSlot';
 
 jest.mock('../utils/api', () => ({ __esModule: true, default: {
   getHomeData: jest.fn(), getHomePoll: jest.fn(), voteHomePoll: jest.fn(), cancelHomePollVote: jest.fn(),
@@ -51,6 +52,20 @@ test('one public snapshot supplies seasons, random cards, news before articles, 
   expect(host.querySelector('a[href="/articles/article"] time').textContent).toBe('07.12.2026');
   expect(host.querySelector('.hp-p4-home-card--quiz small').textContent).toBe('Квиз · 15 вопросов');
   expect(host.querySelector('[aria-labelledby="p4-home-updates"]')).toBeNull();
+});
+
+test('places the single home banner after catalog quick links and before page content', async () => {
+  const data = snapshot();
+  data.settings.links = [{ label: 'Люди', path: '/people' }, { label: 'Команды', path: '/teams' }];
+  publicApi.getHomeData.mockResolvedValue({ data });
+  await act(async () => root.render(<MemoryRouter><DesignPilotProvider>
+    <DesignPilotFrame banner={<HeaderAdSlot framed />}><HomePage /></DesignPilotFrame>
+  </DesignPilotProvider></MemoryRouter>));
+  const links = host.querySelector('nav[aria-label="Каталоги"]');
+  const banner = links.nextElementSibling;
+  expect(banner.hasAttribute('data-hp-header-ad-host')).toBe(true);
+  expect(banner.parentElement.nextElementSibling.querySelector('main .hp-home-seasons')).not.toBeNull();
+  expect(host.querySelectorAll('[data-hp-header-ad-host]')).toHaveLength(1);
 });
 
 test('server snapshot supplies first React frame without requesting another selection', async () => {

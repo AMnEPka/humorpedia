@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from './Header';
+import HeaderAdSlot from './HeaderAdSlot';
 import { connectPublicAds } from '../utils/adfinity';
 import { useHtmlPilotNavigation } from '../utils/htmlPilot';
 import { DesignPilotFrame, DesignPilotProvider } from '../design-p4/DesignPilot';
@@ -21,6 +22,7 @@ function PublicShell() {
   return (
     <DesignPilotFrame
       header={<Header />}
+      banner={<HeaderAdSlot framed />}
       correction={<Suspense fallback={null}><CorrectionSuggestionButton /></Suspense>}
     >
       <PublicOutlet />

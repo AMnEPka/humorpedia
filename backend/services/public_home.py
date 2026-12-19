@@ -7,6 +7,7 @@ import re
 
 from services.homepage import CARD_FIELDS, COLLECTIONS, available_home_item
 from services.html_text import safe_url, plain_text, normalize_person_rich_text
+from services.public_design_shell import render_header_ad_host
 
 
 _MEDIA = {"photo", "logo", "cover_image", "image", "poster"}
@@ -227,6 +228,7 @@ def render_home(data):
     if settings["links"]:
         html.append('<nav class="hp-p4-home-quick-links" aria-label="Каталоги">' + ''.join(
             f'<a href="{escape(link["path"], quote=True)}">{escape(link["label"])}</a>' for link in settings["links"]) + '</nav>')
+    html.append(render_header_ad_host())
     html.append(_render_seasons(data.get("seasons", [])))
     html.append(_render_random(data))
     if settings["news"]["enabled"] or settings["articles"]["enabled"] or data.get("recent_updates"):
