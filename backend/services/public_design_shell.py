@@ -8,6 +8,11 @@ from services.service_pages import is_removed_path
 
 DESIGN_THEME_SCRIPT = '<script src="/design-p4/native-theme.js"></script>'
 
+
+def render_header_ad_host(*, framed=False):
+    host = '<div class="hp-header-ad-host" data-hp-header-ad-host></div>'
+    return f'<div class="hp-header-ad-frame hp-header-ad-frame--framed">{host}</div>' if framed else host
+
 _NAVIGATION = (
     ("Новости", "/news"), ("Статьи", "/articles"), ("Люди", "/people"),
     ("КВН", "/kvn"), ("Команды", "/teams"), ("Шоу", "/shows"),
@@ -59,7 +64,7 @@ def _query_parameters(path):
         return {}
 
 
-def render_native_design(body, path="/", *, section_links=()):
+def render_native_design(body, path="/", *, section_links=(), include_header_ad=True):
     route = unquote(urlsplit(path).path).rstrip("/") or "/"
     query = escape(_query_parameters(path).get("q", [""])[0][:200], quote=True) if route == "/search" else ""
     items = (*_NAVIGATION, *section_links)
@@ -84,6 +89,7 @@ def render_native_design(body, path="/", *, section_links=()):
         f'<nav class="hp-native-nav" aria-label="Разделы сайта">{navigation}</nav>',
         '<details class="hp-native-menu"><summary aria-label="Разделы сайта">☰</summary>',
         f'<nav aria-label="Разделы сайта">{navigation}</nav></details></div></header>',
+        render_header_ad_host(framed=True) if include_header_ad else "",
         '<div id="hp-native-content" class="hp-native-frame hp-native-content" tabindex="-1">',
         body,
         '</div><footer class="hp-native-footer">',

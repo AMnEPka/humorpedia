@@ -45,6 +45,32 @@ def test_native_menu_renders_the_section_once_for_each_viewport_and_escapes_labe
     assert 'href="/news"' in html
 
 
+def test_native_header_banner_precedes_the_full_content_frame():
+    from services.html_react_shell import render_react_shell
+
+    html = render_react_shell(page(), TEMPLATE)
+    assert html.count('data-hp-header-ad-host') == 1
+    assert 'class="hp-header-ad-frame hp-header-ad-frame--framed"' in html
+    assert 'class="hp-header-ad-host"' in html
+    assert 'hp-header-ad-host--pending' not in html
+    assert html.index('</header>') < html.index('data-hp-header-ad-host') < html.index('id="hp-native-content"')
+    assert 'adfinity_block_20909' not in html and 'adfinity_block_20911' not in html
+
+
+def test_native_home_banner_follows_catalogs_before_home_content():
+    from models.homepage import HomepageSettings
+    from services.html_react_shell import render_react_shell
+
+    settings = HomepageSettings().model_dump()
+    settings['links'] = [{'label': 'Люди', 'path': '/people'}]
+    data = {'settings': settings, 'random': [], 'poll': None, 'news': [], 'articles': [], 'seasons': [], 'recent_updates': []}
+    html = render_react_shell(replace(page(), requested_path='/', home_data=data), TEMPLATE)
+    assert html.count('data-hp-header-ad-host') == 1
+    catalogs = html.index('aria-label="Каталоги"')
+    banner = html.index('data-hp-header-ad-host')
+    assert catalogs < html.index('</nav>', catalogs) < banner < html.index('hp-p4-home-grid', banner)
+
+
 def test_native_error_retains_status_metadata_and_styles_without_running_react():
     from services.html_react_shell import render_native_error
     html = render_native_error(503, TEMPLATE)
@@ -53,6 +79,7 @@ def test_native_error_retains_status_metadata_and_styles_without_running_react()
     assert '<h1>Страница недоступна</h1>' in html
     assert 'href="/assets/main.css"' in html
     assert '<script type="module"' not in html
+    assert 'data-hp-header-ad-host' not in html
 
 
 def test_native_logos_reserve_the_svg_ratio_before_image_loading():

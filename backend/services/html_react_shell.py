@@ -120,7 +120,7 @@ def render_native_error(status, template_html=None):
     heading = "Страница не найдена" if status == 404 else "Страница недоступна"
     styles = "".join(validate_template(template_html).stylesheets) if template_html else ""
     content = '<p><a href="/">На главную</a></p>' if status == 404 else '<p>Попробуйте обновить страницу позже.</p>'
-    body = render_native_design(f'<main><h1>{heading}</h1>{content}</main>')
+    body = render_native_design(f'<main><h1>{heading}</h1>{content}</main>', include_header_ad=False)
     return (
         '<!doctype html><html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
