@@ -10,7 +10,7 @@ import daily_publish as pack
 
 ROOT = Path(__file__).resolve().parents[2]
 FILES = ("daily_release.py", "daily_switch.py", "daily_receive.py", "daily_publish.py",
-         "server_backup.py","server_source.py","server_run.py","server_content.py","editorial_queue.py")
+         "backup_consistency.py","server_backup.py","server_source.py","server_run.py","server_content.py","editorial_queue.py")
 UNITS = ("humorpedia-morning@.service","humorpedia-morning-prepare.timer",
          "humorpedia-morning-audit.timer","humorpedia-morning-verify.timer","10-morning.conf")
 
@@ -90,6 +90,20 @@ def rehearse():
  backend={n:(site/'code'/n).read_bytes().replace(b'\r\n',b'\n') for n in live['backend_files']}
  require({k:sha(v) for k,v in backend.items()}==backend_sha,'Rehearsal requires identical verified backend')
  meta,package=src.prepare_bytes(live,backend,backend,frontend,previous,ci)
+ # On a tools-only update the site already serves these exact bytes. Exercise
+ # a real manifest change and rollback on the pinned test site only.
+ probe=None
+ if original['release']==meta['release']:
+  require(head!=original['git'] and site==Path(pack.STAGE_SITE),'Need a distinct test baseline')
+  probe='assets/rehearsal-'+ident[:16]+'.txt'
+  require(probe not in previous and probe not in frontend,'Existing test asset')
+  frontend[probe]=b'rehearsal\n'
+  hashes={k:sha(v) for k,v in frontend.items() if k!=pack.MANIFEST}
+  frontend[pack.MANIFEST]=canonical({'schema_version':1,'files':hashes,'release_id':pack.canonical(hashes)})
+  meta['release']=pack.verified_build(frontend)['release_id']
+  package=pack.pack_bytes({**backend,**{'build/'+k:v for k,v in frontend.items()}})
+  meta.update(package_sha=sha(package),package_bytes=len(package))
+  switch.validate_metadata(meta)
  require(original['release']!=meta['release'],'No real release change for test')
  r.deliver(meta,package,backup)
  args=SimpleNamespace(site=site,work_dir=work,public_url=url,base_git=None,phase='run')
@@ -98,6 +112,9 @@ def rehearse():
   r.rehearse_or_activate(args,head)
   switched=True
   require(state(work,head,'state')['release']==meta['release'],'Candidate did not activate')
+  if probe:
+   require(all((site/d/probe).read_bytes()==frontend[probe] for d in ('build','web-build')),
+           'Test asset was not installed')
   require(integrity()==data,'Test data changed')
  finally:
   if switched or json.loads((site/'ops/release.json').read_bytes())['git']==head:
@@ -105,8 +122,10 @@ def rehearse():
    require(restored['restored_git']==original['git'],'Wrong rollback target')
  after=inventory(work)
  require(after==original and integrity()==data,'Rollback or data integrity mismatch')
+ if probe:
+  require(all(not (site/d/probe).exists() for d in ('build','web-build')),'Test asset remains')
  proof={'files':files,'status':'tested-and-restored','before':original['release'],'after':after['release'],
-        'candidate':meta['release'],'git':head,'source':original['git'],'data_verified':True,
+        'candidate':meta['release'],'git':head,'source':original['git'],'data_verified':True,'probe':probe,
         'utc':datetime.now(timezone.utc).isoformat()}
  proof_ok(proof)
  write_new(dest/'rehearsal.json',canonical(proof))
