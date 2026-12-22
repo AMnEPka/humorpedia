@@ -37,6 +37,7 @@ jobs:
       - run: node --test ../scripts/vps-test/test_export_local.mjs ../scripts/seo/test_gateway_tools.cjs
       - run: python -m unittest discover -s ../scripts/release -p test_daily_release.py
       - run: python -m unittest discover -s ../scripts/release -p test_server_morning.py
+      - run: python -m unittest discover -s ../scripts/release -p test_backup_consistency.py
       - run: python -m unittest discover -s ../scripts/release -p test_stage_candidate.py
       - run: python -m unittest discover -s ../scripts/release -p test_editorial_queue.py
       - run: pytest -q tests
