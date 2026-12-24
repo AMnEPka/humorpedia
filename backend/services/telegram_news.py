@@ -126,7 +126,7 @@ class Desk:
         state = await self.state.find_one({"_id": SETTINGS, "bot": self.bot, "owner": self.chat})
         peer = (state or {}).get("peer") or {}
         chat = peer.get("chat")
-        if type(chat) is not int or chat <= 0 or not await telegram_pairing.eligible(self.db, state):
+        if not isinstance(chat, int) or isinstance(chat, bool) or chat <= 0 or not await telegram_pairing.eligible(self.db, state):
             return None
         peer_desk = Desk(self.db, {"owner": chat, "actor": peer["actor"], "bot": self.bot},
                          self.send, secondary=True)

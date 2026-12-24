@@ -500,7 +500,7 @@ def test_old_zhaba_versions_cannot_block_current_leased_digest(bot, old_job_stat
     assert bot.news_count() == 0
 
 
-PEER = OWNER + 42
+PEER = 5_123_456_789  # Telegram IDs can exceed 32 bits. MongoDB returns these as bson.Int64.
 
 
 def invite_peer(bot):

@@ -78,9 +78,11 @@ function PersonTargetPicker({ targetId, matches = [], onChange, disabled }) {
   </div>;
 }
 
+const initialDraft = (item) => ({ ...item.payload, bio: { ...(item.payload?.bio || {}) }, related_person_ids: item.payload?.related_person_ids || [], related_show_ids: item.payload?.related_show_ids || [] });
+const snapshotPayload = (payload) => JSON.parse(JSON.stringify(payload));
+
 function ImportCard({ item, onChanged }) {
-  const initialDraft = () => ({ ...item.payload, bio: { ...(item.payload?.bio || {}) }, related_person_ids: item.payload?.related_person_ids || [], related_show_ids: item.payload?.related_show_ids || [] });
-  const [draft, setDraft] = useState(initialDraft);
+  const [draft, setDraft] = useState(() => initialDraft(item));
   const [targetId, setTargetId] = useState(item.target_id || '');
   const [revision, setRevision] = useState(item.revision);
   const [targetConflict, setTargetConflict] = useState(item.status === 'conflict');
@@ -94,21 +96,22 @@ function ImportCard({ item, onChanged }) {
   const patchDraft = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
   const patchBio = (key, value) => setDraft((old) => ({ ...old, bio: { ...(old.bio || {}), [key]: value } }));
   const currentTargetId = item.kind === 'news' ? (item.target_id || null) : (targetId || null);
-  const snapshotPayload = (payload) => JSON.parse(JSON.stringify(payload));
-  const saveSnapshot = (payload, nextTargetId) => { savedSnapshot.current = { payload: snapshotPayload(payload), targetId: nextTargetId }; };
+  const saveSnapshot = useCallback((payload, nextTargetId) => {
+    savedSnapshot.current = { payload: snapshotPayload(payload), targetId: nextTargetId };
+  }, []);
   const hasUnsavedChanges = () => JSON.stringify(savedSnapshot.current.payload) !== JSON.stringify(draft) || savedSnapshot.current.targetId !== currentTargetId;
   const dirty = hasUnsavedChanges();
-  const reload = () => {
-    const next = initialDraft();
+  const reload = useCallback(() => {
+    const next = initialDraft(item);
     setDraft(next);
     saveSnapshot(next, item.target_id || null);
     setRevision(item.revision);
     setTargetConflict(item.status === 'conflict');
     setError('');
-  };
+  }, [item, saveSnapshot]);
   useEffect(() => {
     if (newer && !busy && !dirty) reload();
-  }, [newer, busy, dirty, item.revision]);
+  }, [newer, busy, dirty, reload]);
   const save = async () => {
     setBusy(true); setError('');
     try {

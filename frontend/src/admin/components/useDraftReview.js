@@ -6,19 +6,20 @@ export function useDraftReview(item, revision, onUpdate, setError) {
   const [blocked, setBlocked] = useState(false);
   const [pending, setPending] = useState(false);
   const claim = item.review_claim;
+  const until = claim?.until;
   const mine = managed && !blocked && item.review_mine && !!claim;
   const identity = mine ? { review_claim_id: claim.id } : {};
   const lastActivity = useRef(0);
 
   useEffect(() => {
     setBlocked(false);
-    if (!claim) return undefined;
+    if (!until) return undefined;
     const timer = setTimeout(() => {
       setBlocked(true);
       onUpdate();
-    }, Math.max(0, Date.parse(claim.until) - Date.now()) + 100);
+    }, Math.max(0, Date.parse(until) - Date.now()) + 100);
     return () => clearTimeout(timer);
-  }, [claim?.id, claim?.until, item.revision, onUpdate]);
+  }, [claim?.id, until, item.revision, onUpdate]);
 
   useEffect(() => { lastActivity.current = 0; }, [claim?.id]);
 
