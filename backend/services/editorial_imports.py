@@ -21,6 +21,7 @@ from services.source_html import sanitize
 from services.cache import cache_service
 from services.source_fetcher import canonical_url, SourceFetcher
 from services.source_registry import parse_document, source_for_url
+from services import review_claims
 
 
 def now_iso():
@@ -193,7 +194,7 @@ async def ensure_not_partially_published(db, item):
         raise HTTPException(409, 'Материал уже записан на сайт. Повторите утверждение без изменения карточки, чтобы завершить публикацию.')
 
 
-async def edit_item(db, item_id, command, actor):
+async def edit_item(db, item_id, command, actor, *, claim_id=None):
     item = await get_item(db, item_id)
     from services.telegram_digest import require_editable
     require_editable(item)
@@ -214,8 +215,10 @@ async def edit_item(db, item_id, command, actor):
                        base_updated_at=target.get('updated_at') if target else None)
     # Keeping the original base version makes a stale edit fail even after saving the imported text.
     updates['status'] = 'pending'
+    ownership = review_claims.guard(item, actor, claim_id=claim_id)
+    updates.update(review_claims.renewal(item))
     updated = await db.editorial_imports.find_one_and_update(
-        {'_id': item_id, 'revision': command.revision, 'status': item['status']},
+        {'_id': item_id, 'revision': command.revision, 'status': item['status'], **ownership},
         {'$set': updates, '$inc': {'revision': 1}, '$push': {'audit': {'action': 'edited', 'actor': actor, 'at': now_iso()}}},
         return_document=ReturnDocument.AFTER)
     if not updated:
@@ -223,7 +226,7 @@ async def edit_item(db, item_id, command, actor):
     return updated
 
 
-async def reject_item(db, item_id, revision, actor):
+async def reject_item(db, item_id, revision, actor, *, claim_id=None):
     item = await get_item(db, item_id)
     from services.telegram_digest import require_editable
     require_editable(item)
@@ -231,9 +234,11 @@ async def reject_item(db, item_id, revision, actor):
         return item
     if item['status'] in ('pending', 'conflict'):
         await ensure_not_partially_published(db, item)
+    ownership = review_claims.guard(item, actor, claim_id=claim_id)
     updated = await db.editorial_imports.find_one_and_update(
-        {'_id': item_id, 'revision': revision, 'status': {'$in': ['pending', 'conflict']}},
+        {'_id': item_id, 'revision': revision, 'status': {'$in': ['pending', 'conflict']}, **ownership},
         {'$set': {'status': 'rejected', 'updated_at': now_iso()},
+         **({'$unset': {'review_claim': ''}} if review_claims.managed(item) else {}),
          '$push': {'audit': {'action': 'rejected', 'actor': actor, 'at': now_iso()}}}, return_document=ReturnDocument.AFTER)
     if not updated:
         raise HTTPException(409, 'Материал уже изменён или решение принято')
@@ -303,6 +308,17 @@ async def _publish(db, item, actor):
     marker = {'import_source_url': item['source']['url'], 'editorial_import_id': item['_id'],
               'editorial_import_revision': item['revision']}
     content = telegram_values['content'] if telegram_values is not None else attributed_html(item)
+    if review_claims.managed(item):
+        # Fence the public write as well as the approval/finalization writes.
+        # Release and takeover cannot interrupt this active publication lease.
+        gate = await db.editorial_imports.find_one_and_update({
+            '_id': item['_id'], 'revision': item['revision'], 'status': 'publishing',
+            'lease_token': item.get('lease_token'), 'lease_until': {'$gt': now_iso()},
+            **review_claims.guard(item, actor)}, {'$set': {
+                'lease_until': (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+                **review_claims.renewal(item)}}, return_document=ReturnDocument.AFTER)
+        if gate is None:
+            raise HTTPException(409, 'Владение карточкой или блокировка публикации изменились.')
     if not already_applied:
         if target and target.get('status') == 'archived':
             raise HTTPException(409, 'Целевая страница архивирована. Сначала восстановите её в редакторе страницы.')
@@ -380,34 +396,35 @@ async def _publish(db, item, actor):
     return {'id': target_id, 'slug': payload['slug'], 'content_type': 'person' if biography else 'news'}
 
 
-async def approve_item(db, item_id, revision, actor):
+async def approve_item(db, item_id, revision, actor, *, claim_id=None):
     item = await get_item(db, item_id)
     from services.telegram_digest import require_editable
     require_editable(item)
     if item['status'] == 'accepted' and item['revision'] == revision:
         return item
+    ownership = review_claims.guard(item, actor, claim_id=claim_id)
     now = now_iso()
     token = uuid.uuid4().hex
     claimed = await db.editorial_imports.find_one_and_update(
-        {'_id': item_id, 'revision': revision, '$or': [{'status': 'pending'},
+        {'_id': item_id, 'revision': revision, **ownership, '$or': [{'status': 'pending'},
             {'status': 'publishing', 'lease_until': {'$lt': now}}]},
         {'$set': {'status': 'publishing', 'lease_token': token,
-                  'lease_until': (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat()}},
+                  'lease_until': (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(), **review_claims.renewal(item)}},
         return_document=ReturnDocument.AFTER)
     if not claimed:
         raise HTTPException(409, 'Материал изменён, отклонён или уже утверждается. Обновите очередь.')
     try:
         published = await _publish(db, claimed, actor)
-        result = await db.editorial_imports.find_one_and_update({'_id': item_id, 'lease_token': token},
+        result = await db.editorial_imports.find_one_and_update({'_id': item_id, 'lease_token': token, **review_claims.guard(claimed, actor, claim_id=claim_id)},
             {'$set': {'status': 'accepted', 'published': published, 'updated_at': now_iso()},
-             '$unset': {'lease_token': '', 'lease_until': ''},
+             '$unset': {'lease_token': '', 'lease_until': '', **({'review_claim': ''} if review_claims.managed(claimed) else {})},
              '$push': {'audit': {'action': 'approved', 'actor': actor, 'at': now_iso()}}}, return_document=ReturnDocument.AFTER)
         if not result:
             raise HTTPException(409, 'Блокировка утверждения изменилась')
         return result
     except Exception as exc:
         status = 'conflict' if isinstance(exc, HTTPException) and exc.status_code == 409 else 'pending'
-        await db.editorial_imports.update_one({'_id': item_id, 'lease_token': token},
+        await db.editorial_imports.update_one({'_id': item_id, 'lease_token': token, **review_claims.fence(claimed, actor, claim_id=claim_id)},
             {'$set': {'status': status, 'last_error': error_text(exc), 'updated_at': now_iso()},
              '$unset': {'lease_token': '', 'lease_until': ''}})
         raise

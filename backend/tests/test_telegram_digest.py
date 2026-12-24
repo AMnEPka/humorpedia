@@ -20,22 +20,7 @@ from services.source_registry import canonical_url
 
 
 def matches(row, query):
-    for key, wanted in query.items():
-        if isinstance(wanted, dict) and any(op in wanted for op in ('$gt', '$gte', '$lt', '$lte')):
-            found = row.get(key)
-            if found is None:
-                return False
-            if '$gt' in wanted and not found > wanted['$gt']:
-                return False
-            if '$gte' in wanted and not found >= wanted['$gte']:
-                return False
-            if '$lt' in wanted and not found < wanted['$lt']:
-                return False
-            if '$lte' in wanted and not found <= wanted['$lte']:
-                return False
-        elif not basic_matches(row, {key: wanted}):
-            return False
-    return True
+    return basic_matches(row, query)
 
 
 class Cursor:
@@ -211,7 +196,14 @@ class DigestTests(unittest.IsolatedAsyncioTestCase):
         return await self.jobs.work(self.db, {'action': 'digest', 'id': self.item['_id'], 'lease': 'lease', 'items': entries or ENTRIES})
 
     async def children(self):
-        return await self.db.editorial_imports.find({'telegram_draft': True}).to_list(None)
+        from services import review_claims
+        rows = await self.db.editorial_imports.find({'telegram_draft': True}).to_list(None)
+        result = []
+        for row in rows:
+            if row['status'] in {'pending', 'conflict'} and review_claims.active(row) is None:
+                row = await review_claims.claim(self.db, row['_id'], row['revision'], 'editor')
+            result.append(row)
+        return result
 
     async def error(self, status, future):
         with self.assertRaises(HTTPException) as exc:

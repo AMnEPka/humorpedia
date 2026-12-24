@@ -415,3 +415,84 @@ def test_news_scan_filters_catalog_deduplicates_and_reports(integration, monkeyp
         assert await db.editorial_imports.count_documents({}) == 1
         assert (await scheduler.settings(db, source_id))['running'] is False
     client.portal.call(run)
+
+
+def test_shared_review_claims_gate_web_and_telegram_and_list_only_active(integration):
+    from services import telegram_editorial, review_claims
+    from utils.auth import create_token
+    client, db = integration
+    item = enqueue(client, db)
+    draft = client.portal.call(telegram_editorial.save_draft, db, item['_id'], 1,
+        'Комик представил новый выпуск программы',
+        'Михаил Галустян рассказал о новом выпуске и приглашённых участниках программы.', 'editor')
+    path = '/api/editorial-imports/' + draft['_id']
+    payload = deepcopy(draft['payload'])
+    payload['title'] = 'Заголовок из веб-редактора'
+    assert client.patch(path, json={'revision': 2, 'payload': payload}).status_code == 409
+    assert client.post(path + '/approve', json={'revision': 2}).status_code == 409
+    assert client.post(path + '/reject', json={'revision': 2}).status_code == 409
+    client.portal.call(db.users.update_one, {'_id': 'editor'}, {'$set': {'username': 'Первый редактор'}})
+    taken = client.post(path + '/claim', json={'revision': 2})
+    assert taken.status_code == 200, taken.text
+    owned = taken.json()
+    token = owned['review_claim']['id']
+    assert owned['review_mine'] and owned['review_claim']['name'] == 'Первый редактор' and owned['revision'] == 2
+    client.portal.call(db.users.insert_one, {'_id': 'second', 'username': 'Второй редактор', 'role': 'editor'})
+    other_jwt, _ = create_token('second', 'editor')
+    first_jwt = client.headers['Authorization']
+    client.headers['Authorization'] = 'Bearer ' + other_jwt
+    blocked = client.post(path + '/claim', json={'revision': 2})
+    assert blocked.status_code == 409 and 'Первый редактор' in blocked.text
+    assert client.patch(path, json={'revision': 2, 'payload': payload, 'review_claim_id': token}).status_code == 409
+    assert client.post(path + '/release', json={'revision': 2, 'review_claim_id': token}).status_code == 409
+    listing = client.get('/api/editorial-imports', params={'ids': draft['_id']}).json()
+    assert len(listing['items']) == 1 and listing['items'][0]['review_mine'] is False
+    assert listing['items'][0]['review_claim']['id'] == token
+    client.headers['Authorization'] = first_jwt
+    saved = client.patch(path, json={'revision': 2, 'payload': payload, 'review_claim_id': token})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()['revision'] == 3 and saved.json()['review_claim']['id'] == token
+    released = client.post(path + '/release', json={'revision': 3, 'review_claim_id': token})
+    assert released.status_code == 200 and released.json()['review_claim'] is None
+    again = client.post(path + '/claim', json={'revision': 3}).json()
+    assert again['review_claim']['id'] != token
+    assert client.post(path + '/touch', json={'revision': 3, 'review_claim_id': token}).status_code == 409
+    # Requests from the same actor's old tab have no proof of the new claim.
+    stale_payload = {**payload, 'title': 'Запрос из старой вкладки без идентификатора взятия'}
+    assert client.patch(path, json={'revision': 3, 'payload': stale_payload}).status_code == 409
+    for action in ('approve', 'reject', 'touch', 'release'):
+        assert client.post(path + '/' + action, json={'revision': 3}).status_code == 409
+    unchanged = client.portal.call(db.editorial_imports.find_one, {'_id': draft['_id']})
+    assert unchanged['revision'] == 3 and unchanged['payload'] == payload
+    assert unchanged['review_claim'] == again['review_claim']
+    assert client.portal.call(db.news.count_documents, {}) == 0
+    client.portal.call(db.editorial_imports.update_one, {'_id': draft['_id']}, {'$set': {'review_claim.until': '2000-01-01T00:00:00+00:00'}})
+    listing = client.get('/api/editorial-imports', params={'ids': draft['_id']}).json()
+    assert listing['items'][0]['review_claim'] is None and listing['items'][0]['review_mine'] is False
+    client.headers['Authorization'] = 'Bearer ' + other_jwt
+    takeover = client.post(path + '/claim', json={'revision': 3})
+    assert takeover.status_code == 200
+    current = takeover.json()['review_claim']['id']
+    rejected = client.post(path + '/reject', json={'revision': 3, 'review_claim_id': current})
+    assert rejected.status_code == 200 and rejected.json()['status'] == 'rejected'
+    listing = client.get('/api/editorial-imports', params={'ids': draft['_id']}).json()
+    assert len(listing['items']) == 1 and listing['items'][0]['status'] == 'rejected'
+    assert client.get('/api/editorial-imports', params={'ids': 'missing'}).json()['items'] == []
+    assert client.get('/api/editorial-imports', params={'ids': 'x' * 1601}).status_code == 422
+
+
+def test_concurrent_review_claims_have_one_winner(integration):
+    from services import review_claims, telegram_editorial
+    client, db = integration
+    item = enqueue(client, db)
+    draft = client.portal.call(telegram_editorial.save_draft, db, item['_id'], 1,
+        'Новый выпуск программы', 'Артисты обсудили новый выпуск программы и рассказали об участниках.', 'editor')
+    client.portal.call(db.users.insert_one, {'_id': 'second', 'username': 'Второй', 'role': 'editor'})
+    async def compete():
+        return await asyncio.gather(review_claims.claim(db, draft['_id'], 2, 'editor'),
+                                    review_claims.claim(db, draft['_id'], 2, 'second'), return_exceptions=True)
+    results = client.portal.call(compete)
+    assert sum(isinstance(result, dict) for result in results) == 1
+    assert sum(isinstance(result, HTTPException) and result.status_code == 409 for result in results) == 1
+    stored = client.portal.call(db.editorial_imports.find_one, {'_id': draft['_id']})
+    assert stored['revision'] == 2 and stored['review_claim']['actor'] in {'editor', 'second'}

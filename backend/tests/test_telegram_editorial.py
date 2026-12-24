@@ -46,12 +46,19 @@ def values(document, path):
 
 def matches(document, query):
     for key, wanted in query.items():
+        if key == '$and':
+            if not all(matches(document, alternative) for alternative in wanted):
+                return False
+            continue
         if key == '$or':
             if not any(matches(document, alternative) for alternative in wanted):
                 return False
             continue
         found = values(document, key.split('.'))
         if isinstance(wanted, dict) and any(k.startswith('$') for k in wanted):
+            for operator, compare in [('$gt', lambda a, b: a > b), ('$gte', lambda a, b: a >= b), ('$lt', lambda a, b: a < b), ('$lte', lambda a, b: a <= b)]:
+                if operator in wanted and not any(compare(value, wanted[operator]) for value in found):
+                    return False
             if '$exists' in wanted and bool(found) != wanted['$exists']:
                 return False
             if '$ne' in wanted and any(v == wanted['$ne'] for v in found):
@@ -88,7 +95,7 @@ class Collection:
     def __init__(self, db, name, rows=()):
         self.db, self.name, self.rows, self.hook = db, name, deepcopy(list(rows)), None
 
-    async def find_one(self, query):
+    async def find_one(self, query, *args):
         return next((deepcopy(row) for row in self.rows if matches(row, query)), None)
 
     def find(self, query):
@@ -111,6 +118,8 @@ class Collection:
                 row[key] = row.get(key, 0) + value
             for key, value in operation.get('$push', {}).items():
                 row.setdefault(key, []).append(deepcopy(value))
+            for key in operation.get('$unset', {}):
+                row.pop(key, None)
             self.db.writes.append(self.name)
             return deepcopy(row)
         return None
@@ -157,7 +166,7 @@ class FakeImports:
         if any(n.get('editorial_import_id') == item['_id'] and n.get('editorial_import_revision') == item['revision'] for n in db.news.rows):
             raise HTTPException(409, 'Уже записано')
 
-    async def approve_item(self, db, identity, revision, actor):
+    async def approve_item(self, db, identity, revision, actor, *, claim_id=None):
         self.approvals += 1
         item = await self.get_item(db, identity)
         if item['status'] == 'accepted' and item['revision'] == revision:
@@ -169,14 +178,14 @@ class FakeImports:
                 'status': 'published', **value, 'import_source_url': item['source']['url'],
                 'editorial_import_id': identity, 'editorial_import_revision': revision}
         await db.news.insert_one(news)
-        return await db.editorial_imports.find_one_and_update({'_id': identity, 'revision': revision}, {'$set': {'status': 'accepted'}})
+        return await db.editorial_imports.find_one_and_update({'_id': identity, 'revision': revision}, {'$set': {'status': 'accepted'}, '$unset': {'review_claim': ''}})
 
-    async def reject_item(self, db, identity, revision, actor):
+    async def reject_item(self, db, identity, revision, actor, *, claim_id=None):
         item = await self.get_item(db, identity)
         if item['status'] == 'rejected' and item['revision'] == revision:
             return item
         await self.ensure_not_partially_published(db, item)
-        return await db.editorial_imports.find_one_and_update({'_id': identity, 'revision': revision}, {'$set': {'status': 'rejected'}})
+        return await db.editorial_imports.find_one_and_update({'_id': identity, 'revision': revision}, {'$set': {'status': 'rejected'}, '$unset': {'review_claim': ''}})
 
 
 class TelegramDomainTests(unittest.IsolatedAsyncioTestCase):
@@ -195,7 +204,10 @@ class TelegramDomainTests(unittest.IsolatedAsyncioTestCase):
             item.stop()
 
     async def save(self, **kwargs):
-        return await domain.save_draft(self.db, 'source-item', kwargs.get('revision', 1), kwargs.get('title', TITLE), kwargs.get('body', BODY), 'telegram:editor')
+        item = await domain.save_draft(self.db, 'source-item', kwargs.get('revision', 1), kwargs.get('title', TITLE), kwargs.get('body', BODY), 'telegram:editor')
+        if domain.review_claims.active(item) is None:
+            item = await domain.review_claims.claim(self.db, item['_id'], item['revision'], 'telegram:editor')
+        return item
 
     async def error(self, status, awaitable):
         with self.assertRaises(HTTPException) as exc:
@@ -221,8 +233,11 @@ class TelegramDomainTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.db.writes, writes)
         revised = await domain.revise(self.db, saved['_id'], 2, 'body', 'Редактор уточнил сведения о новой программе.', 'telegram:editor')
         writes = list(self.db.writes)
-        self.assertEqual(await domain.revise(self.db, saved['_id'], 2, 'body', domain.body_text(revised), 'telegram:editor'), revised)
-        self.assertEqual(self.db.writes, writes)
+        repeated = await domain.revise(self.db, saved['_id'], 2, 'body', domain.body_text(revised), 'telegram:editor')
+        self.assertEqual(repeated['payload'], revised['payload'])
+        self.assertEqual(repeated['revision'], revised['revision'])
+        self.assertEqual(repeated['review_claim']['id'], revised['review_claim']['id'])
+        self.assertGreaterEqual(repeated['review_claim']['until'], revised['review_claim']['until'])
         self.assertEqual(revised['revision'], 3)
         self.assertEqual(self.db.news.rows, [])
 
@@ -389,6 +404,7 @@ class TelegramMongoIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def test_second_confirmation_real_crud_structured_source_and_retry(self):
         saved = await domain.save_draft(self.db, self.item['_id'], 1, TITLE, BODY, 'telegram:test')
+        saved = await domain.review_claims.claim(self.db, saved['_id'], saved['revision'], 'telegram:test')
         self.assertEqual(await self.db.news.count_documents({}), 0)
         self.assertEqual(await self.db.people.count_documents({}), 0)
         saved = await domain.revise(self.db, saved['_id'], saved['revision'], 'title', 'Уточнённый заголовок', 'telegram:test')
@@ -424,6 +440,7 @@ class TelegramMongoIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def test_refusal_and_reused_source_do_not_create_a_second_page(self):
         saved = await domain.save_draft(self.db, self.item['_id'], 1, TITLE, BODY, 'telegram:test')
+        saved = await domain.review_claims.claim(self.db, saved['_id'], saved['revision'], 'telegram:test')
         await domain.reject(self.db, saved['_id'], saved['revision'], 'telegram:test')
         with self.assertRaises(HTTPException):
             await domain.publish(self.db, saved['_id'], saved['revision'], 'telegram:test')

@@ -290,6 +290,11 @@ export const editorialProposalsApi = {
 };
 
 export const editorialImportsApi = {
+  telegramStatus: () => api.get('/editorial-imports/telegram/status'),
+  telegramPair: () => api.post('/editorial-imports/telegram/pairing'),
+  claim: (id, data) => api.post(`/editorial-imports/${id}/claim`, data),
+  release: (id, data) => api.post(`/editorial-imports/${id}/release`, data),
+  touch: (id, data) => api.post(`/editorial-imports/${id}/touch`, data),
   list: (params) => api.get('/editorial-imports', { params }),
   importUrls: (urls) => api.post('/editorial-imports/import', { urls }),
   scan: (data = { days: 3, limit: 100 }) => api.post('/editorial-imports/scan', data),

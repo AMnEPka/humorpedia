@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import DOMPurify from 'dompurify';
+import TelegramPairing from './TelegramPairing';
+import { useDraftReview } from './useDraftReview';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -77,24 +79,40 @@ function PersonTargetPicker({ targetId, matches = [], onChange, disabled }) {
 }
 
 function ImportCard({ item, onChanged }) {
-  const [draft, setDraft] = useState(() => ({ ...item.payload, bio: { ...(item.payload?.bio || {}) }, related_person_ids: item.payload?.related_person_ids || [], related_show_ids: item.payload?.related_show_ids || [] }));
+  const initialDraft = () => ({ ...item.payload, bio: { ...(item.payload?.bio || {}) }, related_person_ids: item.payload?.related_person_ids || [], related_show_ids: item.payload?.related_show_ids || [] });
+  const [draft, setDraft] = useState(initialDraft);
   const [targetId, setTargetId] = useState(item.target_id || '');
   const [revision, setRevision] = useState(item.revision);
   const [targetConflict, setTargetConflict] = useState(item.status === 'conflict');
-  const savedSnapshot = useRef({ payload: JSON.parse(JSON.stringify(item.payload)), targetId: item.target_id || null });
+  const savedSnapshot = useRef({ payload: JSON.parse(JSON.stringify(item.telegram_draft ? draft : item.payload)), targetId: item.target_id || null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const canEdit = ['pending', 'conflict'].includes(item.status);
+  const review = useDraftReview(item, revision, onChanged, setError);
+  const newer = item.telegram_draft && item.revision > revision;
+  const canEdit = !newer && ['pending', 'conflict'].includes(item.status) && (!review.managed || review.mine);
+  const decision = { revision, ...review.identity };
   const patchDraft = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
   const patchBio = (key, value) => setDraft((old) => ({ ...old, bio: { ...(old.bio || {}), [key]: value } }));
   const currentTargetId = item.kind === 'news' ? (item.target_id || null) : (targetId || null);
   const snapshotPayload = (payload) => JSON.parse(JSON.stringify(payload));
   const saveSnapshot = (payload, nextTargetId) => { savedSnapshot.current = { payload: snapshotPayload(payload), targetId: nextTargetId }; };
   const hasUnsavedChanges = () => JSON.stringify(savedSnapshot.current.payload) !== JSON.stringify(draft) || savedSnapshot.current.targetId !== currentTargetId;
+  const dirty = hasUnsavedChanges();
+  const reload = () => {
+    const next = initialDraft();
+    setDraft(next);
+    saveSnapshot(next, item.target_id || null);
+    setRevision(item.revision);
+    setTargetConflict(item.status === 'conflict');
+    setError('');
+  };
+  useEffect(() => {
+    if (newer && !busy && !dirty) reload();
+  }, [newer, busy, dirty, item.revision]);
   const save = async () => {
     setBusy(true); setError('');
     try {
-      const response = await editorialImportsApi.update(item._id, { revision, payload: draft, target_id: currentTargetId });
+      const response = await editorialImportsApi.update(item._id, { ...decision, payload: draft, target_id: currentTargetId });
       setRevision(response.data.revision);
       saveSnapshot(draft, currentTargetId);
       setTargetConflict(false);
@@ -106,16 +124,16 @@ function ImportCard({ item, onChanged }) {
     setBusy(true); setError('');
     try {
       if (action === 'reject') {
-        await editorialImportsApi.reject(item._id, { revision });
+        await editorialImportsApi.reject(item._id, decision);
       } else {
         let approveRevision = revision;
         if (canEdit && hasUnsavedChanges()) {
-          const updated = await editorialImportsApi.update(item._id, { revision, payload: draft, target_id: currentTargetId });
+          const updated = await editorialImportsApi.update(item._id, { ...decision, payload: draft, target_id: currentTargetId });
           approveRevision = updated.data.revision;
           setRevision(approveRevision);
           saveSnapshot(draft, currentTargetId);
         }
-        await editorialImportsApi.approve(item._id, { revision: approveRevision });
+        await editorialImportsApi.approve(item._id, { revision: approveRevision, ...review.identity });
         setTargetConflict(false);
       }
       await onChanged();
@@ -125,7 +143,7 @@ function ImportCard({ item, onChanged }) {
   const refreshTarget = async () => {
     setBusy(true); setError('');
     try {
-      const response = await editorialImportsApi.update(item._id, { revision, payload: draft, target_id: currentTargetId, refresh_target: true });
+      const response = await editorialImportsApi.update(item._id, { ...decision, payload: draft, target_id: currentTargetId, refresh_target: true });
       setRevision(response.data.revision);
       saveSnapshot(draft, currentTargetId);
       setTargetConflict(false);
@@ -135,12 +153,27 @@ function ImportCard({ item, onChanged }) {
   };
   const conflictTargetId = item.kind === 'news' ? item.target_id : targetId;
   const conflictTargetPath = conflictTargetId ? `/admin/${item.kind === 'news' ? 'news' : 'people'}/${conflictTargetId}` : null;
-  return <Card><CardContent className="space-y-4 p-5">
+  const release = async () => {
+    if (hasUnsavedChanges() && !window.confirm('Освободить карточку и сбросить несохранённые правки?')) return;
+    if (await review.action('release')) reload();
+  };
+  return <Card><CardContent className="space-y-4 p-5" inert={busy || undefined} onInputCapture={review.activity}>
     <p className="max-w-full break-words text-sm font-medium text-muted-foreground">{sourceLabel(item.source_id)}</p>
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div><div className="flex flex-wrap items-center gap-2"><h2 className="text-xl font-semibold">{draft.title || item.source?.title || 'Импортированный материал'}</h2><Badge>{item.kind === 'biography' ? 'Биография' : item.source_id === 'zhaba' ? 'Пост' : 'Новость'}</Badge><Badge variant="secondary">{STATUS_LABELS[item.status] || item.status}</Badge></div>{item.target_title && <p className="text-sm text-muted-foreground">Целевая страница: {item.target_title}</p>}</div>
       {item.published?.id && <span className="text-sm">Опубликовано: {item.published.slug}</span>}
     </header>
+    {newer && dirty && <div className="space-y-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm" role="alert">
+      <p>Карточка изменилась. Ваш текст остался в форме. Скопируйте нужные правки перед загрузкой новой версии.</p>
+      <Button type="button" size="sm" variant="outline" onClick={reload}>Загрузить новую версию</Button>
+    </div>}
+    {review.managed && !newer && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3">
+      <p className="text-sm" role="status">{review.mine
+        ? 'Вы взяли карточку в работу. Через час бездействия она вернётся в очередь.'
+        : item.review_claim ? 'В работе у ' + item.review_claim.name : 'Карточка свободна'}</p>
+      {review.mine && item.status !== 'publishing' && <Button type="button" variant="outline" disabled={busy || review.pending} onClick={release}>Освободить</Button>}
+      {!item.review_claim && <Button type="button" disabled={busy || review.pending} onClick={() => review.action('claim')}>Взять в работу</Button>}
+    </div>}
     <div className="rounded border p-3 text-sm"><a className="inline-flex items-center gap-1 break-all text-blue-700 underline" href={item.source?.url} target="_blank" rel="noopener noreferrer">{item.source?.title || item.source?.url}<ExternalLink className="h-3 w-3" /></a><div className="mt-1 text-muted-foreground">{[['Опубликовано', item.source?.published_at], ['Изменено', item.source?.modified_at], ['Проверено', item.source?.checked_at]].filter((entry) => entry[1]).map(([label, value]) => `${label}: ${formatTime(value)}`).join(' · ')}</div>{item.warnings?.length > 0 && <ul className="mt-2 list-disc pl-5 text-amber-800">{item.warnings.map((warning, i) => <li key={`${warning}-${i}`}>{warning}</li>)}</ul>}</div>
     <div className="grid gap-3 md:grid-cols-2"><label className="text-sm font-medium">Заголовок<Input aria-label="Заголовок" disabled={!canEdit} value={draft.title || ''} onChange={(e) => patchDraft('title', e.target.value)} /></label><label className="text-sm font-medium">Slug<Input aria-label="Slug" disabled={!canEdit} value={draft.slug || ''} onChange={(e) => patchDraft('slug', e.target.value)} /></label><label className="text-sm font-medium md:col-span-2">Краткое описание<Textarea aria-label="Краткое описание" disabled={!canEdit} value={draft.excerpt || ''} onChange={(e) => patchDraft('excerpt', e.target.value)} /></label></div>
     {item.kind === 'biography' && <div className="space-y-3 rounded border p-3"><h3 className="font-semibold">Карточка человека</h3><label className="block text-sm font-medium">Полное имя<Input aria-label="Полное имя" disabled={!canEdit} value={draft.full_name || ''} onChange={(e) => patchDraft('full_name', e.target.value)} /></label><label className="block text-sm font-medium">Дата рождения<Input aria-label="Дата рождения" disabled={!canEdit} type="date" value={toDateInput(draft.bio?.birth_date)} onChange={(e) => patchBio('birth_date', fromDateInput(e.target.value))} /></label><label className="block text-sm font-medium">Место рождения<Input aria-label="Место рождения" disabled={!canEdit} value={draft.bio?.birth_place || ''} onChange={(e) => patchBio('birth_place', e.target.value)} /></label><PersonTargetPicker targetId={targetId} matches={item.matches || []} onChange={setTargetId} disabled={!canEdit} /></div>}
@@ -148,7 +181,7 @@ function ImportCard({ item, onChanged }) {
     {item.kind === 'news' ? <div className="grid gap-4 md:grid-cols-2"><PersonLinks title="Связанные люди" value={draft.related_person_ids} onChange={(ids) => patchDraft('related_person_ids', ids)} editable={canEdit} />{canEdit ? <ContentRelationSelector type="show" value={draft.related_show_ids} onChange={(ids) => patchDraft('related_show_ids', ids)} /> : <div className="text-sm">Связанные шоу: {draft.related_show_ids.join(', ') || '—'}</div>}</div> : canEdit ? <ContentRelationSelector type="show" value={draft.related_show_ids} onChange={(ids) => patchDraft('related_show_ids', ids)} /> : <div className="text-sm">Шоу: {draft.related_show_ids.join(', ') || '—'}</div>}
     {(targetConflict || item.status === 'conflict') && <div className="rounded border border-amber-400 bg-amber-50 p-3 text-sm"><p>Проверьте актуальную целевую страницу перед продолжением.</p>{conflictTargetPath && <a className="text-blue-700 underline" href={conflictTargetPath}>Открыть целевую страницу</a>}{conflictTargetId && canEdit && <Button className="ml-2" size="sm" variant="outline" disabled={busy} onClick={refreshTarget}>Я сверил страницу — обновить версию</Button>}</div>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {item.status === 'publishing' && <div className="space-y-2 text-sm"><p>Если утверждение прервалось, его можно завершить повторно после освобождения блокировки (до 5 минут).</p><Button disabled={busy} onClick={() => decide('approve')}>Завершить утверждение</Button></div>}
+    {item.status === 'publishing' && (!review.managed || review.mine) && !newer && <div className="space-y-2 text-sm"><p>Если утверждение прервалось, его можно завершить повторно после освобождения блокировки (до 5 минут).</p><Button disabled={busy} onClick={() => decide('approve')}>Завершить утверждение</Button></div>}
     {canEdit && <div className="flex flex-wrap gap-2"><Button disabled={busy} onClick={save}>{busy ? 'Сохранение…' : 'Сохранить'}</Button><Button disabled={busy} onClick={() => decide('approve')}>{busy ? 'Обработка…' : 'Утвердить и опубликовать'}</Button><Button disabled={busy} variant="destructive" onClick={() => decide('reject')}>Отклонить</Button></div>}
   </CardContent></Card>;
 }
@@ -169,6 +202,7 @@ export default function SourceImportsPanel() {
   const pollTimer = useRef(null);
   const stopped = useRef(false);
   const loadSequence = useRef(0);
+  const reviewSequence = useRef(0);
   const load = useCallback(async ({ silent = false, settingsData } = {}) => {
     const sequence = ++loadSequence.current;
     if (!silent) setLoading(true);
@@ -193,7 +227,39 @@ export default function SourceImportsPanel() {
     stopped.current = false;
     return () => { stopped.current = true; clearTimeout(pollTimer.current); };
   }, []);
-  const changed = async () => { await load(); };
+  const changed = useCallback((entry, op) => {
+    if (!entry || !entry.telegram_draft) return load({ silent: true });
+    reviewSequence.current += 1;
+    // Do not let a response from an earlier editing session replace a newer claim.
+    setData((queue) => ({ ...queue, items: queue.items.map((old) => {
+      if (old._id !== entry._id || entry.revision < old.revision) return old;
+      if (op === 'touch' && entry.review_claim?.id !== old.review_claim?.id) return old;
+      return entry;
+    }) }));
+    return undefined;
+  }, [load]);
+  const draftIds = data.items.filter((entry) => entry.telegram_draft && ['pending', 'conflict', 'publishing'].includes(entry.status)).map((entry) => entry._id).join(',');
+  useEffect(() => {
+    if (!draftIds || loading) return undefined;
+    let cancelled = false;
+    const poll = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const sequence = ++reviewSequence.current;
+      try {
+        const response = await editorialImportsApi.list({ ids: draftIds, limit: 20 });
+        if (cancelled || sequence !== reviewSequence.current) return;
+        // Keep the open page stable as newly imported articles move the list.
+        const visible = new Map(response.data.items.map((entry) => [entry._id, entry]));
+        setData((queue) => ({ ...queue, items: queue.items.map((old) => {
+          const next = visible.get(old._id);
+          if (!old.telegram_draft || !next || next.revision < old.revision) return old;
+          return next;
+        }) }));
+      } catch { /* Server-side ownership is still checked on every action. */ }
+    };
+    const timer = setInterval(poll, 15000);
+    return () => { cancelled = true; clearInterval(timer); };
+  }, [draftIds, loading]);
   useEffect(() => {
     if (!settings.running) return undefined;
     let active = true;
@@ -250,6 +316,7 @@ export default function SourceImportsPanel() {
   };
   const last = settings.last_result;
   return <div className="space-y-5">
+    <TelegramPairing />
     <div className="flex flex-wrap gap-2" aria-label="Источник импорта">{SOURCES.map(([id, name]) => <Button key={id} className="whitespace-normal break-words text-left" disabled={busy} variant={sourceId === id ? 'default' : 'outline'} onClick={() => selectSource(id)}>{name}</Button>)}</div>
     <Card><CardContent className="space-y-4 p-5"><h2 className="text-xl font-semibold">Импорт материалов {sourceName}</h2><label className="block text-sm font-medium">{sourceId === 'zhaba' ? 'Ссылки на текстовые посты или подписи к медиа (до 10, по одной на строку). Фото и видео не загружаются.' : 'Ссылки на биографии или новости (до 10, по одной на строку)'}<Textarea aria-label="Ссылки для импорта" className="mt-1 min-h-28" value={urlsText} onChange={(e) => setUrlsText(e.target.value)} /></label><Button disabled={busy || !urlsText.trim()} onClick={importUrls}>{busy ? 'Обработка…' : 'Импортировать ссылки'}</Button>{report && <pre role="status" className="whitespace-pre-wrap rounded bg-muted p-3 text-sm">{report}</pre>}
       <div className="flex flex-wrap items-center gap-3 border-t pt-4"><Button disabled={busy || settings.running} variant="outline" onClick={startScan}>{settings.running ? 'Сбор выполняется…' : sourceId === 'zhaba' ? 'Собрать новые посты' : 'Собрать новости за 3 дня'}</Button><label className="flex items-center gap-2 text-sm"><input aria-label="Ежедневный сбор в 10:00 по Москве" type="checkbox" checked={!!settings.enabled} disabled={busy} onChange={(e) => saveSchedule(e.target.checked)} />Ежедневный сбор в 10:00 по Москве</label><span className="text-xs text-muted-foreground">{settings.next_run_at ? `Следующий запуск: ${formatTime(settings.next_run_at)}` : ''}</span></div>
