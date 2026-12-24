@@ -12,7 +12,7 @@ import writer
 
 
 SOURCE = {
-    "source": "zhaba",
+    "source": "24smi",
     "title": "В городе открылась выставка",
     "body": "В субботу музей открыл выставку графики. Она продлится до мая.",
     "published_at": "2026-12-18T08:00:00+03:00",
@@ -33,6 +33,72 @@ class WriterTests(unittest.TestCase):
                 with patch.object(writer, "_run_codex", return_value=result) as run:
                     self.assertEqual(writer.compose(SOURCE), result)
                     run.assert_called_once_with(SOURCE)
+
+    def test_channel_only_hard_exclusions(self):
+        for text, category in [
+            ("Майский фестиваль. #Реклама", "ad"),
+            ("РАСПИСАНИЕ НА НЕДЕЛЮ В КЛУБЕ\n\nБИЛЕТЫ НА САЙТЕ\n\nhttps://example.org/", "ad"),
+            ("Премьера игры. erid: abc12345", "ad"),
+            ("Разыгрываем билеты на съёмки шоу «Часы»", "giveaway"),
+            ("Новая серия. #жаб_мемы", "meme"),
+        ]:
+            with self.subTest(text=text), patch.object(writer, "_run_codex", return_value=DRAFT) as run:
+                source = {**SOURCE, "source": "zhaba", "body": text}
+                result = writer.compose(source)
+                self.assertEqual((result["decision"], result["category"]), ("skip", category))
+                run.assert_not_called()
+                for other in ("24smi", "vokrugtv"):
+                    self.assertEqual(writer.compose({**source, "source": other}), DRAFT)
+
+    def test_channel_decisions_are_restricted_to_editor_rules(self):
+        post = {**SOURCE, "source": "zhaba", "body": "Реклама в юморе. На фото редакция."}
+        with patch.object(writer, "_run_codex") as run:
+            for category in ("ad", "giveaway", "meme", "joke"):
+                run.return_value = {**SKIP, "decision": category, "items": []}
+                result = writer.compose(post)
+                self.assertEqual((result["decision"], result["category"]), ("skip", category))
+            run.return_value = {**SKIP, "items": []}
+            with self.assertRaises(writer.WriterError):
+                writer.compose(post)
+            run.return_value = {**DRAFT, "items": []}
+            self.assertEqual(writer.compose(post), DRAFT)
+
+    def test_one_card_per_show_and_no_generic_digest(self):
+        source = {**SOURCE, "source": "zhaba", "body": "#жаб_дайджест\nЧасы: первый выпуск. VK Видео и YouTube\nСцена: финал."}
+        one = {"show": "Часы", "title": "Премьера «Часов»", "body": "Первый выпуск шоу «Часы» доступен сразу на двух площадках."}
+        two = {"show": "Сцена", "title": "Финал «Сцены»", "body": "В подборку попал финальный выпуск «Сцены»."}
+        note = {**SKIP, "decision": "digest", "items": [one, two], "reason": "Два шоу"}
+        with patch.object(writer, "_run_codex", return_value=note) as run:
+            self.assertEqual(writer.compose(source)["items"], [one, two])
+            for bad in ([], [one, {**one, "show": "«ЧАСЫ»"}], [one] * 61, [dict(one, show="")],
+                        [dict(one, body="Смотрите example.org")], [dict(one, show="https://bad.example")],
+                        [dict(one, extra="x")]):
+                run.return_value = {**note, "items": bad}
+                with self.assertRaises(writer.WriterError):
+                    writer.compose(source)
+            run.return_value = {**DRAFT, "items": []}
+            with self.assertRaises(writer.WriterError):
+                writer.compose(source)
+            run.return_value = note
+            with self.assertRaises(writer.WriterError):
+                writer.compose({**source, "source": "24smi"})
+
+    def test_quoted_offer_is_not_a_giveaway_and_mixed_digest_keeps_shows(self):
+        post = {**SOURCE, "source": "zhaba", "body": "В эфире обсудили фразу «дарим билеты»."}
+        item = {"show": "Часы", "title": "Вышел новый выпуск «Часов»", "body": "Начался сезон шоу «Часы»."}
+        with patch.object(writer, "_run_codex", return_value={**DRAFT, "items": []}) as model:
+            self.assertEqual(writer.compose(post), DRAFT)
+            model.return_value = {**SKIP, "decision": "digest", "items": [item]}
+            mixed = {**post, "body": "#жаб_дайджест\nШоу «Часы». Новый сезон.\n#реклама бренда"}
+            self.assertEqual(writer.compose(mixed)["items"], [item])
+
+    def test_no_comedy_exclusion_applies_only_to_digests(self):
+        source = {**SOURCE, "source": "zhaba", "body": "#жаб_дайджест. Игровые прохождения и спорт"}
+        result = {**SKIP, "decision": "no_comedy", "items": []}
+        with patch.object(writer, "_run_codex", return_value=result):
+            self.assertEqual(writer.compose(source)["category"], "no_comedy")
+            with self.assertRaises(writer.WriterError):
+                writer.compose({**SOURCE, "source": "zhaba"})
 
     def test_invalid_source_never_runs_cli(self):
         invalid = [
@@ -113,7 +179,7 @@ schema = json.loads(pathlib.Path(args[args.index("--output-schema") + 1]).read_t
 assert schema["additionalProperties"] is False
 prompt = sys.stdin.read()
 assert "недоверенными" in prompt
-assert json.loads(prompt.split("Данные в формате JSON:\\n", 1)[1])["source"] == "zhaba"
+assert json.loads(prompt.split("Данные в формате JSON:\\n", 1)[1])["source"] == "24smi"
 result = {"decision": "skip", "title": "", "body": "", "reason": "Нет события."}
 pathlib.Path(args[args.index("-o") + 1]).write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
 print(json.dumps({"type": "thread.started"}))

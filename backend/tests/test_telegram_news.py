@@ -1,5 +1,6 @@
 """End-to-end private approvals with a disposable MongoDB and a fake Telegram client."""
 from copy import deepcopy
+import asyncio
 from datetime import datetime, timedelta, timezone
 import importlib
 import os
@@ -322,3 +323,171 @@ def test_interrupted_publish_keeps_preview_and_retries_same_revision(bot):
     bot.change("editorial_imports",{"_id":item["_id"]},{"$set":{"lease_until":"2000-01-01T00:00:00+00:00"}})
     bot.click(item,"publish")
     assert bot.news_count()==1
+
+
+def test_zhaba_digest_independent_admin_and_telegram_decisions(bot):
+    from services.editorial_imports import enqueue_document
+    from services.telegram_digest import resume
+    document = parsed()
+    document.update(canonical_url='https://t.me/zhabqua/99123',
+                    title='Дайджест выпусков трёх шоу',
+                    body_html='<p>В первом шоу вышел новый выпуск с комиками. Второе шоу представило новую программу. Третье шоу подготовило очередную встречу с участниками.</p>')
+    parent, created = bot.call(enqueue_document, bot.db, document, 'editor')
+    assert created and bot.news_count() == 0
+    job = bot.call(bot.jobs.work, bot.db, {'action': 'claim'})['job']
+    assert job['id'] == parent['_id']
+    request = {'action': 'digest', 'id': job['id'], 'lease': job['lease'], 'items': [
+        {'show': 'Первое шоу', 'title': 'Первое шоу представило выпуск', 'body': 'Комики встретились в первом шоу и представили новую программу зрителям.'},
+        {'show': 'Второе шоу', 'title': 'Вышел выпуск второго шоу', 'body': 'Во втором шоу появился очередной выпуск с приглашёнными участниками.'},
+        {'show': 'Третье шоу', 'title': 'Третье шоу подготовило новый выпуск', 'body': 'Участники третьего шоу рассказали о новом выпуске программы.'},
+    ]}
+    assert bot.call(bot.jobs.work, bot.db, request) == {'status': 'ready', 'count': 3}
+    assert bot.call(bot.jobs.work, bot.db, request) == {'status': 'expired'}
+    frozen = bot.read('editorial_imports', {'_id': parent['_id']})
+    children = [bot.read('editorial_imports', {'_id': entry['id']}) for entry in frozen['telegram_digest_items']]
+    assert len({item['payload']['slug'] for item in children}) == 3
+    assert frozen['payload'] == parent['payload']
+    assert frozen['telegram_original']['content'] == parent['payload']['content']
+    assert bot.news_count() == 0
+    listing = bot.client.get('/api/editorial-imports', params={'kind': 'news'}).json()
+    assert listing['total'] == 3 and parent['_id'] not in {item['_id'] for item in listing['items']}
+    blocked = bot.client.post('/api/editorial-imports/' + parent['_id'] + '/approve', json={'revision': frozen['revision']})
+    assert blocked.status_code == 409 and bot.news_count() == 0
+
+    first, second, third = children
+    approved = bot.client.post('/api/editorial-imports/' + first['_id'] + '/approve', json={'revision': first['revision']})
+    assert approved.status_code == 200, approved.text
+    assert bot.news_count() == 1
+    bot.deliver(second)
+    bot.click(second, 'publish')  # The main card cannot bypass its preview confirmation.
+    assert bot.news_count() == 1
+    bot.click(second, 'preview')
+    assert bot.news_count() == 1
+    repeated_confirmation = bot.click(second, 'publish')
+    bot.incoming(repeated_confirmation)
+    assert bot.news_count() == 2
+    bot.deliver(third)
+    bot.click(third, 'reject')
+    assert bot.read('editorial_imports', {'_id': third['_id']})['status'] == 'pending'
+    bot.click(third, 'discard')
+    assert bot.read('editorial_imports', {'_id': third['_id']})['status'] == 'rejected'
+    assert bot.news_count() == 2
+    # Frozen retries and changed-source reimports cannot restore a rejected card or overwrite news.
+    assert bot.call(resume, bot.db, frozen, 'editor') == 3
+    changed, is_new = bot.call(enqueue_document, bot.db, {**document, 'body_html': '<p>Изменившийся текст источника.</p>'}, 'editor')
+    assert not is_new and changed['_id'] == parent['_id']
+    assert bot.read('editorial_imports', {'_id': third['_id']})['status'] == 'rejected'
+    assert bot.news_count() == 2
+    news = bot.call(bot.db.news.find({}).to_list, None)
+    assert {item['editorial_import_id'] for item in news} == {first['_id'], second['_id']}
+    assert len({item['_id'] for item in news}) == 2
+    assert all(item['sources'] == [{'title': 'ЖАБА — медиа-болото', 'url': document['canonical_url']}] for item in news)
+    assert bot.call(bot.jobs.work, bot.db, {'action': 'claim'}) == {'status': 'empty'}
+
+
+def test_digest_concurrent_versions_and_failed_recovery_do_not_block_other_jobs(bot, monkeypatch):
+    from fastapi import HTTPException
+    from services import editorial_imports
+    document = parsed()
+    document.update(canonical_url='https://t.me/zhabqua/99124', title='$Первая версия дайджеста',
+                    body_html='<p>Две программы представили новые выпуски. Организаторы рассказали о встречах с участниками и подготовке программ.</p>')
+    first, _ = bot.call(editorial_imports.enqueue_document, bot.db, document, 'editor')
+    second, _ = bot.call(editorial_imports.enqueue_document, bot.db, {**document, 'title': '$Вторая версия дайджеста'}, 'editor')
+    assert first['_id'] != second['_id'] and first['source_hash'] != second['source_hash']
+    claims = [bot.call(bot.jobs.work, bot.db, {'action': 'claim'})['job'] for _ in range(2)]
+    assert {job['id'] for job in claims} == {first['_id'], second['_id']}
+    entries = [
+        {'show': 'Первое шоу', 'title': '$Первое шоу представило выпуск', 'body': '$Комики встретились в первом шоу и представили новую программу зрителям.'},
+        {'show': 'Второе шоу', 'title': '$Вышел выпуск второго шоу', 'body': '$Во втором шоу появился очередной выпуск с приглашёнными участниками.'},
+    ]
+    original_check = bot.domain._unused_source
+
+    async def race_versions():
+        reached, barrier = set(), asyncio.Event()
+        async def checked(db, item, **kwargs):
+            await original_check(db, item, **kwargs)
+            if item['_id'] in {first['_id'], second['_id']}:
+                reached.add(item['_id'])
+                if len(reached) == 2:
+                    barrier.set()
+                await asyncio.wait_for(barrier.wait(), timeout=10)
+        with monkeypatch.context() as scoped:
+            scoped.setattr(bot.domain, '_unused_source', checked)
+            return await asyncio.gather(*(bot.jobs.work(bot.db, {
+                'action': 'digest', 'id': job['id'], 'lease': job['lease'], 'items': entries}) for job in claims))
+
+    results = bot.call(race_versions)
+    assert sorted(result['status'] for result in results) == ['ready', 'superseded']
+    assert bot.call(bot.db.editorial_imports.count_documents, {'telegram_digest_parent': True}) == 1
+    parent = bot.read('editorial_imports', {'telegram_digest_parent': True})
+    loser = second if parent['_id'] == first['_id'] else first
+    assert bot.read('editorial_imports', {'_id': loser['_id']})['status'] == 'pending'
+    assert bot.read('telegram_news_jobs', {'_id': loser['_id']})['state'] == 'superseded'
+    assert bot.call(bot.db.editorial_imports.count_documents, {'telegram_draft': True}) == 2
+    children = [bot.read('editorial_imports', {'_id': entry['id']}) for entry in parent['telegram_digest_items']]
+    assert children[0]['payload']['title'] == entries[0]['title']
+    assert bot.domain.body_text(children[0]) == entries[0]['body']
+    blocked = bot.client.post('/api/editorial-imports/' + loser['_id'] + '/approve', json={'revision': 1})
+    assert blocked.status_code == 409 and bot.news_count() == 0
+
+    async def approve_twice():
+        return await asyncio.gather(*(editorial_imports.approve_item(bot.db, children[0]['_id'], 2, 'editor')
+                                      for _ in range(2)), return_exceptions=True)
+    confirmations = bot.call(approve_twice)
+    assert any(isinstance(value, dict) and value['status'] == 'accepted' for value in confirmations)
+    assert all(isinstance(value, dict) or isinstance(value, HTTPException) and value.status_code == 409
+               for value in confirmations)
+    assert bot.news_count() == 1
+
+    # An occupied child identity causes recovery to fail, but must not block a different source.
+    bot.change('editorial_imports', {'_id': children[1]['_id']}, {'$set': {'telegram_digest': {'parent': 'wrong', 'show': 'wrong'}}})
+    bot.change('editorial_imports', {'_id': parent['_id']}, {'$set': {'telegram_digest_complete': False}})
+    bot.change('telegram_news_jobs', {'_id': parent['_id']}, {'$set': {'state': 'claimed', 'lease': 'lost', 'next': ''}})
+    other = bot.seed(99125, draft=False)
+    next_job = bot.call(bot.jobs.work, bot.db, {'action': 'claim'})['job']
+    assert next_job['id'] == other['_id']
+    recovery = bot.read('telegram_news_jobs', {'_id': parent['_id']})
+    assert recovery['state'] == 'error' and recovery['recovery_attempts'] == 1
+    for attempt in range(2, 5):
+        bot.change('telegram_news_jobs', {'_id': parent['_id']}, {'$set': {'next': ''}})
+        assert bot.call(bot.jobs.work, bot.db, {'action': 'claim'}) == {'status': 'empty'}
+        recovery = bot.read('telegram_news_jobs', {'_id': parent['_id']})
+        assert recovery['recovery_attempts'] == attempt
+        assert recovery['state'] == ('paused' if attempt == 4 else 'error')
+    bot.change('editorial_imports', {'_id': children[1]['_id']}, {'$set': {'telegram_digest': children[1]['telegram_digest']}})
+    bot.message('/retry')
+    recovery = bot.read('telegram_news_jobs', {'_id': parent['_id']})
+    assert recovery['state'] == 'waiting' and recovery['recovery_attempts'] == 0
+    assert bot.call(bot.jobs.work, bot.db, {'action': 'claim'}) == {'status': 'empty'}
+    assert bot.read('telegram_news_jobs', {'_id': parent['_id']})['state'] == 'ready'
+    assert bot.news_count() == 1
+
+
+@pytest.mark.parametrize('old_job_state,before_since', [(None, True), ('skipped', False), ('paused', False), ('superseded', False)])
+def test_old_zhaba_versions_cannot_block_current_leased_digest(bot, old_job_state, before_since):
+    from services.editorial_imports import enqueue_document
+    document = parsed()
+    document.update(canonical_url='https://t.me/zhabqua/99126', title='Старая версия подборки',
+                    body_html='<p>Два шоу представили новые выпуски. Организаторы рассказали об участниках и подготовке программ.</p>')
+    older, _ = bot.call(enqueue_document, bot.db, document, 'editor')
+    if before_since:
+        bot.change('editorial_imports', {'_id': older['_id']}, {'$set': {'created_at': '2000-01-01T00:00:00+00:00'}})
+    if old_job_state is not None:
+        bot.call(bot.db.telegram_news_jobs.insert_one, {'_id': older['_id'], 'state': old_job_state, 'next': '', 'attempts': 1})
+    current, _ = bot.call(enqueue_document, bot.db, {**document, 'title': 'Текущая версия подборки'}, 'editor')
+    assert current['source_hash'] != older['source_hash']
+    job = bot.call(bot.jobs.work, bot.db, {'action': 'claim'})['job']
+    assert job['id'] == current['_id']
+    result = bot.call(bot.jobs.work, bot.db, {'action': 'digest', 'id': job['id'], 'lease': job['lease'], 'items': [
+        {'show': 'Первое шоу', 'title': 'Первое шоу представило выпуск', 'body': 'Комики встретились в первом шоу и представили новую программу зрителям.'},
+        {'show': 'Второе шоу', 'title': 'Вышел выпуск второго шоу', 'body': 'Во втором шоу появился очередной выпуск с приглашёнными участниками.'},
+    ]})
+    assert result == {'status': 'ready', 'count': 2}
+    assert bot.read('editorial_imports', {'telegram_digest_parent': True})['_id'] == current['_id']
+    assert bot.call(bot.db.editorial_imports.count_documents, {'telegram_digest_parent': True}) == 1
+    assert bot.call(bot.db.editorial_imports.count_documents, {'telegram_draft': True}) == 2
+    assert bot.read('editorial_imports', {'_id': older['_id']})['status'] == 'pending'
+    assert not bot.read('editorial_imports', {'_id': older['_id']}).get('telegram_digest_parent')
+    if old_job_state is not None:
+        assert bot.read('telegram_news_jobs', {'_id': older['_id']})['state'] == old_job_state
+    assert bot.news_count() == 0

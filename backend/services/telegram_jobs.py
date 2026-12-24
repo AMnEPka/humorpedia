@@ -15,6 +15,8 @@ from utils.database import get_db, close_db
 
 SOURCES = ("zhaba", "24smi", "vokrugtv")
 SETTINGS = "telegram-news-owner-v1"
+MAX_REQUEST = 512 * 1024
+SKIP_CATEGORIES = frozenset({"ad", "giveaway", "meme", "joke", "no_comedy"})
 
 
 async def authorized(db, actor):
@@ -28,11 +30,36 @@ def later(seconds):
 
 def candidates(since):
     return {"kind": "news", "status": "pending", "source_id": {"$in": list(SOURCES)},
-            "created_at": {"$gte": since}, "target_id": None}
+            "created_at": {"$gte": since}, "target_id": None, "telegram_digest_parent": {"$ne": True}}
 
 
 async def take(db, owner):
     queue = db.telegram_news_jobs
+    # Resume a frozen manifest locally after interruption, without asking the model again.
+    from services import telegram_digest
+    async for unfinished in queue.find({'state': {'$in': ['waiting', 'claimed', 'error']}, 'next': {'$lte': now_iso()}}):
+        parent = await db.editorial_imports.find_one({
+            '_id': unfinished['_id'], 'telegram_digest_parent': True, 'status': 'digest',
+            'kind': 'news', 'source_id': 'zhaba', 'target_id': None, 'created_at': {'$gte': owner['since']}})
+        if parent is None:
+            continue
+        lease = secrets.token_hex(16)
+        recovering = await queue.find_one_and_update({
+            '_id': parent['_id'], 'state': {'$in': ['waiting', 'claimed', 'error']},
+            'next': {'$lte': now_iso()}},
+            {'$set': {'state': 'claimed', 'lease': lease, 'next': later(1200)}, '$inc': {'recovery_attempts': 1}},
+            return_document=ReturnDocument.AFTER)
+        if recovering:
+            try:
+                await telegram_digest.resume(db, parent, owner['actor'])
+            except Exception:
+                # One malformed manifest must not block claims for unrelated news.
+                state = 'paused' if recovering['recovery_attempts'] >= 4 else 'error'
+                await queue.update_one({'_id': parent['_id'], 'state': 'claimed', 'lease': lease}, {
+                    '$set': {'state': state, 'next': later(600), 'finished_at': now_iso()}, '$unset': {'lease': ''}})
+                continue
+            await queue.update_one({'_id': parent['_id'], 'state': 'claimed', 'lease': lease}, {
+                '$set': {'state': 'ready', 'finished_at': now_iso(), 'next': later(600)}, '$unset': {'lease': ''}})
     query = {**candidates(owner["since"]), "telegram_draft": {"$ne": True}, "revision": 1}
     async for item in db.editorial_imports.find(query).sort([("created_at", 1), ("_id", 1)]):
         key = item["_id"]
@@ -63,6 +90,8 @@ async def work(db, request):
     owner = await db.telegram_news_state.find_one({"_id": SETTINGS})
     if not owner or not await authorized(db, owner["actor"]):
         return {"status": "unavailable"}
+    if request.get("action") == "capabilities":
+        return {"status": "ok", "digest": 1}
     if request.get("action") == "claim":
         job = await take(db, owner)
         return {"status": "claimed", "job": job} if job else {"status": "empty"}
@@ -73,9 +102,24 @@ async def work(db, request):
     job = await db.telegram_news_jobs.find_one(claim, {"attempts": 1})
     if not job:
         return {"status": "expired"}
-    item = await db.editorial_imports.find_one({**candidates(owner["since"]), "_id": key})
     action = request.get("action")
-    if not item or item["revision"] != 1 or item.get("telegram_draft"):
+    item = await db.editorial_imports.find_one({**candidates(owner["since"]), "_id": key})
+    if action in {'digest', 'error'}:
+        from services import telegram_digest
+        parent = await db.editorial_imports.find_one({
+            '_id': key, 'telegram_digest_parent': True, 'status': 'digest',
+            'created_at': {'$gte': owner['since']}, 'kind': 'news', 'source_id': 'zhaba', 'target_id': None})
+        if parent is not None:
+            count = await telegram_digest.resume(db, parent, owner['actor'])
+        elif item is not None and action == 'digest':
+            count = await telegram_digest.save(db, item, request['items'], owner['actor'])
+        else:
+            count = None
+        if count is not None:
+            await db.telegram_news_jobs.update_one(claim, {
+                '$set': {'state': 'ready', 'next': later(600), 'finished_at': now_iso()}, '$unset': {'lease': ''}})
+            return {'status': 'ready', 'count': count}
+    if action == "digest" or not item or item["revision"] != 1 or item.get("telegram_draft"):
         outcome = "superseded"
     elif action == "draft":
         await editor.save_draft(db, key, 1, request["title"], request["body"], owner["actor"])
@@ -87,9 +131,12 @@ async def work(db, request):
         outcome = "paused" if job.get("attempts", 0) >= 4 else "error"
     else:
         raise ValueError("Unsupported writer action")
+    fields = {"state": outcome, "next": later(600), "finished_at": now_iso()}
+    category = request.get('category')
+    if action == 'skip' and item and item.get('source_id') == 'zhaba' and isinstance(category, str) and category in SKIP_CATEGORIES:
+        fields['category'] = category
     await db.telegram_news_jobs.update_one(claim, {
-        "$set": {"state": outcome, "next": later(600), "finished_at": now_iso()},
-        "$unset": {"lease": ""}})
+        "$set": fields, "$unset": {"lease": ""}})
     return {"status": outcome}
 
 
@@ -98,7 +145,10 @@ async def main():
         db = await get_db()
         if db.name != "humorpedia":
             raise ValueError("Wrong deployment")
-        result = await work(db, json.loads(sys.stdin.buffer.read(32768)))
+        raw = sys.stdin.buffer.read(MAX_REQUEST + 1)
+        if len(raw) > MAX_REQUEST:
+            raise ValueError('Запрос превышает 512 KiB')
+        result = await work(db, json.loads(raw))
         print("NEWS_JOB:" + json.dumps(result, ensure_ascii=False))
     finally:
         await close_db()

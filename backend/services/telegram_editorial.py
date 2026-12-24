@@ -127,6 +127,8 @@ def _validate_text(item, title, body):
 
 
 def _identity(item):
+    from services.telegram_digest import require_editable
+    require_editable(item)
     _require(item.get('kind') == 'news' and item.get('source_id') in SOURCES, 'Этот материал не поддерживается ботом.')
     try:
         url = canonical_url(item['source']['url'])
@@ -167,12 +169,15 @@ def _source_pattern(url):
 
 async def _unused_source(db, item, *, publishing=False):
     url, _ = _identity(item)
+    from services import telegram_digest
+    parent = await telegram_digest.allow_source(db, item)
     pattern = {'$regex': _source_pattern(url), '$options': 'i'}
     rows = await db.news.find({'$or': [{'import_source_url': pattern}, {'sources.url': pattern},
-                                    {'_id': str(uuid5(NAMESPACE_URL, url))}]}).limit(2).to_list(2)
+                                    {'_id': str(uuid5(NAMESPACE_URL, url))}]}).to_list(None)
     for row in rows:
         own = (publishing and row.get('editorial_import_id') == item['_id']
                and row.get('editorial_import_revision') == item['revision'])
+        own = own or await telegram_digest.sibling(db, item, row, parent)
         _require(own, 'Этот источник уже использован в новости. Автоматическое обновление запрещено.', 409)
 
 
