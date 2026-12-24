@@ -246,7 +246,7 @@ class Desk:
                 await self.tell("Сюда будут приходить новые заметки. Правки вносятся ответом на запрос. Перед публикацией я покажу финальный текст.\n/queue — открыть следующую заметку.")
             elif text=="/retry":
                 result = await self.db.telegram_news_jobs.update_many({"state":"paused"},
-                    {"$set":{"state":"waiting","attempts":0,"next":now_iso()},"$unset":{"notified":""}})
+                    {"$set":{"state":"waiting","attempts":0,"recovery_attempts":0,"next":now_iso()},"$unset":{"notified":""}})
                 await self.tell(f"Возвращено на подготовку при следующем запуске ПК — {result.modified_count}.")
             elif text=="/queue":
                 item = await self.db.editorial_imports.find_one({**candidates(self.since),

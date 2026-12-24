@@ -23,6 +23,7 @@ async def list_items(response: Response, kind: str | None = Query(None, pattern=
     response.headers['Cache-Control'] = 'private, no-store'
     db = await get_db()
     query = {key: value for key, value in {'kind': kind, 'status': status, 'source_id': source_id}.items() if value}
+    query['telegram_digest_parent'] = {'$ne': True}
     items = await db.editorial_imports.find(query, {'lease_token': 0}).sort('updated_at', -1).skip(skip).limit(limit).to_list(limit)
     return {'items': items, 'total': await db.editorial_imports.count_documents(query)}
 

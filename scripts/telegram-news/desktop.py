@@ -27,6 +27,18 @@ def call(command):
     return rows[0]
 
 
+def submission(note):
+    # Only the payload approved by the transport contract can leave the PC.
+    decision = note["decision"]
+    if decision == "draft":
+        return {"action": "draft", "title": note["title"], "body": note["body"]}
+    if decision == "digest":
+        return {"action": "digest", "items": note["items"]}
+    if decision == "skip":
+        return {"action": "skip", **({"category": note["category"]} if "category" in note else {})}
+    raise ValueError("Unknown AI result")
+
+
 def process():
     report={"drafts":0,"skipped":0,"errors":0}
     end=time.monotonic()+15*60
@@ -44,14 +56,9 @@ def process():
         payload={"id":job["id"],"lease":job["lease"]}
         try:
             note=writer.compose(job["source"])
-            if note["decision"]=="draft":
-                result=call({**payload,"action":"draft","title":note["title"],"body":note["body"]})
-            elif note["decision"]=="skip":
-                result=call({**payload,"action":"skip"})
-            else:
-                raise ValueError("Unknown AI result")
+            result=call({**payload, **submission(note)})
             if result["status"]=="ready":
-                report["drafts"]+=1
+                report["drafts"]+=result.get("count", 1)
             elif result["status"]=="skipped":
                 report["skipped"]+=1
             elif result["status"] not in ("expired","superseded"):

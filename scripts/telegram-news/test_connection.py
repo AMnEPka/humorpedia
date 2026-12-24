@@ -60,6 +60,20 @@ class Setup(unittest.TestCase):
         self.assertEqual([c.args[0]["action"] for c in call.call_args_list],["claim","draft","claim"])
         self.assertNotIn("reason",call.call_args_list[1].args[0])
 
+    def test_digest_and_category_use_one_lease_each(self):
+        job = {"id": "d", "lease": "lease", "source": {"source": "zhaba"}}
+        items = [{"show": name, "title": "Выпуск " + name, "body": "Сюжет"} for name in ("Часы", "Игра")]
+        draft = {"decision": "digest", "items": items, "reason": "private"}
+        skip = {"decision": "skip", "category": "joke", "reason": "private"}
+        replies = [{"status": "claimed", "job": job}, {"status": "ready", "count": 2},
+                   {"status": "claimed", "job": {**job, "id": "j"}}, {"status": "skipped"}, {"status": "empty"}]
+        with patch.object(desktop, "call", side_effect=replies) as send, \
+                patch.object(desktop.writer, "compose", side_effect=[draft, skip]):
+            report = desktop.process()
+        self.assertEqual((report["drafts"], report["skipped"], report["errors"]), (2, 1, 0))
+        self.assertEqual(send.call_args_list[1].args[0], {"action": "digest", "items": items, "id": "d", "lease": "lease"})
+        self.assertEqual(send.call_args_list[3].args[0], {"action": "skip", "category": "joke", "id": "j", "lease": "lease"})
+
     def test_local_failure_is_recorded_without_sending_exception_or_leaking_text(self):
         job={"id":"id","lease":"lease","source":{"body":"sample"}}
         with patch.object(desktop,"call",side_effect=[{"status":"claimed","job":job},

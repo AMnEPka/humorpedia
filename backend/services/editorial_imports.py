@@ -97,6 +97,11 @@ async def enqueue_document(db, document, actor, entities=None):
     source_url = canonical_url(document['canonical_url'])
     source = source_for_url(source_url)
     kind = document['kind']
+    if source.id == 'zhaba' and kind == 'news':
+        from services.telegram_digest import parent_for_url
+        parent = await parent_for_url(db, source_url)
+        if parent is not None:
+            return parent, False
     source_hash = digest({key: document.get(key) for key in ('kind', 'title', 'full_name', 'bio', 'body_html')})
     item_id = digest([source_url, source_hash])
     existing = await db.editorial_imports.find_one({'_id': item_id})
@@ -181,13 +186,17 @@ async def get_item(db, item_id):
 
 async def ensure_not_partially_published(db, item):
     collection = db.people if item['kind'] == 'biography' else db.news
-    target_id = item.get('target_id') or str(uuid.uuid5(uuid.NAMESPACE_URL, item['source']['url']))
+    from services.telegram_digest import member, news_id
+    parent = await member(db, item)
+    target_id = item.get('target_id') or (news_id(item) if parent is not None else str(uuid.uuid5(uuid.NAMESPACE_URL, item['source']['url'])))
     if await collection.find_one({'_id': target_id, 'editorial_import_id': item['_id'], 'editorial_import_revision': item['revision']}):
         raise HTTPException(409, 'Материал уже записан на сайт. Повторите утверждение без изменения карточки, чтобы завершить публикацию.')
 
 
 async def edit_item(db, item_id, command, actor):
     item = await get_item(db, item_id)
+    from services.telegram_digest import require_editable
+    require_editable(item)
     if item['status'] not in ('pending', 'conflict') or item['revision'] != command.revision:
         raise HTTPException(409, 'Материал уже изменён или решение принято. Обновите очередь.')
     await ensure_not_partially_published(db, item)
@@ -216,6 +225,8 @@ async def edit_item(db, item_id, command, actor):
 
 async def reject_item(db, item_id, revision, actor):
     item = await get_item(db, item_id)
+    from services.telegram_digest import require_editable
+    require_editable(item)
     if item['status'] == 'rejected' and item['revision'] == revision:
         return item
     if item['status'] in ('pending', 'conflict'):
@@ -268,6 +279,10 @@ class ImportedNewsUpdate(NewsUpdate):
 
 
 async def _publish(db, item, actor):
+    from services.telegram_digest import require_editable, allow_source
+    require_editable(item)
+    if item.get('kind') == 'news' and item.get('source_id') == 'zhaba':
+        await allow_source(db, item)
     payload = item['payload']
     telegram_values = None
     if item.get('telegram_draft') is True:
@@ -279,7 +294,9 @@ async def _publish(db, item, actor):
     biography = item['kind'] == 'biography'
     collection_name = 'people' if biography else 'news'
     collection = db[collection_name]
-    target_id = item.get('target_id') or str(uuid.uuid5(uuid.NAMESPACE_URL, item['source']['url']))
+    from services.telegram_digest import member, news_id
+    parent = await member(db, item)
+    target_id = item.get('target_id') or (news_id(item) if parent is not None else str(uuid.uuid5(uuid.NAMESPACE_URL, item['source']['url'])))
     target = await collection.find_one({'_id': target_id})
     already_applied = bool(target and target.get('editorial_import_id') == item['_id']
                            and target.get('editorial_import_revision') == item['revision'])
@@ -365,6 +382,8 @@ async def _publish(db, item, actor):
 
 async def approve_item(db, item_id, revision, actor):
     item = await get_item(db, item_id)
+    from services.telegram_digest import require_editable
+    require_editable(item)
     if item['status'] == 'accepted' and item['revision'] == revision:
         return item
     now = now_iso()
