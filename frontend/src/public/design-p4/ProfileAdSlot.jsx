@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { usePublicPreview, usePublicWindow } from '../utils/previewMode';
-import { hasPublicAdSession } from '../utils/adfinity';
+import { hasPublicAdSession, isRestrictedAdPath } from '../utils/adfinity';
 import { useAdPreviewRailsAvailable } from '../utils/adLayoutPreview';
+import { usePublicAdRailGeometry } from '../utils/publicAdPlacements';
 import './ProfileAdSlot.css';
 
 const DESKTOP_LAYOUT = '(min-width: 1100px)';
@@ -11,8 +12,9 @@ export default function ProfileAdSlot() {
   const preview = usePublicPreview();
   const browserWindow = usePublicWindow();
   const externalPreviewRails = useAdPreviewRailsAvailable();
+  const externalPublicRails = usePublicAdRailGeometry();
   const { pathname } = useLocation();
-  const allowed = !preview && !/^\/(?:admin|editor)(?:\/|$)/i.test(pathname) && hasPublicAdSession(browserWindow);
+  const allowed = !preview && !isRestrictedAdPath(pathname) && !/^\/+editor(?:\/|$)/i.test(pathname) && hasPublicAdSession(browserWindow);
   const [desktop, setDesktop] = useState(() => Boolean(browserWindow?.matchMedia?.(DESKTOP_LAYOUT).matches));
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function ProfileAdSlot() {
     };
   }, [allowed, browserWindow]);
 
-  if (!allowed || !desktop || externalPreviewRails) return null;
+  if (!allowed || !desktop || externalPreviewRails || externalPublicRails) return null;
   return <aside key={pathname} className="hp-profile-ad-slot" aria-label="Реклама">
     <div className="hp-profile-ad-box">
       <div className="adfinity_block_20913" />

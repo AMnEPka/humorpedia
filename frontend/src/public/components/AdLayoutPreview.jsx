@@ -1,6 +1,8 @@
 import { Children, useLayoutEffect, useRef, useState } from 'react';
 import { adPreviewRailGeometry, adPreviewViewport, useAdLayoutPreview } from '../utils/adLayoutPreview';
 import { usePublicWindow } from '../utils/previewMode';
+import { useExpandedPublicAds } from '../utils/publicAdPlacements';
+import { PublicInlineAdSlot } from './PublicAdPlacements';
 import './AdLayoutPreview.css';
 
 export function AdPreviewPlaceholder({ placement = 'inline', className = '', style }) {
@@ -60,12 +62,14 @@ function gridColumns(template) {
 // only after two complete rows, with at least one card following it.
 export function AdPreviewCatalogGrid({ children, ...props }) {
   const enabled = useAdLayoutPreview();
+  const publicAds = useExpandedPublicAds();
   const browser = usePublicWindow();
   const gridRef = useRef(null);
+  const publicAdIndex = useRef(null);
   const [columns, setColumns] = useState(0);
   const cards = Children.toArray(children);
   useLayoutEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled && !publicAds) return undefined;
     const grid = gridRef.current;
     const update = () => setColumns(gridColumns(browser.getComputedStyle(grid).gridTemplateColumns));
     update();
@@ -76,12 +80,21 @@ export function AdPreviewCatalogGrid({ children, ...props }) {
       observer?.disconnect();
       browser.removeEventListener('resize', update);
     };
-  }, [enabled, browser, cards.length]);
+  }, [enabled, publicAds, browser, cards.length]);
   const index = columns * 2;
+  // Start in reading order. After that explicit row placement keeps the iframe
+  // in the same DOM position during responsive reflow, without reloading it.
+  const insertPublic = publicAds && index > 0 && cards.length > index;
+  if (insertPublic && publicAdIndex.current === null) publicAdIndex.current = index;
+  if (publicAds) return <ul {...props} ref={gridRef}>{insertPublic ? [
+    ...cards.slice(0, publicAdIndex.current),
+    <li key="public-ad" className="hp-public-ad-grid-row"><PublicInlineAdSlot /></li>,
+    ...cards.slice(publicAdIndex.current),
+  ] : cards}</ul>;
   const insert = enabled && index > 0 && cards.length > index;
   return <ul {...props} ref={gridRef}>{insert ? [
     ...cards.slice(0, index),
     <li key="ad-layout-preview" className="hp-ad-preview-grid-row"><AdPreviewPlaceholder /></li>,
     ...cards.slice(index),
-  ] : enabled ? cards : children}</ul>;
+  ] : cards}</ul>;
 }

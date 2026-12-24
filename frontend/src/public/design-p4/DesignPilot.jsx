@@ -7,6 +7,7 @@ import './DesignPilot.css';
 import { usePublicPreview, usePublicWindow } from '../utils/previewMode';
 import { useAdLayoutPreview } from '../utils/adLayoutPreview';
 import { AdPreviewRails } from '../components/AdLayoutPreview';
+import { PublicAdRails } from '../components/PublicAdPlacements';
 
 const noop = () => {};
 const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, homeLinks: [], registerHomeLinks: noop, railTarget: null, setRailTarget: noop });
@@ -100,6 +101,7 @@ export function DesignPilotFrame({ children, header, banner, footer, correction 
     <a href="#hp-p4-main" className="hp-p4-skip">Перейти к содержанию</a>
     {header}
     {adLayoutPreview && <AdPreviewRails />}
+    {!adLayoutPreview && <PublicAdRails />}
     {banner}
     <div className={`hp-p4-body${toc.length ? ' hp-p4-body--with-toc' : ''}`}>
       {toc.length > 0 && <PageToc key={pageKey} items={toc} supplementTargetRef={setRailTarget} />}
