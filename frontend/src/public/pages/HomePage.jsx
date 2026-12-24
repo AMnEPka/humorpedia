@@ -1,4 +1,6 @@
 import ImportantNewsMark from '../components/ImportantNewsMark';
+import { AdPreviewPlaceholder } from '../components/AdLayoutPreview';
+import { PublicInlineAdSlot } from '../components/PublicAdPlacements';
 import { useHomeCatalogLinks } from '../design-p4/DesignPilot';
 import { usePublicPageReady } from '../utils/htmlPilot';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
@@ -125,6 +127,8 @@ export default function HomePage() {
       </div>
       {shuffleError && <p role="alert">{shuffleError}</p>}
     </section>}
+    <AdPreviewPlaceholder />
+    <PublicInlineAdSlot />
     {(settings.news.enabled || settings.articles.enabled || data.recent_updates?.length > 0) && <div ref={editorialGrid} className={`hp-p4-home-grid${settings.news.enabled && (settings.articles.enabled || data.recent_updates?.length > 0) ? '' : ' hp-p4-home-grid--single'}`}>
       {settings.news.enabled && <section aria-labelledby="p4-home-news">
         <HomeSectionHeading id="p4-home-news" title={settings.news.title} to="/news" linkLabel={settings.news.more_label} />

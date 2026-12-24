@@ -1,4 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { AdPreviewCatalogGrid } from '../components/AdLayoutPreview';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import publicApi from '../utils/api';
@@ -90,13 +91,13 @@ export default function CitiesListPage() {
     </ListPageHeader>
     {loading ? <p className="hp-family-note" role="status">Загружаем города…</p> : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить города. Обновите страницу.</p> : !cities.length ? <p className="hp-family-note">Города не найдены</p> : <>
             <p className="mb-4" role="status">Найдено городов: {total}</p>
-            <ul className="hp-family-grid">
+            <AdPreviewCatalogGrid className="hp-family-grid">
               {cities.map(city => (
                 <CatalogCoverCard key={city._id || city.id || city.slug} title={city.name || city.title} to={`/city/${city.slug}`} image={contentImageUrl(city, city.poster)} item={city}>
                   {city.description && <p>{city.description}</p>}
                 </CatalogCoverCard>
               ))}
-            </ul>
+            </AdPreviewCatalogGrid>
             <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
           </>}
   </div>;

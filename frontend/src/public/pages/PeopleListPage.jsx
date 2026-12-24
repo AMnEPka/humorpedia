@@ -1,4 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { AdPreviewCatalogGrid } from '../components/AdLayoutPreview';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -150,14 +151,14 @@ export default function PeopleListPage() {
         </div> : error ? <p role="alert" className="py-12 text-center text-gray-600">Не удалось загрузить людей. Обновите страницу и попробуйте ещё раз.</p> : people.length === 0 ? <div className="text-center py-12 text-gray-500">
           <p>{query || letter || city || role || team || show ? 'По этим условиям люди не найдены.' : 'В каталоге пока нет людей.'}</p>
         </div> : <>
-          {<ul className="hp-p4-catalog-grid" aria-labelledby="p4-people-catalog-title">
+          {<AdPreviewCatalogGrid className="hp-p4-catalog-grid" aria-labelledby="p4-people-catalog-title">
             {people.map(person => <li key={person.id || person._id || person.slug}>
               <Link to={`/people/${person.slug}`} className="hp-p4-catalog-card">
                 <FittedImage src={personPhotoUrl(person)} fallbackKey={person} className="hp-p4-catalog-media" />
                 <h2>{person.title}</h2>
               </Link>
             </li>)}
-          </ul>}
+          </AdPreviewCatalogGrid>}
 
           {/* Pagination */}
           {totalPages > 1 && <div className="flex items-center justify-center gap-2 mt-8">

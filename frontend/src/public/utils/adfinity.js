@@ -6,6 +6,24 @@ const adminTokenKey = 'admin_token';
 const popupRequested = new WeakSet();
 const headerBanners = new WeakMap();
 const headerDesktopViewport = '(min-width: 1024px)';
+const sdkStates = new WeakMap();
+
+function sdkState(browser) {
+  if (!sdkStates.has(browser)) sdkStates.set(browser, { ready: false, script: null, listeners: new Set() });
+  return sdkStates.get(browser);
+}
+
+export function subscribePublicAds(browser, listener) {
+  const { listeners } = sdkState(browser);
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function publicAdsReady(browser = window) {
+  const state = sdkState(browser);
+  return isPublicDocument(browser) && state.ready && state.script === findScript(browser.document)
+    && typeof browser.adfinity?.launchBlock === 'function';
+}
 
 export function isRestrictedAdPath(pathname) {
   try {
@@ -110,20 +128,42 @@ export function connectPublicAds(browser = window) {
     script.src = sdkUrl;
     script.async = true;
   }
-  script.addEventListener('load', startPopup, { once: true });
-  script.addEventListener('error', headerBanner.fail, { once: true });
+  const state = sdkState(browser);
+  if (state.script !== script) {
+    state.script = script;
+    state.ready = false;
+    state.failed = false;
+  }
+  const publishReady = ready => {
+    if (state.ready === ready) return;
+    state.ready = ready;
+    state.listeners.forEach(listener => listener());
+  };
+  const onLoad = () => {
+    publishReady(!state.failed && typeof browser.adfinity?.launchBlock === 'function');
+    startPopup();
+  };
+  const onError = () => {
+    state.failed = true;
+    publishReady(false);
+    headerBanner.fail();
+  };
+  script.addEventListener('load', onLoad, { once: true });
+  script.addEventListener('error', onError, { once: true });
   mobile?.addEventListener?.('change', startPopup);
   const onStorage = event => {
     if (event.key === adminTokenKey && event.newValue) browser.location.reload();
   };
   browser.addEventListener('storage', onStorage);
   if (shouldAppend) document.head.appendChild(script);
+  // The native head can finish loading the SDK before React connects.
+  if (!shouldAppend && typeof browser.adfinity?.launchBlock === 'function') onLoad();
   startPopup();
 
   return () => {
     headerBanner.stop();
-    script.removeEventListener('load', startPopup);
-    script.removeEventListener('error', headerBanner.fail);
+    script.removeEventListener('load', onLoad);
+    script.removeEventListener('error', onError);
     mobile?.removeEventListener?.('change', startPopup);
     browser.removeEventListener('storage', onStorage);
   };
