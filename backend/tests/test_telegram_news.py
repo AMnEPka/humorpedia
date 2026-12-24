@@ -35,7 +35,7 @@ class FakeTelegram:
         self.calls.append((method, deepcopy(payload)))
         if method == 'answerCallbackQuery':
             return True
-        assert payload['chat_id'] == OWNER, 'Content leaked to another chat'
+        assert payload['chat_id'] in (OWNER, PEER, PEER + 1), 'Content leaked to another chat'
         assert 'parse_mode' not in payload, 'Plain source/editor text must not become Telegram markup'
         assert len(payload['text']) <= 4096
         for row in payload.get('reply_markup', {}).get('inline_keyboard', []):
@@ -79,10 +79,14 @@ class Harness:
             self.change('editorial_imports', {'_id': item['_id']}, {'$set': overrides})
         return self.read('editorial_imports', {'_id': item['_id']})
 
-    def deliver(self, item):
+    def deliver(self, item, *, take=True):
         self.call(self.desk.deliver)
         row = self.read('telegram_news_cards', {'_id': item['_id']})
         assert row and row['mode'] == 'main'
+        if take:
+            self.click(item, 'claim')
+            row = self.read('telegram_news_cards', {'_id': item['_id']})
+            assert row['claim_id']
         return row
 
     def callback(self, row, operation, *, actor=OWNER, chat=OWNER, chat_type='private', is_bot=False, message_id=None):
@@ -243,7 +247,7 @@ def test_web_edit_makes_previous_buttons_stale(bot):
     stale = bot.callback(row, 'preview')
     payload = deepcopy(item['payload']); payload['title'] = 'Заголовок из админки'
     response = bot.client.patch('/api/editorial-imports/' + item['_id'], json={
-        'revision': item['revision'], 'payload': payload, 'target_id': None})
+        'revision': item['revision'], 'payload': payload, 'target_id': None, 'review_claim_id': row['claim_id']})
     assert response.status_code == 200, response.text
     bot.incoming(stale)
     saved = bot.assert_pending(item, revision=item['revision'] + 1)
@@ -355,7 +359,8 @@ def test_zhaba_digest_independent_admin_and_telegram_decisions(bot):
     assert blocked.status_code == 409 and bot.news_count() == 0
 
     first, second, third = children
-    approved = bot.client.post('/api/editorial-imports/' + first['_id'] + '/approve', json={'revision': first['revision']})
+    claim = bot.client.post('/api/editorial-imports/' + first['_id'] + '/claim', json={'revision': first['revision']}).json()['review_claim']
+    approved = bot.client.post('/api/editorial-imports/' + first['_id'] + '/approve', json={'revision': first['revision'], 'review_claim_id': claim['id']})
     assert approved.status_code == 200, approved.text
     assert bot.news_count() == 1
     bot.deliver(second)
@@ -430,6 +435,8 @@ def test_digest_concurrent_versions_and_failed_recovery_do_not_block_other_jobs(
     blocked = bot.client.post('/api/editorial-imports/' + loser['_id'] + '/approve', json={'revision': 1})
     assert blocked.status_code == 409 and bot.news_count() == 0
 
+    assert bot.client.post('/api/editorial-imports/' + children[0]['_id'] + '/claim', json={'revision': 2}).status_code == 200
+
     async def approve_twice():
         return await asyncio.gather(*(editorial_imports.approve_item(bot.db, children[0]['_id'], 2, 'editor')
                                       for _ in range(2)), return_exceptions=True)
@@ -491,3 +498,151 @@ def test_old_zhaba_versions_cannot_block_current_leased_digest(bot, old_job_stat
     if old_job_state is not None:
         assert bot.read('telegram_news_jobs', {'_id': older['_id']})['state'] == old_job_state
     assert bot.news_count() == 0
+
+
+PEER = 5_123_456_789  # Telegram IDs can exceed 32 bits. MongoDB returns these as bson.Int64.
+
+
+def invite_peer(bot):
+    from utils.auth import create_token
+    bot.call(bot.db.users.insert_one, {'_id': 'other-admin', 'role': 'admin', 'username': 'Редактор 2'})
+    bot.change('telegram_news_state', {'_id': bot.jobs.SETTINGS}, {'$set': {
+        'peer': {'actor': 'other-admin'}, 'bot_username': 'example_editor_bot'}})
+    token, _ = create_token('other-admin', 'admin')
+    headers = {'Authorization': 'Bearer ' + token}
+    api = '/api/editorial-imports/telegram'
+    res = bot.client.post(api + '/pairing', headers=headers)
+    assert res.status_code == 200 and 'no-store' in res.headers['cache-control']
+    assert res.json()['link'].startswith('https://t.me/example_editor_bot?start=join_')
+    return api, headers, '/start ' + res.json()['link'].split('start=')[1]
+
+
+def test_only_invited_admin_can_pair_once_from_own_private_chat(bot):
+    api, headers, first = invite_peer(bot)
+    assert bot.client.get(api + '/status').json()['available'] is False
+    assert bot.client.post(api + '/pairing').status_code == 403
+    from utils.auth import create_token
+    bot.call(bot.db.users.insert_one, {'_id': 'third', 'role': 'admin'})
+    third = {'Authorization': 'Bearer ' + create_token('third', 'admin')[0]}
+    assert bot.client.post(api + '/pairing', headers=third).status_code == 409
+    def peer():
+        return bot.read('telegram_news_state', {'_id': bot.jobs.SETTINGS})['peer']
+    def renew():
+        res = bot.client.post(api + '/pairing', headers=headers)
+        return '/start ' + res.json()['link'].split('start=')[1]
+    command = renew()
+    assert command.split('_', 1)[1] not in str(peer())
+    bot.message(first, actor=PEER, chat=PEER)
+    bot.message(command, actor=PEER, chat=PEER + 1)
+    bot.message(command, actor=OWNER, chat=OWNER)
+    bot.incoming({'message': {'text': command, 'from': {'id': PEER}, 'chat': {'type': 'group', 'id': PEER}}})
+    bot.incoming({'message': {'text': command, 'forward_origin': {'type': 'user'}, 'from': {'id': PEER},
+                              'chat': {'type': 'private', 'id': PEER}}})
+    assert 'chat' not in peer()
+    bot.change('telegram_news_state', {'_id': bot.jobs.SETTINGS}, {'$set': {'peer.until': '2000-01-01'}})
+    bot.message(command, actor=PEER, chat=PEER)
+    assert 'chat' not in peer()
+    command = renew()
+    bot.message(command, actor=PEER, chat=PEER)
+    assert peer()['chat'] == PEER and 'invite' not in peer()
+    assert bot.client.get(api + '/status', headers=headers).json()['connected']
+    assert bot.client.post(api + '/pairing', headers=headers).status_code == 409
+    bot.message(command, actor=PEER + 1, chat=PEER + 1)
+    assert peer()['chat'] == PEER
+    assert bot.read('telegram_news_state', {'_id': bot.jobs.SETTINGS})['owner'] == OWNER
+
+
+def test_two_chats_separate_messages_shared_review_and_revoke(bot):
+    old = bot.seed(661, overrides={'created_at': '2000-01-01T00:00:00+00:00'})
+    closed = bot.seed(662, overrides={'status': 'rejected'})
+    item = bot.seed(663)
+    primary = bot.deliver(item, take=False)
+    assert 'Взять в работу' in str(bot.sender.calls[-1])
+    assert 'Опубликовать' not in str(bot.sender.calls[-1])
+    _, headers, command = invite_peer(bot)
+    bot.message(command, actor=PEER, chat=PEER)
+    peer = bot.call(bot.desk.peer_desk)
+    assert peer
+    for _ in range(3):
+        bot.call(peer.deliver)
+    assert bot.call(bot.db.telegram_news_peer_cards.count_documents, {}) == 2
+    assert bot.read('telegram_news_peer_cards', {'_id': old['_id']})
+    assert not bot.read('telegram_news_peer_cards', {'_id': closed['_id']})
+    assert not bot.read('telegram_news_cards', {'_id': old['_id']})
+    def other():
+        return bot.read('telegram_news_peer_cards', {'_id': item['_id']})
+    def as_peer(row, op):
+        bot.incoming(bot.callback(row, op, actor=PEER, chat=PEER))
+    def current():
+        return bot.read('editorial_imports', {'_id': item['_id']})
+    assert other()['nonce'] != primary['nonce']
+    as_peer(primary, 'claim')
+    assert not current().get('review_claim')
+    as_peer(other(), 'claim')
+    claim = current()['review_claim']
+    assert claim['actor'] == 'other-admin'
+    bot.incoming(bot.callback(primary, 'claim'))
+    assert current()['review_claim'] == claim
+    assert 'Редактор 2' in str(bot.sender.calls[-1])
+    path = '/api/editorial-imports/' + item['_id']
+    rev = {'revision': item['revision'], 'review_claim_id': claim['id']}
+    assert bot.client.post(path + '/release', json=rev).status_code == 409
+    assert bot.client.post(path + '/approve', json=rev).status_code == 409
+    as_peer(other(), 'title')
+    prompt = other()['prompt']
+    bot.message('Подмена', reply=prompt)
+    assert current()['payload']['title'] == TITLE
+    bot.message('Изменение вторым редактором', reply=prompt, actor=PEER, chat=PEER)
+    assert current()['payload']['title'] == 'Изменение вторым редактором'
+    as_peer(other(), 'release')
+    assert not current().get('review_claim')
+    bot.call(bot.desk.deliver)
+    bot.click(item, 'claim')
+    assert current()['review_claim']['actor'] == 'editor'
+    bot.call(peer.deliver)
+    assert 'В работе у' in str(bot.sender.calls[-1])
+    assert bot.client.post(path + '/reject', json={'revision': current()['revision']}, headers=headers).status_code == 409
+    bot.click(item, 'release')
+    bot.call(peer.deliver)
+    as_peer(other(), 'claim')
+    as_peer(other(), 'preview')
+    bot.change('users', {'_id': 'other-admin'}, {'$set': {'role': 'editor'}})
+    as_peer(other(), 'publish')
+    assert bot.news_count() == 0 and bot.call(bot.desk.peer_desk) is None
+    bot.change('users', {'_id': 'other-admin'}, {'$set': {'role': 'admin'}})
+    as_peer(other(), 'publish')
+    assert bot.news_count() == 1 and current()['status'] == 'accepted'
+    bot.call(bot.desk.deliver)
+    assert bot.read('telegram_news_cards', {'_id': item['_id']})['mode'] == 'closed'
+
+
+def test_legacy_message_updates_in_place_and_late_reply_cannot_cross_claims(bot):
+    item = bot.seed(664)
+    row = bot.deliver(item, take=False)
+    bot.change('telegram_news_cards', {'_id': item['_id']}, {'$unset': {'claim_id': ''}})
+    bot.call(bot.desk.deliver)
+    refreshed = bot.read('telegram_news_cards', {'_id': item['_id']})
+    assert refreshed['message'] == row['message'] and refreshed['nonce'] != row['nonce']
+    bot.click(item, 'claim')
+    bot.click(item, 'body')
+    prompt = bot.read('telegram_news_cards', {'_id': item['_id']})['prompt']
+    path = '/api/editorial-imports/' + item['_id']
+    session = bot.read('telegram_news_cards', {'_id': item['_id']})['claim_id']
+    assert bot.client.post(path + '/release', json={'revision': item['revision'], 'review_claim_id': session}).status_code == 200
+    assert bot.client.post(path + '/claim', json={'revision': item['revision']}).status_code == 200
+    bot.message('Поздний ответ', reply=prompt)
+    assert bot.assert_pending(item, revision=item['revision'])['payload']['content'] == item['payload']['content']
+
+
+def test_peer_survives_owner_revocation_without_sending_to_owner(bot):
+    item = bot.seed(665)
+    _, _, command = invite_peer(bot)
+    bot.message(command, actor=PEER, chat=PEER)
+    bot.change('users', {'_id': 'editor'}, {'$set': {'active': False}})
+    bot.call(bot.desk.setup)
+    bot.call(bot.desk.deliver)
+    assert not bot.read('telegram_news_cards', {'_id': item['_id']})
+    other = bot.call(bot.desk.peer_desk)
+    bot.call(other.deliver)
+    assert bot.read('telegram_news_peer_cards', {'_id': item['_id']})
+    assert bot.sender.calls[-1][1]['chat_id'] == PEER

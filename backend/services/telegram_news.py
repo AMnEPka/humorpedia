@@ -1,4 +1,4 @@
-"""A private, single-editor Telegram client. The CMS owns revisions and publication."""
+"""Private Telegram chats with one shared editorial queue. The CMS owns revisions and publication."""
 import asyncio
 import json
 import re
@@ -9,6 +9,7 @@ import time
 import httpx
 from fastapi import HTTPException
 
+from services import review_claims, telegram_pairing
 from services import telegram_editorial as editor
 from services.editorial_imports import now_iso
 from services.source_registry import source_for_url, canonical_url
@@ -20,6 +21,10 @@ class TransportError(Exception):
     def __init__(self, delay=5):
         super().__init__("Telegram is temporarily unavailable")
         self.delay = delay
+
+
+class BlockedChat(Exception):
+    """The recipient does not currently permit messages from this bot."""
 
 
 class MissingCard(Exception):
@@ -44,6 +49,8 @@ class Telegram:
                 raise MissingCard()
             if method == "answerCallbackQuery" and response.status_code == 400:
                 return None
+            if response.status_code == 403 and method in ("sendMessage", "editMessageText"):
+                raise BlockedChat()
             delay = int(data.get("parameters", {}).get("retry_after", 5))
         except (httpx.HTTPError, ValueError, TypeError, AttributeError, KeyError):
             delay = 5
@@ -55,7 +62,7 @@ def button(text, nonce, action):
     return {"text": text, "callback_data": "n." + nonce + "." + action}
 
 
-def render(item, mode, nonce):
+def render(item, mode, nonce, actor):
     source = canonical_url(item["source"]["url"])
     origin = source_for_url(source)
     if origin.id != item["source_id"]:
@@ -69,10 +76,17 @@ def render(item, mode, nonce):
     text = f"{label} · {origin.name}\n\n{title}\n\n{body}"
     if mode == "preview":
         text += "\n\nПосле подтверждения новость сразу появится на humorpedia."
-    if mode == "main":
+    claim = review_claims.active(item)
+    if not claim:
+        keys = [[button("Взять в работу", nonce, "claim")]]
+    elif claim["actor"] != actor:
+        text += "\n\nВ работе у " + claim["name"][:80]
+        keys = []
+    elif mode == "main":
+        text += "\n\nВы взяли заметку в работу. Через час бездействия она вернётся в очередь."
         keys = [[button("Опубликовать", nonce, "preview")],
                 [button("Заголовок", nonce, "title"), button("Изменить текст", nonce, "body")],
-                [button("Отклонить", nonce, "reject")]]
+                [button("Отклонить", nonce, "reject"), button("Освободить", nonce, "release")]]
     elif mode == "preview":
         keys = [[button("Подтвердить публикацию", nonce, "publish")],
                 [button("Вернуться к правке", nonce, "back")]]
@@ -97,16 +111,37 @@ def final_message(item):
 
 
 class Desk:
-    def __init__(self, db, config, send):
+    def __init__(self, db, config, send, *, secondary=False):
         self.db, self.send = db, send
         self.chat, self.actor = config["owner"], config["actor"]
         self.bot = config["bot"]
         self.initial_offset = config.get("offset", 0)
-        self.cards = db.telegram_news_cards
+        # Existing message IDs stay valid for the owner. The other private chat has
+        # its own Telegram message numbers, callback nonces and reply prompts.
+        self.secondary = secondary
+        self.cards = db.telegram_news_peer_cards if secondary else db.telegram_news_cards
         self.state = db.telegram_news_state
 
+    async def peer_desk(self):
+        state = await self.state.find_one({"_id": SETTINGS, "bot": self.bot, "owner": self.chat})
+        peer = (state or {}).get("peer") or {}
+        chat = peer.get("chat")
+        if not isinstance(chat, int) or isinstance(chat, bool) or chat <= 0 or not await telegram_pairing.eligible(self.db, state):
+            return None
+        peer_desk = Desk(self.db, {"owner": chat, "actor": peer["actor"], "bot": self.bot},
+                         self.send, secondary=True)
+        peer_desk.since = ""  # Include still-open drafts created before enrollment.
+        return peer_desk
+
+    async def permitted(self):
+        if not self.secondary:
+            return await authorized(self.db, self.actor)
+        state = await self.state.find_one({"_id": SETTINGS, "bot": self.bot,
+                                           "peer.chat": self.chat, "peer.actor": self.actor})
+        return await telegram_pairing.eligible(self.db, state)
+
     async def setup(self):
-        if not await authorized(self.db, self.actor):
+        if not await self.permitted() and not await self.peer_desk():
             raise ValueError("Inactive editor")
         await self.state.update_one({"_id": SETTINGS}, {"$setOnInsert":{
             "actor": self.actor, "owner": self.chat, "bot": self.bot, "since": now_iso(), "offset": self.initial_offset}},
@@ -129,7 +164,7 @@ class Desk:
             text, keys = final_message(item)
             mode = "closed"
         else:
-            text, keys = render(item, mode, nonce)
+            text, keys = render(item, mode, nonce, self.actor)
         args = dict(text=text, reply_markup={"inline_keyboard": keys})
         if new or not current or not current.get("message"):
             result = await self.tell(**args)
@@ -143,29 +178,38 @@ class Desk:
                 mid = (await self.tell(**args))["message_id"]
         # Every rendered button is bound to the private message and one visible revision.
         await self.cards.replace_one({"_id":key},{"_id":key,"nonce":nonce,"message":mid,
-            "revision":item["revision"],"mode":mode,"updated_at":now_iso()},upsert=True)
+            "revision":item["revision"], "claim_id": (review_claims.active(item) or {}).get("id"),
+            "mode":mode,"updated_at":now_iso()},upsert=True)
 
     async def deliver(self):
-        if not await authorized(self.db,self.actor):
+        if not await self.permitted():
             return
-        stalled = await self.db.telegram_news_jobs.find_one({"state":"paused","notified":{"$ne":True}})
-        if stalled:
-            await self.tell("Не удалось подготовить одну из заметок. Проверьте Codex на ПК и отправьте /retry для повторной попытки.")
-            await self.db.telegram_news_jobs.update_one({"_id":stalled["_id"],"state":"paused"},{"$set":{"notified":True}})
-        query = {**candidates(self.since),"telegram_draft":True}
-        async for item in self.db.editorial_imports.find(query).sort("created_at",1):
-            if not await self.cards.find_one({"_id":item["_id"]}):
+        if not self.secondary:
+            stalled = await self.db.telegram_news_jobs.find_one({"state":"paused","notified":{"$ne":True}})
+            if stalled:
+                await self.tell("Не удалось подготовить одну из заметок. Проверьте Codex на ПК и отправьте /retry для повторной попытки.")
+                await self.db.telegram_news_jobs.update_one({"_id":stalled["_id"],"state":"paused"},{"$set":{"notified":True}})
+        # Reflect decisions and actual ownership changes before sending the backlog.
+        rows = await self.cards.find({"mode":{"$in":["main","preview","reject","editing"]}}).to_list(None)
+        if rows:
+            by_id = {row["_id"]: row for row in rows}
+            async for item in self.db.editorial_imports.find({"_id": {"$in": list(by_id)}}):
+                row = by_id[item["_id"]]
+                if item["status"] == "publishing":
+                    continue
+                if (item["revision"] != row["revision"] or item["status"] != "pending"
+                        or "claim_id" not in row
+                        or row["claim_id"] != (review_claims.active(item) or {}).get("id")):
+                    await self.refresh(item)
+                    break
+        query = {**candidates(self.since), "telegram_draft": True}
+        async for item in self.db.editorial_imports.find(query).sort("created_at", 1):
+            if not await self.cards.find_one({"_id": item["_id"]}):
                 try:
                     await self.card(item)
                 except ValueError:
                     await self.cards.insert_one({"_id":item["_id"],"mode":"external"})
                     await self.tell("Одну заметку нужно проверить в админке сайта.")
-                return
-        # Reflect approvals and edits made in the web admin on already delivered cards.
-        async for row in self.cards.find({"mode":{"$in":["main","preview","reject","editing"]}}):
-            item = await self.db.editorial_imports.find_one({"_id":row["_id"]})
-            if item and (item["revision"]!=row["revision"] or item["status"] in ("accepted","rejected","conflict")):
-                await self.refresh(item)
                 return
 
     async def refresh(self,item):
@@ -175,13 +219,20 @@ class Desk:
             await self.cards.update_one({"_id":item["_id"]},{"$set":{"mode":"external"},"$unset":{"nonce":""}})
             await self.tell("Обновлённую заметку нужно проверить в админке сайта.")
 
-    async def current(self, row):
+    async def current(self, row, *, taking=False):
         item = await self.db.editorial_imports.find_one({"_id":row["_id"],"kind":"news",
             "telegram_draft":True,"source_id":{"$in":list(SOURCES)}})
         if not item or item["status"]!="pending" or item["revision"]!=row["revision"]:
             if item:
                 await self.refresh(item)
             await self.tell("Карточка устарела. Решение не применено.")
+            return None
+        claim = review_claims.active(item)
+        if taking and not claim:
+            return item
+        if not claim or claim['actor'] != self.actor or row.get('claim_id') != claim['id']:
+            await self.refresh(item)
+            await self.tell("Заметка в работе у " + claim["name"][:80] if claim else "Сначала возьмите заметку в работу.")
             return None
         return item
 
@@ -191,7 +242,7 @@ class Desk:
             return
         nonce, op = match.groups()
         row = await self.cards.find_one({"nonce":nonce,"message":message["message_id"]})
-        allowed = {"main":{"preview","title","body","reject"}, "preview":{"publish","back"},
+        allowed = {"main":{"claim","release","preview","title","body","reject"}, "preview":{"publish","back"},
                    "reject":{"discard","back"}, "editing":{"back"}}
         if not row or op not in allowed.get(row["mode"], set()):
             await self.tell("Используйте кнопки последней версии карточки.")
@@ -203,13 +254,24 @@ class Desk:
                 if (interrupted.get("lease_until") or "") >= now_iso():
                     await self.tell("Публикация уже началась. Если ответ не придёт, повторите подтверждение через пять минут.")
                     return
-                result = await editor.publish(self.db,row["_id"],row["revision"],self.actor)
+                if not row.get("claim_id"):
+                    await self.tell("Завершите публикацию в редакционной очереди на сайте.")
+                    return
+                result = await editor.publish(self.db,row["_id"],row["revision"],self.actor, claim_id=row["claim_id"])
                 await self.card(result)
                 return
-        item = await self.current(row)
+        item = await self.current(row, taking=op == "claim")
         if not item:
             return
-        args = self.db,item["_id"],row["revision"]
+        args = self.db, item["_id"], row["revision"], self.actor
+        if op == "claim":
+            await self.card(await review_claims.claim(*args))
+            return
+        if op == "release":
+            await self.card(await review_claims.release(*args, claim_id=row["claim_id"]))
+            return
+        if op not in ("publish","discard"):
+            item = await review_claims.touch(*args, claim_id=row["claim_id"])
         if op in ("title","body"):
             question = "Введите новый заголовок до 180 знаков." if op=="title" else "Пришлите новый текст целиком, до 1450 знаков."
             await self.card(item,"editing")
@@ -219,7 +281,7 @@ class Desk:
                 {"$set":{"prompt":prompt["message_id"],"field":op,"until":later(3600)}})
         elif op in ("publish","discard"):
             operation = editor.publish if op=="publish" else editor.reject
-            result = await operation(*args,self.actor)
+            result = await operation(*args,claim_id=row["claim_id"])
             await self.card(result)
         else:
             await self.card(item, "main" if op=="back" else op)
@@ -229,9 +291,21 @@ class Desk:
         message = (callback.get("message") if callback else update.get("message")) or {}
         sender = (callback or message).get("from",{})
         chat = message.get("chat",{})
-        permitted = (chat.get("type")=="private" and chat.get("id")==self.chat
-                     and sender.get("id")==self.chat and not sender.get("is_bot")
-                     and await authorized(self.db,self.actor))
+        private = (chat.get("type") == "private" and chat.get("id") == sender.get("id")
+                   and not sender.get("is_bot") and not message.get("forward_origin")
+                   and not message.get("via_bot"))
+        if not self.secondary and private and chat.get("id") != self.chat:
+            join = re.fullmatch(r"/start join_([A-Za-z0-9_-]{43})", (message.get("text") or "").strip())
+            if join and not callback:
+                ok = await telegram_pairing.redeem(self.db, self.bot, chat["id"], join[1])
+                text = ("Telegram подключён. Пришлю все заметки, которые ещё ждут решения. Нажмите «Взять в работу», чтобы начать."
+                        if ok else "Ссылка недействительна. Проверьте подключение в своей учётной записи на сайте.")
+                await self.send("sendMessage", chat_id=chat["id"], text=text)
+                return
+            peer = await self.peer_desk()
+            if peer and peer.chat == chat.get("id"):
+                return await peer.incoming(update)
+        permitted = private and chat.get("id") == self.chat and await self.permitted()
         if callback:
             await self.send("answerCallbackQuery",callback_query_id=callback["id"],
                             **({} if permitted else {"text":"Нет доступа"}))
@@ -243,14 +317,16 @@ class Desk:
                 return
             text = (message.get("text") or "").strip()
             if text in ("/start","/help"):
-                await self.tell("Сюда будут приходить новые заметки. Правки вносятся ответом на запрос. Перед публикацией я покажу финальный текст.\n/queue — открыть следующую заметку.")
-            elif text=="/retry":
+                await self.tell("Нажмите «Взять в работу». Другой редактор увидит, что вы заняты этой заметкой. «Освободить» или час бездействия вернут её в очередь. Перед публикацией я покажу финальный текст.\n/queue — открыть следующую заметку.")
+            elif text=="/retry" and not self.secondary:
                 result = await self.db.telegram_news_jobs.update_many({"state":"paused"},
                     {"$set":{"state":"waiting","attempts":0,"recovery_attempts":0,"next":now_iso()},"$unset":{"notified":""}})
                 await self.tell(f"Возвращено на подготовку при следующем запуске ПК — {result.modified_count}.")
             elif text=="/queue":
                 item = await self.db.editorial_imports.find_one({**candidates(self.since),
-                        "telegram_draft":True},sort=[("created_at",1)])
+                        "telegram_draft":True, "$or":[{"review_claim":{"$exists":False}},
+                        {"review_claim.until":{"$lte":now_iso()}}, {"review_claim.actor":self.actor}]},
+                        sort=[("created_at",1)])
                 if item:
                     await self.card(item,new=True)
                 else:
@@ -265,7 +341,7 @@ class Desk:
                     return
                 item = await self.current(row)
                 if item:
-                    saved = await editor.revise(self.db,row["_id"],row["revision"],row["field"],text,self.actor)
+                    saved = await editor.revise(self.db,row["_id"],row["revision"],row["field"],text,self.actor,claim_id=row["claim_id"])
                     await self.card(saved)
         except HTTPException as exc:
             if exc.status_code==409:
@@ -284,7 +360,9 @@ async def run_loop(db, config, api):
     if me["id"]!=desk.bot or (await api("getWebhookInfo")).get("url"):
         raise ValueError("Unexpected bot or webhook")
     state=await desk.setup()
-    if not state.get("welcomed"):
+    if me.get("username") and state.get("bot_username") != me["username"]:
+        await desk.state.update_one({"_id": SETTINGS, "bot": desk.bot}, {"$set": {"bot_username": me["username"]}})
+    if not state.get("welcomed") and await desk.permitted():
         await desk.tell("Чат редактора подключён. Буду присылать новые заметки после ежедневного сбора. Публикация только после вашего подтверждения.")
         await desk.state.update_one({"_id":SETTINGS},{"$set":{"welcomed":True}})
     offset=state["offset"]
@@ -293,11 +371,20 @@ async def run_loop(db, config, api):
     while time.monotonic()<until:
         try:
             if time.monotonic()>=next_delivery:
-                await desk.deliver()
+                for recipient in (desk, await desk.peer_desk()):
+                    if recipient is None:
+                        continue
+                    try:
+                        await recipient.deliver()
+                    except BlockedChat:
+                        continue
                 next_delivery=time.monotonic()+10
             updates=await api("getUpdates",offset=offset,timeout=10,allowed_updates=["message","callback_query"])
             for update in updates:
-                await desk.incoming(update)
+                try:
+                    await desk.incoming(update)
+                except BlockedChat:
+                    pass
                 offset=update["update_id"]+1
                 await desk.state.update_one({"_id":SETTINGS},{"$set":{"offset":offset}})
         except TransportError as exc:

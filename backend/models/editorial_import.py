@@ -29,6 +29,7 @@ class ScanRequest(BaseModel):
 
 
 class ImportEdit(BaseModel):
+    review_claim_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{24}$')
     revision: int = Field(ge=1)
     payload: ImportPayload
     target_id: str | None = Field(default=None, max_length=100)
@@ -36,6 +37,7 @@ class ImportEdit(BaseModel):
 
 
 class ImportDecision(BaseModel):
+    review_claim_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{24}$')
     revision: int = Field(ge=1)
 
 

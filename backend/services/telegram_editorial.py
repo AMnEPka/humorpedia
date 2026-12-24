@@ -21,6 +21,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from fastapi import HTTPException
 from services.source_registry import canonical_url, source_for_url
+from services import review_claims
 
 
 SOURCES = frozenset({'zhaba', '24smi', 'vokrugtv'})
@@ -181,7 +182,7 @@ async def _unused_source(db, item, *, publishing=False):
         _require(own, 'Этот источник уже использован в новости. Автоматическое обновление запрещено.', 409)
 
 
-async def _save(db, item, revision, actor, action, request, payload, *, first=False):
+async def _save(db, item, revision, actor, action, request, payload, *, first=False, claim_id=None):
     marker = {'action': action, 'revision': revision, 'actor': actor,
               'request': _digest(request), 'payload': _digest(payload)}
     updates = {'payload': payload, 'telegram_last_action': marker, 'updated_at': datetime.now(timezone.utc).isoformat()}
@@ -192,6 +193,8 @@ async def _save(db, item, revision, actor, action, request, payload, *, first=Fa
         updates.update(telegram_draft=True, telegram_original={key: deepcopy(item['payload'].get(key, '')) for key in ('title', 'content', 'excerpt')})
     else:
         condition['telegram_draft'] = True
+    condition.update(review_claims.guard(item, actor, claim_id=claim_id))
+    updates.update(review_claims.renewal(item))
     from pymongo import ReturnDocument
     saved = await db.editorial_imports.find_one_and_update(condition,
         {'$set': updates, '$inc': {'revision': 1}, '$push': {'audit': {
@@ -219,14 +222,14 @@ async def save_draft(db, item_id, revision, title, body, actor):
 
 
 @_errors
-async def revise(db, item_id, revision, field, value, actor):
+async def revise(db, item_id, revision, field, value, actor, *, claim_id=None):
     _require(field in {'title', 'body'}, 'Можно изменить только заголовок или текст.')
     item = await _imports().get_item(db, item_id)
     _identity(item)
     value = _text(value, field)
     request = {'field': field, 'value': value}
     if _repeat(item, revision, actor, 'revised', request):
-        return item
+        return await review_claims.touch(db, item_id, item['revision'], actor, claim_id=claim_id)
     _version(item, revision, actor)
     _require(item.get('status') == 'pending' and item.get('telegram_draft') is True, 'Этот черновик уже недоступен для правки.', 409)
     await _imports().ensure_not_partially_published(db, item)
@@ -237,7 +240,7 @@ async def revise(db, item_id, revision, field, value, actor):
         payload['title'] = title
     else:
         payload['content'] = _html(body)
-    return await _save(db, item, revision, actor, 'revised', request, payload)
+    return await _save(db, item, revision, actor, 'revised', request, payload, claim_id=claim_id)
 
 
 async def _lookup(db, collection, identity):
@@ -308,19 +311,23 @@ async def publication_values(db, item):
 
 
 @_errors
-async def publish(db, item_id, revision, actor):
+async def publish(db, item_id, revision, actor, *, claim_id=None):
     item = await _imports().get_item(db, item_id)
     _identity(item)
     _version(item, revision, actor)
     _require(item.get('telegram_draft') is True, 'Сначала подготовьте черновик.', 409)
     _require(item.get('status') in {'pending', 'publishing', 'accepted'}, 'Материал отклонён или изменён. Обновите карточку.', 409)
-    return await _imports().approve_item(db, item_id, revision, actor)
+    if item.get('status') != 'accepted':
+        review_claims.guard(item, actor, claim_id=claim_id)
+    return await _imports().approve_item(db, item_id, revision, actor, **({'claim_id': claim_id} if claim_id is not None else {}))
 
 
 @_errors
-async def reject(db, item_id, revision, actor):
+async def reject(db, item_id, revision, actor, *, claim_id=None):
     item = await _imports().get_item(db, item_id)
     _identity(item)
     _version(item, revision, actor)
     _require(item.get('status') in {'pending', 'conflict', 'rejected'}, 'Публикуемый или утверждённый материал отклонить нельзя.', 409)
-    return await _imports().reject_item(db, item_id, revision, actor)
+    if item.get('status') != 'rejected':
+        review_claims.guard(item, actor, claim_id=claim_id)
+    return await _imports().reject_item(db, item_id, revision, actor, **({'claim_id': claim_id} if claim_id is not None else {}))

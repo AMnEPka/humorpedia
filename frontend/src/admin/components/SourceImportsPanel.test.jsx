@@ -7,6 +7,7 @@ import { contentApi, editorialImportsApi } from '../utils/api';
 jest.mock('../utils/api', () => ({
   contentApi: { searchPeople: jest.fn(), getPerson: jest.fn() },
   editorialImportsApi: {
+    claim: jest.fn(), release: jest.fn(), touch: jest.fn(), telegramStatus: jest.fn(), telegramPair: jest.fn(),
     list: jest.fn(), importUrls: jest.fn(), scan: jest.fn(), getSettings: jest.fn(), updateSettings: jest.fn(),
     update: jest.fn(), approve: jest.fn(), reject: jest.fn(),
   },
@@ -22,6 +23,7 @@ const tick = async () => act(async () => { await Promise.resolve(); });
 
 beforeEach(() => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  editorialImportsApi.telegramStatus.mockResolvedValue({ data: { available: false } });
   editorialImportsApi.list.mockResolvedValue({ data: { items: [card()], total: 1 } });
   editorialImportsApi.getSettings.mockResolvedValue({ data: { enabled: false, hour_moscow: 10, running: false, last_result: null } });
   editorialImportsApi.updateSettings.mockResolvedValue({ data: { enabled: true, hour_moscow: 10, running: false } });
@@ -224,4 +226,88 @@ test('reports Zhaba posts without text and explains continuation after truncatio
   expect(host.textContent).toContain('без текста 5');
   expect(host.textContent).toContain('страниц 2');
   expect(host.textContent).toContain('Следующий запуск продолжит сбор');
+});
+
+const news = (patch = {}) => card({ telegram_draft: true, ...patch });
+const mine = () => news({ review_mine: true, review_claim: {
+  id: 'a'.repeat(24), name: 'Редактор 1', until: new Date(Date.now() + 3600000).toISOString(),
+} });
+
+test('only the offered account can request a Telegram link, then sees connection status', async () => {
+  jest.useFakeTimers();
+  editorialImportsApi.telegramStatus.mockResolvedValue({ data: { available: true, connected: false } });
+  const link = 'https://t.me/example_bot?start=join_' + 'x'.repeat(43);
+  editorialImportsApi.telegramPair.mockResolvedValue({ data: { link, until: new Date(Date.now() + 300000).toISOString() } });
+  await render();
+  expect(editorialImportsApi.telegramPair).not.toHaveBeenCalled();
+  await click('Подключить Telegram');
+  const target = host.querySelector('a[href^="https://t.me"]');
+  expect(target.href).toBe(link);
+  expect(target.rel).toContain('noreferrer');
+  editorialImportsApi.telegramStatus.mockResolvedValue({ data: { available: true, connected: true } });
+  await act(async () => { jest.advanceTimersByTime(5000); });
+  expect(host.textContent).toContain('Telegram подключён');
+  expect(host.querySelector('a[href^="https://t.me"]')).toBeNull();
+});
+
+test('Telegram draft must be claimed before edit or decision and can be released', async () => {
+  editorialImportsApi.list.mockResolvedValue({ data: { items: [news()], total: 1 } });
+  editorialImportsApi.claim.mockResolvedValue({ data: mine() });
+  editorialImportsApi.release.mockResolvedValue({ data: news() });
+  await render();
+  expect(host.textContent).not.toContain('Подключить Telegram');
+  expect(host.textContent).not.toContain('Отклонить');
+  expect(host.querySelector('[aria-label="Заголовок"]').disabled).toBe(true);
+  await click('Взять в работу');
+  expect(editorialImportsApi.claim).toHaveBeenCalledWith('import-1', { revision: 4 });
+  expect(host.textContent).toContain('Вы взяли карточку');
+  expect(host.querySelector('[aria-label="Заголовок"]').disabled).toBe(false);
+  await click('Освободить');
+  expect(editorialImportsApi.release).toHaveBeenCalledWith('import-1', { revision: 4, review_claim_id: 'a'.repeat(24) });
+  expect(host.textContent).toContain('Взять в работу');
+});
+
+test('another editor can read a claimed draft and observes release without renewing the claim', async () => {
+  jest.useFakeTimers();
+  editorialImportsApi.list.mockResolvedValue({ data: { items: [{ ...mine(), review_mine: false }], total: 1 } });
+  await render();
+  expect(host.textContent).toContain('В работе у Редактор 1');
+  expect(host.textContent).not.toContain('Взять в работу');
+  expect(host.textContent).not.toContain('Утвердить и опубликовать');
+  editorialImportsApi.list.mockResolvedValue({ data: { items: [news()], total: 1 } });
+  await act(async () => { jest.advanceTimersByTime(15000); });
+  expect(editorialImportsApi.list).toHaveBeenLastCalledWith({ ids: 'import-1', limit: 20 });
+  expect(editorialImportsApi.touch).not.toHaveBeenCalled();
+  expect(host.textContent).toContain('Взять в работу');
+});
+
+test('typing renews ownership without losing local edits and approval uses the same claim', async () => {
+  editorialImportsApi.list.mockResolvedValue({ data: { items: [mine()], total: 1 } });
+  editorialImportsApi.touch.mockResolvedValue({ data: mine() });
+  await render();
+  changeInput('Заголовок', 'Свежий текст');
+  await tick();
+  expect(editorialImportsApi.touch).toHaveBeenCalledWith('import-1', { revision: 4, review_claim_id: 'a'.repeat(24) });
+  expect(host.querySelector('[aria-label="Заголовок"]').value).toBe('Свежий текст');
+  await click('Утвердить и опубликовать');
+  expect(editorialImportsApi.update).toHaveBeenCalledWith('import-1', expect.objectContaining({review_claim_id: 'a'.repeat(24)}));
+  expect(editorialImportsApi.approve).toHaveBeenCalledWith('import-1', {revision: 5, review_claim_id: 'a'.repeat(24)});
+});
+
+test('a Telegram change during browser typing retains unsaved text until an explicit reload', async () => {
+  jest.useFakeTimers();
+  const taken = mine();
+  editorialImportsApi.list.mockResolvedValue({data: { items: [taken], total: 1 }});
+  editorialImportsApi.touch.mockResolvedValue({data: taken});
+  await render();
+  changeInput('Заголовок', 'Черновик в браузере');
+  await tick();
+  const remote = { ...taken, revision: 5, payload: { ...taken.payload, title: 'Правка из Telegram' } };
+  editorialImportsApi.list.mockResolvedValue({data: {items: [remote], total: 1}});
+  await act(async () => { jest.advanceTimersByTime(15000); });
+  expect(host.querySelector('[aria-label="Заголовок"]').value).toBe('Черновик в браузере');
+  expect(host.textContent).not.toContain('Утвердить и опубликовать');
+  await click('Загрузить новую версию');
+  expect(host.querySelector('[aria-label="Заголовок"]').value).toBe('Правка из Telegram');
+  expect(host.textContent).toContain('Утвердить и опубликовать');
 });
