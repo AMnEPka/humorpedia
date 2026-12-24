@@ -1,4 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { AdPreviewCatalogGrid } from '../components/AdLayoutPreview';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronDown, ChevronLeft, ChevronRight, Tv } from 'lucide-react';
@@ -125,14 +126,14 @@ export default function ShowsListPage() {
           <Tv className="h-12 w-12 mx-auto mb-4 opacity-50" />
           <p>{query || letter ? 'По этим условиям шоу не найдены.' : 'В каталоге пока нет шоу.'}</p>
         </div> : <>
-          {<ul className="hp-p4-catalog-grid" aria-labelledby="p4-show-catalog-title">
+          {<AdPreviewCatalogGrid className="hp-p4-catalog-grid" aria-labelledby="p4-show-catalog-title">
             {shows.map(show => <li key={show.id || show._id || show.slug}>
               <Link to={'/shows/' + (show.full_path || show.slug)} className="hp-p4-show-catalog-card">
                 <FittedImage src={contentImageUrl(show, show.poster)} fallbackKey={show} className="hp-p4-catalog-media" />
                 <h2>{show.title}</h2>
               </Link>
             </li>)}
-          </ul>}
+          </AdPreviewCatalogGrid>}
 
           {/* Pagination */}
           {totalPages > 1 && <div className="flex items-center justify-center gap-2 mt-8">

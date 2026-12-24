@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
     define: {
       'process.env.REACT_APP_BACKEND_URL': JSON.stringify(env.REACT_APP_BACKEND_URL || ''),
       'process.env.REACT_APP_USE_API_PROXY': JSON.stringify(env.REACT_APP_USE_API_PROXY || ''),
+      'process.env.REACT_APP_AD_LAYOUT_PREVIEW': JSON.stringify(env.REACT_APP_AD_LAYOUT_PREVIEW || ''),
     },
     server: {
       host: docker ? '0.0.0.0' : 'localhost',

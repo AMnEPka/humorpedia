@@ -1,4 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { AdPreviewCatalogGrid } from '../components/AdLayoutPreview';
 import { useState, useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Loader2, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -211,9 +212,9 @@ export default function TeamsListPage() {
           {(query || letter || city || activeLeague || activeYear || sort !== 'popular') && <Button variant="link" onClick={() => setSearchParams({})}>Сбросить фильтры</Button>}
         </div> : <>
           <p className={'sr-only'} role={'status'}>{category.title}: {total}</p>
-          {<ul className="hp-p4-catalog-grid" aria-labelledby="p4-teams-heading">
+          {<AdPreviewCatalogGrid className="hp-p4-catalog-grid" aria-labelledby="p4-teams-heading">
             {teams.map(team => <PilotTeamCatalogCard key={team._id || team.id} team={team} category={category} />)}
-          </ul>}
+          </AdPreviewCatalogGrid>}
           {totalPages > 1 && <div className="flex items-center justify-center gap-2 mt-8">
               <Button variant="outline" size="icon" aria-label="Предыдущая страница" disabled={page <= 1} onClick={() => {
           const params = new URLSearchParams(searchParams);

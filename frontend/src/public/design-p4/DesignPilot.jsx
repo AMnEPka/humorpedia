@@ -5,6 +5,8 @@ import { THEME_STORAGE_KEY, browserStorage, readStorage, validTheme, writeStorag
 import PageToc from './PageToc';
 import './DesignPilot.css';
 import { usePublicPreview, usePublicWindow } from '../utils/previewMode';
+import { useAdLayoutPreview } from '../utils/adLayoutPreview';
+import { AdPreviewRails } from '../components/AdLayoutPreview';
 
 const noop = () => {};
 const PilotContext = createContext({ enabled: false, theme: 'light', themeChoice: 'system', setThemeChoice: noop, registerToc: noop, homeLinks: [], registerHomeLinks: noop, railTarget: null, setRailTarget: noop });
@@ -93,9 +95,11 @@ export function ThemeControl() {
 export function DesignPilotFrame({ children, header, banner, footer, correction }) {
   const { theme, toc, pageKey, setRailTarget } = useDesignPilot();
   const wrapperRef = useRef(null);
-  return <div ref={wrapperRef} className="hp-p4" data-theme={theme}>
+  const adLayoutPreview = useAdLayoutPreview();
+  return <div ref={wrapperRef} className={`hp-p4${adLayoutPreview ? ' hp-ad-layout-preview' : ''}`} data-theme={theme}>
     <a href="#hp-p4-main" className="hp-p4-skip">Перейти к содержанию</a>
     {header}
+    {adLayoutPreview && <AdPreviewRails />}
     {banner}
     <div className={`hp-p4-body${toc.length ? ' hp-p4-body--with-toc' : ''}`}>
       {toc.length > 0 && <PageToc key={pageKey} items={toc} supplementTargetRef={setRailTarget} />}

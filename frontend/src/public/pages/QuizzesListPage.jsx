@@ -1,4 +1,5 @@
 import { usePublicPageReady } from '../utils/htmlPilot';
+import { AdPreviewCatalogGrid } from '../components/AdLayoutPreview';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { contentImageUrl } from '@/utils/media';
@@ -47,13 +48,13 @@ export default function QuizzesListPage() {
     <PageBreadcrumbs current="Квизы" />
     <h1 className="hp-family-heading">Квизы и тесты</h1>
     {loading ? <p className="hp-family-note" role="status">Загружаем квизы…</p> : metadataError ? <p className="hp-family-note" role="alert">Не удалось загрузить квизы. Обновите страницу.</p> : !quizzes.length ? <p className="hp-family-note">Нет квизов</p> : <>
-            <ul className="hp-family-grid">
+            <AdPreviewCatalogGrid className="hp-family-grid">
               {quizzes.map(quiz => <CatalogCoverCard key={quiz._id || quiz.id || quiz.slug} title={quiz.title} to={`/quizzes/${quiz.slug}`} item={quiz} image={contentImageUrl(quiz, quiz.cover_image, quiz.image)}>
                 {quiz.description && <p>{quiz.description}</p>}
                 {quiz.questions_count > 0 && <p>Вопросов: {quiz.questions_count}</p>}
                 {quiz.attempts_count > 0 && <p>Пройдено: {quiz.attempts_count}</p>}
               </CatalogCoverCard>)}
-            </ul>
+            </AdPreviewCatalogGrid>
             <CatalogPagination page={page} totalPages={totalPages} onPage={onPage} />
           </>}
   </div>;

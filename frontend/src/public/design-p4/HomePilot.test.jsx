@@ -7,6 +7,7 @@ import HomeSeasonSlider from '../pages/HomeSeasonSlider';
 import publicApi from '../utils/api';
 import { DesignPilotFrame, DesignPilotProvider } from './DesignPilot';
 import HeaderAdSlot from '../components/HeaderAdSlot';
+import { PublicPreviewProvider } from '../utils/previewMode';
 
 jest.mock('../utils/api', () => ({ __esModule: true, default: {
   getHomeData: jest.fn(), getHomePoll: jest.fn(), voteHomePoll: jest.fn(), cancelHomePollVote: jest.fn(),
@@ -66,6 +67,24 @@ test('places the single home banner after catalog quick links and before page co
   expect(banner.hasAttribute('data-hp-header-ad-host')).toBe(true);
   expect(banner.parentElement.nextElementSibling.querySelector('main .hp-home-seasons')).not.toBeNull();
   expect(host.querySelectorAll('[data-hp-header-ad-host]')).toHaveLength(1);
+});
+
+test('local ad layout places the second strip between discovery and news/articles', async () => {
+  const original = process.env.REACT_APP_AD_LAYOUT_PREVIEW;
+  process.env.REACT_APP_AD_LAYOUT_PREVIEW = 'true';
+  try {
+    const browser = { location: { hostname: 'localhost', pathname: '/' }, localStorage };
+    await act(async () => root.render(<MemoryRouter><PublicPreviewProvider browserWindow={browser}>
+      <DesignPilotProvider><HomePage /></DesignPilotProvider>
+    </PublicPreviewProvider></MemoryRouter>));
+    const strip = host.querySelector('[data-hp-ad-preview="inline"]');
+    expect(strip.previousElementSibling.classList.contains('hp-p4-home-discovery')).toBe(true);
+    expect(strip.nextElementSibling.classList.contains('hp-p4-home-grid')).toBe(true);
+    expect(host.querySelectorAll('[data-hp-ad-preview="inline"]')).toHaveLength(1);
+  } finally {
+    if (original === undefined) delete process.env.REACT_APP_AD_LAYOUT_PREVIEW;
+    else process.env.REACT_APP_AD_LAYOUT_PREVIEW = original;
+  }
 });
 
 test('server snapshot supplies first React frame without requesting another selection', async () => {
