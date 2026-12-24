@@ -105,6 +105,8 @@ assert args[:3] == ["-a", "never", "exec"]
 assert "--ignore-user-config" in args and "--ignore-rules" in args
 assert args[args.index("--sandbox") + 1] == "read-only"
 assert 'features.shell_tool=false' in args
+assert 'features.view_image=false' in args and 'features.view_image_tool=false' not in args
+assert 'features.apps=false' in args and 'features.image_generation=false' in args
 assert 'mcp_servers={}' in args
 assert not list(pathlib.Path.cwd().iterdir())
 schema = json.loads(pathlib.Path(args[args.index("--output-schema") + 1]).read_text(encoding="utf-8"))
@@ -122,6 +124,24 @@ print(json.dumps({"type": "turn.completed"}))
         with patch.object(writer, "_resolve_codex", return_value=[sys.executable, "-X", "utf8", "-c", program]):
             result = writer.compose(SOURCE)
         self.assertEqual(result["decision"], "skip")
+
+    def test_reconnect_requires_success_and_does_not_allow_tools(self):
+        retry = '{"type":"error","message":"Reconnecting... 1/5"}\n'
+        answer = '{"type":"item.completed","item":{"type":"agent_message"}}\n'
+        done = '{"type":"turn.completed"}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "events.jsonl"
+            path.write_text(retry + answer + done, encoding="utf-8")
+            writer._check_events(path)
+            for invalid in (
+                retry + answer,
+                retry + '{"type":"item.started","item":{"type":"command_execution"}}\n' + done,
+                '{"type":"error","message":"Access denied"}\n' + answer + done,
+                answer + done + retry,
+            ):
+                with self.subTest(invalid=invalid), self.assertRaises(writer.WriterError):
+                    path.write_text(invalid, encoding="utf-8")
+                    writer._check_events(path)
 
     def test_reject_tool_events_and_bad_json(self):
         with tempfile.TemporaryDirectory() as directory:

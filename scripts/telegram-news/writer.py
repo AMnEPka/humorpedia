@@ -165,6 +165,11 @@ def _check_events(path: Path) -> None:
         try:
             event = json.loads(line)
             kind = event["type"]
+            # A recovered stream can emit retry notices before the successful turn.
+            if kind == "error" and not completed and re.match(
+                r"^Reconnecting\.\.\. \d+/\d+\b", event.get("message", "")
+            ):
+                continue
             if kind in allowed:
                 completed = completed or kind == "turn.completed"
                 continue
@@ -195,7 +200,8 @@ def _run_codex(source: dict[str, str]) -> dict:
             "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
             "-c", 'features.shell_tool=false', "-c", 'features.unified_exec=false',
             "-c", 'features.apply_patch_freeform=false', "-c", 'features.multi_agent=false',
-            "-c", 'features.view_image_tool=false', "-c", "project_doc_max_bytes=0",
+            "-c", 'features.view_image=false', "-c", 'features.image_generation=false',
+            "-c", 'features.apps=false', "-c", "project_doc_max_bytes=0",
             "-c", 'web_search="disabled"', "-c", "mcp_servers={}",
             "--json", "--output-schema", str(schema), "-o", str(result), "-",
         ]
